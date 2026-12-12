@@ -65,6 +65,7 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 | [ ] | [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) | Video animasi stickman dari naskah, untuk Shorts dan TikTok. | ➖ | Belum |
 | [ ] | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | Gaya film yang dibuat dengan kode. | ❌ | Belum |
 | [ ] | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) | Suara TTS ringan. Bisa dipakai untuk suara karakter atau narasi, tapi menambah beban. | ➖ | Belum |
+| [ ] | [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) | Suara AI 30 bahasa, termasuk Indonesia. Model 2B butuh GPU, tidak bisa jalan di hosting cPanel. Cocok untuk membuat file suara sekali jalan di luar server. | ➖ | Belum |
 
 ## F. Tidak terkait proyek ini
 
