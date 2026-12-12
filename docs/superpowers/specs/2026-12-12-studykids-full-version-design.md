@@ -13,13 +13,14 @@ Sukses berarti: orang tua di Indonesia bisa mencoba demo tanpa daftar, mendaftar
 
 **Sasaran**
 - 8 mapel Cambridge: Math, English, Science, Global Perspectives, Wellbeing, Art & Design, Music, Computing. Per kelas per mapel ada 4 materi belajar.
-- Demo gratis selamanya untuk 3 mapel: Math, Global Perspectives, Art & Design. Langganan membuka semua mapel.
-- Satu akun orang tua untuk maksimal 4 anak. Progres tersimpan otomatis dan bisa dilanjutkan di gadget lain.
+- Demo gratis selamanya. Awalnya 3 mapel: Math, Global Perspectives, Art & Design. Bimo bisa mengunci atau membuka mapel mana pun untuk demo lewat admin. Langganan membuka semua mapel.
+- Satu akun orang tua untuk maksimal 4 anak. Data anak hanya **nama (boleh nama panggilan) dan kelas**. Progres tersimpan otomatis dan bisa dilanjutkan di gadget lain.
 - Laporan per anak: apa yang sudah kuat dan apa yang perlu ditingkatkan.
 - Soal selalu bervariasi, penjelasan lembut kenapa salah, baca nyaring dengan suara perangkat.
 - Admin web: ringkasan penjualan, transaksi, kritik dan saran, analytics dasar, dan halaman Marketing. Angka keuangan cocok dengan Midtrans.
 - AI agent marketing: menyiapkan jadwal, tulisan, dan gambar promosi 2-3 hari seminggu (hari diatur di admin), lalu Bimo menyetujui lewat notifikasi.
 - Ringan dan cepat, nyaman di HP sampai laptop.
+- Tampilan dipercantik **sedikit, tidak ekstrim**: gaya prototipe dipertahankan, dirapikan dan diperhalus (spasi, warna, tipografi, animasi ringan). Bukan desain ulang.
 
 **Bukan sasaran**
 - Suara AI atau TTS khusus (dibuang Bimo). Cukup suara bawaan perangkat.
@@ -69,14 +70,14 @@ PHP API  ---- MySQL (database bawaan hosting)
 ```
 
 - **Frontend:** tetap Vite + TypeScript + Tailwind tanpa framework baru. Ditambah: halaman depan, pop up login, pilih anak, pengaturan, laporan, halaman langganan, pergantian bahasa.
-- **Konten per mapel dipecah menjadi paket JS terpisah** (lazy-load). Paket demo (Math, GP, Art) bersifat publik. Paket berbayar disimpan di folder yang tidak bisa dibuka langsung, dan hanya dikirim oleh PHP ke akun dengan langganan aktif. Ini menjawab anti-sasaran pertama.
-- **Akun:** orang tua mendaftar dengan email dan kata sandi (kata sandi di-hash, sesi lewat cookie aman). Anak tidak punya kata sandi sendiri: setelah orang tua masuk, anak dipilih dari profil (nama dan avatar). Pembelian dan pengaturan dilindungi "gerbang orang tua" sederhana.
+- **Konten per mapel dipecah menjadi paket terpisah** (lazy-load) dan semuanya disimpan di folder yang tidak bisa dibuka langsung. PHP mengirim paket sebuah mapel kalau mapel itu **sedang dibuka untuk demo** (pengaturan di admin, awalnya Math, GP, Art) atau akun punya langganan aktif. Dengan begitu kunci dan buka mapel demo cukup satu saklar di admin, dan konten berbayar tidak bisa diambil gratis. Paket diberi cache di browser agar tetap cepat.
+- **Akun:** orang tua mendaftar dengan email dan kata sandi (kata sandi di-hash, sesi lewat cookie aman). Anak tidak punya kata sandi sendiri: setelah orang tua masuk, anak dipilih dari profil (hanya nama dan kelas, tanpa avatar atau data lain). Pembelian dan pengaturan dilindungi "gerbang orang tua" sederhana.
 - **Tanpa akun (demo):** semua berjalan di memori browser, tanpa menyimpan apa pun. Pop up login hanya ajakan.
 - **Progres:** disimpan otomatis ke server setiap ronde selesai. Yang disimpan adalah hasil ringkas per ronde (mainan, kelas, jumlah benar dan salah, kode tujuan belajar), bukan setiap klik. Laporan kekuatan dan hal yang perlu ditingkatkan dihitung dari data itu dengan aturan sederhana, tanpa AI, agar murah.
 - **Langganan:** 1 bulan = masa aktif bertambah satu bulan dari tanggal yang lebih akhir antara sekarang dan masa aktif saat ini. Pengingat email (dan mungkin WhatsApp) sebelum habis, dikirim cron. Saat habis, akun kembali ke mode demo, data tetap.
 - **Harga:** Rp49.900 per bulan untuk 100 pembeli pertama, Rp99.900 untuk berikutnya. Penentuan dilakukan di server dalam satu transaksi database yang mengunci penghitung, dihitung dari pembayaran pertama yang berhasil (konfirmasi webhook), bukan dari klik bayar. Early bird yang berhenti kurang dari 3 bulan tetap Rp49.900, lebih dari 3 bulan menjadi Rp99.900.
 - **Midtrans:** Snap untuk pembayaran, webhook dengan verifikasi tanda tangan, dan proses yang aman dijalankan ulang (idempoten per order). Uji di sandbox lebih dulu. Metode bayar mengikuti yang tersedia di akun Midtrans Bimo.
-- **Admin:** halaman terpisah dengan peran admin. Isi: ringkasan (pengguna, langganan aktif, pendapatan), daftar transaksi yang dicocokkan dengan data Midtrans untuk menandai selisih, kotak masuk kritik dan saran, dan analytics dasar dari tabel kejadian sendiri (tanpa pelacak pihak ketiga, agar ringan dan menjaga privasi anak).
+- **Admin:** halaman terpisah dengan peran admin. Isi: saklar kunci/buka mapel untuk demo, ringkasan (pengguna, langganan aktif, pendapatan), daftar transaksi yang dicocokkan dengan data Midtrans untuk menandai selisih, kotak masuk kritik dan saran, dan analytics dasar dari tabel kejadian sendiri (tanpa pelacak pihak ketiga, agar ringan dan menjaga privasi anak).
 - **Retensi:** cron harian. Akun tanpa login dan tanpa langganan 12 bulan: kirim email peringatan 30 hari sebelumnya dengan tombol "Pertahankan akun", lalu hapus data anak dan akun. Catatan transaksi disimpan tanpa data anak. Orang tua bisa menghapus akun sendiri.
 - **Bahasa:** hanya Inggris. Tidak ada sistem terjemahan. Teks tetap dipisah dari logika agar mudah dirawat.
 - **PWA:** tetap bisa dipasang di layar utama, tetapi tidak lagi mengklaim offline. Service worker hanya menyimpan kerangka aplikasi.
@@ -96,7 +97,7 @@ Urutan (disepakati Bimo): **1)** Math kelas 1-6, **2)** Global Perspectives dan 
 - Aturan perubahan di tengah jalan (PRD berubah, fitur baru, repo baru, cara kembali ke versi lama di GitHub) ditulis di PRD.
 
 ## 7. Keputusan yang sudah diambil Bimo
-Dasar kode dipertahankan; wajib online; full English tanpa Bahasa Indonesia; satu materi = satu mainan, maksimal 4 per kelas per mapel (kualitas mainan setara prototipe); agent marketing pakai API berbayar 2-3 hari seminggu, diatur di admin; hosting diputuskan setelah demo siap (IDwebhost atau Hostinger); harga dan aturan early bird; satu akun maksimal 4 anak; demo tanpa akun dan tanpa simpan progres; progres tersimpan otomatis setelah login; perpanjangan manual dengan pengingat; akun kembali ke mode demo saat langganan berakhir; hapus akun setelah 12 bulan tidak aktif; tanpa suara AI; urutan tahap di atas.
+Dasar kode dipertahankan; mapel demo bisa dikunci/dibuka dari admin; data anak hanya nama dan kelas; tampilan dipercantik sedikit, tidak ekstrim; wajib online; full English tanpa Bahasa Indonesia; satu materi = satu mainan, maksimal 4 per kelas per mapel (kualitas mainan setara prototipe); agent marketing pakai API berbayar 2-3 hari seminggu, diatur di admin; hosting diputuskan setelah demo siap (IDwebhost atau Hostinger); harga dan aturan early bird; satu akun maksimal 4 anak; demo tanpa akun dan tanpa simpan progres; progres tersimpan otomatis setelah login; perpanjangan manual dengan pengingat; akun kembali ke mode demo saat langganan berakhir; hapus akun setelah 12 bulan tidak aktif; tanpa suara AI; urutan tahap di atas.
 
 ## 7b. Keputusan saya setelah pemeriksaan builder (bisa dikoreksi Bimo)
 - **Pemisahan konten:** mesin dan UI mainan tetap publik. Yang dikunci server hanya data soal, penjelasan, dan aset khusus mapel berbayar. Kontrak `Toy` dipisah menjadi "mesin" dan "data konten" mulai tahap 1.

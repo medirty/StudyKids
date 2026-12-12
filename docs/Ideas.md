@@ -39,5 +39,8 @@ Melanjutkan project prototype StudyKids yang sudah ada. Sistem belajarnya sudah 
 * Langganan berakhir: akun kembali ke mode demo, progres tetap tersimpan, mapel berbayar terkunci. Subscribe lagi, semua terbuka tanpa kehilangan data
 * Akun dan data anak dihapus jika tidak login dan tidak berlangganan selama 12 bulan. Peringatan email 30 hari sebelumnya dengan tombol "Pertahankan akun"
 * Catatan transaksi tetap disimpan (tanpa data anak) untuk finance. Orang tua bisa menghapus akun sendiri kapan saja
+* Di admin bisa memilih mapel mana yang dikunci atau dibuka untuk demo
+* Data anak cukup nama dan kelas berapa
+* Tampilan dipercantik sedikit, tidak ekstrim, gaya prototype dipertahankan
 * Satu materi = satu mainan (Explore dan Challenge), maksimal 4 materi per kelas per mapel. Satu mainan boleh dipakai di beberapa kelas dengan tingkat kesulitan berbeda. Kualitas mainan harus sama bagusnya dengan prototype
 * AI agent marketing pakai API berbayar (Claude dulu, bisa diganti provider lain), jalan 2-3 hari seminggu. Hari jalannya bisa diatur di admin. Selalu butuh persetujuan sebelum posting
