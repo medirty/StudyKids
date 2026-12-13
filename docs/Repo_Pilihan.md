@@ -33,7 +33,7 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 | [x] | [microsoft/TokenEconomizer](https://github.com/microsoft/TokenEconomizer) | Mengurangi biaya token Claude Code secara otomatis. | ⭐ | Terpasang |
 | [ ] | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Jawaban dan output tool lebih pendek, hemat token. | 👍 | Belum |
 | [ ] | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) | Ingatan antar sesi, berguna untuk prompt "lanjut besok". | 👍 | Belum |
-| [ ] | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Mengubah kode dan dokumen menjadi knowledge graph agar agent tidak membaca semua file. | ➖ | Belum |
+| [x] | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Mengubah kode dan dokumen menjadi knowledge graph agar agent tidak membaca semua file. | ➖ | Terpasang (skill `/graphify`, tanpa hook) |
 | [ ] | [cheaper-inference/OmniRoute](https://github.com/cheaper-inference/OmniRoute) | Router model gratis dan murah. Rumit, dan Anda memakai langganan Pro. | ❌ | Belum |
 
 ## C. UI, UX, dan desain (aturan "UI rapi, menarik, tidak seperti template AI")
@@ -71,7 +71,7 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 
 | Pakai | Repo | Fungsi singkat | Saran | Status |
 |---|---|---|---|---|
-| [ ] | [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) | Desain CAD 3D. | ❌ | Terpasang |
+| [ ] | [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) | Desain CAD 3D. | ❌ | Belum (sudah dicopot) |
 | [ ] | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | Mesin modeling 3D untuk agent. | ❌ | Belum |
 | [ ] | [morluto/rea](https://github.com/morluto/rea) | Reverse engineering. | ❌ | Belum |
 | [ ] | [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Skill game engine (Godot, Unity, Phaser, three.js, dll). Mungkin berguna untuk mini games, tapi isinya dominan engine yang tidak dipakai. | ➖ | Belum |
