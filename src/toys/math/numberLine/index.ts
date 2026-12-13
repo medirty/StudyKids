@@ -1,8 +1,9 @@
-import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
-import { randInt } from '../../../core/rng';
+import type { ChallengeView, Toy, ToyContext, ToyEngine, View } from '../../../core/types';
+import { composeToy } from '../../../core/contentPack';
+import { numberLinePack, type NumberLineQuestion } from '../../../packs/math/numberLine';
 import { button, h } from '../../../ui/dom';
 
-export type NumberLineQuestion = Question & { a: number; op: '+' | '−'; b: number; answer: number; target: number };
+export type { NumberLineQuestion };
 
 const MAX = 20;
 const ROW_BREAK = 10; // row 1 holds 0..10, row 2 holds 11..20
@@ -12,7 +13,6 @@ const HOPS = [-5, -1, 1, 5] as const;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const clamp = (n: number) => Math.max(0, Math.min(MAX, n));
 const hopLabel = (d: number) => `${d < 0 ? '−' : '+'}${Math.abs(d)}`;
-const dirWord = (op: '+' | '−') => (op === '+' ? 'forward' : 'back');
 
 function say(ctx: ToyContext, text: string): void {
   void ctx.speech.speak(text).catch(() => {});
@@ -115,50 +115,20 @@ function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext
   };
 }
 
-function generateQuestions(_stage: Stage, count: number, rng: Rng): NumberLineQuestion[] {
-  const out: NumberLineQuestion[] = [];
-  for (let i = 0; i < count; i++) {
-    const op: '+' | '−' = rng() < 0.5 ? '+' : '−';
-    let a: number, b: number, answer: number;
-    if (op === '+') {
-      a = randInt(rng, 0, MAX - 1);
-      b = randInt(rng, 1, MAX - a);
-      answer = a + b;
-    } else {
-      a = randInt(rng, 1, MAX);
-      b = randInt(rng, 1, a);
-      answer = a - b;
-    }
-    out.push({ id: `q${i + 1}`, prompt: `${a} ${op} ${b} = ?`, spoken: `${a} ${op === '+' ? 'plus' : 'take away'} ${b}`, a, op, b, answer, target: answer });
-  }
-  return out;
-}
-
-/** Every number the frog visits after leaving `a`, in order. */
+/** Every number the frog visits after leaving `a`, in order (the demo animates the correct answer). */
 function path(q: NumberLineQuestion): number[] {
   const step = q.op === '+' ? 1 : -1;
   return Array.from({ length: q.b }, (_, i) => q.a + step * (i + 1));
 }
 
-export const numberLineToy: Toy<NumberLineQuestion, number> = {
+export const numberLineEngine: ToyEngine<NumberLineQuestion, number> = {
   meta: {
     id: 'numberLine', subject: 'math', stages: [1], title: 'Number Line Hops', icon: '🐸',
     objective: 'Add and subtract small numbers by hopping forwards and backwards along a number line up to 20.',
   },
   explore,
-  generateQuestions,
   renderChallenge,
-  check(q, answer) {
-    if (answer === q.answer) return { correct: true };
-    return { correct: false, hint: `Start at ${q.a} and hop ${q.b} ${dirWord(q.op)}.` };
-  },
   describeAnswer: (_q, answer) => String(answer),
-  explain(q, answer) {
-    return {
-      why: `You landed on ${answer}.`,
-      how: `Start at ${q.a}, hop ${q.b} ${dirWord(q.op)}: ${path(q).join(', ')}… you land on ${q.answer}.`,
-    };
-  },
   async demonstrate(el, q, ctx) {
     const line = createLine(q.a);
     const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: String(q.a) });
@@ -178,3 +148,5 @@ export const numberLineToy: Toy<NumberLineQuestion, number> = {
     return view;
   },
 };
+
+export const numberLineToy: Toy<NumberLineQuestion, number> = composeToy(numberLineEngine, numberLinePack);
