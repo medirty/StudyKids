@@ -277,8 +277,9 @@ Hosting dipilih setelah demo siap (akhir Fase 2 atau 3, keputusan Bimo). Sebelum
 | Logika pembayaran dan webhook | Opus |
 | Tinjauan keamanan | Opus |
 | Debug sulit setelah dua percobaan Sonnet gagal | Opus |
+| Verifikasi gerbang fase (`/gate`, sekali per fase) | Opus |
 
-Sonnet adalah standar. Opus hanya untuk lima kasus di atas. Ragu: pakai Sonnet dulu.
+Sonnet adalah standar. Opus hanya untuk enam kasus di atas. Ragu: pakai Sonnet dulu.
 
 **Hemat token**
 - `/clear` di antara fase.

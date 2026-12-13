@@ -24,6 +24,7 @@ Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, buil
 | Konten mainan, UI, tes, dokumen, perbaikan rutin | **Sonnet (default)** |
 | Arsitektur, skema database, logika pembayaran dan webhook, tinjauan keamanan | Opus |
 | Debug sulit setelah dua percobaan Sonnet gagal | Opus |
+| Verifikasi gerbang fase (`/gate`, sekali per fase) | Opus |
 Ragu: pakai Sonnet.
 
 ## Hemat token

@@ -11,7 +11,7 @@ Model: **Sonnet** kecuali tabel di `docs/PRD.md` §12 menyebut Opus. Ganti bagia
 | `/next` | Kerjakan task berikutnya di fase yang sedang berjalan |
 | `/cont` | Lanjutkan task terakhir dari hari sebelumnya |
 | `/close` | Tutup hari: tes, centang FITUR.md, commit, push, ringkasan |
-| `/gate N` | Reviewer memeriksa Fase N terhadap kriteria PRD (biasanya di akhir fase) |
+| `/gate N` | Reviewer (Opus) memeriksa Fase N terhadap kriteria PRD (biasanya di akhir fase) |
 | `/phase N` | Selesaikan Fase N, beri tag, siapkan fase berikutnya (`/phase 0` untuk mulai Fase 1) |
 
 Isi command ada di `.claude/commands/`. Prompt panjang di bawah tetap bisa disalin manual.
