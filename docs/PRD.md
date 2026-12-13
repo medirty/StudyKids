@@ -74,7 +74,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-1.3 Confetti dan efek suara perayaan (ada)
 - F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline (ada, klaim offline dihapus di fase ini)
 - F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
-- F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge Primary Mathematics 0096, tanpa batas jumlah mainan per kelas (batas 4 hanya berlaku untuk mapel lain), mengikuti `2026-11-19-math-grades-1-6-design.md` dan tabel cakupannya
+- F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge Primary Mathematics 0096, tanpa batas jumlah mainan per kelas, mengikuti `2026-11-19-math-grades-1-6-design.md` dan tabel cakupannya
 - F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
 - F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
 - F-1.9 Pemilih kelas 1-6
@@ -82,8 +82,8 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
 
 **Fase 2: Global Perspectives dan Art & Design (demo lengkap)**
-- F-2.1 Global Perspectives kelas 1-6, 4 mainan per kelas
-- F-2.2 Art & Design kelas 1-6, 4 mainan per kelas
+- F-2.1 Global Perspectives kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-2.2 Art & Design kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - F-2.3 Halaman depan (homepage)
 - F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
 - F-2.5 Karakter pendamping anak
@@ -119,11 +119,11 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-4.9 Uji pembayaran di sandbox Midtrans
 
 **Fase 5: Lima mapel sisanya**
-- F-5.1 English kelas 1-6, 4 mainan per kelas
-- F-5.2 Science kelas 1-6, 4 mainan per kelas
-- F-5.3 Wellbeing kelas 1-6, 4 mainan per kelas
-- F-5.4 Music kelas 1-6, 4 mainan per kelas
-- F-5.5 Computing kelas 1-6, 4 mainan per kelas
+- F-5.1 English kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.2 Science kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.3 Wellbeing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.4 Music kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.5 Computing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 
 **Fase 6: Admin dan AI agent marketing**
 - F-6.1 Login admin dengan peran admin, halaman terpisah
@@ -322,6 +322,6 @@ Sonnet adalah standar. Opus hanya untuk enam kasus di atas. Ragu: pakai Sonnet d
 - Logo, karakter pendamping, dan halaman depan (lewat mockup).
 - Persetujuan API Instagram, Facebook, dan TikTok untuk posting otomatis. Selama belum ada, Bimo menyalin dan mengunggah dari draf.
 - Mekanisme promosi diskon dari agent (misal diskon Januari): Ideas.md menyebutnya, desain belum mengatur cara kerjanya dan cara ini bertabrakan dengan aturan harga §5. Perlu keputusan Bimo sebelum Fase 6.
-- Penulisan konten lima mapel baru dan jumlah mainan per mapel.
+- Penulisan konten lima mapel baru. Daftar mainan per mapel dan tabel cakupan tujuan belajar dibuat di rencana fasenya.
 - Anggaran performa §9 menunggu persetujuan Bimo.
 - Kebijakan privasi dan tinjauan hukum UU PDP sebelum rilis.

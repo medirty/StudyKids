@@ -20,8 +20,8 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
-- [ ] F-2.1 Global Perspectives kelas 1-6, 4 mainan per kelas
-- [ ] F-2.2 Art & Design kelas 1-6, 4 mainan per kelas
+- [ ] F-2.1 Global Perspectives kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-2.2 Art & Design kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - [ ] F-2.3 Halaman depan (homepage)
 - [ ] F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
 - [ ] F-2.5 Karakter pendamping anak
@@ -60,11 +60,11 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Fase 5: Lima mapel sisanya
 
-- [ ] F-5.1 English kelas 1-6, 4 mainan per kelas
-- [ ] F-5.2 Science kelas 1-6, 4 mainan per kelas
-- [ ] F-5.3 Wellbeing kelas 1-6, 4 mainan per kelas
-- [ ] F-5.4 Music kelas 1-6, 4 mainan per kelas
-- [ ] F-5.5 Computing kelas 1-6, 4 mainan per kelas
+- [ ] F-5.1 English kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.2 Science kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.3 Wellbeing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.4 Music kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.5 Computing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 
 ## Fase 6: Admin dan AI agent marketing
 
