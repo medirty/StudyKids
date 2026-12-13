@@ -8,14 +8,14 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 
 | Fase | Isi | Selesai |
 |---|---|---|
-| 1 | Math kelas 1-6 | 7 dari 13 fitur (F-1.6 sedang jalan) |
+| 1 | Math kelas 1-3 | 7 dari 14 fitur (F-1.6 sedang jalan) |
 | 2 | Global Perspectives + Art & Design | 0 dari 6 |
-| 3 | Akun, progres, laporan | 0 dari 16 |
+| 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
 | 5 | Lima mapel sisanya | 0 dari 5 |
 | 6 | Admin + agent marketing | 0 dari 15 |
 
-## Fase 1: Math kelas 1-6 (sedang berjalan, cabang `phase-1-math`)
+## Fase 1: Math kelas 1-3 (sedang berjalan, cabang `phase-1-math`)
 
 Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T1 Kontrak Toy dipisah mesin dan data (F-1.5)

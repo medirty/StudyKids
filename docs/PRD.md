@@ -6,7 +6,7 @@ Bahasa: penjelasan dalam Bahasa Indonesia. Kode, nama file, dan teks aplikasi da
 
 ## 1. Ringkasan dan tujuan
 
-StudyKids adalah web app belajar untuk anak SD kelas 1 sampai 6, terinspirasi Cambridge Primary. Seluruh aplikasi berbahasa Inggris. Ada demo gratis selamanya dan langganan bulanan berbayar.
+StudyKids adalah web app belajar untuk anak SD kelas 1 sampai 3 (kelas 4-6 ditunda sampai ada permintaan, lihat §4 F-1.14 dan F-3.17), terinspirasi Cambridge Primary. Seluruh aplikasi berbahasa Inggris. Ada demo gratis selamanya dan langganan bulanan berbayar.
 
 Prototipe yang sudah ada: 22 mainan (Math, English, Science), tanpa akun, tanpa server. Gayanya dipertahankan dan dikembangkan.
 
@@ -68,22 +68,23 @@ Ukuran lain: ringan dan cepat, nyaman dari layar 360px sampai laptop.
 Id fitur (`F-fase.nomor`) dipakai oleh `docs/FITUR.md`. Satu id = satu baris di FITUR.md.
 Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 
-**Fase 1: Math kelas 1-6**
+**Fase 1: Math kelas 1-3**
 - F-1.1 22 mainan prototipe (Math, English, Science) (ada)
 - F-1.2 Baca nyaring dengan suara bawaan perangkat (ada)
 - F-1.3 Confetti dan efek suara perayaan (ada)
 - F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline (ada, klaim offline dihapus di fase ini)
 - F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
-- F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge Primary Mathematics 0096, tanpa batas jumlah mainan per kelas, mengikuti `2026-11-19-math-grades-1-6-design.md` dan tabel cakupannya
+- F-1.6 Math kelas 1-3 mencakup semua tujuan belajar Cambridge Primary Mathematics 0096, tanpa batas jumlah mainan per kelas, mengikuti `2026-11-19-math-grades-1-6-design.md` dan tabel cakupannya
 - F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
 - F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
-- F-1.9 Pemilih kelas 1-6
+- F-1.9 Pemilih kelas 1-3 (kelas 4-6 disembunyikan, lihat F-1.14)
 - F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
+- F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus): konten dan mainan kelas 4-6 tetap di kode, hanya tidak tampil di pemilih kelas, supaya bisa dibuka lagi kalau permintaan tinggi
 
 **Fase 2: Global Perspectives dan Art & Design (demo lengkap)**
-- F-2.1 Global Perspectives kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- F-2.2 Art & Design kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-2.1 Global Perspectives kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-2.2 Art & Design kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - F-2.3 Halaman depan (homepage)
 - F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
 - F-2.5 Karakter pendamping anak
@@ -106,6 +107,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-3.14 Hapus akun otomatis setelah 12 bulan tidak aktif, dengan email peringatan 30 hari sebelumnya dan tombol "Pertahankan akun"
 - F-3.15 Formulir kritik dan saran
 - F-3.16 Pencatatan kejadian dasar untuk analytics (tabel sendiri, tanpa pelacak pihak ketiga)
+- F-3.17 Tombol "Notify me for Grade 4+" untuk mengukur permintaan: orang tua memberi email dengan persetujuan, disimpan di tabel `grade_interest`, jumlahnya terlihat di admin
 
 **Fase 4: Midtrans dan langganan**
 - F-4.1 Halaman langganan
@@ -122,11 +124,11 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-4.12 Harga baru punya tanggal berlaku, sebelum tanggal itu harga lama dipakai untuk semua orang
 
 **Fase 5: Lima mapel sisanya**
-- F-5.1 English kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- F-5.2 Science kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- F-5.3 Wellbeing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- F-5.4 Music kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- F-5.5 Computing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.1 English kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.2 Science kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.3 Wellbeing kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.4 Music kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- F-5.5 Computing kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 
 **Fase 6: Admin dan AI agent marketing**
 - F-6.1 Login admin dengan peran admin, halaman terpisah
@@ -174,6 +176,7 @@ Tabel (tingkat nama saja, kolom dirancang di rencana Fase 3):
 - `payments`: transaksi, dicocokkan dengan Midtrans.
 - `feedback`: kritik dan saran.
 - `events`: kejadian untuk analytics dasar.
+- `grade_interest`: email orang tua yang menekan "Notify me for Grade 4+" (email, tanggal, persetujuan). Dihapus kalau kelas 4-6 tidak jadi dibuat atau setelah pemberitahuan terkirim.
 - `settings`: saklar mapel demo, hari jalan agent, batas biaya agent, harga yang berlaku dan harga terjadwal.
 - `marketing_drafts`: draf jadwal, teks, dan gambar promosi beserta statusnya.
 - `price_changes`: riwayat perubahan harga (kapan, harga lama, harga baru, tanggal berlaku).
@@ -267,11 +270,11 @@ Urutan (disepakati Bimo). Sebelum Fase 1: PRD, FITUR.md, CLAUDE.md, file prompt,
 
 | Fase | Isi | Kriteria keluar (selain gerbang §10) |
 |---|---|---|
-| 1 | Math kelas 1-6 | Math 1-6 lengkap (semua tujuan belajar 0096 tercakup, tanpa batas jumlah mainan), kontrak Toy terpisah, kualitas mainan setara prototipe |
+| 1 | Math kelas 1-3 | Math 1-3 lengkap (semua tujuan belajar 0096 tercakup, tanpa batas jumlah mainan), kontrak Toy terpisah, kualitas mainan setara prototipe |
 | 2 | Global Perspectives dan Art & Design | Demo lengkap 3 mapel, halaman depan, karakter, logo |
 | 3 | Akun, progres, laporan | Daftar, anak, progres otomatis, laporan, konten dikunci server, ekspor dan hapus, retensi jalan |
 | 4 | Midtrans dan langganan | Bayar sandbox berhasil, early bird tidak lebih dari 100 pada uji bersamaan, webhook idempoten, kedaluwarsa kembali ke demo |
-| 5 | Lima mapel sisanya | English, Science, Wellbeing, Music, Computing kelas 1-6 |
+| 5 | Lima mapel sisanya | English, Science, Wellbeing, Music, Computing kelas 1-3 |
 | 6 | Admin dan agent marketing | Angka admin cocok dengan Midtrans, agent hanya membuat draf, tidak ada posting tanpa persetujuan |
 
 Aturan: **tidak boleh lanjut ke fase berikutnya** sebelum fase sekarang melewati gerbang §10. Setiap fase punya rencana sendiri di `docs/superpowers/plans/`.

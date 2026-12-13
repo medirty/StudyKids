@@ -4,26 +4,27 @@ Baca: satu baris = satu fitur. `[x]` = sudah selesai, `[ ]` = belum.
 Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. Rincian ada di `docs/PRD.md` §4.
 
 
-## Fase 1: Math kelas 1-6
+## Fase 1: Math kelas 1-3
 
 - [x] F-1.1 22 mainan prototipe (Math, English, Science)
 - [x] F-1.2 Baca nyaring dengan suara bawaan perangkat
 - [x] F-1.3 Confetti dan efek suara perayaan
 - [x] F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline
 - [x] F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
-- [ ] F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge 0096, tanpa batas jumlah mainan per kelas
+- [ ] F-1.6 Math kelas 1-3 mencakup semua tujuan belajar Cambridge 0096, tanpa batas jumlah mainan per kelas
 - [x] F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
 - [x] F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
-- [ ] F-1.9 Pemilih kelas 1-6
+- [ ] F-1.9 Pemilih kelas 1-3 (kelas 4-6 disembunyikan, lihat F-1.14)
 - [ ] F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - [ ] F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
 - [ ] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
 - [ ] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
+- [ ] F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus), bisa dibuka lagi kalau permintaan tinggi
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
-- [ ] F-2.1 Global Perspectives kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- [ ] F-2.2 Art & Design kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-2.1 Global Perspectives kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-2.2 Art & Design kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - [ ] F-2.3 Halaman depan (homepage)
 - [ ] F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
 - [ ] F-2.5 Karakter pendamping anak
@@ -47,6 +48,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-3.14 Hapus akun otomatis setelah 12 bulan tidak aktif, dengan email peringatan 30 hari sebelumnya dan tombol "Pertahankan akun"
 - [ ] F-3.15 Formulir kritik dan saran
 - [ ] F-3.16 Pencatatan kejadian dasar untuk analytics (tabel sendiri, tanpa pelacak pihak ketiga)
+- [ ] F-3.17 Tombol "Notify me for Grade 4+" untuk mengukur permintaan (email dengan persetujuan, jumlah terlihat di admin)
 
 ## Fase 4: Midtrans dan langganan
 
@@ -65,11 +67,11 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Fase 5: Lima mapel sisanya
 
-- [ ] F-5.1 English kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- [ ] F-5.2 Science kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- [ ] F-5.3 Wellbeing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- [ ] F-5.4 Music kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
-- [ ] F-5.5 Computing kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.1 English kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.2 Science kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.3 Wellbeing kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.4 Music kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [ ] F-5.5 Computing kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 
 ## Fase 6: Admin dan AI agent marketing
 
