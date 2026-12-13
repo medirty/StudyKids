@@ -48,9 +48,9 @@ describe('generateQuestions', () => {
 describe('check / describe / explain', () => {
   it('equality', () => { expect(count20Toy.check(q(7), 7)).toEqual({ correct: true }); });
   it('hints', () => {
-    expect(count20Toy.check(q(7), 5).hint).toBe("That's 5. You need 2 more — count again!");
-    expect(count20Toy.check(q(7), 9).hint).toBe("That's 9. You need 2 fewer — count again!");
-    expect(count20Toy.check(q(7), 0).hint).toBe("That's 0. You need 7 more — count again!");
+    expect(count20Toy.check(q(7), 5).hint).toBe("That's 5. Try more apples. Count again!");
+    expect(count20Toy.check(q(7), 9).hint).toBe("That's 9. Try fewer apples. Count again!");
+    expect(count20Toy.check(q(7), 0).hint).toBe("That's 0. Try more apples. Count again!");
   });
   it('describeAnswer', () => {
     expect(count20Toy.describeAnswer(q(7), 5)).toBe('5 apples');

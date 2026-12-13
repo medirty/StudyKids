@@ -26,8 +26,7 @@ export const count20Pack: ContentPack<Count20Question, number> = {
   generateQuestions,
   check(q, answer) {
     if (answer === q.target) return { correct: true };
-    const diff = Math.abs(q.target - answer);
-    return { correct: false, hint: `That's ${answer}. You need ${diff} ${answer < q.target ? 'more' : 'fewer'} — count again!` };
+    return { correct: false, hint: `That's ${answer}. Try ${answer < q.target ? 'more' : 'fewer'} apples. Count again!` };
   },
   explain(q, answer) {
     const t = q.target;

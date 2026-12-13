@@ -13,7 +13,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
 - [ ] F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge 0096, tanpa batas jumlah mainan per kelas
 - [ ] F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
-- [ ] F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
+- [x] F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
 - [ ] F-1.9 Pemilih kelas 1-6
 - [ ] F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - [ ] F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
