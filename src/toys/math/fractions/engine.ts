@@ -164,7 +164,7 @@ function renderChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext):
 
 export const fractionsEngine: ToyEngine<FractionQuestion, number> = {
   meta: {
-    id: 'fractions', subject: 'math', stages: [3], title: 'Fraction Pizza', icon: '🍕',
+    id: 'fractions', subject: 'math', strand: 'number', stages: [3], title: 'Fraction Pizza', icon: '🍕',
     objective: 'Recognise and make halves, thirds, quarters, fifths, sixths, eighths and tenths of a shape, including fractions like three quarters.',
   },
   explore,

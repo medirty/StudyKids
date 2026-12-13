@@ -172,7 +172,7 @@ function renderChallenge(el: HTMLElement, _q: ClockQuestion, ctx: ToyContext): C
 
 export const clockEngine: ToyEngine<ClockQuestion, number> = {
   meta: {
-    id: 'clock', subject: 'math', stages: [1, 3], title: 'Tick-Tock Time', icon: '🕒',
+    id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 3], title: 'Tick-Tock Time', icon: '🕒',
     objective: "Read and show time on an analogue clock (Stage 1: o'clock and half past; Stage 3: to 5 minutes, past and to).",
   },
   explore,

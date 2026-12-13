@@ -153,7 +153,7 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 
 export const shapesEngine: ToyEngine<ShapeQuestion, ShapeId | null> = {
   meta: {
-    id: 'shapes', subject: 'math', stages: [1], title: 'Shape Spotter', icon: '🔺',
+    id: 'shapes', subject: 'math', strand: 'geometry', stages: [1], title: 'Shape Spotter', icon: '🔺',
     objective: 'Recognise and name flat and solid shapes, and say simple things about their sides, corners and faces.',
   },
   explore,

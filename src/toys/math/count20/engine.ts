@@ -105,7 +105,7 @@ function renderChallenge(el: HTMLElement, _q: Count20Question, ctx: ToyContext):
 
 export const count20Engine: ToyEngine<Count20Question, number> = {
   meta: {
-    id: 'count20', subject: 'math', stages: [1], title: 'Count to 20', icon: '🍎',
+    id: 'count20', subject: 'math', strand: 'number', stages: [1], title: 'Count to 20', icon: '🍎',
     objective: 'Count up to 20 objects, and see a number as one full ten plus some more.',
   },
   explore,

@@ -156,7 +156,7 @@ function renderChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext):
 
 export const multiplyEngine: ToyEngine<MultiplyQuestion, number | null> = {
   meta: {
-    id: 'multiply', subject: 'math', stages: [3], title: 'Times Tables', icon: '✖️',
+    id: 'multiply', subject: 'math', strand: 'number', stages: [3], title: 'Times Tables', icon: '✖️',
     objective: 'Know the 2, 3, 4, 5, 8 and 10 times tables, and see multiplication as equal groups in an array.',
   },
   explore,

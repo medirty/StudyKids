@@ -19,7 +19,7 @@ const mkCtx = (stage: 1 | 3, autoRead = false): ToyContext & { spoken: string[];
 describe('clockToy meta and registry', () => {
   it('has the brief meta', () => {
     expect(clockToy.meta).toEqual({
-      id: 'clock', subject: 'math', stages: [1, 3], title: 'Tick-Tock Time', icon: '🕒',
+      id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 3], title: 'Tick-Tock Time', icon: '🕒',
       objective: "Read and show time on an analogue clock (Stage 1: o'clock and half past; Stage 3: to 5 minutes, past and to).",
     });
   });

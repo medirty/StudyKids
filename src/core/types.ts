@@ -12,7 +12,9 @@ export interface ToyContext { stage: Stage; autoRead: boolean; speech: Speech; s
 export interface View { destroy(): void }
 export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void }
 // objective may differ per grade: { 1: '...', 4: '...' }
-export interface ToyMeta { id: string; subject: SubjectId; stages: Stage[]; title: string; icon: string; objective: string | Partial<Record<Stage, string>> }
+// strand groups the toy list for Math (Cambridge strands). Other subjects may omit it.
+export type Strand = 'number' | 'geometry' | 'statistics';
+export interface ToyMeta { id: string; strand?: Strand; subject: SubjectId; stages: Stage[]; title: string; icon: string; objective: string | Partial<Record<Stage, string>> }
 // Engine: public part of a toy (UI and animation). Always in the app bundle.
 export interface ToyEngine<Q extends Question = Question, A = unknown> {
   meta: ToyMeta;

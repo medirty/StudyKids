@@ -1,7 +1,7 @@
 # Fase 1: Math Kelas 1-6, Rencana Kerja
 
 Sumber: `docs/PRD.md` §4, §8, §9, §10, §11 dan `docs/FITUR.md` (F-1.5 sampai F-1.11). Kalau ada beda dengan `2026-11-19-math-grades-1-6-design.md`, PRD menang.
-Status: **disetujui Bimo 2026-12-13.** T1 dan T2 selesai (F-1.5). T3 selesai (F-1.7). T4 selesai (F-1.8). Berikutnya T5 (M1).
+Status: **disetujui Bimo 2026-12-13.** T1 dan T2 selesai (F-1.5). T3 selesai (F-1.7). T4 selesai (F-1.8). T5/M1 langkah 1 selesai (`meta.strand` + daftar mainan dikelompokkan). Berikutnya M1: tabel cakupan + tes, lalu perluas 7 mainan lama ke kelas barunya.
 
 ## Keputusan yang sudah disetujui Bimo
 

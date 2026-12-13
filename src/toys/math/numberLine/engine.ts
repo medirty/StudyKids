@@ -122,7 +122,7 @@ function path(q: NumberLineQuestion): number[] {
 
 export const numberLineEngine: ToyEngine<NumberLineQuestion, number> = {
   meta: {
-    id: 'numberLine', subject: 'math', stages: [1], title: 'Number Line Hops', icon: '🐸',
+    id: 'numberLine', subject: 'math', strand: 'number', stages: [1], title: 'Number Line Hops', icon: '🐸',
     objective: 'Add and subtract small numbers by hopping forwards and backwards along a number line up to 20.',
   },
   explore,

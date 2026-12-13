@@ -138,7 +138,7 @@ function renderChallenge(el: HTMLElement, _q: PlaceValueQuestion, ctx: ToyContex
 
 export const placeValueEngine: ToyEngine<PlaceValueQuestion, PlaceValueAnswer> = {
   meta: {
-    id: 'placeValue', subject: 'math', stages: [3], title: 'Place Value Blocks', icon: '🧱',
+    id: 'placeValue', subject: 'math', strand: 'number', stages: [3], title: 'Place Value Blocks', icon: '🧱',
     objective: 'Understand hundreds, tens and ones in numbers up to 1000 by building them from blocks.',
   },
   explore,
