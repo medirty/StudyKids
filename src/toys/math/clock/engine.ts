@@ -1,10 +1,11 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { ClockQuestion } from '../../../packs/math/clock';
+import { correctRead24, type ClockAnswer, type ClockQuestion } from '../../../packs/math/clock';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { createClockFace, type ClockFace } from './face';
-import { digitalTime, hourMinute, spokenTime } from './time';
+import { digital24, digitalTime, hour24, hourMinute, spokenDigital, spokenTime } from './time';
 
-export type { ClockQuestion };
+export type { ClockAnswer, ClockQuestion };
 
 // Large on wide screens so the hand hit lines (56 viewBox units) stay ≥ 48 CSS px.
 const FACE_BOX = 'w-full max-w-[520px] aspect-square mx-auto';
@@ -45,6 +46,10 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const phraseEl = h('div', { class: 'font-display text-3xl sm:text-5xl font-bold text-slate-800 my-3 leading-tight break-words', role: 'phrase' });
   const hintEl = h('p', { class: 'text-sm sm:text-base font-bold text-emerald-700 bg-emerald-50 inline-block px-4 py-1.5 rounded-2xl mb-4', role: 'hint' });
   const digitalEl = h('span', { class: 'font-display text-xl sm:text-2xl font-bold text-slate-700 tracking-wider transition', role: 'digital' });
+  const stage4 = ctx.stage === 4;
+  let afternoon = false;
+  const digital24El = h('span', { class: 'font-display text-xl sm:text-2xl font-bold text-violet-700 tracking-wider', role: 'digital24' });
+  const ampmBtn = button('', () => { afternoon = !afternoon; update(); }, 'bg-white border border-slate-300 text-slate-600 text-sm', 'ampm');
 
   const { face, box } = mountFace(h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-4 sm:p-6 w-full overflow-hidden' }), {
     minutes: 195, snap: 1, zones: true, interactive: true,
@@ -62,6 +67,10 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     hintEl.className = `text-sm sm:text-base font-bold inline-block px-4 py-1.5 rounded-2xl mb-4 ${
       s.zone === 'to' ? 'text-violet-700 bg-violet-50' : s.zone === 'past' ? 'text-emerald-700 bg-emerald-50' : 'text-sky-700 bg-sky-50'}`;
     digitalEl.textContent = digitalTime(t);
+    if (stage4) {
+      digital24El.textContent = digital24(hour24(t, afternoon), hourMinute(t).minute);
+      ampmBtn.textContent = afternoon ? '🌙 Afternoon' : '☀️ Morning';
+    }
     quickLabels.forEach(([span, minute]) => { span.textContent = quickLabel(minute); });
   }
   const say = () => { void ctx.speech.speak(`It's ${spokenTime(current(), useQuarter).phrase}!`).catch(() => {}); };
@@ -87,7 +96,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     phraseHead, phraseEl, hintEl,
     h('div', { class: 'flex flex-wrap items-center justify-center gap-3 pt-3 border-t-2 border-slate-100' },
       speakBtn,
-      h('div', { class: 'flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-2xl border-2 border-slate-200' }, digitalEl, digitalToggle)));
+      h('div', { class: 'flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-2xl border-2 border-slate-200' }, digitalEl, digitalToggle),
+      ...(stage4 ? [h('div', { class: 'flex items-center gap-2 bg-violet-50 px-3 py-1 rounded-2xl border-2 border-violet-200' }, digital24El, ampmBtn)] : [])));
 
   // quick jump
   const quickLabels: [HTMLElement, number][] = [];
@@ -155,7 +165,22 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   };
 }
 
-function renderChallenge(el: HTMLElement, _q: ClockQuestion, ctx: ToyContext): ChallengeView<number> {
+function renderRead24(el: HTMLElement, q: Extract<ClockQuestion, { kind: 'read24' }>, ctx: ToyContext, interactive: boolean): ChallengeView<ClockAnswer> {
+  const { box, face } = mountFace(el, { minutes: q.target, snap: 1, zones: false, interactive: false, fit: true });
+  const badge = h('div', { class: 'text-center text-2xl font-bold my-2', role: 'ampm-badge', text: q.pm ? '🌙 Afternoon / evening' : '☀️ Morning' });
+  const host = h('div', { class: 'mt-2' });
+  el.append(badge, host);
+  const cards = createChoiceCards(host, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
+  if (!interactive) { cards.setLocked(true); cards.highlight(correctRead24(q), 'correct'); }
+  return {
+    getAnswer: () => cards.selected() ?? '',
+    reset: () => cards.reset(),
+    destroy: () => { cards.destroy(); face.destroy(); box.remove(); badge.remove(); host.remove(); },
+  };
+}
+
+function renderChallenge(el: HTMLElement, q: ClockQuestion, ctx: ToyContext): ChallengeView<ClockAnswer> {
+  if (q.kind === 'read24') return renderRead24(el, q, ctx, true);
   const snap = ctx.stage === 1 ? 30 : 5;
   const { box, face } = mountFace(el, {
     minutes: 0, snap, zones: false, interactive: true, fit: true,
@@ -170,15 +195,25 @@ function renderChallenge(el: HTMLElement, _q: ClockQuestion, ctx: ToyContext): C
   };
 }
 
-export const clockEngine: ToyEngine<ClockQuestion, number> = {
+export const clockEngine: ToyEngine<ClockQuestion, ClockAnswer> = {
   meta: {
-    id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 3], title: 'Tick-Tock Time', icon: '🕒',
-    objective: "Read and show time on an analogue clock (Stage 1: o'clock and half past; Stage 3: to 5 minutes, past and to).",
+    id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4], title: 'Tick-Tock Time', icon: '🕒',
+    objective: {
+      1: "Read and show o'clock and half past.",
+      2: 'Read and show time to five minutes on analogue and digital clocks.',
+      3: 'Read and show time to five minutes, past and to, on analogue and 12-hour digital clocks.',
+      4: 'Read and show time on 12-hour and 24-hour clocks.',
+    },
   },
   explore,
   renderChallenge,
-  describeAnswer: (_q, answer) => `${digitalTime(answer)} (${phraseOf(answer)})`,
+  describeAnswer: (q, answer) => q.kind === 'read24' ? `You chose ${answer || 'nothing'}` : `${digitalTime(Number(answer))} (${phraseOf(Number(answer))})`,
   async demonstrate(el, q, ctx) {
+    if (q.kind === 'read24') {
+      const v = renderRead24(el, q, ctx, false);
+      if (ctx.autoRead) void ctx.speech.speak(`It's ${spokenDigital(hour24(q.target, q.pm), q.target % 60, true)}!`).catch(() => {});
+      return v;
+    }
     const { box, face } = mountFace(el, { minutes: 0, snap: 1, zones: true, interactive: false, fit: true });
     const view: View = { destroy: () => { face.destroy(); box.remove(); } };
     await face.setMinutes(q.target, 1500);

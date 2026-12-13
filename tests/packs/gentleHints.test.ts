@@ -3,6 +3,7 @@ import { TOYS } from '../../src/content/registry';
 import { loadContentPack } from '../../src/content/packs';
 import { mulberry32 } from '../../src/core/rng';
 import { digitsOf } from '../../src/toys/math/placeValue/columns';
+import { correctRead24 } from '../../src/packs/math/clock';
 import { spokenTime } from '../../src/toys/math/clock/time';
 import type { ContentPack, Question, Stage } from '../../src/core/types';
 
@@ -12,7 +13,7 @@ const mathToys = TOYS.filter(t => t.meta.subject === 'math');
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Per toy: some wrong answers, and the words the app shows for the child's own answer (so the hint may repeat them).
 const wrongAnswers: Record<string, (q: any) => unknown[]> = {
-  clock: q => [(q.target + 7) % 720, (q.target + 37) % 720, (q.target + 60) % 720],
+  clock: q => q.kind === 'read24' ? q.options.filter((o: string) => o !== correctRead24(q)).slice(0, 2) : [(q.target + 7) % 720, (q.target + 37) % 720, (q.target + 60) % 720],
   count20: q => [q.target === 20 ? 19 : q.target + 1, q.target > 3 ? q.target - 3 : q.target + 3],
   fractions: q => [q.num === 1 ? 2 : 1],
   multiply: q => [q.answer + 1, null],
@@ -21,7 +22,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   shapes: q => [q.options.find((o: string) => o !== q.target), null],
 };
 const shownAnswer: Record<string, (a: any) => string> = {
-  clock: a => spokenTime(a, false).phrase,
+  clock: a => typeof a === 'string' ? a : spokenTime(a, false).phrase,
   count20: a => String(a),
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */

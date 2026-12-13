@@ -100,3 +100,27 @@ export function sameTime(a: number, b: number, toleranceMin = 1): boolean {
   const d = Math.abs(hourMinute(a).normalized - hourMinute(b).normalized);
   return Math.min(d, 720 - d) <= toleranceMin;
 }
+
+/** 24-hour digital time, e.g. (16, 5) -> "16:05". */
+export function digital24(h24: number, minute: number): string {
+  return `${String(h24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/** 24-hour hour for a 12-hour-cycle total and an afternoon flag. */
+export function hour24(total: number, pm: boolean): number {
+  return Math.floor(hourMinute(total).normalized / 60) + (pm ? 12 : 0);
+}
+
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+function words(n: number): string {
+  if (n < 20) return ONES[n];
+  return TENS[Math.floor(n / 10)] + (n % 10 ? ` ${ONES[n % 10]}` : '');
+}
+
+/** How to say a digital time aloud, without symbols: "four oh five", "sixteen hundred". */
+export function spokenDigital(hour: number, minute: number, is24: boolean): string {
+  if (minute === 0) return is24 ? `${words(hour)} hundred` : `${words(hour)} o'clock`;
+  return `${words(hour)} ${minute < 10 ? `oh ${words(minute)}` : words(minute)}`;
+}

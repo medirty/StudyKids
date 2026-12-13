@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { TOYS } from '../../src/content/registry';
 import { loadContentPack } from '../../src/content/packs';
 import { mulberry32 } from '../../src/core/rng';
+import { correctRead24 } from '../../src/packs/math/clock';
 import { digitsOf } from '../../src/toys/math/placeValue/columns';
 import type { ContentPack, Question, Stage } from '../../src/core/types';
 
@@ -12,7 +13,7 @@ const mathToys = TOYS.filter(t => t.meta.subject === 'math');
 // The correct answer for a question, per toy (each toy has its own answer shape).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const correctAnswer: Record<string, (q: any) => unknown> = {
-  clock: q => q.target,
+  clock: q => q.kind === 'read24' ? correctRead24(q) : q.target,
   count20: q => q.target,
   fractions: q => q.num,
   multiply: q => q.answer,

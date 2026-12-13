@@ -4,7 +4,7 @@ import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
 import type { ToyContext } from '../../../src/core/types';
 
-const q = (target: number): ClockQuestion => ({ id: 'q1', prompt: 'x', target });
+const q = (target: number): ClockQuestion => ({ id: 'q1', prompt: 'x', kind: 'show', format: 'words', target });
 const mkCtx = (stage: 1 | 3, autoRead = false): ToyContext & { spoken: string[]; ticks: boolean[] } => {
   const spoken: string[] = [];
   const ticks: boolean[] = [];
@@ -19,11 +19,17 @@ const mkCtx = (stage: 1 | 3, autoRead = false): ToyContext & { spoken: string[];
 describe('clockToy meta and registry', () => {
   it('has the brief meta', () => {
     expect(clockToy.meta).toEqual({
-      id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 3], title: 'Tick-Tock Time', icon: '🕒',
-      objective: "Read and show time on an analogue clock (Stage 1: o'clock and half past; Stage 3: to 5 minutes, past and to).",
+      id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4], title: 'Tick-Tock Time', icon: '🕒',
+      objective: {
+        1: "Read and show o'clock and half past.",
+        2: 'Read and show time to five minutes on analogue and digital clocks.',
+        3: 'Read and show time to five minutes, past and to, on analogue and 12-hour digital clocks.',
+        4: 'Read and show time on 12-hour and 24-hour clocks.',
+      },
     });
   });
-  it('is registered for stages 1 and 3', () => {
+  it('is registered for stages 1 to 4', () => {
+    for (const st of [1, 2, 4] as const) expect(toysFor('math', st).map(t => t.meta.id)).toContain('clock');
     expect(toysFor('math', 1).map(t => t.meta.id)).toContain('clock');
     expect(toysFor('math', 3).map(t => t.meta.id)).toContain('clock');
   });
