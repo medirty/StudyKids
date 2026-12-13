@@ -1,34 +1,16 @@
-import type { ChallengeView, CheckResult, Explanation, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
-import { pick, randInt } from '../../../core/rng';
+import type { ChallengeView, Toy, ToyContext, ToyEngine, View } from '../../../core/types';
+import { composeToy } from '../../../core/contentPack';
+import { multiplyPack, type MultiplyQuestion } from '../../../packs/math/multiply';
 import { button, h } from '../../../ui/dom';
+import { skipCount } from './skipCount';
 
-export type MultiplyQuestion = Question & { a: number; b: number; answer: number; target: number };
+export { skipCount };
+export type { MultiplyQuestion };
 
-const TABLES = [2, 3, 4, 5, 8, 10] as const;
 const MAX_DIGITS = 3;
 const MAX_DOT_PX = 36;
 const DEMO_ROW_MS = 500;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-
-/** Count in b's, a times: (4, 3) -> 3, 6, 9, 12. */
-export function skipCount(a: number, b: number): number[] {
-  return Array.from({ length: a }, (_, i) => b * (i + 1));
-}
-
-function generateQuestions(_stage: Stage, count: number, rng: Rng): MultiplyQuestion[] {
-  const out: MultiplyQuestion[] = [];
-  let prev = '';
-  for (let i = 0; i < count; i++) {
-    let a: number, b: number;
-    do {
-      a = randInt(rng, 1, 10);
-      b = pick(rng, TABLES);
-    } while (`${a}x${b}` === prev);
-    prev = `${a}x${b}`;
-    out.push({ id: `q${i + 1}`, prompt: `${a} × ${b} = ?`, spoken: `${a} times ${b}`, a, b, answer: a * b, target: a * b });
-  }
-  return out;
-}
 
 function say(ctx: ToyContext, text: string): void {
   void ctx.speech.speak(text).catch(() => {});
@@ -173,30 +155,14 @@ function renderChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext):
   };
 }
 
-function check(q: MultiplyQuestion, answer: number | null): CheckResult {
-  if (answer === null) return { correct: false, hint: 'Type your answer with the number pad.' };
-  if (answer === q.answer) return { correct: true };
-  return { correct: false, hint: `Count in ${q.b}s, ${q.a} times.` };
-}
-
-function explain(q: MultiplyQuestion, answer: number | null): Explanation {
-  return {
-    why: answer === null ? `${q.a} × ${q.b} needs a number answer.` : `${q.a} × ${q.b} is not ${answer}.`,
-    how: `${q.a} groups of ${q.b}: ${skipCount(q.a, q.b).join(', ')} → ${q.answer}.`,
-  };
-}
-
-export const multiplyToy: Toy<MultiplyQuestion, number | null> = {
+export const multiplyEngine: ToyEngine<MultiplyQuestion, number | null> = {
   meta: {
     id: 'multiply', subject: 'math', stages: [3], title: 'Times Tables', icon: '✖️',
     objective: 'Know the 2, 3, 4, 5, 8 and 10 times tables, and see multiplication as equal groups in an array.',
   },
   explore,
-  generateQuestions,
   renderChallenge,
-  check,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),
-  explain,
   async demonstrate(el, q, ctx) {
     const grid = createDotGrid(q.b);
     const equationEl = h('div', { class: 'font-display text-4xl font-bold text-slate-800 leading-tight min-h-12', role: 'equation' });
@@ -218,3 +184,5 @@ export const multiplyToy: Toy<MultiplyQuestion, number | null> = {
     return view;
   },
 };
+
+export const multiplyToy: Toy<MultiplyQuestion, number | null> = composeToy(multiplyEngine, multiplyPack);

@@ -9,9 +9,10 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   clock: () => import('../packs/math/clock').then(m => m.clockPack),
   count20: () => import('../packs/math/count20').then(m => m.count20Pack),
   fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),
-  numberLine:() => import('../packs/math/numberLine').then(m => m.numberLinePack),
+  multiply: () => import('../packs/math/multiply').then(m => m.multiplyPack),
+  numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),
-  shapes: () =>import('../packs/math/shapes').then(m => m.shapesPack),
+  shapes: () => import('../packs/math/shapes').then(m => m.shapesPack),
 };
 
 export function loadContentPack(toyId: string): Promise<AnyPack> {
