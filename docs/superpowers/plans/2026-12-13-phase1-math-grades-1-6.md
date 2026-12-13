@@ -90,7 +90,7 @@ Cara memeriksa (PRD §10):
 1. `npm test` lulus.
 2. `npm run build` bersih tanpa peringatan.
 3. `npm run e2e` lulus (termasuk emulasi HP dan iPad).
-4. Anggaran §9 terpenuhi: JS awal maksimal 150 KB gzip, satu paket mapel maksimal 100 KB gzip, TTI maksimal 4 detik, LCP maksimal 2,5 detik (Lighthouse mobile).
+4. Anggaran §9 terpenuhi: JS awal maksimal 150 KB gzip, satu paket mainan maksimal 100 KB gzip, TTI maksimal 4 detik, LCP maksimal 2,5 detik (Lighthouse mobile).
 5. Bimo menyetujui. Setelah itu tag `phase-1-done` dan gabung ke `main` hanya atas izin Bimo.
 
 ## Urutan dan ketergantungan
@@ -100,6 +100,6 @@ T1 -> T2 -> (T3, T4) -> T5 (M1 sampai M6) -> T6 -> T7 -> T8 -> T9 -> T10. T3 dan
 ## Risiko
 
 - **T5 sangat besar:** 16 mainan baru dengan isi berbeda per kelas. Dikerjakan per gelombang, tiap gelombang bisa dicek dan dibatalkan sendiri. Fase 1 jadi jauh lebih panjang dari rencana awal.
-- **Anggaran ukuran:** satu paket mapel maksimal 100 KB gzip (PRD §9). Math dengan 23 mainan hampir pasti melewatinya kalau jadi satu paket. Usulan: paket Math dipecah per mainan (lazy-load per mainan). Butuh persetujuan Bimo (lihat laporan), diputuskan di T1.
+- **Anggaran ukuran:** sudah diputuskan Bimo: paket konten dipecah per mainan, dimuat saat mainan dibuka (PRD §7 dan §9 diubah). T1 membangun kontrak paketnya, T10 mengukur.
 - Kelas 4-6 membuka di Challenge, jadi Challenge harus bisa dimainkan tanpa membaca Explore dulu.
 - Tujuan belajar Cambridge hanya diparafrase. Soal dan gambar resmi tidak disalin.

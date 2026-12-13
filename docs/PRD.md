@@ -201,7 +201,7 @@ admin/          BARU: halaman admin
 
 Pengaturan rahasia (kunci Midtrans, kunci API AI, SMTP) berada di file config **di luar folder publik** dan masuk `.gitignore`.
 
-Konten: konten tiap mapel dipecah menjadi paket (lazy-load). Mesin dan UI mainan tetap publik. Yang dikunci server hanya data soal, penjelasan, dan aset khusus mapel. Server mengirim paket hanya jika mapel sedang terbuka untuk demo atau akun berlangganan aktif. Paket di-cache browser.
+Konten: konten dipecah menjadi paket per mainan (lazy-load), dikelompokkan per mapel untuk urusan kunci. Mesin dan UI mainan tetap publik. Yang dikunci server hanya data soal, penjelasan, dan aset khusus mapel. Server mengirim paket sebuah mainan hanya jika mapelnya sedang terbuka untuk demo atau akun berlangganan aktif. Paket di-cache browser.
 
 Akun dan sesi: orang tua masuk dengan email dan kata sandi, sesi lewat cookie aman. Pembelian dan pengaturan dilindungi gerbang orang tua.
 
@@ -223,8 +223,8 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 ## 9. Anggaran performa (USULAN penulis, belum disetujui Bimo)
 
 Batas awal, bisa diubah setelah diukur di Fase 1:
-- JS kerangka aplikasi saat pertama dibuka: maksimal 150 KB (gzip), tidak termasuk paket mapel.
-- Satu paket mapel: maksimal 100 KB (gzip), dimuat saat mapel dibuka.
+- JS kerangka aplikasi saat pertama dibuka: maksimal 150 KB (gzip), tidak termasuk paket mainan.
+- Satu paket mainan: maksimal 100 KB (gzip), dimuat saat mainan dibuka.
 - Time to interactive: maksimal 4 detik di HP kelas menengah dengan jaringan 4G (diukur dengan throttling Lighthouse mobile).
 - Largest Contentful Paint: maksimal 2,5 detik pada kondisi yang sama.
 - Respons API normal: di bawah 500 ms.
