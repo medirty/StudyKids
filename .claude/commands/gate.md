@@ -7,5 +7,6 @@ Verifikasi Fase $ARGUMENTS terhadap kriteria di docs/PRD.md §10 (gerbang kualit
 Jalankan satu agent reviewer (Agent tool, model opus), hanya membaca, tidak mengubah file. Berikan nomor fase, PRD §10, §11, dan docs/FITUR.md.
 Agent memeriksa: semua fitur fase itu `[x]` di FITUR.md, npm test lulus, npm run build bersih, npm run e2e lulus,
 anggaran performa PRD §9 terpenuhi, dan tidak ada pekerjaan di luar fase.
+Tambahkan satu kriteria: docs/TES-BIMO.md tidak boleh punya baris `[ ]`. Kalau ada, kriteria itu gagal dan dilaporkan sebagai "menunggu tes Bimo" beserta barisnya. Agent tidak boleh mencentang apa pun di file itu.
 Laporkan daftar centang lulus atau gagal per kriteria, apa adanya. Bagian HP dan iPad dicek manual oleh saya, tandai sebagai "menunggu Bimo".
 Jangan memberi tag atau lanjut ke fase berikutnya; itu tugas /phase setelah saya setuju.

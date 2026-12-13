@@ -19,6 +19,12 @@ StudyKids adalah web app belajar SD kelas 1-6 (terinspirasi Cambridge Primary), 
 Urutan: 1 Math 1-6, 2 Global Perspectives + Art & Design, 3 akun/progres/laporan, 4 Midtrans/langganan, 5 lima mapel sisanya, 6 admin + agent marketing.
 Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, build bersih, dicek di HP dan iPad, dan **Bimo menyetujui**. Beri tag Git setelah selesai (`phase-1-done`). Detail di PRD §10 dan §11.
 
+## Gerbang tes Bimo
+- Semua yang harus Bimo coba dicatat di `docs/TES-BIMO.md` sebagai `[ ]`. Selama ada `[ ]`, jangan mulai task baru, jangan tutup fase: berhenti dan sebutkan yang menunggu.
+- Hanya Bimo yang menyetujui: ia mencentang `[x]`, atau menulis jelas "OK bagus, lanjut" di chat (baru itu Claude boleh mencentang). "Tes lulus" dari Claude tidak dihitung.
+- Ada masukan dari Bimo: perbaiki dulu, baris tetap `[ ]` sampai Bimo bilang OK.
+- Task yang menghasilkan sesuatu untuk dicoba Bimo wajib menambah barisnya di file itu.
+
 ## Pilihan model (PRD §12)
 | Pekerjaan | Model |
 |---|---|

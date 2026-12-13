@@ -5,6 +5,7 @@ model: sonnet
 ---
 Fase $ARGUMENTS sudah selesai dan saya setujui. Baca CLAUDE.md, docs/FITUR.md, dan docs/PRD.md §10, §11.
 Model dipilih otomatis: sesi ini Sonnet (Opus hanya jika PRD §12 mewajibkan, lewat agent `opus-worker`).
+0a. Gerbang tes Bimo: buka docs/TES-BIMO.md. Jika masih ada `[ ]`, berhenti, daftar barisnya, dan tulis "Menunggu tes Bimo". Jangan lanjut. Persetujuan hanya dari Bimo (centang `[x]` olehnya, atau "OK bagus, lanjut" di chat); "tes lulus" dari kamu tidak dihitung.
 0. Cek docs/FITUR.md: semua fitur Fase $ARGUMENTS harus `[x]`. Jika masih ada `[ ]`, berhenti, sebutkan id-nya, dan tulis: "Fase belum selesai. Ketik /next." Jangan lanjut ke langkah 1.
 1. Periksa gerbang fase: tes lulus, build bersih, dicek di HP dan iPad. Laporkan.
 2. Jika lulus, beri tag git phase-$ARGUMENTS-done (jika belum ada), lalu buat rencana untuk fase berikutnya.
