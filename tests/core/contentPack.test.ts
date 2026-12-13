@@ -3,6 +3,7 @@ import { composeToy } from '../../src/core/contentPack';
 import { createRound } from '../../src/core/round';
 import { mulberry32 } from '../../src/core/rng';
 import { loadContentPack } from '../../src/content/packs';
+import { TOYS } from '../../src/content/registry';
 import { count20Toy } from '../../src/toys/math/count20';
 import type { ContentPack, Question, ToyEngine } from '../../src/core/types';
 
@@ -41,6 +42,14 @@ describe('content pack contract', () => {
     expect(p.explain).toBe(count20Toy.explain);
     expect(p.generateQuestions(1, 5, mulberry32(9))).toEqual(count20Toy.generateQuestions(1, 5, mulberry32(9)));
   });
+
+  it.each(TOYS.filter(t => t.meta.subject === 'math').map(t => [t.meta.id, t] as const))(
+    'math toy %s has a loadable pack that matches the toy', async (id, toy) => {
+      const p = await loadContentPack(id);
+      expect(p.generateQuestions).toBe(toy.generateQuestions);
+      expect(p.check).toBe(toy.check);
+      expect(p.explain).toBe(toy.explain);
+    });
 
   it('loadContentPack rejects an unknown toy', async () => {
     await expect(loadContentPack('nope')).rejects.toThrow('nope');
