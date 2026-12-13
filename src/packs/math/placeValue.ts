@@ -1,16 +1,14 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
-import { randInt } from '../../core/rng';
+import { drawFresh, randInt } from '../../core/rng';
 import { COLS, COL_NAME, countText, digitsOf, valueOf, type PlaceValueAnswer } from '../../toys/math/placeValue/columns';
 
 export type PlaceValueQuestion = Question & { target: number };
 
 function generateQuestions(_stage: Stage, count: number, rng: Rng): PlaceValueQuestion[] {
   const out: PlaceValueQuestion[] = [];
-  let prev = -1;
+  const seen: string[] = [];
   for (let i = 0; i < count; i++) {
-    let target: number;
-    do { target = randInt(rng, 100, 999); } while (target === prev);
-    prev = target;
+    const target = drawFresh(seen, () => randInt(rng, 100, 999), String);
     out.push({ id: `q${i + 1}`, prompt: `Make ${target}`, target });
   }
   return out;

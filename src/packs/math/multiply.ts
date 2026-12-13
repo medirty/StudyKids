@@ -1,5 +1,5 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
-import { pick, randInt } from '../../core/rng';
+import { drawFresh, pick, randInt } from '../../core/rng';
 import { skipCount } from '../../toys/math/multiply/skipCount';
 
 export type MultiplyQuestion = Question & { a: number; b: number; answer: number; target: number };
@@ -8,14 +8,9 @@ const TABLES = [2, 3, 4, 5, 8, 10] as const;
 
 function generateQuestions(_stage: Stage, count: number, rng: Rng): MultiplyQuestion[] {
   const out: MultiplyQuestion[] = [];
-  let prev = '';
+  const seen: string[] = [];
   for (let i = 0; i < count; i++) {
-    let a: number, b: number;
-    do {
-      a = randInt(rng, 1, 10);
-      b = pick(rng, TABLES);
-    } while (`${a}x${b}` === prev);
-    prev = `${a}x${b}`;
+    const { a, b } = drawFresh(seen, () => ({ a: randInt(rng, 1, 10), b: pick(rng, TABLES) }), f => `${f.a}x${f.b}`);
     out.push({ id: `q${i + 1}`, prompt: `${a} × ${b} = ?`, spoken: `${a} times ${b}`, a, b, answer: a * b, target: a * b });
   }
   return out;

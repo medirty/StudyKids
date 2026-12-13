@@ -28,3 +28,20 @@ export function shuffle<T>(rng: Rng, items: readonly T[]): T[] {
   }
   return out;
 }
+
+/**
+ * Next question that has not appeared yet. `seen` holds the keys used so far, newest last.
+ * When the pool is used up it starts a new pass, but never repeats the question just before.
+ */
+export function drawFresh<T>(seen: string[], make: () => T, key: (item: T) => string): T {
+  for (let tries = 0; tries < 200; tries++) {
+    const item = make();
+    if (!seen.includes(key(item))) { seen.push(key(item)); return item; }
+  }
+  const last = seen[seen.length - 1];
+  seen.splice(0, seen.length - 1);
+  let item: T;
+  do { item = make(); } while (key(item) === last);
+  seen.push(key(item));
+  return item;
+}

@@ -1,19 +1,17 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
-import { pick, randInt } from '../../core/rng';
+import { drawFresh, pick, randInt } from '../../core/rng';
 import { DENOMINATORS, fractionWords } from '../../toys/math/fractions/words';
 
 export type FractionQuestion = Question & { num: number; den: number; target: number };
 
 function generateQuestions(_stage: Stage, count: number, rng: Rng): FractionQuestion[] {
   const out: FractionQuestion[] = [];
-  let prev = '';
+  const seen: string[] = [];
   for (let i = 0; i < count; i++) {
-    let den: number, num: number;
-    do {
-      den = pick(rng, DENOMINATORS);
-      num = randInt(rng, 1, den - 1);
-    } while (`${num}/${den}` === prev);
-    prev = `${num}/${den}`;
+    const { num, den } = drawFresh(seen, () => {
+      const den = pick(rng, DENOMINATORS);
+      return { num: randInt(rng, 1, den - 1), den };
+    }, f => `${f.num}/${f.den}`);
     out.push({ id: `q${i + 1}`, prompt: `Colour ${num}/${den} of the pizza`, spoken: `Colour ${fractionWords(num, den)} of the pizza`, num, den, target: num });
   }
   return out;

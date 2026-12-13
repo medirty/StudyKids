@@ -1,5 +1,5 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
-import { pick, randInt } from '../../core/rng';
+import { drawFresh, pick, randInt } from '../../core/rng';
 import { hourMinute, sameTime, spokenTime } from '../../toys/math/clock/time';
 
 export type ClockQuestion = Question & { target: number };
@@ -17,15 +17,13 @@ function minuteMatches(a: number, b: number): boolean {
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): ClockQuestion[] {
   const out: ClockQuestion[] = [];
-  let prev = -1;
+  const seen: string[] = [];
   for (let i = 0; i < count; i++) {
-    let target: number;
-    do {
+    const target = drawFresh(seen, () => {
       const hour = randInt(rng, 0, 11);
       const minute = stage === 1 ? pick(rng, [0, 30]) : pick(rng, STAGE3_MINUTES);
-      target = hour * 60 + minute;
-    } while (target === prev);
-    prev = target;
+      return hour * 60 + minute;
+    }, String);
     out.push({ id: `q${i + 1}`, prompt: `Show me ${phraseOf(target)}`, target });
   }
   return out;
