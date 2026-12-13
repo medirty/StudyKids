@@ -5,7 +5,8 @@ import { createSpeech } from './core/speech';
 import { createSfx } from './core/sfx';
 import { celebrate as defaultCelebrate } from './core/celebrate';
 import { mulberry32 } from './core/rng';
-import { TOYS } from './content/registry';
+import { TOYS, type AnyToyEntry } from './content/registry';
+import { isPlayable, resolveToy } from './content/packs';
 import { button, h } from './ui/dom';
 import { renderGradeMenu } from './ui/screens/gradeMenu';
 import { renderSubjectMap } from './ui/screens/subjectMap';
@@ -17,7 +18,7 @@ export interface AppDeps {
   sfx?: Sfx;
   celebrate?: () => void;
   rng?: Rng;
-  toys?: Toy<any, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  toys?: AnyToyEntry[];
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): void } {
@@ -150,15 +151,43 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
         }
         // autoRead is read live, so the header toggle affects the next prompt/feedback even mid-round.
         const ctx: ToyContext = { stage: r.grade, get autoRead() { return getAutoRead(r.grade); }, speech, sfx, celebrate };
-        current = renderToyScreen(main, {
-          toy, stage: r.grade, mode: r.mode, ctx, rng,
+        const open = (full: Toy<any, any>) => renderToyScreen(main, { // eslint-disable-line @typescript-eslint/no-explicit-any
+          toy: full, stage: r.grade, mode: r.mode, ctx, rng,
           onHome: () => go({ name: 'subjects', grade: r.grade }),
           onBack: () => go({ name: 'toys', grade: r.grade, subject: r.subject }),
           onMode: mode => go({ ...r, mode }),
         });
+        if (isPlayable(toy)) {
+          current = open(toy);
+          break;
+        }
+        current = renderLoading(toy, open);
         break;
       }
     }
+  }
+
+  /** Short wait while a toy's content pack loads; a gentle retry if it fails. */
+  function renderLoading(toy: AnyToyEntry, open: (full: Toy<any, any>) => View): View { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const box = h('div', { class: 'flex flex-col items-center gap-4 py-12 text-center', role: 'loading' });
+    main.append(box);
+    let screen: View | null = null;
+    let gone = false;
+    const load = () => {
+      box.replaceChildren(h('p', { class: 'font-display font-bold text-xl text-slate-500 animate-pulse', text: `${toy.meta.icon} Getting ready…` }));
+      resolveToy(toy).then(full => {
+        if (gone) return;
+        box.remove();
+        screen = open(full);
+      }, () => {
+        if (gone) return;
+        box.replaceChildren(
+          h('p', { class: 'font-display font-bold text-xl text-slate-600', text: 'Oops, that did not load.' }),
+          button('🔄 Try again', load, 'bg-mint text-white text-xl', 'retry-load'));
+      });
+    };
+    load();
+    return { destroy() { gone = true; screen?.destroy(); box.remove(); } };
   }
 
   const onHash = () => render();

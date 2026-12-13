@@ -1,4 +1,4 @@
-import type { Stage, SubjectId, Toy } from '../core/types';
+import type { Stage, SubjectId, Toy, ToyEngine } from '../core/types';
 import { sentenceFixerToy } from '../toys/english/sentenceFixer';
 import { soundBuilderToy } from '../toys/english/soundBuilder';
 import { trickyWordsToy } from '../toys/english/trickyWords';
@@ -14,24 +14,25 @@ import { growPlantToy } from '../toys/science/growPlant';
 import { magnetsToy } from '../toys/science/magnets';
 import { shadowsToy } from '../toys/science/shadows';
 import { skeletonToy } from '../toys/science/skeleton';
-import { clockToy } from '../toys/math/clock';
-import { count20Toy } from '../toys/math/count20';
-import { fractionsToy } from '../toys/math/fractions';
-import { multiplyToy } from '../toys/math/multiply';
-import { numberLineToy } from '../toys/math/numberLine';
-import { placeValueToy } from '../toys/math/placeValue';
-import { shapesToy } from '../toys/math/shapes';
+// Math toys are listed as engines only: their content packs are loaded when the toy opens (src/content/packs.ts).
+import { clockEngine } from '../toys/math/clock/engine';
+import { count20Engine } from '../toys/math/count20/engine';
+import { fractionsEngine } from '../toys/math/fractions/engine';
+import { multiplyEngine } from '../toys/math/multiply/engine';
+import { numberLineEngine } from '../toys/math/numberLine/engine';
+import { placeValueEngine } from '../toys/math/placeValue/engine';
+import { shapesEngine } from '../toys/math/shapes/engine';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyToyEntry = ToyEngine<any, any> | Toy<any, any>;
 
 // Toys are listed here explicitly.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const TOYS: Toy<any, any>[] = [clockToy, count20Toy, fractionsToy, multiplyToy, numberLineToy, placeValueToy, shapesToy, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
+export const TOYS: AnyToyEntry[] = [clockEngine, count20Engine, fractionsEngine, multiplyEngine, numberLineEngine, placeValueEngine, shapesEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function toysFor(subject: SubjectId, stage: Stage): Toy<any, any>[] {
+export function toysFor(subject: SubjectId, stage: Stage): AnyToyEntry[] {
   return TOYS.filter(t => t.meta.subject === subject && t.meta.stages.includes(stage));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function findToy(id: string): Toy<any, any> | undefined {
+export function findToy(id: string): AnyToyEntry | undefined {
   return TOYS.find(t => t.meta.id === id);
 }

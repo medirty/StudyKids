@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { composeToy } from '../../src/core/contentPack';
 import { createRound } from '../../src/core/round';
 import { mulberry32 } from '../../src/core/rng';
-import { loadContentPack } from '../../src/content/packs';
+import { isPlayable, loadContentPack, resolveToy } from '../../src/content/packs';
 import { TOYS } from '../../src/content/registry';
 import { count20Toy } from '../../src/toys/math/count20';
 import type { ContentPack, Question, ToyEngine } from '../../src/core/types';
@@ -44,11 +44,13 @@ describe('content pack contract', () => {
   });
 
   it.each(TOYS.filter(t => t.meta.subject === 'math').map(t => [t.meta.id, t] as const))(
-    'math toy %s has a loadable pack that matches the toy', async (id, toy) => {
-      const p = await loadContentPack(id);
-      expect(p.generateQuestions).toBe(toy.generateQuestions);
-      expect(p.check).toBe(toy.check);
-      expect(p.explain).toBe(toy.explain);
+    'math toy %s is listed without content and plays once its pack is loaded', async (_id, entry) => {
+      expect(isPlayable(entry)).toBe(false);
+      const toy = await resolveToy(entry);
+      expect(toy.meta).toBe(entry.meta);
+      for (const stage of entry.meta.stages) {
+        expect(toy.generateQuestions(stage, 10, mulberry32(stage)).length).toBe(10);
+      }
     });
 
   it('loadContentPack rejects an unknown toy', async () => {

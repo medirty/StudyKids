@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { TOYS } from '../../src/content/registry';
+import { resolveToy } from '../../src/content/packs';
 import { mulberry32 } from '../../src/core/rng';
 import type { Stage, ToyContext } from '../../src/core/types';
 
@@ -18,7 +19,10 @@ const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
 afterEach(() => { vi.useRealTimers(); document.body.replaceChildren(); });
 
-describe.each(TOYS.filter(t => t.demonstrate).map(t => [t.meta.id, t] as const))('%s demonstrate', (_id, toy) => {
+// Math toys are engines in the registry: join each with its content pack first.
+const FULL = await Promise.all(TOYS.map(resolveToy));
+
+describe.each(FULL.filter(t => t.demonstrate).map(t => [t.meta.id, t] as const))('%s demonstrate', (_id, toy) => {
   it.each(toy.meta.stages.map(s => [s] as const))('never speaks the explanation (stage %i)', async stage => {
     vi.useFakeTimers();
     const qs = toy.generateQuestions(stage, 12, mulberry32(7));

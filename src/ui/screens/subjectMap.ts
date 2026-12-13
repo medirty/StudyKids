@@ -1,4 +1,4 @@
-import type { Stage, Toy, View } from '../../core/types';
+import type { Stage, ToyEngine, View } from '../../core/types';
 import type { Speech } from '../../core/types';
 import { SUBJECTS } from '../../content/subjects';
 import { h } from '../dom';
@@ -6,7 +6,7 @@ import { speakButton } from '../speakButton';
 
 export interface SubjectMapProps {
   stage: Stage;
-  toys: Toy<any, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  toys: ToyEngine<any, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
   speech: Speech;
   hrefFor(subject: string): string;
   onOpen(subject: string): void;

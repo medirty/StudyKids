@@ -1,4 +1,5 @@
-import type { ContentPack } from '../core/types';
+import type { ContentPack, Toy, ToyEngine } from '../core/types';
+import { composeToy } from '../core/contentPack';
 
 // The one door for content packs. Phase 1: local modules, each in its own chunk.
 // Phase 3: the same function asks the server, which sends a pack only for open or subscribed subjects.
@@ -18,4 +19,19 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
 export function loadContentPack(toyId: string): Promise<AnyPack> {
   const load = LOADERS[toyId];
   return load ? load() : Promise.reject(new Error(`No content pack for toy: ${toyId}`));
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyEntry = ToyEngine<any, any> | Toy<any, any>;
+
+/** True when the toy already carries its content (toys not yet split into engine + pack). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function isPlayable(t: AnyEntry): t is Toy<any, any> {
+  return 'generateQuestions' in t;
+}
+
+/** A playable toy: as it is, or its engine joined with the loaded pack. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function resolveToy(t: AnyEntry): Promise<Toy<any, any>> {
+  return isPlayable(t) ? t : composeToy(t, await loadContentPack(t.meta.id));
 }
