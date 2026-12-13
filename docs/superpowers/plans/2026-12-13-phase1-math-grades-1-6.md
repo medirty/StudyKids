@@ -1,6 +1,8 @@
-# Fase 1: Math Kelas 1-6, Rencana Kerja
+# Fase 1: Math Kelas 1-3, Rencana Kerja
 
 Sumber: `docs/PRD.md` §4, §8, §9, §10, §11 dan `docs/FITUR.md` (F-1.5 sampai F-1.11). Kalau ada beda dengan `2026-11-19-math-grades-1-6-design.md`, PRD menang.
+**Perubahan 2026-12-13 (disetujui Bimo): cakupan jadi kelas 1-3.** Kelas 4-6 ditunda sampai ada permintaan (tombol "Notify me for Grade 4+", F-3.17). Kode dan mainan kelas 4-6 yang sudah jadi tidak dihapus, hanya disembunyikan (F-1.14). Sisa kerja: 63 kode kelas 1-3 (dari 163). Gelombang M3 gugur, Number Detective gugur, 12 mainan baru. Bagian di bawah yang menyebut kelas 4-6 atau 23 mainan hanya sejarah; yang berlaku adalah catatan ini.
+
 Status: **disetujui Bimo 2026-12-13.** T1 dan T2 selesai (F-1.5). T3 selesai (F-1.7). T4 selesai (F-1.8). T5/M1 langkah 1 selesai (`meta.strand` + daftar mainan dikelompokkan). M1 langkah 2 selesai (tabel cakupan `docs/curriculum/math-0096.md`: 288 kode, semua `planned`, plus tesnya). M1 langkah 3 selesai (Clock kelas 1-4, baris 1Gt.03, 2Gt.02, 3Gt.02, 4Gt.02 jadi `done`; ada `src/core/mix.ts`). M1 langkah 5 mulai: Number Line Hops kelas 1-6 selesai (20 baris `done`; garis 21 tanda dengan skala per soal, `scale.ts`). M1 langkah 4 selesai (Counting Jar = count20 untuk kelas 1-3, 10 baris jadi `done`). Berikutnya M1: perluas 5 mainan lama sisanya (mulai Number Line Hops); tiap mainan selesai, ubah barisnya jadi `done`.
 
 ## Keputusan yang sudah disetujui Bimo
@@ -58,18 +60,18 @@ Cara memeriksa (tes dulu):
 ### T5. Gelombang mainan Math (F-1.6) | Model: Sonnet
 Satu gelombang satu rangkaian commit, tiap gelombang ditutup dengan tes lengkap dan laporan ke Bimo.
 - **M1.** Perluas 7 mainan lama ke kelas barunya (Kelas 1 dan 3 tidak berubah perilakunya). Tambah `meta.strand` dan pengelompokan daftar mainan. Perbaiki "→" di penjelasan Times Tables. Buat tabel cakupan dan tesnya.
-- **M2 Bilangan:** Patterns & Sequences, Share & Group, Big Multiply, Number Detective, Money Shop.
-- **M3 Pecahan dan lanjutan:** Fraction-Decimal-%, Recipe Mixer, Operation Order.
+- **M2 Bilangan:** Patterns & Sequences, Share & Group, Big Multiply, Money Shop (Number Detective gugur, hanya kelas 4-6).
+- **M3:** gugur (Fraction-Decimal-%, Recipe Mixer, Operation Order hanya kelas 4-6, ditunda).
 - **M4 Ukur dan waktu:** Time Trip, Measure It, Area & Perimeter.
 - **M5 Geometri:** Angles & Turns, Mirror & Move, Treasure Map.
-- **M6 Data:** Graph Builder, Chance Spinner. Ditutup dengan pemeriksaan bahwa semua kode di tabel cakupan tertutup.
+- **M6 Data:** Graph Builder, Chance Spinner. Ditutup dengan pemeriksaan bahwa semua kode kelas 1-3 di tabel cakupan tertutup (kode kelas 4-6 tetap `planned`).
 Cara memeriksa:
 - Tes membaca tabel cakupan: tiap kode punya mainan, dan `meta.stages` mainan itu mencakup kelasnya.
 - Tiap mainan menghasilkan satu ronde penuh yang bisa dijawab benar di tiap kelasnya.
 - Bimo mencoba satu ronde per kelas setelah tiap gelombang (laporan singkat).
 
 ### T6. Pemilih kelas (F-1.9) | Model: Sonnet
-Periksa layar yang ada (`src/ui/screens/gradeMenu.ts`). Perbaiki hanya yang kurang: kartu sama rata, teks singkat, kelas terakhir diingat.
+Periksa layar yang ada (`src/ui/screens/gradeMenu.ts`). Tampilkan hanya kelas 1-3; kelas 4-6 disembunyikan lewat satu pengaturan (F-1.14), tanpa menghapus mainan atau konten. Perbaiki hanya yang kurang: kartu sama rata, teks singkat, kelas terakhir diingat.
 Cara memeriksa: tes e2e: pilih kelas lalu hanya mainan kelas itu yang tampil, dikelompokkan per bagian, dan kelas terakhir diingat setelah muat ulang.
 
 ### T7. Poles tampilan ringan (F-1.10) | Model: Sonnet
@@ -99,7 +101,7 @@ T1 -> T2 -> (T3, T4) -> T5 (M1 sampai M6) -> T6 -> T7 -> T8 -> T9 -> T10. T3 dan
 
 ## Risiko
 
-- **T5 sangat besar:** 16 mainan baru dengan isi berbeda per kelas. Dikerjakan per gelombang, tiap gelombang bisa dicek dan dibatalkan sendiri. Fase 1 jadi jauh lebih panjang dari rencana awal.
+- **T5 besar:** 12 mainan baru (setelah cakupan kelas 1-3) dengan isi berbeda per kelas. Dikerjakan per gelombang, tiap gelombang bisa dicek dan dibatalkan sendiri. Fase 1 jadi jauh lebih panjang dari rencana awal.
 - **Anggaran ukuran:** sudah diputuskan Bimo: paket konten dipecah per mainan, dimuat saat mainan dibuka (PRD §7 dan §9 diubah). T1 membangun kontrak paketnya, T10 mengukur.
 - Kelas 4-6 membuka di Challenge, jadi Challenge harus bisa dimainkan tanpa membaca Explore dulu.
 - Tujuan belajar Cambridge hanya diparafrase. Soal dan gambar resmi tidak disalin.

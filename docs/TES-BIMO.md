@@ -10,15 +10,17 @@ Cara pakai:
 
 ## Fase 1 / T5 / M1: mainan lama yang diperluas
 
+Catatan: cakupan kini kelas 1-3. Kelas 4-6 ditunda dan disembunyikan, tidak perlu dicoba.
+
 | Selesai | Mainan | Kelas yang dicoba | Masukan |
 |---|---|---|---|
 | [x] | Tick-Tock Time | 2 dan 4 | |
 | [ ] | Counting Jar | 1, 2, 3 | |
-| [ ] | Number Line Hops | 1 sampai 6 | |
-| [ ] | Shape Spotter | 1 sampai 6 | |
-| [ ] | Place Value Blocks | 1 sampai 6 | |
-| [ ] | Fraction Pizza | 1 sampai 6 | |
-| [ ] | Times Tables | 2, 3, 4 | |
+| [ ] | Number Line Hops | 1 sampai 3 (kelas 4-6 ditunda) | |
+| [ ] | Shape Spotter | 1 sampai 3 (kelas 4-6 ditunda) | |
+| [ ] | Place Value Blocks | 1 sampai 3 (kelas 4-6 ditunda) | |
+| [ ] | Fraction Pizza | 1 sampai 3 (kelas 4-6 ditunda) | |
+| [ ] | Times Tables | 2, 3 (kelas 4 ditunda) | |
 
 Persetujuan akhir M1: [ ] OK bagus, lanjut
 
@@ -27,7 +29,7 @@ Persetujuan akhir M1: [ ] OK bagus, lanjut
 Tulis masukan panjang di sini, satu poin per baris, sebut nama mainan dan kelasnya. Setelah menulis, beri tahu Claude di chat.
 
 - counting jar kelas 3, di explore tidak jelas, bahkan saya tidak paham, maksudnya small jar ada 100, ketika aku geser slidernya terus apa? tidak mungkin aku harus hitung semua dot kecil. 
-- number line hops di kelas 4,5,6, terjadi diatas kelas 4 sepertinya, misal ada soal 789-558, sedangkan pilihannya cuma -500, -100, +100, +500 bagaimana menambahkan 58 nya?
+- (DITUNDA, kelas 4-6) number line hops di kelas 4,5,6, terjadi diatas kelas 4 sepertinya, misal ada soal 789-558, sedangkan pilihannya cuma -500, -100, +100, +500 bagaimana menambahkan 58 nya?
 - icon shape spotter hancur ya? tidak ada iconnya, icon speaker juga rusak
 - shape spotter kelas 2, ada pertanyaan octagon punya berapa sisi, tapi di explore tidak dijelaskan, tolong cek disemua kelas, explore dengan challenge harus singkron, yang diajarkan dan yang ditanyakan sesuai dengan kelasnya
 - Place Value Blocks kelas 2 mungkin terjadi di kelas lainnya tolong dicek lagi, explore dan challenge tidak singkron juga, ada pertanyaan yang tidak diajarkan di explore, misal di kelas 2, explore hanya tens and ones, tapi di challenge ada pertanyaan smaller or bigger value, (<,>,=)
