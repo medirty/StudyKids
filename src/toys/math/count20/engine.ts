@@ -104,16 +104,18 @@ function jar(n: number, opts: { apple?: boolean; small?: boolean; label?: string
 }
 
 /**
- * Grade 3 jar: stacked bands, each band is one small jar of 100 (10 bands = 1000).
- * The child counts bands instead of dots. The last band may be only part full.
+ * Jar of stacked bands (10 bands). Grade 3: each band is one small jar of 100 (10 bands = 1000).
+ * Grade 2: each band is one ten (10 bands = 100). The child counts bands instead of dots.
+ * The last band may be only part full.
  */
-function bandJar(n: number, opts: { small?: boolean; label?: string }): HTMLElement {
+function bandJar(n: number, opts: { small?: boolean; label?: string; unit?: number }): HTMLElement {
+  const unit = opts.unit ?? 100;
   const bandH = 22;
   const total = opts.small ? 1 : 10;
   const bands = h('div', { class: 'w-full flex flex-col-reverse gap-px', role: 'jar-dots' });
   bands.dataset.count = String(n);
   for (let i = 0; i < total; i++) {
-    const part = Math.max(0, Math.min(1, (n - i * 100) / 100));
+    const part = Math.max(0, Math.min(1, (n - i * unit) / unit));
     const fill = h('div', { class: i % 2 ? 'bg-coral' : 'bg-orange-400', attrs: { style: `width:${Math.round(part * 100)}%;height:100%` } });
     bands.append(h('div', { class: 'w-full bg-white/70 rounded-sm overflow-hidden', attrs: { style: `height:${bandH}px`, 'data-band': part >= 1 ? 'full' : part > 0 ? 'part' : 'empty' } }, fill));
   }
@@ -131,7 +133,9 @@ function dotGrid(cells: number[], rows: number): HTMLElement {
   return grid;
 }
 
-function exploreJar(el: HTMLElement, ctx: ToyContext): View {
+/** Jar slider: grade 3 (unit 100) and grade 2 (unit 10, shown under the hundred board, which already shows the number). */
+function exploreJar(el: HTMLElement, ctx: ToyContext, unit = 100): View {
+  const g2 = unit === 10;
   const countEl = bigNumber('text-6xl');
   countEl.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'w-full min-w-0' });
@@ -140,24 +144,34 @@ function exploreJar(el: HTMLElement, ctx: ToyContext): View {
   const show = (n: number) => {
     holder.replaceChildren(bandJar(n, { label: 'Your jar' }));
     countEl.textContent = String(n);
-    const small = Math.round(n / 100);
+    const small = Math.round(n / unit);
+    const what = g2 ? 'band' : 'small jar';
     jarsEl.replaceChildren(
-      h('div', { class: 'text-3xl leading-tight break-words', text: small === 0 ? '—' : '🫙'.repeat(small) }),
-      h('p', { class: 'text-sm font-bold text-slate-600', text: small === 0 ? 'Less than one small jar.' : `About ${small} small jar${small === 1 ? '' : 's'} of 100. So about ${small * 100}.` }));
+      h('div', { class: 'text-3xl leading-tight break-words', text: small === 0 ? '—' : (g2 ? '🟧' : '🫙').repeat(small) }),
+      h('p', { class: 'text-sm font-bold text-slate-600', text: small === 0 ? `Less than one ${what}.` : `About ${small} ${what}${small === 1 ? '' : 's'} of ${unit}. So about ${small * unit}.` }));
   };
-  const slider = h('input', { attrs: { type: 'range', min: '0', max: '1000', step: '10', value: '0', 'aria-label': 'How many in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
+  const slider = h('input', { attrs: { type: 'range', min: '0', max: g2 ? '100' : '1000', step: g2 ? '1' : '10', value: '0', 'aria-label': 'How many in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
   slider.addEventListener('input', () => { show(Number(slider.value)); ctx.sfx.tick(); });
-  slider.addEventListener('change', () => { if (ctx.autoRead) say(ctx, String(slider.value)); });
-  const speakBtn = button('🔊', () => say(ctx, String(slider.value)), 'bg-amber-toy text-white text-2xl', 'speak');
+  // Grade 2 says the same estimate the screen shows and the Challenge asks for (bands, nearest ten), not the raw number.
+  const spoken = () => {
+    if (!g2) return String(slider.value);
+    const bands = Math.round(Number(slider.value) / unit);
+    return bands === 0 ? 'Less than one band.' : `${bands} band${bands === 1 ? '' : 's'}. About ${bands * unit}.`;
+  };
+  slider.addEventListener('change', () => { if (ctx.autoRead) say(ctx, spoken()); });
+  const speakBtn = button('🔊', () => say(ctx, spoken()), 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the number');
   show(0);
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
-    h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' }, countEl, speakBtn),
+    g2 ? h('h3', { class: 'text-center font-display font-bold text-slate-700', text: '🫙 Guess how many in the jar' })
+      : h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' }, countEl, speakBtn),
     h('div', { class: 'grid grid-cols-3 gap-3 items-end' },
-      h('div', { class: 'col-span-1 min-w-0' }, bandJar(100, { small: true, label: 'Small jar = 100 (one band)' })),
+      h('div', { class: 'col-span-1 min-w-0' }, bandJar(unit, { small: true, unit, label: g2 ? 'One band = 10' : 'Small jar = 100 (one band)' })),
       h('div', { class: 'col-span-2 min-w-0' }, holder)),
     slider, jarsEl,
-    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Slide to fill your jar. Each band is one small jar of 100. Count the bands: 4 bands is about 400!' }));
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: g2
+      ? 'Slide to fill your jar. Each band is 10. Count the bands: 4 bands is about 40! Quick look: spot small groups, like 3 and 2, and add them.'
+      : 'Slide to fill your jar. Each band is one small jar of 100. Count the bands: 4 bands is about 400!' }));
   el.append(root);
   return { destroy: () => root.remove() };
 }
@@ -185,6 +199,10 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     numberCard, board.root, hint, h('div', { class: 'flex justify-center' }, clearBtn));
   el.append(root);
+  if (big) {
+    const jarView = exploreJar(el, ctx, 10);
+    return { destroy: () => { root.remove(); jarView.destroy(); } };
+  }
   return { destroy: () => root.remove() };
 }
 
@@ -233,10 +251,11 @@ function renderFlash(el: HTMLElement, q: Q<'flash'>, ctx: ToyContext, interactiv
 }
 
 function renderEstimate(el: HTMLElement, q: Q<'estimate'>, ctx: ToyContext, interactive: boolean): ChallengeView<number> {
-  const s3 = ctx.stage === 3;
-  const jars = h('div', { class: s3 ? 'grid grid-cols-3 gap-3 items-end w-full max-w-[640px] mx-auto' : 'w-full max-w-[420px] mx-auto' },
-    s3 ? h('div', { class: 'col-span-1 min-w-0' }, bandJar(100, { small: true, label: 'Small jar = 100 (one band)' })) : null,
-    h('div', { class: s3 ? 'col-span-2 min-w-0' : 'min-w-0' }, (s3 ? bandJar(q.target, { label: 'Big jar: count the bands' }) : jar(q.target, { apple: ctx.stage === 1 }))));
+  const unit = q.unit ?? (ctx.stage === 3 ? 100 : ctx.stage === 2 ? 10 : 0);
+  const banded = unit > 0;
+  const jars = h('div', { class: banded ? 'grid grid-cols-3 gap-3 items-end w-full max-w-[640px] mx-auto' : 'w-full max-w-[420px] mx-auto' },
+    banded ? h('div', { class: 'col-span-1 min-w-0' }, bandJar(unit, { small: true, unit, label: unit === 10 ? 'One band = 10' : 'Small jar = 100 (one band)' })) : null,
+    h('div', { class: banded ? 'col-span-2 min-w-0' : 'min-w-0' }, (banded ? bandJar(q.target, { unit, label: 'Big jar: count the bands' }) : jar(q.target, { apple: ctx.stage === 1 }))));
   const host = h('div', { class: 'mt-3 w-full' });
   el.append(jars, host);
   const cards = renderOptions(host, q, ctx, interactive);

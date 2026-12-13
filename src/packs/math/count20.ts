@@ -10,7 +10,7 @@ import { mixKinds } from '../../core/mix';
 export type Count20Question = Question & (
   | { kind: 'make'; target: number; words: boolean }
   | { kind: 'flash'; target: number; options: number[]; cells: number[] }
-  | { kind: 'estimate'; target: number; options: number[]; answer: number }
+  | { kind: 'estimate'; target: number; options: number[]; answer: number; unit?: number }
 );
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
@@ -47,11 +47,11 @@ function estimateQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Q
     const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 20, 100); } while (t % 10 === 5); return t; }, t => `e${t}`);
     const nearest = Math.round(target / 10) * 10;
     const all = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-    return { id, kind: 'estimate', prompt: 'About how many are in the jar?', target, answer: nearest, options: windowOptions(rng, all, nearest, 3) };
+    return { id, kind: 'estimate', prompt: 'About how many are in the jar? Each band is 10. Count the bands.', target, answer: nearest, unit: 10, options: windowOptions(rng, all, nearest, 3) };
   }
   const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 120, 980); } while (t % 200 === 100); return t; }, t => `e${t}`);
   const nearest = Math.round(target / 200) * 200;
-  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? Each band is one small jar of 100. Count the bands.', target, answer: nearest, options: windowOptions(rng, [200, 400, 600, 800, 1000], nearest, 4) };
+  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? Each band is one small jar of 100. Count the bands.', target, answer: nearest, unit: 100, options: windowOptions(rng, [200, 400, 600, 800, 1000], nearest, 4) };
 }
 
 function flashQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Question {
@@ -102,7 +102,9 @@ export const count20Pack: ContentPack<Count20Question, number> = {
     if (q.kind === 'estimate') {
       return {
         why: `A good guess is about ${q.answer}. An estimate does not need to be exact.`,
-        how: q.target > 100 ? 'Each band is 100. Count the bands, and the nearest option is the answer. 2 bands is about 200.' : 'Count a small group, then see how many groups fit in the jar.',
+        how: q.unit === 100 || q.target > 100 ? 'Each band is 100. Count the bands, and the nearest option is the answer. 2 bands is about 200.'
+          : q.unit === 10 ? 'Each band is 10. Count the bands, and the nearest option is the answer. 4 bands is about 40.'
+          : 'Count a small group, then see how many groups fit in the jar.',
       };
     }
     if (t === 0) return { why: `You put ${answer}. Zero means none at all.`, how: 'Leave every spot empty. Zero means none!' };

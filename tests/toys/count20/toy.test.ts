@@ -434,3 +434,41 @@ describe('grade 3: jar slider', () => {
     expect(el.children.length).toBe(0);
   });
 });
+
+describe('grade 2: jar of bands of 10', () => {
+  it('challenge shows one band of 10 and a big jar of bands, no red dots', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.renderChallenge(el, { id: 'e', kind: 'estimate', prompt: 'About how many?', target: 47, answer: 50, unit: 10, options: [40, 50, 60] }, mkCtx(false, 2));
+    expect([...el.querySelectorAll<HTMLElement>('[data-role="jar-dots"]')].map(d => d.dataset.count)).toEqual(['10', '47']);
+    expect(el.textContent).not.toContain('●');
+    v.destroy();
+  });
+  it('generated grade 2 estimates carry unit 10 and say to count the bands', () => {
+    for (const x of count20Toy.generateQuestions(2, 100, mulberry32(5))) {
+      if (x.kind === 'estimate') { expect(x.unit).toBe(10); expect(x.prompt).toContain('band'); }
+    }
+  });
+  it('explore adds a jar slider that says how many bands of 10 fit', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.explore(el, mkCtx(false, 2));
+    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
+    slider.value = '43';
+    slider.dispatchEvent(new Event('input'));
+    expect(el.querySelector('[data-role="jars"]')!.textContent).toContain('About 4 bands of 10. So about 40.');
+    expect([...el.querySelectorAll<HTMLElement>('[data-role="jar-dots"]')].map(d => d.dataset.count)).toEqual(['10', '43']);
+    v.destroy();
+    expect(el.children.length).toBe(0);
+  });
+  it('slider speaks the same estimate as the screen and the Challenge answer, not the raw number', () => {
+    const el = document.createElement('div');
+    const ctx = mkCtx(true, 2);
+    const v = count20Toy.explore(el, ctx);
+    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
+    slider.value = '43';
+    slider.dispatchEvent(new Event('input'));
+    slider.dispatchEvent(new Event('change'));
+    expect(ctx.spoken).toContain('4 bands. About 40.');
+    expect(ctx.spoken).not.toContain('43');
+    v.destroy();
+  });
+});
