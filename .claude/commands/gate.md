@@ -1,6 +1,7 @@
 ---
 description: Reviewer memverifikasi fase N sesuai kriteria PRD. Contoh: /gate 1
 argument-hint: [nomor fase]
+model: sonnet
 ---
 Verifikasi Fase $ARGUMENTS terhadap kriteria di docs/PRD.md §10 (gerbang kualitas) dan §11 (kriteria keluar fase).
 Jalankan satu agent reviewer (Agent tool, model opus), hanya membaca, tidak mengubah file. Berikan nomor fase, PRD §10, §11, dan docs/FITUR.md.

@@ -1,5 +1,6 @@
 ---
 description: Tutup hari kerja (tes, centang, commit, push, ringkasan)
+model: sonnet
 ---
 Saya selesai untuk hari ini. Pakai Sonnet.
 1. Jalankan npm test dan npm run build, laporkan hasilnya apa adanya.

@@ -1,18 +1,20 @@
 # Prompt Siap Pakai untuk Bimo
 
 Salin satu blok, tempel ke Claude Code. Setiap prompt menyuruh Claude membaca `CLAUDE.md`, `docs/PRD.md`, dan `docs/FITUR.md` sendiri, jadi Anda tidak perlu menjelaskan ulang.
-Model: **Sonnet** kecuali tabel di `docs/PRD.md` §12 menyebut Opus. Ganti bagian dalam `[kurung siku]` sesuai kebutuhan.
+Model: **otomatis**. Command di bawah memakai Sonnet sendiri dan mengoper tugas berat ke agent `opus-worker` (Opus) sesuai tabel `docs/PRD.md` §12. Anda tidak perlu memilih model. Ganti bagian dalam `[kurung siku]` sesuai kebutuhan.
+
+**Alur harian:** `/cont` (pagi) → task selesai → `/clear` → `/next` → task selesai → `/clear` → `/next` … → `/close`. Satu task, satu sesi, supaya hemat token.
 
 ## Command singkat (ketik di Claude Code)
 
 | Command | Fungsi |
 |---|---|
 | `/start` | Mulai proyek: baca dokumen, buat rencana fase yang berjalan |
-| `/next` | Kerjakan task berikutnya di fase yang sedang berjalan |
-| `/cont` | Lanjutkan task terakhir dari hari sebelumnya |
+| `/next` | Kerjakan satu task berikutnya di fase yang sedang berjalan, lalu `/clear` |
+| `/cont` | Lanjutkan task terakhir dari hari sebelumnya, lalu `/clear` |
 | `/close` | Tutup hari: tes, centang FITUR.md, commit, push, ringkasan |
 | `/gate N` | Reviewer (Opus) memeriksa Fase N terhadap kriteria PRD (biasanya di akhir fase) |
-| `/phase N` | Selesaikan Fase N, beri tag, siapkan fase berikutnya (`/phase 0` untuk mulai Fase 1) |
+| `/phase N` | Selesaikan Fase N, beri tag, siapkan fase berikutnya. Hanya jika semua task Fase N sudah `[x]` (`/phase 0` untuk mulai Fase 1) |
 
 Isi command ada di `.claude/commands/`. Prompt panjang di bawah tetap bisa disalin manual.
 

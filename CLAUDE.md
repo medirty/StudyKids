@@ -28,7 +28,8 @@ Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, buil
 Ragu: pakai Sonnet.
 
 ## Hemat token
-- `/clear` di antara fase.
+- Satu task per sesi: setelah satu task selesai, berhenti dan minta Bimo `/clear` lalu `/next`. Juga `/clear` di antara fase.
+- Model otomatis: command memakai `model: sonnet`; tugas Opus (tabel di atas) dioper ke agent `opus-worker`. Bimo tidak perlu memilih model.
 - Tidak ada subagent fan-out kecuali Bimo meminta.
 - Skill `security-audit` hanya jika Bimo meminta, dengan cakupan terbatas.
 - Jangan memasang skill, plugin, atau repo tanpa persetujuan.

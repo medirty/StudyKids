@@ -37,7 +37,9 @@
 * File .md buat vibe coding, prompt apa yang harus dipakai buat memulai awal project, melanjutkan project di hari berikutnya, tutup hari, dan semacamnya (PENTING\!)  
 * Aturan/cara ketika ditengah development aku menambahkan repo baru  
 * Kasih tahu cara revert ke versi tertentu di github jika terjadi sesuatu (PENTING\!)  
-* Command /start untuk memulai project, /next untuk melanjutkan task di fase N, /cont untuk melanjutkan task di terakhir di hari berikutnya, /close untuk menutup hari bekerja, /phase menyelesaikan fase N dan menyiapkan fase berikutnya, /gate untuk memberitahu agent reviewer untuk verifikasi fase N sudah sesuai kriteria di PRD, biasanya diakhir fase
+* Command **/start** untuk memulai project, **/nex**t untuk melanjutkan task di fase N, **/cont** untuk melanjutkan task di terakhir di hari berikutnya, **/close** untuk menutup hari bekerja, **/phase** menyelesaikan fase N dan menyiapkan fase berikutnya, bisa digunakan ketika semua task di fase N sudah selesai semua, **/gate** untuk memberitahu agent reviewer untuk verifikasi fase N sudah sesuai kriteria di PRD, biasanya diakhir fase.   
+* Otomatis menggunakan opus/sonnet sesuai task, jadi tidak perlu manual memilih  
+* Pengerjaan task baru di session baru biar irit, task N selesai /clear dulu, baru lanjut pakai /next
 
 # GITHUB REPO
 
