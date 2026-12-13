@@ -12,11 +12,13 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline
 - [x] F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
 - [ ] F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge 0096, tanpa batas jumlah mainan per kelas
-- [x] F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
+- [ ] F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
 - [ ] F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
 - [ ] F-1.9 Pemilih kelas 1-6
 - [ ] F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - [ ] F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
+- [ ] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
+- [ ] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
@@ -88,5 +90,3 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
-- pastikan UI dan UX small screen user tidak harus scrolling ke bawah terlalu jauh, misal ada banyak pilihan, dan user harus scrolling ke bawah terlalu jauh, kalau medium screen up, mungkin bisa di bagi dua, kanan dan kiri
-- pastikan user tahu yang yang dia pilih, misal combine kata, kata A dan kata B, ada highlight kata mana yang user pilih
