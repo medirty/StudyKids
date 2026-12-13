@@ -1,7 +1,7 @@
 # Fase 1: Math Kelas 1-6, Rencana Kerja
 
 Sumber: `docs/PRD.md` §4, §8, §9, §10, §11 dan `docs/FITUR.md` (F-1.5 sampai F-1.11). Kalau ada beda dengan `2026-11-19-math-grades-1-6-design.md`, PRD menang.
-Status: **disetujui Bimo 2026-12-13.** Dikerjakan mulai T1.
+Status: **disetujui Bimo 2026-12-13.** T1 dan T2 selesai (F-1.5). Berikutnya T3.
 
 ## Keputusan yang sudah disetujui Bimo
 
@@ -81,7 +81,7 @@ Tes e2e pada lebar 360px, iPad, dan laptop untuk pemilih kelas, daftar mainan, d
 Cara memeriksa: tidak ada teks terpotong atau kotak tidak sejajar, tidak ada gulir ke samping. Bimo mengecek di HP dan iPad sungguhan.
 
 ### T9. Rapikan klaim offline PWA (catatan PRD §4 untuk F-1.4) | Model: Sonnet
-`package.json` masih menulis "an offline study app". Hapus klaim offline di sana dan di teks aplikasi bila ada. Service worker hanya menyimpan kerangka aplikasi.
+`package.json` masih menulis "an offline study app". Hapus klaim offline di sana dan di teks aplikasi bila ada. Service worker hanya menyimpan kerangka aplikasi. Catatan dari T2: precache workbox sekarang ikut menyimpan file paket konten (`dist/assets/<toy>-*.js`), keluarkan dari precache.
 Cara memeriksa: pencarian kata "offline" di `src/`, `index.html`, `package.json`, dan `vite.config.ts` tidak menemukan klaim.
 
 ### T10. Gerbang Fase 1 | Model: Opus (sekali)
