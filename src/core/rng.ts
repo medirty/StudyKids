@@ -41,7 +41,8 @@ export function drawFresh<T>(seen: string[], make: () => T, key: (item: T) => st
   const last = seen[seen.length - 1];
   seen.splice(0, seen.length - 1);
   let item: T;
-  do { item = make(); } while (key(item) === last);
+  let tries = 0;
+  do { item = make(); } while (key(item) === last && ++tries < 200); // a stuck rng must not hang
   seen.push(key(item));
   return item;
 }

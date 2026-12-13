@@ -98,7 +98,15 @@ test('round to results: Grade 1 count20 challenge', async ({ page }) => {
     const target = Number(await page.locator('[data-role="prompt"]').getAttribute('data-target'));
     expect(target).toBeGreaterThan(0);
     const cells = page.locator('[data-role="cell"]');
-    for (let c = 0; c < target; c++) await cells.nth(c).click();
+    if (await cells.count()) {
+      for (let c = 0; c < target; c++) await cells.nth(c).click();
+    } else {
+      // flash: the exact number. estimate: the option nearest to the jar's count.
+      const ids = (await page.locator('[data-role="choice"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-id')))));
+      const isFlash = (await page.locator('[data-role="flash-box"]').count()) > 0;
+      const pickId = isFlash ? target : ids.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
+      await page.locator(`[data-role="choice"][data-id="${pickId}"]`).click();
+    }
     await page.locator('[data-role="check"]').click();
   }
   await expect(page.locator('[data-role="results"]')).toContainText('10 correct');

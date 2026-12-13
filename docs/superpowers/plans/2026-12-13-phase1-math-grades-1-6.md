@@ -1,7 +1,7 @@
 # Fase 1: Math Kelas 1-6, Rencana Kerja
 
 Sumber: `docs/PRD.md` §4, §8, §9, §10, §11 dan `docs/FITUR.md` (F-1.5 sampai F-1.11). Kalau ada beda dengan `2026-11-19-math-grades-1-6-design.md`, PRD menang.
-Status: **disetujui Bimo 2026-12-13.** T1 dan T2 selesai (F-1.5). T3 selesai (F-1.7). T4 selesai (F-1.8). T5/M1 langkah 1 selesai (`meta.strand` + daftar mainan dikelompokkan). M1 langkah 2 selesai (tabel cakupan `docs/curriculum/math-0096.md`: 288 kode, semua `planned`, plus tesnya). M1 langkah 3 selesai (Clock kelas 1-4, baris 1Gt.03, 2Gt.02, 3Gt.02, 4Gt.02 jadi `done`; ada `src/core/mix.ts`). Berikutnya M1: perluas 6 mainan lama sisanya (mulai Counting Jar); tiap mainan selesai, ubah barisnya jadi `done`.
+Status: **disetujui Bimo 2026-12-13.** T1 dan T2 selesai (F-1.5). T3 selesai (F-1.7). T4 selesai (F-1.8). T5/M1 langkah 1 selesai (`meta.strand` + daftar mainan dikelompokkan). M1 langkah 2 selesai (tabel cakupan `docs/curriculum/math-0096.md`: 288 kode, semua `planned`, plus tesnya). M1 langkah 3 selesai (Clock kelas 1-4, baris 1Gt.03, 2Gt.02, 3Gt.02, 4Gt.02 jadi `done`; ada `src/core/mix.ts`). M1 langkah 4 selesai (Counting Jar = count20 untuk kelas 1-3, 10 baris jadi `done`). Berikutnya M1: perluas 5 mainan lama sisanya (mulai Number Line Hops); tiap mainan selesai, ubah barisnya jadi `done`.
 
 ## Keputusan yang sudah disetujui Bimo
 

@@ -1,12 +1,13 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { Count20Question } from '../../../packs/math/count20';
 import { button, h } from '../../../ui/dom';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
 
 export type { Count20Question };
 
 const FRAME_SIZE = 10;
-const TOTAL = FRAME_SIZE * 2;
 const DEMO_STEP_MS = 400;
+const FLASH_MS = 1500;
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const plural = (n: number) => `${n} apple${n === 1 ? '' : 's'}`;
@@ -17,11 +18,17 @@ interface Board {
   fillTo(n: number): void;
   clear(): void;
   setCell(i: number, on: boolean): void;
+  setRow(r: number, on: boolean): void;
 }
 
-/** Two ten-frames of tappable cells. onToggle fires only for taps made by the child. */
-function createBoard(onToggle: (count: number) => void, interactive: boolean): Board {
-  const state: boolean[] = new Array(TOTAL).fill(false);
+/**
+ * Tappable cells. Small board: two ten-frames (20 cells). Big board (grades 2): ten rows of ten,
+ * each row with a button that fills or clears the whole row. onToggle fires only for taps made by the child.
+ */
+function createBoard(onToggle: (count: number) => void, interactive: boolean, big = false): Board {
+  const total = big ? 100 : FRAME_SIZE * 2;
+  const frameCount = total / FRAME_SIZE;
+  const state: boolean[] = new Array(total).fill(false);
   const nodes: HTMLButtonElement[] = [];
   const count = () => state.filter(Boolean).length;
 
@@ -30,13 +37,15 @@ function createBoard(onToggle: (count: number) => void, interactive: boolean): B
     c.dataset.filled = String(state[i]);
     c.textContent = state[i] ? '🍎' : '';
     c.setAttribute('aria-label', state[i] ? `Apple ${i + 1}, tap to take away` : `Empty spot ${i + 1}, tap to add an apple`);
-    c.className = `w-full min-h-12 aspect-square rounded-xl border-2 text-2xl sm:text-3xl flex items-center justify-center select-none ${
+    const size = big ? 'min-h-0 text-xs sm:text-xl rounded-md border' : 'min-h-12 text-2xl sm:text-3xl rounded-xl border-2';
+    c.className = `w-full aspect-square ${size} flex items-center justify-center select-none ${
       state[i] ? 'bg-red-50 border-coral' : 'bg-white border-slate-300 border-dashed'} ${interactive ? 'cursor-pointer toy-btn' : ''}`;
   };
   const setCell = (i: number, on: boolean) => { state[i] = on; paint(i); };
+  const setRow = (r: number, on: boolean) => { for (let k = 0; k < FRAME_SIZE; k++) setCell(r * FRAME_SIZE + k, on); };
 
-  const frames = [0, 1].map(f => {
-    const grid = h('div', { class: 'grid grid-cols-5 gap-1.5 sm:gap-2' });
+  const frames = Array.from({ length: frameCount }, (_, f) => {
+    const grid = h('div', { class: `grid ${big ? 'grid-cols-10 gap-0.5 flex-1 min-w-0' : 'grid-cols-5 gap-1.5 sm:gap-2'}` });
     for (let k = 0; k < FRAME_SIZE; k++) {
       const i = f * FRAME_SIZE + k;
       const c = h('button', { attrs: { 'data-index': String(i) }, role: 'cell' });
@@ -50,16 +59,28 @@ function createBoard(onToggle: (count: number) => void, interactive: boolean): B
       paint(i);
       grid.append(c);
     }
-    return h('div', { class: 'bg-amber-50 rounded-2xl border-4 border-amber-200 p-2 sm:p-3 min-w-0' }, grid);
+    if (!big) return h('div', { class: 'bg-amber-50 rounded-2xl border-4 border-amber-200 p-2 sm:p-3 min-w-0' }, grid);
+    const rowBtn = button('+10', () => {
+      const full = state.slice(f * FRAME_SIZE, (f + 1) * FRAME_SIZE).every(Boolean);
+      setRow(f, !full);
+      onToggle(count());
+    }, 'bg-amber-100 text-amber-900 border-2 border-amber-200 text-xs !min-h-0 !min-w-0 !px-1.5 !py-1', 'fill-row');
+    rowBtn.dataset.row = String(f);
+    rowBtn.setAttribute('aria-label', `Fill or clear row ${f + 1}`);
+    if (!interactive) { rowBtn.disabled = true; rowBtn.tabIndex = -1; }
+    return h('div', { class: 'flex items-center gap-1.5 min-w-0' }, grid, rowBtn);
   });
-  const root = h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-3 w-full min-w-0' }, ...frames);
+  const root = big
+    ? h('div', { class: 'bg-amber-50 rounded-2xl border-4 border-amber-200 p-2 flex flex-col gap-1 w-full min-w-0' }, ...frames)
+    : h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-3 w-full min-w-0' }, ...frames);
 
   return {
     root,
     count,
-    fillTo(n) { for (let i = 0; i < TOTAL; i++) setCell(i, i < n); },
-    clear() { for (let i = 0; i < TOTAL; i++) setCell(i, false); },
+    fillTo(n) { for (let i = 0; i < total; i++) setCell(i, i < n); },
+    clear() { for (let i = 0; i < total; i++) setCell(i, false); },
     setCell,
+    setRow,
   };
 }
 
@@ -67,8 +88,56 @@ function say(ctx: ToyContext, text: string): void {
   void ctx.speech.speak(text).catch(() => {});
 }
 
+const bigNumber = (cls: string) => h('div', { class: `font-display font-bold text-coral leading-none ${cls}`, role: 'count', text: '0' });
+const jarDots = (n: number, apple: boolean) => (apple ? '🍎' : '●').repeat(n);
+
+/** A glass jar holding n items as one line of wrapped text (cheap even for 1000). */
+function jar(n: number, opts: { apple?: boolean; small?: boolean; label?: string }): HTMLElement {
+  const dots = h('div', {
+    class: `${opts.small ? 'text-[7px] leading-[8px]' : opts.apple ? 'text-xl leading-6' : 'text-[9px] leading-[10px]'} break-all text-coral text-center`,
+    role: 'jar-dots', text: jarDots(n, !!opts.apple),
+  });
+  dots.dataset.count = String(n);
+  return h('div', { class: 'flex flex-col items-center gap-1 min-w-0' },
+    h('div', { class: 'w-full bg-sky-50 border-4 border-sky-200 rounded-3xl p-2 min-h-16 flex items-center justify-center overflow-hidden' }, dots),
+    opts.label ? h('p', { class: 'text-xs font-bold text-slate-500', text: opts.label }) : null);
+}
+
+/** Dot spots of a flash: 5 columns, 2 rows (ten-frame) or 4 rows (scattered). */
+function dotGrid(cells: number[], rows: number): HTMLElement {
+  const grid = h('div', { class: 'grid grid-cols-5 gap-2 w-full max-w-[260px] mx-auto', role: 'dots' });
+  for (let i = 0; i < rows * 5; i++) {
+    grid.append(h('div', { class: 'aspect-square rounded-full flex items-center justify-center text-2xl', attrs: { 'data-on': String(cells.includes(i)) }, text: cells.includes(i) ? '🔵' : '' }));
+  }
+  return grid;
+}
+
+function exploreJar(el: HTMLElement, ctx: ToyContext): View {
+  const countEl = bigNumber('text-6xl');
+  countEl.setAttribute('aria-live', 'polite');
+  const holder = h('div', { class: 'w-full min-w-0' });
+  const show = (n: number) => { holder.replaceChildren(jar(n, { label: 'Your jar' })); countEl.textContent = String(n); };
+  const slider = h('input', { attrs: { type: 'range', min: '0', max: '1000', step: '10', value: '0', 'aria-label': 'How many in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
+  slider.addEventListener('input', () => { show(Number(slider.value)); ctx.sfx.tick(); });
+  slider.addEventListener('change', () => { if (ctx.autoRead) say(ctx, String(slider.value)); });
+  const speakBtn = button('🔊', () => say(ctx, String(slider.value)), 'bg-amber-toy text-white text-2xl', 'speak');
+  speakBtn.setAttribute('aria-label', 'Say the number');
+  show(0);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
+    h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' }, countEl, speakBtn),
+    h('div', { class: 'grid grid-cols-3 gap-3 items-end' },
+      h('div', { class: 'col-span-1 min-w-0' }, jar(100, { small: true, label: 'Small jar: 100' })),
+      h('div', { class: 'col-span-2 min-w-0' }, holder)),
+    slider,
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Slide to fill the jar. How many small jars fit?' }));
+  el.append(root);
+  return { destroy: () => root.remove() };
+}
+
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  const countEl = h('div', { class: 'font-display text-7xl sm:text-8xl font-bold text-coral leading-none', role: 'count', text: '0' });
+  if (ctx.stage === 3) return exploreJar(el, ctx);
+  const big = ctx.stage === 2;
+  const countEl = bigNumber('text-7xl sm:text-8xl');
   countEl.setAttribute('aria-live', 'polite');
   const speakBtn = button('🔊', () => say(ctx, String(board.count())), 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the number');
@@ -77,12 +146,13 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     countEl.textContent = String(n);
     ctx.sfx.tick();
     if (ctx.autoRead) say(ctx, String(n));
-  }, true);
+  }, true, big);
 
   const clearBtn = button('🧺 Start again', () => { board.clear(); countEl.textContent = '0'; ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
   const numberCard = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' },
     countEl, speakBtn);
-  const hint = h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap a spot to add an apple. Tap an apple to take it away.' });
+  const hint = h('p', { class: 'text-center text-sm font-bold text-slate-500', text: big
+    ? 'Tap a spot to add an apple. Tap +10 to fill a whole row.' : 'Tap a spot to add an apple. Tap an apple to take it away.' });
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     numberCard, board.root, hint, h('div', { class: 'flex justify-center' }, clearBtn));
@@ -90,9 +160,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   return { destroy: () => root.remove() };
 }
 
-function renderChallenge(el: HTMLElement, _q: Count20Question, ctx: ToyContext): ChallengeView<number> {
-  const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: '0' });
-  const board = createBoard(n => { countEl.textContent = String(n); ctx.sfx.tick(); }, true);
+type Q<K extends Count20Question['kind']> = Extract<Count20Question, { kind: K }>;
+
+function renderMake(el: HTMLElement, q: Q<'make'>, ctx: ToyContext): ChallengeView<number> {
+  const countEl = bigNumber('text-5xl');
+  const board = createBoard(n => { countEl.textContent = String(n); ctx.sfx.tick(); }, true, q.target > 20);
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), board.root);
   el.append(root);
@@ -103,30 +175,97 @@ function renderChallenge(el: HTMLElement, _q: Count20Question, ctx: ToyContext):
   };
 }
 
+/** Choice cards for a flash or estimate question. The answer is the chosen number, or -1 when nothing is chosen. */
+function renderOptions(host: HTMLElement, q: Q<'flash'> | Q<'estimate'>, ctx: ToyContext, interactive: boolean) {
+  const cards = createChoiceCards(host, { options: q.options.map(o => ({ id: String(o), label: String(o) })), onSelect: () => ctx.sfx.tick() });
+  if (!interactive) { cards.setLocked(true); cards.highlight(String(q.kind === 'estimate' ? q.answer : q.target), 'correct'); }
+  return cards;
+}
+
+function renderFlash(el: HTMLElement, q: Q<'flash'>, ctx: ToyContext, interactive: boolean): ChallengeView<number> {
+  const rows = ctx.stage === 1 ? 2 : 4;
+  const box = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 toy-card p-3 min-h-24 flex items-center justify-center w-full max-w-[640px] mx-auto', role: 'flash-box' });
+  const host = h('div', { class: 'mt-3 w-full' });
+  el.append(box, host);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const hide = () => { box.dataset.hidden = 'true'; box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '🙈 The dots are hiding!' })); };
+  const flash = () => {
+    clearTimeout(timer);
+    box.dataset.hidden = 'false';
+    box.replaceChildren(dotGrid(q.cells, rows));
+    if (interactive) timer = setTimeout(hide, FLASH_MS);
+  };
+  flash();
+  const cards = renderOptions(host, q, ctx, interactive);
+  return {
+    getAnswer: () => Number(cards.selected() ?? -1),
+    reset: () => { cards.reset(); flash(); },
+    destroy: () => { clearTimeout(timer); cards.destroy(); box.remove(); host.remove(); },
+  };
+}
+
+function renderEstimate(el: HTMLElement, q: Q<'estimate'>, ctx: ToyContext, interactive: boolean): ChallengeView<number> {
+  const s3 = ctx.stage === 3;
+  const jars = h('div', { class: s3 ? 'grid grid-cols-3 gap-3 items-end w-full max-w-[640px] mx-auto' : 'w-full max-w-[420px] mx-auto' },
+    s3 ? h('div', { class: 'col-span-1 min-w-0' }, jar(100, { small: true, label: 'Small jar: 100' })) : null,
+    h('div', { class: s3 ? 'col-span-2 min-w-0' : 'min-w-0' }, jar(q.target, { apple: ctx.stage === 1, label: s3 ? 'Big jar' : undefined })));
+  const host = h('div', { class: 'mt-3 w-full' });
+  el.append(jars, host);
+  const cards = renderOptions(host, q, ctx, interactive);
+  return {
+    getAnswer: () => Number(cards.selected() ?? -1),
+    reset: () => cards.reset(),
+    destroy: () => { cards.destroy(); jars.remove(); host.remove(); },
+  };
+}
+
+function renderChallenge(el: HTMLElement, q: Count20Question, ctx: ToyContext): ChallengeView<number> {
+  if (q.kind === 'flash') return renderFlash(el, q, ctx, true);
+  if (q.kind === 'estimate') return renderEstimate(el, q, ctx, true);
+  return renderMake(el, q, ctx);
+}
+
 export const count20Engine: ToyEngine<Count20Question, number> = {
   meta: {
-    id: 'count20', subject: 'math', strand: 'number', stages: [1], title: 'Count to 20', icon: '🍎',
-    objective: 'Count up to 20 objects, and see a number as one full ten plus some more.',
+    id: 'count20', subject: 'math', strand: 'number', stages: [1, 2, 3], title: 'Counting Jar', icon: '🍎',
+    objective: {
+      1: 'Count, recognise and estimate up to 20.',
+      2: 'Count and estimate up to 100, and recognise small groups without counting.',
+      3: 'Estimate amounts up to 1000 using a jar of 100 to help.',
+    },
   },
   explore,
   renderChallenge,
-  describeAnswer: (_q, answer) => plural(answer),
+  describeAnswer: (q, answer) => answer < 0 ? 'You have not chosen yet' : q.kind === 'make' ? plural(answer) : `You chose ${answer}`,
   async demonstrate(el, q, ctx) {
-    const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: '0' });
-    const board = createBoard(() => {}, false);
+    if (q.kind === 'flash') {
+      const v = renderFlash(el, q, ctx, false);
+      if (ctx.autoRead) say(ctx, `There were ${q.target}!`);
+      return v;
+    }
+    if (q.kind === 'estimate') {
+      const v = renderEstimate(el, q, ctx, false);
+      if (ctx.autoRead) say(ctx, `About ${q.answer}!`);
+      return v;
+    }
+    const countEl = bigNumber('text-5xl');
+    const board = createBoard(() => {}, false, q.target > 20);
     const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
       h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), board.root);
     el.append(root);
     const view: View = { destroy: () => root.remove() };
-    for (let i = 0; i < q.target; i++) {
+    const step = async (fill: () => void, n: number) => {
       await sleep(DEMO_STEP_MS);
-      if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
-      board.setCell(i, true);
-      countEl.textContent = String(i + 1);
+      if (!root.isConnected) return false; // removed (self or any ancestor) mid-way: stop cleanly
+      fill();
+      countEl.textContent = String(n);
       ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, String(i + 1));
-    }
+      if (ctx.autoRead) say(ctx, String(n));
+      return true;
+    };
+    const tens = q.target > 20 ? Math.floor(q.target / 10) : 0; // whole rows first, counting in tens
+    for (let r = 0; r < tens; r++) if (!await step(() => board.setRow(r, true), (r + 1) * 10)) return view;
+    for (let i = tens * 10; i < q.target; i++) if (!await step(() => board.setCell(i, true), i + 1)) return view;
     return view;
   },
 };
-

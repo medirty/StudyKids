@@ -14,7 +14,8 @@ const mathToys = TOYS.filter(t => t.meta.subject === 'math');
 // Per toy: some wrong answers, and the words the app shows for the child's own answer (so the hint may repeat them).
 const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   clock: q => q.kind === 'read24' ? q.options.filter((o: string) => o !== correctRead24(q)).slice(0, 2) : [(q.target + 7) % 720, (q.target + 37) % 720, (q.target + 60) % 720],
-  count20: q => [q.target === 20 ? 19 : q.target + 1, q.target > 3 ? q.target - 3 : q.target + 3],
+  count20: q => q.kind === 'make' ? [q.target === 20 ? 19 : q.target + 1, q.target > 3 ? q.target - 3 : q.target + 3]
+    : [q.options.find((o: number) => o !== (q.kind === 'estimate' ? q.answer : q.target)), -1],
   fractions: q => [q.num === 1 ? 2 : 1],
   multiply: q => [q.answer + 1, null],
   numberLine: q => [q.answer + 1, q.answer + 2],
