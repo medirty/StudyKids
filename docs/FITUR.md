@@ -1,0 +1,84 @@
+# Daftar Fitur StudyKids
+
+Baca: satu baris = satu fitur. `[x]` = sudah selesai, `[ ]` = belum.
+Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. Rincian ada di `docs/PRD.md` §4.
+
+
+## Fase 1: Math kelas 1-6
+
+- [x] F-1.1 22 mainan prototipe (Math, English, Science)
+- [x] F-1.2 Baca nyaring dengan suara bawaan perangkat
+- [x] F-1.3 Confetti dan efek suara perayaan
+- [x] F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline
+- [ ] F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
+- [ ] F-1.6 Math kelas 1-6, maksimal 4 mainan per kelas
+- [ ] F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
+- [ ] F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
+- [ ] F-1.9 Pemilih kelas 1-6
+- [ ] F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
+- [ ] F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
+
+## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
+
+- [ ] F-2.1 Global Perspectives kelas 1-6, 4 mainan per kelas
+- [ ] F-2.2 Art & Design kelas 1-6, 4 mainan per kelas
+- [ ] F-2.3 Halaman depan (homepage)
+- [ ] F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
+- [ ] F-2.5 Karakter pendamping anak
+- [ ] F-2.6 Logo StudyKids terpasang di aplikasi
+
+## Fase 3: Akun, progres, laporan
+
+- [ ] F-3.1 Backend PHP 8 dan MySQL berjalan lokal dan siap dipindah ke hosting
+- [ ] F-3.2 Daftar dan masuk orang tua (email, kata sandi di-hash, sesi cookie aman)
+- [ ] F-3.3 Pop up login dan daftar (bukan halaman terpisah)
+- [ ] F-3.4 Kotak persetujuan orang tua saat mendaftar
+- [ ] F-3.5 Gerbang orang tua (soal hitung sederhana)
+- [ ] F-3.6 Profil anak: nama dan kelas, maksimal 4 per akun
+- [ ] F-3.7 Pilih anak setelah orang tua masuk
+- [ ] F-3.8 Progres tersimpan otomatis setelah tiap ronde
+- [ ] F-3.9 Lanjut belajar di gadget lain
+- [ ] F-3.10 Laporan per anak: kuat dan perlu ditingkatkan, aturan sederhana tanpa AI
+- [ ] F-3.11 Paket konten per mapel dikirim server hanya untuk mapel yang terbuka untuk demo atau akun yang berlangganan
+- [ ] F-3.12 Ekspor data dan hapus data anak
+- [ ] F-3.13 Hapus akun sendiri (transaksi menjadi anonim)
+- [ ] F-3.14 Hapus akun otomatis setelah 12 bulan tidak aktif, dengan email peringatan 30 hari sebelumnya dan tombol "Pertahankan akun"
+- [ ] F-3.15 Formulir kritik dan saran
+- [ ] F-3.16 Pencatatan kejadian dasar untuk analytics (tabel sendiri, tanpa pelacak pihak ketiga)
+
+## Fase 4: Midtrans dan langganan
+
+- [ ] F-4.1 Halaman langganan
+- [ ] F-4.2 Pembayaran lewat Midtrans Snap
+- [ ] F-4.3 Webhook dengan verifikasi tanda tangan, aman dijalankan ulang (idempoten per order)
+- [ ] F-4.4 Penentuan harga early bird di server dalam satu transaksi database dengan penghitung terkunci
+- [ ] F-4.5 Aturan early bird putus kurang dari atau lebih dari 3 bulan
+- [ ] F-4.6 Perpanjangan masa aktif satu bulan per pembayaran
+- [ ] F-4.7 Pengingat email sebelum langganan habis (cron)
+- [ ] F-4.8 Langganan habis: akun kembali ke mode demo, data tetap, mapel berbayar terkunci
+- [ ] F-4.9 Uji pembayaran di sandbox Midtrans
+
+## Fase 5: Lima mapel sisanya
+
+- [ ] F-5.1 English kelas 1-6, 4 mainan per kelas
+- [ ] F-5.2 Science kelas 1-6, 4 mainan per kelas
+- [ ] F-5.3 Wellbeing kelas 1-6, 4 mainan per kelas
+- [ ] F-5.4 Music kelas 1-6, 4 mainan per kelas
+- [ ] F-5.5 Computing kelas 1-6, 4 mainan per kelas
+
+## Fase 6: Admin dan AI agent marketing
+
+- [ ] F-6.1 Login admin dengan peran admin, halaman terpisah
+- [ ] F-6.2 Saklar kunci dan buka mapel untuk demo
+- [ ] F-6.3 Ringkasan: pengguna, langganan aktif, pendapatan
+- [ ] F-6.4 Daftar transaksi dicocokkan dengan data Midtrans, selisih ditandai
+- [ ] F-6.5 Kotak masuk kritik dan saran
+- [ ] F-6.6 Analytics dasar dari tabel kejadian
+- [ ] F-6.7 Halaman Marketing: draf, setujui, tolak
+- [ ] F-6.8 Agent berjalan lewat cron pada hari yang diatur di admin (2-3 hari seminggu)
+- [ ] F-6.9 Agent menyusun jadwal dan teks lewat API AI, gambar dibuat dari templat (GD atau Imagick)
+- [ ] F-6.10 Notifikasi email berisi tautan ke halaman Marketing
+- [ ] F-6.11 Pemanggil API AI satu lapisan yang bisa diganti (awalnya Claude), kunci di config di luar folder publik
+- [ ] F-6.12 Batas biaya bulanan agent dan tampilan biaya per proses di admin
+
+## Tambahan (tulis di sini)
