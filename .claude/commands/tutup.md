@@ -1,0 +1,9 @@
+---
+description: Tutup hari kerja StudyKids (tes, centang, commit, push, ringkasan)
+---
+Saya selesai untuk hari ini. Pakai Sonnet.
+1. Jalankan npm test dan npm run build, laporkan hasilnya apa adanya.
+2. Perbarui centang di docs/FITUR.md hanya untuk fitur yang benar-benar selesai.
+3. Commit pekerjaan hari ini dan push ke GitHub.
+4. Tulis ringkasan 5 baris untuk besok: sudah apa, sedang apa, masalah yang ada,
+   langkah pertama besok, dan hal yang perlu saya putuskan.
