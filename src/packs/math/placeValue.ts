@@ -256,14 +256,15 @@ const STAGE_2: Maker[] = [
 const STAGE_3: Maker[] = [
   ...numberNames(whole(101, 999), numberToWords, 1000),
   digitValueMaker(3, 0), digitValueMaker(3, 0),
-  shiftMaker(whole(2, 99), [10], false),
   rng => { const h = randInt(rng, 2, 9), t = randInt(rng, 0, 9), o = randInt(rng, 0, 9);
     return numQuiz(rng, `${h * 100 + t * 10 + o} = ${h - 1} ${h - 1 === 1 ? 'hundred' : 'hundreds'} + ? tens + ${o} ${o === 1 ? 'one' : 'ones'}. How many tens?`,
       (t + 10) * K, [t * K, (t + 1) * K, (t + 9) * K, 10 * K], 'Swap one hundred for a bunch of tens.',
       `One hundred is 10 tens, so ${h * 100 + t * 10 + o} = ${h - 1} hundreds, ${t + 10} tens and ${o} ones.`); },
   rng => { const n = randInt(rng, 11, 99) * 10 + randInt(rng, 0, 9);
-    return numQuiz(rng, `${n} = ? tens + ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}. How many tens?`, Math.floor(n / 10) * K,
-      [Math.floor(n / 100) * K, (Math.floor(n / 10) + 1) * K, n * K], 'Count how many full tens fit.', `${n} has ${Math.floor(n / 10)} tens and ${n % 10} ones.`); },
+    const tens = Math.floor(n / 10), rest = tens * 10;
+    return numQuiz(rng, `${n} = ${rest} + ${n % 10}. How many tens are in ${rest}?`, tens * K,
+      [Math.floor(n / 100) * K, (tens + 1) * K, rest * K], 'Count the groups of ten that fit.',
+      `${rest} is ${tens} tens, because 10 tens make 100. So ${n} = ${tens} tens and ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}.`); },
   compareMaker(whole(100, 999)), compareMaker(whole(100, 999)),
   roundMaker(whole(101, 999), [1, 2]), roundMaker(whole(101, 999), [1, 2]),
 ];

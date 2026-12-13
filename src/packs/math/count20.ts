@@ -51,7 +51,7 @@ function estimateQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Q
   }
   const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 120, 980); } while (t % 200 === 100); return t; }, t => `e${t}`);
   const nearest = Math.round(target / 200) * 200;
-  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? The small jar holds 100.', target, answer: nearest, options: windowOptions(rng, [200, 400, 600, 800, 1000], nearest, 4) };
+  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? Each band is one small jar of 100. Count the bands.', target, answer: nearest, options: windowOptions(rng, [200, 400, 600, 800, 1000], nearest, 4) };
 }
 
 function flashQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Question {
@@ -102,7 +102,7 @@ export const count20Pack: ContentPack<Count20Question, number> = {
     if (q.kind === 'estimate') {
       return {
         why: `A good guess is about ${q.answer}. An estimate does not need to be exact.`,
-        how: q.target > 100 ? 'Compare with the small jar of 100. How many of those would fill the big jar?' : 'Count a small group, then see how many groups fit in the jar.',
+        how: q.target > 100 ? 'Each band is 100. Count the bands, and the nearest option is the answer. 2 bands is about 200.' : 'Count a small group, then see how many groups fit in the jar.',
       };
     }
     if (t === 0) return { why: `You put ${answer}. Zero means none at all.`, how: 'Leave every spot empty. Zero means none!' };

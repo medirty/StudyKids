@@ -103,6 +103,25 @@ function jar(n: number, opts: { apple?: boolean; small?: boolean; label?: string
     opts.label ? h('p', { class: 'text-xs font-bold text-slate-500', text: opts.label }) : null);
 }
 
+/**
+ * Grade 3 jar: stacked bands, each band is one small jar of 100 (10 bands = 1000).
+ * The child counts bands instead of dots. The last band may be only part full.
+ */
+function bandJar(n: number, opts: { small?: boolean; label?: string }): HTMLElement {
+  const bandH = 22;
+  const total = opts.small ? 1 : 10;
+  const bands = h('div', { class: 'w-full flex flex-col-reverse gap-px', role: 'jar-dots' });
+  bands.dataset.count = String(n);
+  for (let i = 0; i < total; i++) {
+    const part = Math.max(0, Math.min(1, (n - i * 100) / 100));
+    const fill = h('div', { class: i % 2 ? 'bg-coral' : 'bg-orange-400', attrs: { style: `width:${Math.round(part * 100)}%;height:100%` } });
+    bands.append(h('div', { class: 'w-full bg-white/70 rounded-sm overflow-hidden', attrs: { style: `height:${bandH}px`, 'data-band': part >= 1 ? 'full' : part > 0 ? 'part' : 'empty' } }, fill));
+  }
+  return h('div', { class: 'flex flex-col items-center gap-1 min-w-0' },
+    h('div', { class: 'w-full bg-sky-50 border-4 border-sky-200 rounded-3xl p-2 flex items-end overflow-hidden' }, bands),
+    opts.label ? h('p', { class: 'text-xs font-bold text-slate-500 text-center', text: opts.label }) : null);
+}
+
 /** Dot spots of a flash: 5 columns, 2 rows (ten-frame) or 4 rows (scattered). */
 function dotGrid(cells: number[], rows: number): HTMLElement {
   const grid = h('div', { class: 'grid grid-cols-5 gap-2 w-full max-w-[260px] mx-auto', role: 'dots' });
@@ -119,7 +138,7 @@ function exploreJar(el: HTMLElement, ctx: ToyContext): View {
   const jarsEl = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 p-3 text-center', role: 'jars' });
   jarsEl.setAttribute('aria-live', 'polite');
   const show = (n: number) => {
-    holder.replaceChildren(jar(n, { label: 'Your jar' }));
+    holder.replaceChildren(bandJar(n, { label: 'Your jar' }));
     countEl.textContent = String(n);
     const small = Math.round(n / 100);
     jarsEl.replaceChildren(
@@ -135,10 +154,10 @@ function exploreJar(el: HTMLElement, ctx: ToyContext): View {
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' }, countEl, speakBtn),
     h('div', { class: 'grid grid-cols-3 gap-3 items-end' },
-      h('div', { class: 'col-span-1 min-w-0' }, jar(100, { small: true, label: 'Small jar: 100' })),
+      h('div', { class: 'col-span-1 min-w-0' }, bandJar(100, { small: true, label: 'Small jar = 100 (one band)' })),
       h('div', { class: 'col-span-2 min-w-0' }, holder)),
     slider, jarsEl,
-    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Slide to fill your jar. Count how many small jars of 100 fit. That is how to estimate!' }));
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Slide to fill your jar. Each band is one small jar of 100. Count the bands: 4 bands is about 400!' }));
   el.append(root);
   return { destroy: () => root.remove() };
 }
@@ -216,8 +235,8 @@ function renderFlash(el: HTMLElement, q: Q<'flash'>, ctx: ToyContext, interactiv
 function renderEstimate(el: HTMLElement, q: Q<'estimate'>, ctx: ToyContext, interactive: boolean): ChallengeView<number> {
   const s3 = ctx.stage === 3;
   const jars = h('div', { class: s3 ? 'grid grid-cols-3 gap-3 items-end w-full max-w-[640px] mx-auto' : 'w-full max-w-[420px] mx-auto' },
-    s3 ? h('div', { class: 'col-span-1 min-w-0' }, jar(100, { small: true, label: 'Small jar: 100' })) : null,
-    h('div', { class: s3 ? 'col-span-2 min-w-0' : 'min-w-0' }, jar(q.target, { apple: ctx.stage === 1, label: s3 ? 'Big jar' : undefined })));
+    s3 ? h('div', { class: 'col-span-1 min-w-0' }, bandJar(100, { small: true, label: 'Small jar = 100 (one band)' })) : null,
+    h('div', { class: s3 ? 'col-span-2 min-w-0' : 'min-w-0' }, (s3 ? bandJar(q.target, { label: 'Big jar: count the bands' }) : jar(q.target, { apple: ctx.stage === 1 }))));
   const host = h('div', { class: 'mt-3 w-full' });
   el.append(jars, host);
   const cards = renderOptions(host, q, ctx, interactive);

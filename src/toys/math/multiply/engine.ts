@@ -17,6 +17,7 @@ const LEARN: Record<number, string[]> = {
   3: [
     'Swap the numbers and the answer stays the same: 3 × 4 = 4 × 3. Turn the dots on their side to see it.',
     'Split a number to make it easier: 4 × 7 = 4 × 5 + 4 × 2 = 20 + 8 = 28.',
+    'Missing part: 5 × 10 = 5 × 6 + 5 × ? Split 10 into 6 and 4 (6 + 4 = 10), so the ? is 4: 30 + 20 = 50.',
     'Count on in 2s, 5s and 10s, even past 100: 245, 250, 255, 260.',
     'Learn the tables 1 to 10, and use the dot array to check an answer.',
   ],

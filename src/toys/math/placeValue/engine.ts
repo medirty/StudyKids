@@ -80,7 +80,7 @@ const LEARN: Partial<Record<Stage, string[]>> = {
   3: [
     'The value of a digit depends on its place. In 358, the 3 is worth 300, the 5 is worth 50 and the 8 is worth 8.',
     'Swap 1 hundred for 10 tens: 585 = 5 hundreds, 8 tens and 5 ones = 4 hundreds, 18 tens and 5 ones.',
-    'Times 10: every digit moves 1 place to the left. 34 × 10 = 340.',
+    'Count the tens: 970 is 97 tens, because every hundred is 10 tens (9 hundreds = 90 tens, and 7 tens more makes 97). So 979 = 97 tens and 9 ones.',
     'Compare with < > =. Look at the hundreds first, then the tens, then the ones.',
     'Rounding: 347 to the nearest 10 is 350. To the nearest 100 it is 300. Halfway rounds up.',
   ],

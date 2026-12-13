@@ -27,11 +27,13 @@ const LEARN: Record<number, string[]> = {
     'The bottom number is how many equal parts make the whole. The top number is how many parts we take.',
     'A group can be split too. If 3 of 5 marbles are red, then 3/5 of the marbles are red.',
     'Share 1 cake between 4 friends and each gets 1/4. 1/4 of 12 is 3, because 12 ÷ 4 = 3.',
-    'Same amount: 1/2 = 2/4 = 5/10. A bigger bottom number means smaller parts, so 1/8 is smaller than 1/4.',
+    'Same amount: 1/2 = 2/4 = 5/10. Try it: cut into 2 and colour 1, then cut into 4 and colour 2. The coloured part covers the same space, so 2/4 = 1/2.',
+    'A bigger bottom number means smaller parts, so 1/8 is smaller than 1/4.',
     'Same bottom number: add or take away the tops only. 2/5 + 1/5 = 3/5.',
     'Half of a big pizza is more than half of a small pizza.',
   ],
 };
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const say = (ctx: ToyContext, text: string): void => { void ctx.speech.speak(text).catch(() => {}); };
@@ -132,7 +134,10 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   };
   const refresh = () => {
     fractionEl.textContent = `${pizza.count()}/${den}`;
-    wordsEl.textContent = pizza.count() === 0 ? 'Tap slices to colour them' : words();
+    const n = pizza.count();
+    const g = gcd(n, den);
+    const same = ctx.stage >= 2 && n > 0 && n < den && g > 1 ? ` (same as ${n / g}/${den / g})` : '';
+    wordsEl.textContent = n === 0 ? 'Tap slices to colour them' : words() + same;
   };
   const build = (d: number) => {
     den = d;
