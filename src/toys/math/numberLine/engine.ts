@@ -1,20 +1,20 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { NumberLineQuestion } from '../../../packs/math/numberLine';
 import { button, h } from '../../../ui/dom';
+import { EXPLORE_SCALE, TICKS, fmt, hopPath, lineHi, lineScale, round, spokenNum, type LineScale } from './scale';
 
 export type { NumberLineQuestion };
 
-const MAX = 20;
-const ROW_BREAK = 10; // row 1 holds 0..10, row 2 holds 11..20
+const LAST = TICKS - 1; // ticks 0..20
+const ROW_BREAK = 10; // row 1 holds ticks 0..10, row 2 holds ticks 11..20
 const DEMO_STEP_MS = 450;
 const HOPS = [-5, -1, 1, 5] as const;
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-const clamp = (n: number) => Math.max(0, Math.min(MAX, n));
-const hopLabel = (d: number) => `${d < 0 ? '−' : '+'}${Math.abs(d)}`;
+const hopLabel = (d: number) => `${d < 0 ? '−' : '+'}${fmt(Math.abs(d))}`;
 
-function say(ctx: ToyContext, text: string): void {
-  void ctx.speech.speak(text).catch(() => {});
+function say(ctx: ToyContext, n: number): void {
+  void ctx.speech.speak(spokenNum(n)).catch(() => {});
 }
 
 interface Line {
@@ -23,8 +23,10 @@ interface Line {
   setPosition(n: number): void;
 }
 
-/** A 0–20 number line in two rows with one frog that sits on the current number. */
-function createLine(start: number): Line {
+/** A 21-tick number line in two rows with one frog that sits on the current number. Grade 1: 0 to 20. */
+function createLine(start: number, scale: LineScale): Line {
+  const { lo, tick } = scale;
+  const hi = lineHi(scale);
   let pos = start;
   const frog = h('div', { class: 'frog-hop text-2xl sm:text-3xl leading-none select-none', role: 'frog', text: '🐸' });
   frog.setAttribute('aria-hidden', 'true');
@@ -32,26 +34,30 @@ function createLine(start: number): Line {
 
   const makeRow = (from: number, to: number) => {
     const row = h('div', { class: 'flex w-full min-w-0 gap-0.5' });
-    for (let n = from; n <= to; n++) {
+    for (let i = from; i <= to; i++) {
+      const value = round(lo + i * tick);
+      const label = fmt(value);
+      const size = label.length >= 5 ? 'text-[9px] sm:text-xs' : label.length === 4 ? 'text-[10px] sm:text-sm' : 'text-xs sm:text-sm';
       const slot = h('div', { class: 'h-8 sm:h-10 flex items-end justify-center' });
-      slots[n] = slot;
-      const tick = h('div', {
-        class: `flex-1 min-w-0 flex flex-col items-center rounded-lg pt-1 ${n % 5 === 0 ? 'bg-sky-50' : ''}`,
-        role: 'tick', attrs: { 'data-n': String(n) },
+      slots[i] = slot;
+      const mark = h('div', {
+        class: `flex-1 min-w-0 flex flex-col items-center rounded-lg pt-1 ${i % 5 === 0 ? 'bg-sky-50' : ''}`,
+        role: 'tick', attrs: { 'data-n': label },
       }, slot,
         h('div', { class: 'w-0.5 h-2 bg-slate-400' }),
-        h('div', { class: `font-display text-xs sm:text-sm font-bold ${n % 5 === 0 ? 'text-ocean' : 'text-slate-500'}`, text: String(n) }));
-      row.append(tick);
+        h('div', { class: `font-display ${size} font-bold ${i % 5 === 0 ? 'text-ocean' : 'text-slate-500'}`, text: label }));
+      row.append(mark);
     }
     return row;
   };
   const root = h('div', { class: 'bg-white rounded-3xl p-2 sm:p-3 border-4 border-sky-100 toy-card flex flex-col gap-2 w-full min-w-0' },
-    makeRow(0, ROW_BREAK), makeRow(ROW_BREAK + 1, MAX));
+    makeRow(0, ROW_BREAK), makeRow(ROW_BREAK + 1, LAST));
 
   const setPosition = (n: number) => {
-    pos = clamp(n);
-    slots[pos].append(frog);
-    frog.dataset.position = String(pos);
+    const i = Math.max(0, Math.min(LAST, Math.round((n - lo) / tick)));
+    pos = Math.min(hi, round(lo + i * tick));
+    slots[i].append(frog);
+    frog.dataset.position = fmt(pos);
     // restart the little hop animation
     frog.classList.remove('frog-hop');
     void frog.offsetWidth;
@@ -61,88 +67,92 @@ function createLine(start: number): Line {
   return { root, position: () => pos, setPosition };
 }
 
-function hopButtons(onHop: (delta: number) => void): HTMLElement {
-  const btns = HOPS.map(d => {
+function hopButtons(unit: number, onHop: (delta: number) => void): HTMLElement {
+  const btns = HOPS.map(m => {
+    const d = round(m * unit);
     const b = button(hopLabel(d), () => onHop(d),
       `text-2xl ${d > 0 ? 'bg-mint text-white' : 'bg-amber-toy text-white'} flex-1 min-h-14`, 'hop');
     b.dataset.delta = String(d);
-    b.setAttribute('aria-label', d > 0 ? `Hop forward ${d}` : `Hop back ${-d}`);
+    b.setAttribute('aria-label', d > 0 ? `Hop forward ${fmt(d)}` : `Hop back ${fmt(-d)}`);
     return b;
   });
   return h('div', { class: 'flex gap-2 w-full min-w-0' }, ...btns);
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  const line = createLine(0);
+  const scale = lineScale(EXPLORE_SCALE[ctx.stage]);
+  const line = createLine(0, scale);
   const countEl = h('div', { class: 'font-display text-7xl font-bold text-coral leading-none', role: 'count', text: '0' });
   countEl.setAttribute('aria-live', 'polite');
-  const speakBtn = button('🔊', () => say(ctx, String(line.position())), 'bg-amber-toy text-white text-2xl', 'speak');
+  const speakBtn = button('🔊', () => say(ctx, line.position()), 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the number');
   const hop = (d: number) => {
     line.setPosition(line.position() + d);
-    countEl.textContent = String(line.position());
+    countEl.textContent = fmt(line.position());
     ctx.sfx.tick();
-    if (ctx.autoRead) say(ctx, String(line.position()));
+    if (ctx.autoRead) say(ctx, line.position());
   };
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' }, countEl, speakBtn),
     line.root,
-    hopButtons(hop),
+    hopButtons(scale.unit, hop),
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap a button to make the frog hop!' }));
   el.append(root);
   // With auto-read on, the starting number is spoken too.
-  if (ctx.autoRead) say(ctx, '0');
+  if (ctx.autoRead) say(ctx, 0);
   return { destroy: () => root.remove() };
 }
 
 function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
-  const line = createLine(q.a);
-  const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: String(q.a) });
+  const scale = lineScale(q);
+  const line = createLine(q.a, scale);
+  const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
   const hop = (d: number) => {
     line.setPosition(line.position() + d);
-    countEl.textContent = String(line.position());
+    countEl.textContent = fmt(line.position());
     ctx.sfx.tick();
   };
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl),
-    line.root, hopButtons(hop));
+    line.root, hopButtons(scale.unit, hop));
   el.append(root);
   return {
     getAnswer: () => line.position(),
-    reset: () => { line.setPosition(q.a); countEl.textContent = String(q.a); },
+    reset: () => { line.setPosition(q.a); countEl.textContent = fmt(q.a); },
     destroy: () => root.remove(),
   };
 }
 
-/** Every number the frog visits after leaving `a`, in order (the demo animates the correct answer). */
-function path(q: NumberLineQuestion): number[] {
-  const step = q.op === '+' ? 1 : -1;
-  return Array.from({ length: q.b }, (_, i) => q.a + step * (i + 1));
-}
-
 export const numberLineEngine: ToyEngine<NumberLineQuestion, number> = {
   meta: {
-    id: 'numberLine', subject: 'math', strand: 'number', stages: [1], title: 'Number Line Hops', icon: '🐸',
-    objective: 'Add and subtract small numbers by hopping forwards and backwards along a number line up to 20.',
+    id: 'numberLine', subject: 'math', strand: 'number', stages: [1, 2, 3, 4, 5, 6], title: 'Number Line Hops', icon: '🐸',
+    objective: {
+      1: 'Add and subtract small numbers by hopping forwards and backwards along a number line up to 20.',
+      2: 'Count in 2s, 5s and 10s and add or subtract 2-digit numbers by hopping along a number line up to 100.',
+      3: 'Hop in steps up to 100 and add or subtract 3-digit numbers, including across a ten or a hundred.',
+      4: 'Hop in thousands, cross zero on the number line and estimate sums by rounding first.',
+      5: 'Add and subtract with negative numbers and estimate with thousands on a number line.',
+      6: 'Hop in decimal steps, cross zero and estimate with big numbers on a number line.',
+    },
   },
   explore,
   renderChallenge,
-  describeAnswer: (_q, answer) => String(answer),
+  describeAnswer: (_q, answer) => fmt(answer),
   async demonstrate(el, q, ctx) {
-    const line = createLine(q.a);
-    const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: String(q.a) });
+    const line = createLine(q.a, lineScale(q));
+    const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
     const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
       h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), line.root);
     el.append(root);
     const view: View = { destroy: () => root.remove() };
-    if (ctx.autoRead) say(ctx, String(q.a));
-    for (const n of path(q)) {
+    if (ctx.autoRead) say(ctx, q.a);
+    for (const n of hopPath(q)) {
       await sleep(DEMO_STEP_MS);
       if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
       line.setPosition(n);
-      countEl.textContent = String(n);
+      countEl.textContent = fmt(n);
       ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, String(n));
+      if (ctx.autoRead) say(ctx, n);
     }
     return view;
   },
