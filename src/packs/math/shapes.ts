@@ -162,7 +162,7 @@ const compoundMaker: Maker = rng => {
   const wrong = new Set<number>();
   for (const w of [a + b + c, a * b + c, total + a, total - 1, total + 2]) if (w !== total && w > 0) wrong.add(w);
   return item(`A block is ${a} cubes long, ${b} wide and ${c} high. How many cubes is that?`, String(total),
-    [...wrong].map(String), 'Count one layer first, then count the layers.', `${a} Ã— ${b} Ã— ${c} = ${total} cubes.`)(rng);
+    [...wrong].map(String), 'Count one layer first, then count the layers.', `${a} × ${b} × ${c} =${total} cubes.`)(rng);
 };
 const radiusMaker: Maker = rng => {
   const r = randInt(rng, 2, 15);
@@ -172,7 +172,7 @@ const radiusMaker: Maker = rng => {
 const diameterMaker: Maker = rng => {
   const r = randInt(rng, 2, 15);
   return item(`A circle has a diameter of ${2 * r} cm. What is its radius?`, `${r} cm`,
-    [`${2 * r} cm`, `${r + 2} cm`, `${4 * r} cm`, `${r + 1} cm`], 'The radius goes from the centre to the edge.', `The radius is half the diameter: ${2 * r} Ã· 2 = ${r} cm.`)(rng);
+    [`${2 * r} cm`, `${r + 2} cm`, `${4 * r} cm`, `${r + 1} cm`], 'The radius goes from the centre to the edge.', `The radius is half the diameter: ${2 * r} ÷ 2 = ${r} cm.`)(rng);
 };
 
 const STAGE_6: Maker[] = [

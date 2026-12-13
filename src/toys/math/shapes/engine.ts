@@ -94,7 +94,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const factEl = h('p', { class: 'text-base font-bold text-slate-600', role: 'fact' });
   const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8', role: 'count' });
   countEl.setAttribute('aria-live', 'polite');
-  const speakBtn = button('ðŸ”Š', () => { if (current) say(ctx, spokenFor(current)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
+  const speakBtn = button('🔊', () => { if (current) say(ctx, spokenFor(current)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
   speakBtn.setAttribute('aria-label', 'Say it');
   const info = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center gap-3 min-w-0 sticky top-2 z-10' },
     h('div', { class: 'flex-1 min-w-0 flex flex-col gap-1' }, nameEl, factEl, countEl), speakBtn);
@@ -221,7 +221,7 @@ async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext
 
 export const shapesEngine: ToyEngine<ShapeQuestion, string | null> = {
   meta: {
-    id: 'shapes', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4, 5, 6], title: 'Shape Spotter', icon: 'ðŸ”º',
+    id: 'shapes', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4, 5, 6], title: 'Shape Spotter', icon: '🔺',
     objective: {
       1: 'Recognise and name flat and solid shapes, and say simple things about their sides, corners and faces.',
       2: 'Count the sides and corners of flat shapes, the parts of a circle, and the faces, edges and corners of solids.',

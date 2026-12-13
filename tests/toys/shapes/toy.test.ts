@@ -27,7 +27,7 @@ describe('meta, registry, table', () => {
     expect(shapesToy.meta.subject).toBe('math');
     expect(shapesToy.meta.stages).toEqual([1, 2, 3, 4, 5, 6]);
     expect(shapesToy.meta.title).toBe('Shape Spotter');
-    expect(shapesToy.meta.icon).toBe('ðŸ”º');
+    expect(shapesToy.meta.icon).toBe('🔺');
     expect(toysFor('math', 1).map(t => t.meta.id)).toContain('shapes');
     expect(toysFor('math', 6).map(t => t.meta.id)).toContain('shapes');
   });
