@@ -1,23 +1,18 @@
-import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
-import { randInt } from '../../../core/rng';
+import type { ChallengeView, Toy, ToyContext, ToyEngine, View } from '../../../core/types';
+import { composeToy } from '../../../core/contentPack';
+import { placeValuePack, type PlaceValueQuestion } from '../../../packs/math/placeValue';
 import { button, h } from '../../../ui/dom';
 import { numberToWords } from './words';
+import { COLS, COL_SINGULAR, countText, digitsOf, valueOf, type Col, type PlaceValueAnswer } from './columns';
 
-export type PlaceValueQuestion = Question & { target: number };
-export interface PlaceValueAnswer { h: number; t: number; o: number }
-type Col = 'h' | 't' | 'o';
+export type { PlaceValueQuestion, PlaceValueAnswer };
 
-const COLS: Col[] = ['h', 't', 'o'];
-const COL_NAME: Record<Col, string> = { h: 'hundreds', t: 'tens', o: 'ones' };
-const COL_SINGULAR: Record<Col, string> = { h: 'hundred', t: 'ten', o: 'one' };
 const COL_VALUE: Record<Col, number> = { h: 100, t: 10, o: 1 };
 const COL_LABEL: Record<Col, string> = { h: 'Hundreds', t: 'Tens', o: 'Ones' };
 const DEMO_STEP_MS = 450;
 
-const valueOf = (a: PlaceValueAnswer) => a.h * 100 + a.t * 10 + a.o;
 const say = (ctx: ToyContext, text: string): void => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-const countText = (col: Col, n: number) => `${n} ${n === 1 ? COL_SINGULAR[col] : COL_NAME[col]}`;
 
 const GRID = 'rgba(255,255,255,0.75)';
 const lines = (dir: 'to right' | 'to bottom', step: number) =>
@@ -142,42 +137,14 @@ function renderChallenge(el: HTMLElement, _q: PlaceValueQuestion, ctx: ToyContex
   };
 }
 
-function generateQuestions(_stage: Stage, count: number, rng: Rng): PlaceValueQuestion[] {
-  const out: PlaceValueQuestion[] = [];
-  let prev = -1;
-  for (let i = 0; i < count; i++) {
-    let target: number;
-    do { target = randInt(rng, 100, 999); } while (target === prev);
-    prev = target;
-    out.push({ id: `q${i + 1}`, prompt: `Make ${target}`, target });
-  }
-  return out;
-}
-
-const digitsOf = (n: number): PlaceValueAnswer => ({ h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 });
-
-export const placeValueToy: Toy<PlaceValueQuestion, PlaceValueAnswer> = {
+export const placeValueEngine: ToyEngine<PlaceValueQuestion, PlaceValueAnswer> = {
   meta: {
     id: 'placeValue', subject: 'math', stages: [3], title: 'Place Value Blocks', icon: '🧱',
     objective: 'Understand hundreds, tens and ones in numbers up to 1000 by building them from blocks.',
   },
   explore,
-  generateQuestions,
   renderChallenge,
-  check(q, answer) {
-    if (valueOf(answer) === q.target) return { correct: true };
-    const want = digitsOf(q.target);
-    const wrong = COLS.find(c => answer[c] !== want[c]) ?? 'o';
-    return { correct: false, hint: `Check your ${COL_NAME[wrong]}.` };
-  },
   describeAnswer: (_q, answer) => String(valueOf(answer)),
-  explain(q, answer) {
-    const d = digitsOf(q.target);
-    return {
-      why: `You made ${valueOf(answer)}.`,
-      how: `${q.target} = ${countText('h', d.h)}, ${countText('t', d.t)} and ${countText('o', d.o)}.`,
-    };
-  },
   async demonstrate(el, q, ctx) {
     const valueEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'pv-value', text: '0' });
     const board = createBoard(null);
@@ -202,3 +169,5 @@ export const placeValueToy: Toy<PlaceValueQuestion, PlaceValueAnswer> = {
     return view;
   },
 };
+
+export const placeValueToy: Toy<PlaceValueQuestion, PlaceValueAnswer> = composeToy(placeValueEngine, placeValuePack);
