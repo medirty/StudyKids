@@ -68,3 +68,4 @@ Ragu: pakai Sonnet.
 ## Git
 - Satu commit per tugas, pesan singkat berawalan `docs:`, `feat:`, `fix:`, atau `test:`.
 - Jangan bekerja langsung di `main` untuk fitur; pakai cabang.
+- Akhiri pesan commit dengan baris atribusi yang diminta sesi.

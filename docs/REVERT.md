@@ -24,7 +24,7 @@ Membuat commit **baru** yang membatalkan satu perubahan. Riwayat tetap utuh dan 
 git revert a1b2c3d
 ```
 
-Ganti `a1b2c3d` dengan kode commit yang ingin dibatalkan. Untuk beberapa commit, ulangi satu per satu, mulai dari yang terbaru.
+Ganti `a1b2c3d` dengan kode commit yang ingin dibatalkan. Untuk beberapa commit, ulangi satu per satu, mulai dari yang terbaru. Kalau commit itu hasil penggabungan (merge), minta Claude yang menjalankannya. Kalau ada pekerjaan yang belum di-commit, minta Claude menyimpannya dulu (`git stash`) sebelum pindah cabang.
 
 ## C. Kembali ke keadaan lama tanpa menghapus riwayat
 
@@ -36,14 +36,14 @@ git switch -c kembali-ke-versi-lama a1b2c3d
 
 Lalu:
 1. Jalankan aplikasi dan tes di cabang ini. Pastikan ini versi yang Anda mau.
-2. Kalau cocok, minta Claude memutuskan bersama Anda: menggabungkan cabang ini, atau menjadikannya cabang utama.
+2. Kalau cocok, minta Claude memutuskan bersama Anda: menggabungkan (merge) cabang ini ke `main`, atau menggeser `main` ke commit lama. Claude akan menjelaskan akibat tiap pilihan; keputusan tetap di tangan Anda.
 3. Kalau tidak cocok, kembali dengan `git switch main`. Tidak ada yang hilang.
 
 ## D. Cara merusak: hanya setelah bertanya ke Claude
 
 > **PERINGATAN: dua perintah ini MENGHAPUS pekerjaan.**
 > - `git reset --hard <commit>` membuang semua perubahan setelah commit itu, termasuk yang belum disimpan di commit.
-> - `git push --force` menimpa riwayat di GitHub. Orang lain atau perangkat lain bisa kehilangan pekerjaan.
+> - `git push --force` (atau `--force-with-lease`) menimpa riwayat di GitHub. Orang lain atau perangkat lain bisa kehilangan pekerjaan.
 >
 > **Sebelum memakainya:**
 > 1. **Tanya Claude dulu.** Jangan jalankan sendiri.
