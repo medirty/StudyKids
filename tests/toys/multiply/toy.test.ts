@@ -23,10 +23,11 @@ describe('meta and registry', () => {
   it('has meta', () => {
     expect(multiplyToy.meta.id).toBe('multiply');
     expect(multiplyToy.meta.subject).toBe('math');
-    expect(multiplyToy.meta.stages).toEqual([3]);
+    expect(multiplyToy.meta.stages).toEqual([2, 3, 4]);
     expect(multiplyToy.meta.title).toBe('Times Tables');
     expect(multiplyToy.meta.icon).toBe('✖️');
-    expect(toysFor('math', 3).map(t => t.meta.id)).toContain('multiply');
+    for (const g of [2, 3, 4] as const) expect(toysFor('math', g).map(t => t.meta.id)).toContain('multiply');
+    expect(toysFor('math', 5).map(t => t.meta.id)).not.toContain('multiply');
     expect(toysFor('math', 1).map(t => t.meta.id)).not.toContain('multiply');
   });
 });
@@ -39,29 +40,81 @@ describe('skipCount', () => {
   });
 });
 
+const prodOf = (x: MultiplyQuestion) => x.answer;
+const tableQs = (qs: MultiplyQuestion[]) => qs.filter(x => x.kind === undefined || x.kind === 'table') as (MultiplyQuestion & { a: number; b: number })[];
+
 describe('generateQuestions', () => {
   const qs = multiplyToy.generateQuestions(3, 300, mulberry32(5));
-  it('has a spoken form without symbols', () => {
-    for (const x of qs) expect(x.spoken).toBe(`${x.a} times ${x.b}`);
+  it('table questions have a spoken form without symbols', () => {
+    for (const x of tableQs(qs)) expect(x.spoken).toBe(`${x.a} times ${x.b}`);
   });
-  it('a in 1..10, b from the set, answer = a*b', () => {
+  it('grade 3 tables: a in 1..10, b from 1-6, 8, 9, 10, answer = a*b', () => {
     expect(qs.length).toBe(300);
-    for (const x of qs) {
+    const t = tableQs(qs);
+    for (const x of t) {
       expect(x.a).toBeGreaterThanOrEqual(1);
       expect(x.a).toBeLessThanOrEqual(10);
-      expect([2, 3, 4, 5, 8, 10]).toContain(x.b);
+      expect([1, 2, 3, 4, 5, 6, 8, 9, 10]).toContain(x.b);
       expect(x.answer).toBe(x.a * x.b);
       expect(x.target).toBe(x.answer);
       expect(x.prompt).toBe(`${x.a} × ${x.b} = ?`);
     }
-    expect(new Set(qs.map(x => x.b))).toEqual(new Set([2, 3, 4, 5, 8, 10]));
+    expect(new Set(t.map(x => x.b))).toEqual(new Set([1, 2, 3, 4, 5, 6, 8, 9, 10]));
     expect(new Set(qs.map(x => x.id)).size).toBe(300);
   });
+  it('grade 2 tables are only 1, 2, 5, 10 and it has repeated addition and arrays', () => {
+    const g2 = multiplyToy.generateQuestions(2, 300, mulberry32(6));
+    for (const x of tableQs(g2)) expect([1, 2, 5, 10]).toContain(x.b);
+    expect(new Set(g2.map(x => x.kind ?? 'table'))).toEqual(new Set(['table', 'repeat', 'array']));
+    const rep = g2.find(x => x.kind === 'repeat')!;
+    expect(rep.prompt).toMatch(/^\d+( \+ \d+)+ = \?$/);
+    expect(eval(rep.prompt.replace(' = ?', ''))).toBe(rep.answer);
+    const arr = g2.find(x => x.kind === 'array')!;
+    const m = arr.prompt.match(/^(\d+) rows of (\d+) /)!;
+    expect(Number(m[1]) * Number(m[2])).toBe(arr.answer);
+  });
+  it('grade 3 has swap, split and multiples; grade 4 has all tables and chains', () => {
+    expect(new Set(qs.map(x => x.kind ?? 'table'))).toEqual(new Set(['table', 'swap', 'split', 'multiples']));
+    for (const x of qs.filter(y => y.kind === 'swap')) {
+      const [, a, b] = x.prompt.match(/^(\d+) × (\d+) = \d+ × \?$/)!.map(Number);
+      expect(a).not.toBe(b);
+      expect(x.answer).toBe(a);
+    }
+    for (const x of qs.filter(y => y.kind === 'split')) {
+      const [, a, b, p] = x.prompt.match(/^(\d+) × (\d+) = \d+ × (\d+) \+ \d+ × \?$/)!.map(Number);
+      expect(a * b).toBe(a * p + a * x.answer);
+      expect(x.answer).toBeGreaterThan(0);
+    }
+    for (const x of qs.filter(y => y.kind === 'multiples')) {
+      const nums = x.prompt.match(/\d+/g)!.map(Number);
+      const step = nums[0];
+      expect([2, 5, 10]).toContain(step);
+      expect(nums.slice(1).every(n => n % step === 0)).toBe(true);
+      expect(x.answer).toBe(nums[3] + step);
+      expect(x.answer).toBeLessThanOrEqual(1000);
+    }
+    const g4 = multiplyToy.generateQuestions(4, 400, mulberry32(8));
+    expect(new Set(tableQs(g4).map(x => x.b))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+    const chains = g4.filter(x => x.kind === 'chain');
+    expect(chains.length).toBeGreaterThan(0);
+    for (const x of chains) expect(x.prompt.match(/\d+/g)!.map(Number).reduce((p, n) => p * n, 1)).toBe(prodOf(x));
+  });
   it('no immediate duplicates', () => {
-    for (let i = 1; i < qs.length; i++) expect(`${qs[i].a}x${qs[i].b}`).not.toBe(`${qs[i - 1].a}x${qs[i - 1].b}`);
+    for (let i = 1; i < qs.length; i++) expect(qs[i].prompt).not.toBe(qs[i - 1].prompt);
   });
   it('deterministic', () => {
     expect(multiplyToy.generateQuestions(3, 20, mulberry32(9))).toEqual(multiplyToy.generateQuestions(3, 20, mulberry32(9)));
+  });
+  it('non-table questions give a soft tip and note without a harsh word', () => {
+    for (const g of [2, 3, 4] as const) {
+      for (const x of multiplyToy.generateQuestions(g, 100, mulberry32(11))) {
+        expect(multiplyToy.check(x, x.answer)).toEqual({ correct: true });
+        const r = multiplyToy.check(x, x.answer + 1);
+        expect(r.hint).toBeTruthy();
+        expect(r.hint).not.toMatch(/wrong/i);
+        expect(multiplyToy.explain(x, x.answer + 1).how.length).toBeLessThanOrEqual(200);
+      }
+    }
   });
 });
 
@@ -281,5 +334,25 @@ describe('demonstrate without autoRead (R13)', () => {
     v.destroy();
     el.remove();
     vi.useRealTimers();
+  });
+});
+
+describe('questions without an array', () => {
+  const split = multiplyToy.generateQuestions(3, 200, mulberry32(3)).find(x => x.kind === 'split')!;
+  it('challenge has no show-dots button', () => {
+    const el = document.createElement('div');
+    const v = multiplyToy.renderChallenge(el, split, mkCtx());
+    expect(el.querySelector('[data-role="dots-toggle"]')).toBeNull();
+    v.destroy();
+  });
+  it('demonstrate shows the note but does not speak it (the app already does)', async () => {
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true);
+    const v = await multiplyToy.demonstrate!(el, split, ctx);
+    expect(text(el, 'equation')).toBe(split.note);
+    expect(ctx.spoken).toEqual([]);
+    v.destroy();
+    el.remove();
   });
 });

@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { MultiplyQuestion } from '../../../packs/math/multiply';
+import { isArray } from './kinds';
 import { button, h } from '../../../ui/dom';
 import { skipCount } from './skipCount';
 
@@ -117,6 +118,7 @@ function renderChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext):
   };
 
   const dotsToggle = button('🔍 Show dots', () => {
+    if (!isArray(q)) return;
     showDots = !showDots;
     dotsBox.replaceChildren(...(showDots ? [h('div', { class: 'bg-white rounded-2xl border-4 border-amber-100 p-3' }, dotArray(q.a, q.b))] : []));
     dotsToggle.textContent = showDots ? '🙈 Hide dots' : '🔍 Show dots';
@@ -143,7 +145,7 @@ function renderChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext):
 
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-6 py-2 border-4 border-sky-100 toy-card' }, answerEl),
-    pad, dotsToggle, dotsBox);
+    pad, ...(isArray(q) ? [dotsToggle, dotsBox] : []));
   el.append(root);
   paint();
 
@@ -156,13 +158,18 @@ function renderChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext):
 
 export const multiplyEngine: ToyEngine<MultiplyQuestion, number | null> = {
   meta: {
-    id: 'multiply', subject: 'math', strand: 'number', stages: [3], title: 'Times Tables', icon: '✖️',
-    objective: 'Know the 2, 3, 4, 5, 8 and 10 times tables, and see multiplication as equal groups in an array.',
+    id: 'multiply', subject: 'math', strand: 'number', stages: [2, 3, 4], title: 'Times Tables', icon: '✖️',
+    objective: 'See multiplication as repeated addition and arrays, learn the times tables, swap and split factors, and multiply three numbers.',
   },
   explore,
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),
   async demonstrate(el, q, ctx) {
+    if (!isArray(q)) {
+      const root = h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-4 w-full max-w-[640px] mx-auto text-lg font-bold text-slate-800', role: 'equation', text: q.note });
+      el.append(root);
+      return { destroy: () => root.remove() };
+    }
     const grid = createDotGrid(q.b);
     const equationEl = h('div', { class: 'font-display text-4xl font-bold text-slate-800 leading-tight min-h-12', role: 'equation' });
     const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
