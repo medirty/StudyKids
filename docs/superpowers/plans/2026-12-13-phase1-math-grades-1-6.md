@@ -1,7 +1,7 @@
 # Fase 1: Math Kelas 1-6, Rencana Kerja
 
 Sumber: `docs/PRD.md` §4, §8, §9, §10, §11 dan `docs/FITUR.md` (F-1.5 sampai F-1.11). Kalau ada beda dengan `2026-11-19-math-grades-1-6-design.md`, PRD menang.
-Status: **menunggu persetujuan Bimo.** Belum ada kode yang ditulis.
+Status: **disetujui Bimo 2026-12-13.** Dikerjakan mulai T1.
 
 ## Keputusan yang sudah disetujui Bimo
 
@@ -15,7 +15,7 @@ Status: **menunggu persetujuan Bimo.** Belum ada kode yang ditulis.
 
 Jumlah mainan per kelas menurut desain: K1 13, K2 17, K3 19, K4 19, K5 19, K6 19. Tujuh mainan sudah ada (Count to 20, Number Line Hops, Tick-Tock Time, Shape Spotter, Place Value Blocks, Fraction Pizza, Times Tables), 16 baru. Daftar lengkap dan isi per kelas ada di §5 desain lama. Daftar mainan di layar dikelompokkan: Number, Geometry & Measure, Statistics & Probability.
 
-Satu lagi: tabel cakupan `docs/curriculum/math-0096.md` (belum ada, dibuat di M1) memetakan tiap kode tujuan belajar ke satu mainan. Tes membaca tabel itu. Di akhir M6 tidak boleh ada kode yang belum tertutup.
+Satu lagi: tabel cakupan `docs/curriculum/math-0096.md` (belum ada, dibuat di M1) memetakan tiap kode tujuan belajar ke satu mainan. Bimo tidak punya dokumen silabus 0096, jadi Claude menyusun tabel dari desain lama dan pengetahuan umum tentang framework publik (diparafrase), lalu Bimo memeriksa kelengkapannya. Tes membaca tabel itu. Di akhir M6 tidak boleh ada kode yang belum tertutup.
 
 ## Aturan umum
 

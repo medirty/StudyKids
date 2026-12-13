@@ -232,7 +232,7 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Seluruh teks aplikasi dalam Bahasa Inggris, dipisah dari logika.
 - Mockup disetujui Bimo sebelum sebuah halaman baru dibuat.
 
-## 9. Anggaran performa (USULAN penulis, belum disetujui Bimo)
+## 9. Anggaran performa (disetujui Bimo 2026-12-13)
 
 Batas awal, bisa diubah setelah diukur di Fase 1:
 - JS kerangka aplikasi saat pertama dibuka: maksimal 150 KB (gzip), tidak termasuk paket mainan.
@@ -335,5 +335,4 @@ Sonnet adalah standar. Opus hanya untuk enam kasus di atas. Ragu: pakai Sonnet d
 - Persetujuan API Instagram, Facebook, dan TikTok untuk posting otomatis. Selama belum ada, Bimo menyalin dan mengunggah dari draf.
 - Promo diskon diatur Bimo lewat kode di admin (§5, F-4.11, F-6.14). Agent marketing hanya menyebutkannya di konten. Masih terbuka: apakah pembeli berkode promo yang masuk 100 pertama tetap dihitung sebagai early bird.
 - Penulisan konten lima mapel baru. Daftar mainan per mapel dan tabel cakupan tujuan belajar dibuat di rencana fasenya.
-- Anggaran performa §9 menunggu persetujuan Bimo.
 - Kebijakan privasi dan tinjauan hukum UU PDP sebelum rilis.
