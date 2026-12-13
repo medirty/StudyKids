@@ -112,6 +112,6 @@ export const multiplyPack: ContentPack<MultiplyQuestion, number | null> = {
       : q.kind === 'table' || q.kind === undefined ? `${(q as ArrayQuestion).a} × ${(q as ArrayQuestion).b} is not ${answer}.` : `The answer is not ${answer}.`;
     if (q.note) return { why, how: q.note };
     const { a, b } = q as ArrayQuestion;
-    return { why, how: `${a} groups of ${b}: ${skipCount(a, b).join(', ')} → ${q.answer}.` };
+    return { why, how: `${a} groups of ${b}: ${skipCount(a, b).join(', ')}. So the answer is ${q.answer}.` };
   },
 };

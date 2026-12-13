@@ -130,8 +130,8 @@ describe('check / describe / explain', () => {
   });
   it('explain', () => {
     expect(multiplyToy.explain(q(4, 3), 11).why).toBe('4 × 3 is not 11.');
-    expect(multiplyToy.explain(q(4, 3), 11).how).toBe('4 groups of 3: 3, 6, 9, 12 → 12.');
-    expect(multiplyToy.explain(q(4, 3), null).how).toBe('4 groups of 3: 3, 6, 9, 12 → 12.');
+    expect(multiplyToy.explain(q(4, 3), 11).how).toBe('4 groups of 3: 3, 6, 9, 12. So the answer is 12.');
+    expect(multiplyToy.explain(q(4, 3), null).how).toBe('4 groups of 3: 3, 6, 9, 12. So the answer is 12.');
     expect(multiplyToy.explain(q(4, 3), null).why).not.toContain('null');
   });
 });

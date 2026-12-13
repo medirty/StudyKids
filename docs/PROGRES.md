@@ -42,7 +42,7 @@ Tabel cakupan: 125 kode selesai, 163 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Step 7 Place Value Blocks kelas 1-6 (29 kode)
   - [x] Step 8 Fraction Pizza kelas 1-6 (34 kode)
   - [x] Step 9 Times Tables kelas 2-4 (7 kode)
-  - [ ] Perbaiki "→" di penjelasan Times Tables
+  - [x] Perbaiki "→" di penjelasan Times Tables
   - [ ] Bimo coba satu ronde per kelas
 - [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Number Detective, Money Shop
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
