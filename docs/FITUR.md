@@ -92,3 +92,5 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
+
+- [ ] X-1 Penjelasan visual saat jawaban salah (animasi kecil atau gambar, bukan hanya suara dan teks), untuk semua mainan dan mapel. Dari catatan Bimo di TES-BIMO.md. Usulan Claude: Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Menunggu persetujuan Bimo
