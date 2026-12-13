@@ -10,16 +10,25 @@ const svgEl = (tag: string, attrs: Record<string, string>): SVGElement => {
 // Friendly colours from the design tokens.
 const COLOUR: Record<ShapeId, string> = {
   circle: '#FF6B6B', triangle: '#F59E0B', square: '#3B82F6', rectangle: '#10B981',
+  pentagon: '#8B5CF6', hexagon: '#FF6B6B', octagon: '#F59E0B',
   cube: '#3B82F6', cuboid: '#10B981', sphere: '#FF6B6B', cylinder: '#8B5CF6', cone: '#F59E0B', pyramid: '#10B981',
 };
 const OUTLINE = '#475569';
 
 type Pt = [number, number];
+const regular = (n: number): Pt[] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [Math.round((50 + 40 * Math.cos(a)) * 10) / 10, Math.round((52 + 40 * Math.sin(a)) * 10) / 10] as Pt;
+  });
 /** Side endpoints for the 2D shapes, in a 0..100 viewBox. Circle has no sides. */
 export const SIDES: Partial<Record<ShapeId, Pt[]>> = {
   triangle: [[50, 12], [90, 84], [10, 84]],
   square: [[16, 16], [84, 16], [84, 84], [16, 84]],
   rectangle: [[6, 26], [94, 26], [94, 74], [6, 74]],
+  pentagon: regular(5),
+  hexagon: regular(6),
+  octagon: regular(8),
 };
 
 let uid = 0;
@@ -46,7 +55,7 @@ export function drawShape(id: ShapeId): SVGSVGElement {
     case 'circle':
       g.append(svgEl('circle', { cx: '50', cy: '50', r: '38', fill: c, stroke: OUTLINE, 'stroke-width': '2' }));
       break;
-    case 'triangle': case 'square': case 'rectangle':
+    case 'triangle': case 'square': case 'rectangle': case 'pentagon': case 'hexagon': case 'octagon':
       face(g, SIDES[id]!, c, 'mid');
       break;
     case 'cube':

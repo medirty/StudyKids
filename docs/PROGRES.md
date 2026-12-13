@@ -33,6 +33,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 Tabel cakupan: 125 kode selesai, 163 belum (dari `docs/curriculum/math-0096.md`).
 
 - [ ] M1 Perluas 7 mainan lama ke kelas baru
+  - [x] Perbaikan masukan Bimo: Explore disinkronkan dengan Challenge (kelas 1-3), Counting Jar kelas 3 diperjelas. Menunggu tes ulang Bimo
   - [x] Step 1 `strand` di meta mainan dan daftar dikelompokkan
   - [x] Step 2 Tabel cakupan 0096 dan tesnya
   - [x] Step 3 Tick-Tock Time untuk kelas 2 dan 4

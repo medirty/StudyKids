@@ -2,11 +2,36 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import { isQuiz, type FractionQuestion, type FractionResponse, type PizzaQuestion, type QuizQuestion } from '../../../packs/math/fractions';
 import { button, h } from '../../../ui/dom';
 import { DENOMINATORS, fractionWords } from './words';
+import { learnCard } from '../learnCard';
 
 export { fractionWords };
 export type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion };
 
 const DEMO_STEP_MS = 500;
+
+// Explore only offers the cuts that Challenge asks about at that grade.
+const DENS_FOR: Record<number, number[]> = { 1: [2], 2: [2, 4], 3: DENOMINATORS, 4: DENOMINATORS, 5: DENOMINATORS, 6: DENOMINATORS };
+const LEARN: Record<number, string[]> = {
+  1: [
+    'Equal parts are all the same size. Cut a pizza into 2 equal parts and each part is a half: 1/2.',
+    'Two halves make one whole.',
+    'Half of 8 is 4. Share 8 into 2 equal groups and one group is a half.',
+  ],
+  2: [
+    'Cut into 4 equal parts and each part is a quarter: 1/4. Four quarters make one whole. Two quarters make a half.',
+    'Half of 8 is 4. A quarter of 8 is 2. Three quarters of 8 is 6.',
+    'Same amount, different cuts: 1/2 = 2/4, and 2/2 = 1 whole.',
+    'In order: 1/4 is smaller than 1/2, then 3/4, then 1 whole.',
+  ],
+  3: [
+    'The bottom number is how many equal parts make the whole. The top number is how many parts we take.',
+    'A group can be split too. If 3 of 5 marbles are red, then 3/5 of the marbles are red.',
+    'Share 1 cake between 4 friends and each gets 1/4. 1/4 of 12 is 3, because 12 ÷ 4 = 3.',
+    'Same amount: 1/2 = 2/4 = 5/10. A bigger bottom number means smaller parts, so 1/8 is smaller than 1/4.',
+    'Same bottom number: add or take away the tops only. 2/5 + 1/5 = 3/5.',
+    'Half of a big pizza is more than half of a small pizza.',
+  ],
+};
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const say = (ctx: ToyContext, text: string): void => { void ctx.speech.speak(text).catch(() => {}); };
@@ -92,7 +117,8 @@ function createPizza(den: number, onToggle: ((count: number) => void) | null): P
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  let den = 4;
+  const dens = DENS_FOR[ctx.stage];
+  let den = dens.includes(4) && ctx.stage > 1 ? 4 : dens[0];
   let pizza: Pizza;
   const stage = h('div', { class: 'w-full' });
   const fractionEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'fraction' });
@@ -125,7 +151,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     }
   };
 
-  const choosers = DENOMINATORS.map(d => {
+  const choosers = dens.map(d => {
     const b = button(String(d), () => { build(d); ctx.sfx.tick(); }, 'border-2 border-slate-300 text-lg', 'parts');
     b.dataset.parts = String(d);
     b.setAttribute('aria-label', `Cut into ${d} equal parts`);
@@ -137,12 +163,13 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   const root = h('div', { class: 'flex flex-col gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'How many equal parts?' }),
-    h('div', { class: 'grid grid-cols-4 gap-1.5' }, ...choosers),
+    h('div', { class: `grid ${dens.length > 4 ? 'grid-cols-4' : dens.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5` }, ...choosers),
     stage,
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex items-center justify-center gap-4' },
       fractionEl, speakBtn),
     wordsEl,
-    h('div', { class: 'flex justify-center' }, clearBtn));
+    h('div', { class: 'flex justify-center' }, clearBtn),
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
   el.append(root);
   build(den);
   return { destroy: () => root.remove() };

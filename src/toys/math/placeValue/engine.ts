@@ -1,6 +1,7 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
 import { isQuiz, type BuildQuestion, type PlaceValueQuestion, type PlaceValueResponse, type QuizQuestion } from '../../../packs/math/placeValue';
 import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
 import { bigNumberToWords, decimalToWords, numberToWords } from './words';
 import {
   COLS_FOR, COL_NAME, COL_SINGULAR, DEFAULT_COLS, DP_FOR, countText, digitsOf, showNumber, valueOf,
@@ -61,6 +62,29 @@ const legendFor = (stage: Stage): string => ({
   5: 'A flat is 1, a rod is 0.1, a cube is 0.01. Tap + to add blocks.',
   6: 'A flat is 1, a rod is 0.1, a cube is 0.01, a dot is 0.001. Tap + to add blocks.',
 })[stage];
+
+const LEARN: Partial<Record<Stage, string[]>> = {
+  1: [
+    'Teen numbers: 14 is 1 ten and 4 ones.',
+    'Compare with < > =. The sign opens to the bigger number: 12 > 8, 8 < 12, 9 = 9.',
+    'To put numbers in order, start from the smallest: 5, 9, 14.',
+    'Ordinal numbers give the place in a line: 1st first, 2nd second, 3rd third, 4th fourth, up to 10th tenth.',
+  ],
+  2: [
+    'The value of a digit depends on its place. In 47, the 4 is worth 40 and the 7 is worth 7.',
+    'Swap 1 ten for 10 ones: 47 = 4 tens and 7 ones = 3 tens and 17 ones.',
+    'Compare with < > =. Look at the tens first. Then look at the ones.',
+    'To round to the nearest 10: 34 goes down to 30. 36 goes up to 40. Halfway (35) goes up.',
+    'Ordinals go on past ten: 11th eleventh, 12th twelfth, up to 20th twentieth.',
+  ],
+  3: [
+    'The value of a digit depends on its place. In 358, the 3 is worth 300, the 5 is worth 50 and the 8 is worth 8.',
+    'Swap 1 hundred for 10 tens: 585 = 5 hundreds, 8 tens and 5 ones = 4 hundreds, 18 tens and 5 ones.',
+    'Times 10: every digit moves 1 place to the left. 34 × 10 = 340.',
+    'Compare with < > =. Look at the hundreds first, then the tens, then the ones.',
+    'Rounding: 347 to the nearest 10 is 350. To the nearest 100 it is 300. Halfway rounds up.',
+  ],
+};
 
 interface Board {
   root: HTMLElement;
@@ -144,7 +168,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     wordsEl,
     board.root,
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: legendFor(ctx.stage) }),
-    h('div', { class: 'flex justify-center' }, clearBtn));
+    h('div', { class: 'flex justify-center' }, clearBtn),
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]!) : null);
   el.append(root);
   return { destroy: () => root.remove() };
 }

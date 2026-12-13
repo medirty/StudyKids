@@ -2,7 +2,7 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { button, h } from '../../../ui/dom';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
-import { SHAPES, THREE_D, TWO_D, type ShapeId } from './data';
+import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, factFor, type ShapeId } from './data';
 
 export { SHAPES };
 export type { ShapeId, ShapeInfo } from './data';
@@ -14,7 +14,7 @@ const STEP_MS = 650;
 const DEMO_STEP_MS = 400;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const spokenFor = (id: ShapeId) => `${cap(SHAPES[id].name)}. ${SHAPES[id].fact}`;
+const spokenFor = (id: ShapeId, grade: number) => `${cap(SHAPES[id].name)}. ${factFor(id, grade)}`;
 const countText = (n: number, total: number) =>
   Array.from({ length: n }, (_, i) => i + 1).join(', ') + (n === total ? ' sides' : '');
 
@@ -94,7 +94,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const factEl = h('p', { class: 'text-base font-bold text-slate-600', role: 'fact' });
   const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8', role: 'count' });
   countEl.setAttribute('aria-live', 'polite');
-  const speakBtn = button('🔊', () => { if (current) say(ctx, spokenFor(current)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
+  const speakBtn = button('🔊', () => { if (current) say(ctx, spokenFor(current, ctx.stage)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
   speakBtn.setAttribute('aria-label', 'Say it');
   const info = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center gap-3 min-w-0 sticky top-2 z-10' },
     h('div', { class: 'flex-1 min-w-0 flex flex-col gap-1' }, nameEl, factEl, countEl), speakBtn);
@@ -107,10 +107,10 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const tile = tilesById.get(id)!;
     setSelected(tile, true);
     nameEl.textContent = cap(SHAPES[id].name);
-    factEl.textContent = SHAPES[id].fact;
+    factEl.textContent = factFor(id, ctx.stage);
     countEl.textContent = '';
     ctx.sfx.tick();
-    if (ctx.autoRead) say(ctx, spokenFor(id));
+    if (ctx.autoRead) say(ctx, spokenFor(id, ctx.stage));
     if (SHAPES[id].dim === 2) {
       if (!SIDES[id]) { countEl.textContent = 'No straight sides. It is round!'; return; }
       void traceSides(tile, id, timers.sleep, () => myGen === gen && root.isConnected, (n, total) => {
@@ -127,7 +127,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   };
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
-    info, section('Flat shapes', TWO_D), section('Solid shapes', THREE_D));
+    info, section('Flat shapes', ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section('Solid shapes', THREE_D));
   el.append(root);
   return { destroy: () => { gen++; timers.cancelAll(); root.remove(); } };
 }

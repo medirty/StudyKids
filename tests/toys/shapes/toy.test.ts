@@ -5,6 +5,8 @@ import { mulberry32 } from '../../../src/core/rng';
 import type { ToyContext } from '../../../src/core/types';
 
 const IDS = Object.keys(SHAPES) as ShapeId[];
+const POLYGONS = ['pentagon', 'hexagon', 'octagon'];
+const GRADE1 = IDS.filter(i => !POLYGONS.includes(i));
 const q = (target: ShapeId, options: ShapeId[] = ['circle', 'triangle', 'square', 'rectangle']): FindQuestion =>
   ({ id: 'q1', prompt: `Find the ${SHAPES[target].name}`, target, options });
 const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
@@ -31,12 +33,12 @@ describe('meta, registry, table', () => {
     expect(toysFor('math', 1).map(t => t.meta.id)).toContain('shapes');
     expect(toysFor('math', 6).map(t => t.meta.id)).toContain('shapes');
   });
-  it('defines all ten shapes with a fact', () => {
-    expect(IDS.sort()).toEqual(['circle', 'cone', 'cube', 'cuboid', 'cylinder', 'pyramid', 'rectangle', 'sphere', 'square', 'triangle']);
+  it('defines all thirteen shapes with a fact', () => {
+    expect([...IDS].sort()).toEqual(['circle', 'cone', 'cube', 'cuboid', 'cylinder', 'hexagon', 'octagon', 'pentagon', 'pyramid', 'rectangle', 'sphere', 'square', 'triangle']);
     for (const id of IDS) {
       expect(SHAPES[id].fact.length).toBeGreaterThan(8);
       expect(SHAPES[id].name.length).toBeGreaterThan(2);
-      expect(SHAPES[id].dim).toBe(['circle', 'triangle', 'square', 'rectangle'].includes(id) ? 2 : 3);
+      expect(SHAPES[id].dim).toBe(['circle', 'triangle', 'square', 'rectangle', ...POLYGONS].includes(id) ? 2 : 3);
     }
     expect(SHAPES.triangle.fact).toBe('A triangle has 3 sides and 3 corners.');
     expect(SHAPES.square.fact).toBe('A square has 4 equal sides and 4 corners.');
@@ -83,16 +85,46 @@ describe('check / describe / explain', () => {
 });
 
 describe('explore', () => {
-  it('shows all ten tiles, each at least 64px class, with svg', () => {
+  it('grade 1 shows the ten basic tiles, each at least 64px class, with svg', () => {
     const el = document.createElement('div');
     const v = shapesToy.explore(el, mkCtx());
-    expect(tiles(el).map(t => t.dataset.shape!).sort()).toEqual([...IDS].sort());
+    expect(tiles(el).map(t => t.dataset.shape!).sort()).toEqual([...GRADE1].sort());
     for (const t of tiles(el)) {
       expect(t.className).toContain('min-h-16');
       expect(t.className).toContain('min-w-16');
       expect(t.querySelector('svg')).not.toBeNull();
     }
     v.destroy();
+  });
+  it('grade 2 adds pentagon, hexagon and octagon, and traces their sides', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    document.body.append(el);
+    const v = shapesToy.explore(el, { ...mkCtx(), stage: 2 });
+    expect(tiles(el).map(t => t.dataset.shape!).sort()).toEqual([...IDS].sort());
+    tile(el, 'octagon').click();
+    await vi.advanceTimersByTimeAsync(650 * 8);
+    expect(text(el, 'count')).toBe('1, 2, 3, 4, 5, 6, 7, 8 sides');
+    expect(text(el, 'fact')).toContain('stop sign');
+    v.destroy();
+    el.remove();
+    vi.useRealTimers();
+  });
+  it('explore teaches what the grade asks: edges and corners from grade 2, regular and irregular in grade 3', () => {
+    const el2 = document.createElement('div');
+    const v2 = shapesToy.explore(el2, { ...mkCtx(), stage: 2 });
+    tile(el2, 'cube').click();
+    expect(text(el2, 'fact')).toContain('12 edges');
+    v2.destroy();
+    const el3 = document.createElement('div');
+    const v3 = shapesToy.explore(el3, { ...mkCtx(), stage: 3 });
+    tile(el3, 'hexagon').click();
+    expect(text(el3, 'fact')).toContain('regular');
+    v3.destroy();
+  });
+  it('grade 1 find questions never use the grade 2 polygons', () => {
+    const qs = shapesToy.generateQuestions(1, 40, mulberry32(7)) as FindQuestion[];
+    for (const x of qs) for (const o of [x.target, ...x.options]) expect(POLYGONS).not.toContain(o);
   });
   it('tap shows name and fact; speaks only with autoRead', () => {
     const el = document.createElement('div');

@@ -116,7 +116,16 @@ function exploreJar(el: HTMLElement, ctx: ToyContext): View {
   const countEl = bigNumber('text-6xl');
   countEl.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'w-full min-w-0' });
-  const show = (n: number) => { holder.replaceChildren(jar(n, { label: 'Your jar' })); countEl.textContent = String(n); };
+  const jarsEl = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 p-3 text-center', role: 'jars' });
+  jarsEl.setAttribute('aria-live', 'polite');
+  const show = (n: number) => {
+    holder.replaceChildren(jar(n, { label: 'Your jar' }));
+    countEl.textContent = String(n);
+    const small = Math.round(n / 100);
+    jarsEl.replaceChildren(
+      h('div', { class: 'text-3xl leading-tight break-words', text: small === 0 ? '—' : '🫙'.repeat(small) }),
+      h('p', { class: 'text-sm font-bold text-slate-600', text: small === 0 ? 'Less than one small jar.' : `About ${small} small jar${small === 1 ? '' : 's'} of 100. So about ${small * 100}.` }));
+  };
   const slider = h('input', { attrs: { type: 'range', min: '0', max: '1000', step: '10', value: '0', 'aria-label': 'How many in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
   slider.addEventListener('input', () => { show(Number(slider.value)); ctx.sfx.tick(); });
   slider.addEventListener('change', () => { if (ctx.autoRead) say(ctx, String(slider.value)); });
@@ -128,8 +137,8 @@ function exploreJar(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'grid grid-cols-3 gap-3 items-end' },
       h('div', { class: 'col-span-1 min-w-0' }, jar(100, { small: true, label: 'Small jar: 100' })),
       h('div', { class: 'col-span-2 min-w-0' }, holder)),
-    slider,
-    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Slide to fill the jar. How many small jars fit?' }));
+    slider, jarsEl,
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Slide to fill your jar. Count how many small jars of 100 fit. That is how to estimate!' }));
   el.append(root);
   return { destroy: () => root.remove() };
 }

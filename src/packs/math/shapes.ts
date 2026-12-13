@@ -1,6 +1,6 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { pick, randInt, shuffle } from '../../core/rng';
-import { IDS, SHAPES, THREE_D, TWO_D, type Cell, type ShapeId, type Visual } from '../../toys/math/shapes/data';
+import { GRADE1_IDS, GRADE1_TWO_D, SHAPES, THREE_D, type Cell, type ShapeId, type Visual } from '../../toys/math/shapes/data';
 
 /** Grade 1: tap the named shape. */
 export type FindQuestion = Question & { kind?: 'find'; target: ShapeId; options: ShapeId[] };
@@ -219,12 +219,12 @@ function generateFind(count: number, rng: Rng): FindQuestion[] {
   let prev: ShapeId | null = null;
   for (let i = 0; i < count; i++) {
     if (bag.length === 0) {
-      bag = shuffle(rng, IDS);
+      bag = shuffle(rng, GRADE1_IDS);
       if (bag[bag.length - 1] === prev) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
     }
     const target = bag.pop()!;
     prev = target;
-    const pool = SHAPES[target].dim === 2 ? TWO_D : THREE_D;
+    const pool = SHAPES[target].dim === 2 ? GRADE1_TWO_D : THREE_D;
     const others = shuffle(rng, pool.filter(s => s !== target)).slice(0, 3);
     out.push({ id: `q${i + 1}`, prompt: `Find the ${SHAPES[target].name}`, target, options: shuffle(rng, [target, ...others]) });
   }

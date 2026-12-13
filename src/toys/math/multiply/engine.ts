@@ -3,9 +3,28 @@ import type { MultiplyQuestion } from '../../../packs/math/multiply';
 import { isArray } from './kinds';
 import { button, h } from '../../../ui/dom';
 import { skipCount } from './skipCount';
+import { learnCard } from '../learnCard';
 
 export { skipCount };
 export type { MultiplyQuestion };
+
+const LEARN: Record<number, string[]> = {
+  2: [
+    'Rows of dots show groups. 3 rows of 5 dots is 3 × 5 = 15.',
+    'Repeated adding: 5 + 5 + 5 = 15. It is the same as 3 × 5.',
+    'Count in steps of 2, 5 or 10 to find the answer fast.',
+  ],
+  3: [
+    'Swap the numbers and the answer stays the same: 3 × 4 = 4 × 3. Turn the dots on their side to see it.',
+    'Split a number to make it easier: 4 × 7 = 4 × 5 + 4 × 2 = 20 + 8 = 28.',
+    'Count on in 2s, 5s and 10s, even past 100: 245, 250, 255, 260.',
+    'Learn the tables 1 to 10, and use the dot array to check an answer.',
+  ],
+  4: [
+    'Swap the numbers: 3 × 4 = 4 × 3. Split a number: 4 × 7 = 4 × 5 + 4 × 2.',
+    'Three numbers: do two first. 2 × 3 × 4 = 6 × 4 = 24. Any order gives the same answer.',
+  ],
+};
 
 const MAX_DIGITS = 3;
 const MAX_DOT_PX = 36;
@@ -94,7 +113,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'flex items-center justify-center gap-4' }, equationEl, speakBtn),
     h('div', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Counting in steps' }), skipEl);
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard,
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
   el.append(root);
   update();
   return { destroy: () => root.remove() };

@@ -245,7 +245,7 @@ const STAGE_2: Maker[] = [
     return numQuiz(rng, `${t} ${t === 1 ? 'ten' : 'tens'} and ${o} ${o === 1 ? 'one' : 'ones'} make...`, n * K,
       [(o * 10 + t) * K, (t + o) * K, (t * 100 + o) * K, (n + 10) * K], 'The tens come first, then the ones.', `${t} tens = ${t * 10}, plus ${o} ones = ${n}.`); },
   rng => { const t = randInt(rng, 2, 9), o = randInt(rng, 0, 9);
-    return numQuiz(rng, `${t * 10 + o} = ${t - 1} ${t - 1 === 1 ? 'ten' : 'tens'} and how many ones?`, (o + 10) * K, [o * K, (o + 1) * K, (o + 9) * K, (o + 20) * K],
+    return numQuiz(rng, `${t * 10 + o} = ${t - 1} ${t - 1 === 1 ? 'ten' : 'tens'} + ? ones. How many ones?`, (o + 10) * K, [o * K, (o + 1) * K, (o + 9) * K, (o + 20) * K],
       'Swap one ten for a bunch of ones.', `One ten is 10 ones, so ${t * 10 + o} = ${t - 1} ${t - 1 === 1 ? 'ten' : 'tens'} and ${o + 10} ones.`); },
   compareMaker(whole(10, 99)), compareMaker(whole(10, 99)),
   orderMaker(whole(10, 99), 4),
@@ -258,11 +258,11 @@ const STAGE_3: Maker[] = [
   digitValueMaker(3, 0), digitValueMaker(3, 0),
   shiftMaker(whole(2, 99), [10], false),
   rng => { const h = randInt(rng, 2, 9), t = randInt(rng, 0, 9), o = randInt(rng, 0, 9);
-    return numQuiz(rng, `${h * 100 + t * 10 + o} = ${h - 1} ${h - 1 === 1 ? 'hundred' : 'hundreds'}, how many tens and ${o} ${o === 1 ? 'one' : 'ones'}?`,
+    return numQuiz(rng, `${h * 100 + t * 10 + o} = ${h - 1} ${h - 1 === 1 ? 'hundred' : 'hundreds'} + ? tens + ${o} ${o === 1 ? 'one' : 'ones'}. How many tens?`,
       (t + 10) * K, [t * K, (t + 1) * K, (t + 9) * K, 10 * K], 'Swap one hundred for a bunch of tens.',
       `One hundred is 10 tens, so ${h * 100 + t * 10 + o} = ${h - 1} hundreds, ${t + 10} tens and ${o} ones.`); },
   rng => { const n = randInt(rng, 11, 99) * 10 + randInt(rng, 0, 9);
-    return numQuiz(rng, `${n} = how many tens and ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}?`, Math.floor(n / 10) * K,
+    return numQuiz(rng, `${n} = ? tens + ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}. How many tens?`, Math.floor(n / 10) * K,
       [Math.floor(n / 100) * K, (Math.floor(n / 10) + 1) * K, n * K], 'Count how many full tens fit.', `${n} has ${Math.floor(n / 10)} tens and ${n % 10} ones.`); },
   compareMaker(whole(100, 999)), compareMaker(whole(100, 999)),
   roundMaker(whole(101, 999), [1, 2]), roundMaker(whole(101, 999), [1, 2]),
