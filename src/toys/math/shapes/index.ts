@@ -1,28 +1,14 @@
-import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
-import { shuffle } from '../../../core/rng';
+import type { ChallengeView, Toy, ToyContext, ToyEngine, View } from '../../../core/types';
+import { composeToy } from '../../../core/contentPack';
+import { shapesPack, type ShapeQuestion } from '../../../packs/math/shapes';
 import { button, h } from '../../../ui/dom';
 import { SIDES, clearSides, drawShape, setSideLit } from './draw';
+import { SHAPES, THREE_D, TWO_D, type ShapeId } from './data';
 
-export type ShapeId = 'circle' | 'triangle' | 'square' | 'rectangle' | 'cube' | 'cuboid' | 'sphere' | 'cylinder' | 'cone' | 'pyramid';
-export interface ShapeInfo { name: string; dim: 2 | 3; fact: string }
-export type ShapeQuestion = Question & { target: ShapeId; options: ShapeId[] };
+export { SHAPES };
+export type { ShapeId, ShapeInfo } from './data';
+export type { ShapeQuestion };
 
-export const SHAPES: Record<ShapeId, ShapeInfo> = {
-  circle: { name: 'circle', dim: 2, fact: 'A circle is round. It has no corners.' },
-  triangle: { name: 'triangle', dim: 2, fact: 'A triangle has 3 sides and 3 corners.' },
-  square: { name: 'square', dim: 2, fact: 'A square has 4 equal sides and 4 corners.' },
-  rectangle: { name: 'rectangle', dim: 2, fact: 'A rectangle has 4 sides and 4 corners. Opposite sides are the same length.' },
-  cube: { name: 'cube', dim: 3, fact: 'A cube has 6 square faces.' },
-  cuboid: { name: 'cuboid', dim: 3, fact: 'A cuboid has 6 flat faces. They are rectangles, like a box.' },
-  sphere: { name: 'sphere', dim: 3, fact: 'A sphere is round like a ball. It can roll.' },
-  cylinder: { name: 'cylinder', dim: 3, fact: 'A cylinder has 2 flat circle faces and a curved side. It can roll.' },
-  cone: { name: 'cone', dim: 3, fact: 'A cone has 1 flat circle face and 1 point at the top.' },
-  pyramid: { name: 'pyramid', dim: 3, fact: 'A pyramid has a flat bottom and triangle sides that meet at a point.' },
-};
-
-const IDS = Object.keys(SHAPES) as ShapeId[];
-const TWO_D = IDS.filter(i => SHAPES[i].dim === 2);
-const THREE_D = IDS.filter(i => SHAPES[i].dim === 3);
 const STEP_MS = 650;
 const DEMO_STEP_MS = 400;
 
@@ -166,44 +152,14 @@ function renderChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): Ch
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-function generateQuestions(_stage: Stage, count: number, rng: Rng): ShapeQuestion[] {
-  const out: ShapeQuestion[] = [];
-  let bag: ShapeId[] = [];
-  let prev: ShapeId | null = null;
-  for (let i = 0; i < count; i++) {
-    if (bag.length === 0) {
-      bag = shuffle(rng, IDS);
-      if (bag[bag.length - 1] === prev) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
-    }
-    const target = bag.pop()!;
-    prev = target;
-    const pool = SHAPES[target].dim === 2 ? TWO_D : THREE_D;
-    const others = shuffle(rng, pool.filter(s => s !== target)).slice(0, 3);
-    out.push({ id: `q${i + 1}`, prompt: `Find the ${SHAPES[target].name}`, target, options: shuffle(rng, [target, ...others]) });
-  }
-  return out;
-}
-
-export const shapesToy: Toy<ShapeQuestion, ShapeId | null> = {
+export const shapesEngine: ToyEngine<ShapeQuestion, ShapeId | null> = {
   meta: {
     id: 'shapes', subject: 'math', stages: [1], title: 'Shape Spotter', icon: '🔺',
     objective: 'Recognise and name flat and solid shapes, and say simple things about their sides, corners and faces.',
   },
   explore,
-  generateQuestions,
   renderChallenge,
-  check(q, answer) {
-    if (answer === null) return { correct: false, hint: 'Tap a shape first!' };
-    if (answer === q.target) return { correct: true };
-    return { correct: false, hint: SHAPES[q.target].fact };
-  },
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : `a ${SHAPES[answer].name}`),
-  explain(q, answer) {
-    return {
-      why: answer === null ? 'No shape was picked yet.' : `That is a ${SHAPES[answer].name}.`,
-      how: SHAPES[q.target].fact,
-    };
-  },
   async demonstrate(el, q, ctx) {
     const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8 text-center', role: 'count' });
     const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
@@ -238,3 +194,5 @@ export const shapesToy: Toy<ShapeQuestion, ShapeId | null> = {
     return view;
   },
 };
+
+export const shapesToy: Toy<ShapeQuestion, ShapeId | null> = composeToy(shapesEngine, shapesPack);

@@ -1,4 +1,4 @@
-import type { ShapeId } from './index';
+import type { ShapeId } from './data';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag: string, attrs: Record<string, string>): SVGElement => {
