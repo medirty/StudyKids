@@ -8,7 +8,8 @@ type AnyPack = ContentPack<any, any>;
 const LOADERS: Record<string, () => Promise<AnyPack>> = {
   clock: () => import('../packs/math/clock').then(m => m.clockPack),
   count20: () => import('../packs/math/count20').then(m => m.count20Pack),
-  numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
+  fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),
+  numberLine:() => import('../packs/math/numberLine').then(m => m.numberLinePack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),
   shapes: () =>import('../packs/math/shapes').then(m => m.shapesPack),
 };

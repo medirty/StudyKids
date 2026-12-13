@@ -1,25 +1,14 @@
-import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
-import { pick, randInt } from '../../../core/rng';
+import type { ChallengeView, Toy, ToyContext, ToyEngine, View } from '../../../core/types';
+import { composeToy } from '../../../core/contentPack';
+import { fractionsPack, type FractionQuestion } from '../../../packs/math/fractions';
 import { button, h } from '../../../ui/dom';
+import { DENOMINATORS, fractionWords } from './words';
 
-export type FractionQuestion = Question & { num: number; den: number; target: number };
+export { fractionWords };
+export type { FractionQuestion };
 
-const DENOMINATORS = [2, 3, 4, 5, 6, 8, 10];
 const DEMO_STEP_MS = 500;
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const PART_NAMES: Record<number, [string, string]> = {
-  2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'],
-  6: ['sixth', 'sixths'], 8: ['eighth', 'eighths'], 10: ['tenth', 'tenths'],
-};
-
-const partName = (den: number, n: number) => PART_NAMES[den][n === 1 ? 0 : 1];
-
-/** 3/4 -> "three quarters". */
-export function fractionWords(num: number, den: number): string {
-  return `${NUM_WORDS[num]} ${partName(den, num)}`;
-}
 
 const say = (ctx: ToyContext, text: string): void => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -174,38 +163,14 @@ function renderChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext):
   };
 }
 
-function generateQuestions(_stage: Stage, count: number, rng: Rng): FractionQuestion[] {
-  const out: FractionQuestion[] = [];
-  let prev = '';
-  for (let i = 0; i < count; i++) {
-    let den: number, num: number;
-    do {
-      den = pick(rng, DENOMINATORS);
-      num = randInt(rng, 1, den - 1);
-    } while (`${num}/${den}` === prev);
-    prev = `${num}/${den}`;
-    out.push({ id: `q${i + 1}`, prompt: `Colour ${num}/${den} of the pizza`, spoken: `Colour ${fractionWords(num, den)} of the pizza`, num, den, target: num });
-  }
-  return out;
-}
-
-export const fractionsToy: Toy<FractionQuestion, number> = {
+export const fractionsEngine: ToyEngine<FractionQuestion, number> = {
   meta: {
     id: 'fractions', subject: 'math', stages: [3], title: 'Fraction Pizza', icon: '🍕',
     objective: 'Recognise and make halves, thirds, quarters, fifths, sixths, eighths and tenths of a shape, including fractions like three quarters.',
   },
   explore,
-  generateQuestions,
   renderChallenge,
-  check(q, answer) {
-    if (answer === q.num) return { correct: true };
-    return { correct: false, hint: `The pizza has ${q.den} equal parts. Colour ${q.num} of them.` };
-  },
   describeAnswer: (q, answer) => `${answer} out of ${q.den} slices coloured`,
-  explain: (q, answer) => ({
-    why: `You coloured ${answer} out of ${q.den}.`,
-    how: `${q.num}/${q.den} means ${q.num} of ${q.den} equal parts.`,
-  }),
   async demonstrate(el, q, ctx) {
     const countEl = h('div', { class: 'font-display text-4xl font-bold text-coral leading-none', role: 'count', text: `0/${q.den}` });
     const pizza = createPizza(q.den, null);
@@ -225,3 +190,5 @@ export const fractionsToy: Toy<FractionQuestion, number> = {
     return view;
   },
 };
+
+export const fractionsToy: Toy<FractionQuestion, number> = composeToy(fractionsEngine, fractionsPack);
