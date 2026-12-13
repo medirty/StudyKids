@@ -3,6 +3,19 @@
 Salin satu blok, tempel ke Claude Code. Setiap prompt menyuruh Claude membaca `CLAUDE.md`, `docs/PRD.md`, dan `docs/FITUR.md` sendiri, jadi Anda tidak perlu menjelaskan ulang.
 Model: **Sonnet** kecuali tabel di `docs/PRD.md` §12 menyebut Opus. Ganti bagian dalam `[kurung siku]` sesuai kebutuhan.
 
+## Command singkat (ketik di Claude Code)
+
+| Command | Fungsi |
+|---|---|
+| `/start` | Mulai proyek: baca dokumen, buat rencana fase yang berjalan |
+| `/next` | Kerjakan task berikutnya di fase yang sedang berjalan |
+| `/cont` | Lanjutkan task terakhir dari hari sebelumnya |
+| `/close` | Tutup hari: tes, centang FITUR.md, commit, push, ringkasan |
+| `/gate N` | Reviewer memeriksa Fase N terhadap kriteria PRD (biasanya di akhir fase) |
+| `/phase N` | Selesaikan Fase N, beri tag, siapkan fase berikutnya (`/phase 0` untuk mulai Fase 1) |
+
+Isi command ada di `.claude/commands/`. Prompt panjang di bawah tetap bisa disalin manual.
+
 ## Mulai proyek
 
 ```

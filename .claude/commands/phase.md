@@ -1,5 +1,5 @@
 ---
-description: Mulai fase baru. Pakai /fase 2 untuk menyelesaikan Fase 1 dan mulai Fase 2
+description: Selesaikan fase N dan siapkan fase berikutnya. Contoh: /phase 1
 argument-hint: [nomor fase yang baru selesai]
 ---
 Fase $ARGUMENTS sudah selesai dan saya setujui. Baca CLAUDE.md dan docs/PRD.md §10, §11.

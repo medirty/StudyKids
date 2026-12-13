@@ -1,0 +1,10 @@
+---
+description: Reviewer memverifikasi fase N sesuai kriteria PRD. Contoh: /gate 1
+argument-hint: [nomor fase]
+---
+Verifikasi Fase $ARGUMENTS terhadap kriteria di docs/PRD.md §10 (gerbang kualitas) dan §11 (kriteria keluar fase).
+Jalankan satu agent reviewer (Agent tool, model sonnet), hanya membaca, tidak mengubah file. Berikan nomor fase, PRD §10, §11, dan docs/FITUR.md.
+Agent memeriksa: semua fitur fase itu `[x]` di FITUR.md, npm test lulus, npm run build bersih, npm run e2e lulus,
+anggaran performa PRD §9 terpenuhi, dan tidak ada pekerjaan di luar fase.
+Laporkan daftar centang lulus atau gagal per kriteria, apa adanya. Bagian HP dan iPad dicek manual oleh saya, tandai sebagai "menunggu Bimo".
+Jangan memberi tag atau lanjut ke fase berikutnya; itu tugas /phase setelah saya setuju.
