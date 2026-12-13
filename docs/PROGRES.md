@@ -1,0 +1,50 @@
+# Progres StudyKids
+
+Ringkasan per fase dan rincian langkah. `[x]` selesai, `[ ]` belum.
+Daftar fitur resmi ada di `docs/FITUR.md` (tetap bersih). File ini hanya untuk melihat posisi kerja.
+Diperbarui oleh Claude di akhir tiap task (`/close`).
+
+## Ringkasan
+
+| Fase | Isi | Selesai |
+|---|---|---|
+| 1 | Math kelas 1-6 | 7 dari 13 fitur (F-1.6 sedang jalan) |
+| 2 | Global Perspectives + Art & Design | 0 dari 6 |
+| 3 | Akun, progres, laporan | 0 dari 16 |
+| 4 | Midtrans dan langganan | 0 dari 12 |
+| 5 | Lima mapel sisanya | 0 dari 5 |
+| 6 | Admin + agent marketing | 0 dari 15 |
+
+## Fase 1: Math kelas 1-6 (sedang berjalan, cabang `phase-1-math`)
+
+Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
+- [x] T1 Kontrak Toy dipisah mesin dan data (F-1.5)
+- [x] T2 Enam mainan Math dipindah ke bentuk baru (F-1.5)
+- [x] T3 Soal bervariasi dengan seed (F-1.7)
+- [x] T4 Penjelasan lembut saat salah (F-1.8)
+- [ ] T5 Gelombang mainan Math (F-1.6), rincian di bawah
+- [ ] T6 Pemilih kelas (F-1.9)
+- [ ] T7 Poles tampilan ringan (F-1.10)
+- [ ] T8 Responsif 360px sampai laptop (F-1.11, F-1.12, F-1.13)
+- [ ] T9 Rapikan klaim offline PWA
+- [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
+
+### T5 rincian (F-1.6)
+Tabel cakupan: 14 kode selesai, 274 belum (dari `docs/curriculum/math-0096.md`).
+
+- [ ] M1 Perluas 7 mainan lama ke kelas baru
+  - [x] Step 1 `strand` di meta mainan dan daftar dikelompokkan
+  - [x] Step 2 Tabel cakupan 0096 dan tesnya
+  - [x] Step 3 Tick-Tock Time untuk kelas 2 dan 4
+  - [x] Step 4 Counting Jar kelas 1-3
+  - [ ] Number Line Hops, Shape Spotter, Place Value Blocks, Fraction Pizza, Times Tables diperluas
+  - [ ] Perbaiki "→" di penjelasan Times Tables
+  - [ ] Bimo coba satu ronde per kelas
+- [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Number Detective, Money Shop
+- [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
+- [ ] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
+- [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
+- [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup
+
+## Fase 2 sampai 6
+Belum dimulai. Rincian muncul di sini saat fasenya dimulai.

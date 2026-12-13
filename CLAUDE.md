@@ -5,6 +5,7 @@ StudyKids adalah web app belajar SD kelas 1-6 (terinspirasi Cambridge Primary), 
 ## Baca dulu
 - `docs/PRD.md`: sumber kebenaran. Kalau bertentangan dengan file lain, PRD menang.
 - `docs/FITUR.md`: daftar fitur. `[x]` selesai, `[ ]` belum. Baca bagian "Tambahan" untuk permintaan baru dari Bimo.
+- `docs/PROGRES.md`: ringkasan per fase dan rincian langkah. Perbarui (centang `[x]`, hitungan ringkasan) setiap task selesai, sebelum commit. `FITUR.md` tetap bersih, jangan diisi rincian.
 - Prompt harian Bimo ada di `docs/PROMPTS.md`. Cara kembali ke versi lama ada di `docs/REVERT.md`.
 - Baca hanya file yang dibutuhkan tugas. Jangan membaca seluruh repo.
 
