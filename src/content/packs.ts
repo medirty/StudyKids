@@ -1,0 +1,15 @@
+import type { ContentPack } from '../core/types';
+
+// The one door for content packs. Phase 1: local modules, each in its own chunk.
+// Phase 3: the same function asks the server, which sends a pack only for open or subscribed subjects.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyPack = ContentPack<any, any>;
+
+const LOADERS: Record<string, () => Promise<AnyPack>> = {
+  count20: () => import('../packs/math/count20').then(m => m.count20Pack),
+};
+
+export function loadContentPack(toyId: string): Promise<AnyPack> {
+  const load = LOADERS[toyId];
+  return load ? load() : Promise.reject(new Error(`No content pack for toy: ${toyId}`));
+}

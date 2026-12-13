@@ -11,13 +11,21 @@ export interface Sfx { tick(major?: boolean): void; success(): void; tryAgain():
 export interface ToyContext { stage: Stage; autoRead: boolean; speech: Speech; sfx: Sfx; celebrate(): void }
 export interface View { destroy(): void }
 export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void }
-export interface Toy<Q extends Question = Question, A = unknown> {
-  meta: { id: string; subject: SubjectId; stages: Stage[]; title: string; icon: string; objective: string };
+// objective may differ per grade: { 1: '...', 4: '...' }
+export interface ToyMeta { id: string; subject: SubjectId; stages: Stage[]; title: string; icon: string; objective: string | Partial<Record<Stage, string>> }
+// Engine: public part of a toy (UI and animation). Always in the app bundle.
+export interface ToyEngine<Q extends Question = Question, A = unknown> {
+  meta: ToyMeta;
   explore(el: HTMLElement, ctx: ToyContext): View;
-  generateQuestions(stage: Stage, count: number, rng: Rng): Q[];
   renderChallenge(el: HTMLElement, q: Q, ctx: ToyContext): ChallengeView<A>;
-  check(q: Q, answer: A): CheckResult;
   describeAnswer(q: Q, answer: A): string; // "You made 4:15 (15 past 4)"
-  explain(q: Q, answer: A): Explanation;
   demonstrate?(el: HTMLElement, q: Q, ctx: ToyContext): Promise<View>; // renders and animates the correct answer
 }
+// Content pack: questions, hints and explanations. Loaded per toy via loadContentPack (src/content/packs.ts),
+// so the server can withhold it for locked subjects (Phase 3).
+export interface ContentPack<Q extends Question = Question, A = unknown> {
+  generateQuestions(stage: Stage, count: number, rng: Rng): Q[];
+  check(q: Q, answer: A): CheckResult;
+  explain(q: Q, answer: A): Explanation;
+}
+export interface Toy<Q extends Question = Question, A = unknown> extends ToyEngine<Q, A>, ContentPack<Q, A> {}

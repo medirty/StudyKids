@@ -1,8 +1,9 @@
-import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
-import { randInt, shuffle } from '../../../core/rng';
+import type { ChallengeView, Toy, ToyContext, ToyEngine, View } from '../../../core/types';
+import { composeToy } from '../../../core/contentPack';
+import { count20Pack, type Count20Question } from '../../../packs/math/count20';
 import { button, h } from '../../../ui/dom';
 
-export type Count20Question = Question & { target: number };
+export type { Count20Question };
 
 const FRAME_SIZE = 10;
 const TOTAL = FRAME_SIZE * 2;
@@ -103,49 +104,14 @@ function renderChallenge(el: HTMLElement, _q: Count20Question, ctx: ToyContext):
   };
 }
 
-function generateQuestions(_stage: Stage, count: number, rng: Rng): Count20Question[] {
-  const out: Count20Question[] = [];
-  let bag: number[] = [];
-  let prev = -1;
-  for (let i = 0; i < count; i++) {
-    if (bag.length === 0) {
-      bag = shuffle(rng, Array.from({ length: 20 }, (_, k) => k + 1));
-      if (bag[bag.length - 1] === prev && bag.length > 1) {
-        const j = randInt(rng, 0, bag.length - 2);
-        [bag[j], bag[bag.length - 1]] = [bag[bag.length - 1], bag[j]];
-      }
-    }
-    const target = bag.pop()!;
-    prev = target;
-    out.push({ id: `q${i + 1}`, prompt: `Show me ${target}`, target });
-  }
-  return out;
-}
-
-export const count20Toy: Toy<Count20Question, number> = {
+export const count20Engine: ToyEngine<Count20Question, number> = {
   meta: {
     id: 'count20', subject: 'math', stages: [1], title: 'Count to 20', icon: '🍎',
     objective: 'Count up to 20 objects, and see a number as one full ten plus some more.',
   },
   explore,
-  generateQuestions,
   renderChallenge,
-  check(q, answer) {
-    if (answer === q.target) return { correct: true };
-    const diff = Math.abs(q.target - answer);
-    return { correct: false, hint: `That's ${answer}. You need ${diff} ${answer < q.target ? 'more' : 'fewer'} — count again!` };
-  },
   describeAnswer: (_q, answer) => plural(answer),
-  explain(q, answer) {
-    const t = q.target;
-    const diff = Math.abs(t - answer);
-    return {
-      why: `You put ${answer}. We needed ${t}, that is ${diff} ${answer < t ? 'more' : 'fewer'}.`,
-      how: t > 10
-        ? `Fill one ten-frame to make 10, then add ${t - 10} more.`
-        : `Put ${t} apples, counting 1, 2, 3… up to ${t}.`,
-    };
-  },
   async demonstrate(el, q, ctx) {
     const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: '0' });
     const board = createBoard(() => {}, false);
@@ -164,3 +130,6 @@ export const count20Toy: Toy<Count20Question, number> = {
     return view;
   },
 };
+
+// Phase 1: the pack is bundled with the toy. The app can switch to loadContentPack without changing this toy.
+export const count20Toy: Toy<Count20Question, number> = composeToy(count20Engine, count20Pack);
