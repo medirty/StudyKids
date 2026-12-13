@@ -20,6 +20,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
 - [ ] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
 - [ ] F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus), bisa dibuka lagi kalau permintaan tinggi
+- [ ] F-1.15 Penjelasan visual dengan animasi kecil atau gambar (bukan hanya suara dan teks), untuk saat jawaban salah dan kartu "Good to know". Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Disetujui Bimo
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
@@ -92,5 +93,3 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
-
-- [ ] X-1 Penjelasan visual saat jawaban salah (animasi kecil atau gambar, bukan hanya suara dan teks), untuk semua mainan dan mapel. Dari catatan Bimo di TES-BIMO.md. Usulan Claude: Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Menunggu persetujuan Bimo

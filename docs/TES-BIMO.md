@@ -29,12 +29,8 @@ Persetujuan akhir M1: [x] OK bagus, lanjut
 ### Catatan Bimo (masih terbuka)
 
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
-- Penjelasan visual (animasi kecil atau gambar) saat jawaban salah, dan kartu "Good to know" diganti animasi, untuk semua mainan dan mapel. Sudah masuk FITUR.md sebagai F-1.15, dikerjakan setelah gerbang M1 terbuka.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ### Perbaikan Claude, menunggu dicoba Bimo
 
-- Counting Jar kelas 2: soal estimasi memakai toples berisi pita, satu pita = 10 (10 pita = 100), dengan satu pita contoh di sebelahnya. Anak menghitung pita (4 pita = sekitar 40). Explore kelas 2: di bawah papan 100 apel ada toples dengan slider 0-100 ("About 4 bands of 10. So about 40.") dan petunjuk untuk soal flash (lihat kelompok kecil, lalu jumlahkan). Penjelasan saat salah juga memakai pita.
-- Counting Jar kelas 2, slider di Explore: suara kini sama dengan tulisan di layar dan jawaban Challenge. Geser ke 43 terdengar "4 bands. About 40." (bukan "43"). Kalau kurang dari satu pita: "Less than one band." Slider kelas 3 tidak diubah.
-- Counting Jar kelas 3: titik merah diganti pita, satu pita = satu small jar = 100. Di Explore dan Challenge anak menghitung pita (4 pita = sekitar 400). Explore menampilkan berapa small jar yang muat saat slider digeser.
-- Counting Jar kelas 1: tidak berubah (apel).
+(kosong)
