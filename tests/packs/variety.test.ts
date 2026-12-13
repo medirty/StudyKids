@@ -15,7 +15,7 @@ const mathToys = TOYS.filter(t => t.meta.subject === 'math');
 const correctAnswer: Record<string, (q: any) => unknown> = {
   clock: q => q.kind === 'read24' ? correctRead24(q) : q.target,
   count20: q => q.kind === 'estimate' ? q.answer : q.target,
-  fractions: q => q.num,
+  fractions: q => q.kind === 'quiz' ? q.target : q.num,
   multiply: q => q.answer,
   numberLine: q => q.answer,
   placeValue: q => q.kind === 'quiz' ? q.target : digitsOf(q.target, q.cols, q.dp),

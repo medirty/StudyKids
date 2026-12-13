@@ -1,10 +1,10 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { FractionQuestion } from '../../../packs/math/fractions';
+import { isQuiz, type FractionQuestion, type FractionResponse, type PizzaQuestion, type QuizQuestion } from '../../../packs/math/fractions';
 import { button, h } from '../../../ui/dom';
 import { DENOMINATORS, fractionWords } from './words';
 
 export { fractionWords };
-export type { FractionQuestion };
+export type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion };
 
 const DEMO_STEP_MS = 500;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -148,7 +148,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   return { destroy: () => root.remove() };
 }
 
-function renderChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): ChallengeView<number> {
+function renderPizza(el: HTMLElement, q: PizzaQuestion, ctx: ToyContext): ChallengeView<FractionResponse> {
   const countEl = h('div', { class: 'font-display text-4xl font-bold text-coral leading-none', role: 'count', text: `0/${q.den}` });
   const pizza = createPizza(q.den, n => { countEl.textContent = `${n}/${q.den}`; ctx.sfx.tick(); });
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
@@ -162,31 +162,109 @@ function renderChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext):
   };
 }
 
-export const fractionsEngine: ToyEngine<FractionQuestion, number> = {
-  meta: {
-    id: 'fractions', subject: 'math', strand: 'number', stages: [3], title: 'Fraction Pizza', icon: '🍕',
-    objective: 'Recognise and make halves, thirds, quarters, fifths, sixths, eighths and tenths of a shape, including fractions like three quarters.',
-  },
-  explore,
-  renderChallenge,
-  describeAnswer: (q, answer) => `${answer} out of ${q.den} slices coloured`,
-  async demonstrate(el, q, ctx) {
-    const countEl = h('div', { class: 'font-display text-4xl font-bold text-coral leading-none', role: 'count', text: `0/${q.den}` });
-    const pizza = createPizza(q.den, null);
-    const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
-      pizza.root,
-      h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl));
-    el.append(root);
-    const view: View = { destroy: () => root.remove() };
-    for (let i = 0; i < q.num; i++) {
-      await sleep(DEMO_STEP_MS);
-      if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
-      pizza.setSlice(i, true);
-      countEl.textContent = `${i + 1}/${q.den}`;
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, fractionWords(i + 1, q.den)); // "one quarter", "two quarters", ...
-    }
-    return view;
-  },
+// ---- multiple choice ----
+
+const setSelected = (t: HTMLElement, on: boolean) => {
+  t.dataset.selected = String(on);
+  t.classList.toggle('border-ocean', on);
+  t.classList.toggle('bg-sky-50', on);
+  t.classList.toggle('border-slate-200', !on);
+  t.classList.toggle('ring-4', on);
+  t.classList.toggle('ring-ocean/30', on);
+};
+const setHighlight = (t: HTMLElement, on: boolean) => {
+  t.dataset.highlight = String(on);
+  t.classList.toggle('border-amber-toy', on);
+  t.classList.toggle('bg-amber-50', on);
+  t.classList.toggle('border-slate-200', !on);
+  t.classList.toggle('animate-pulse', on);
 };
 
+function makeChoice(text: string, onTap: ((text: string) => void) | null): HTMLButtonElement {
+  const b = h('button', {
+    class: 'toy-btn bg-white border-4 border-slate-200 rounded-2xl min-h-16 min-w-16 px-3 py-2 flex items-center justify-center text-center font-display text-xl font-bold text-slate-700 select-none cursor-pointer w-full',
+    role: 'choice',
+    attrs: { type: 'button', 'data-selected': 'false', 'data-highlight': 'false' },
+    text,
+  });
+  if (onTap) b.addEventListener('click', () => onTap(text));
+  else { b.tabIndex = -1; b.setAttribute('aria-disabled', 'true'); }
+  return b;
+}
+
+function choiceGrid(q: QuizQuestion, onTap: ((text: string) => void) | null) {
+  const grid = h('div', { class: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const byText = new Map<string, HTMLButtonElement>();
+  for (const o of q.options) { const b = makeChoice(o, onTap); byText.set(o, b); grid.append(b); }
+  return { grid, byText };
+}
+
+function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): ChallengeView<FractionResponse> {
+  let selected: string | null = null;
+  const { grid, byText } = choiceGrid(q, text => {
+    selected = text;
+    for (const [k, t] of byText) setSelected(t, k === text);
+    ctx.sfx.tick();
+  });
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' }, grid);
+  el.append(root);
+  return {
+    getAnswer: () => selected,
+    reset: () => { selected = null; for (const t of byText.values()) setSelected(t, false); },
+    destroy: () => root.remove(),
+  };
+}
+
+async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Promise<View> {
+  const { grid, byText } = choiceGrid(q, null);
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' }, grid);
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  await sleep(DEMO_STEP_MS);
+  if (!root.isConnected) return view;
+  setHighlight(byText.get(q.target)!, true);
+  ctx.sfx.tick();
+  if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+  await sleep(DEMO_STEP_MS * 3);
+  return view;
+}
+
+export const fractionsEngine: ToyEngine<FractionQuestion, FractionResponse> = {
+  meta: {
+    id: 'fractions', subject: 'math', strand: 'number', stages: [1, 2, 3, 4, 5, 6], title: 'Fraction Pizza', icon: '🍕',
+    objective: {
+      1: 'Cut shapes into equal parts, find halves and half of a number, and see that two halves make a whole.',
+      2: 'Understand halves and quarters, find a half, a quarter and three quarters of a number, and compare them.',
+      3: 'Understand fractions of a whole and of a group, find equal fractions, and add, take away and compare fractions.',
+      4: 'See that more parts means smaller parts, find equal fractions and unit fractions of numbers, and add, take away and compare fractions.',
+      5: 'Share into fractions, find fractions of numbers, use mixed numbers, and add and take away fractions with different bottom numbers.',
+      6: 'Use improper fractions, write fractions in simplest form, and add, take away, multiply and divide fractions.',
+    },
+  },
+  explore,
+  renderChallenge: (el, q, ctx) => (isQuiz(q) ? renderQuiz(el, q, ctx) : renderPizza(el, q, ctx)),
+  describeAnswer(q, answer) {
+    if (isQuiz(q)) return typeof answer === 'string' ? answer : 'nothing yet';
+    return `${answer} out of ${q.den} slices coloured`;
+  },
+  demonstrate: (el, q, ctx) => (isQuiz(q) ? demonstrateQuiz(el, q, ctx) : demonstratePizza(el, q, ctx)),
+};
+
+async function demonstratePizza(el: HTMLElement, q: PizzaQuestion, ctx: ToyContext): Promise<View> {
+  const countEl = h('div', { class: 'font-display text-4xl font-bold text-coral leading-none', role: 'count', text: `0/${q.den}` });
+  const pizza = createPizza(q.den, null);
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+    pizza.root,
+    h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl));
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  for (let i = 0; i < q.num; i++) {
+    await sleep(DEMO_STEP_MS);
+    if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
+    pizza.setSlice(i, true);
+    countEl.textContent = `${i + 1}/${q.den}`;
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, fractionWords(i + 1, q.den)); // "one quarter", "two quarters", ...
+  }
+  return view;
+}

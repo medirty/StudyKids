@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import { fractionsToy, fractionWords, type FractionQuestion } from '../../../src/toys/math/fractions';
+import { fractionsToy, fractionWords, type FractionQuestion, type PizzaQuestion, type QuizQuestion } from '../../../src/toys/math/fractions';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
-import type { ToyContext } from '../../../src/core/types';
+import type { Stage, ToyContext } from '../../../src/core/types';
 
-const q = (num: number, den: number): FractionQuestion => ({ id: 'q1', prompt: `Colour ${num}/${den} of the pizza`, num, den, target: num });
+const q = (num: number, den: number): PizzaQuestion => ({ id: 'q1', prompt: `Colour ${num}/${den} of the pizza`, num, den, target: num });
 const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
-    stage: 3 as const, autoRead, spoken: [] as string[], ticks: 0,
+    stage: 3 as Stage, autoRead, spoken: [] as string[], ticks: 0,
     speech: { speak: async (t: string) => { c.spoken.push(t); }, stop() {}, available: true },
     sfx: { tick: () => { c.ticks++; }, success() {}, tryAgain() {} },
     celebrate() {},
@@ -22,11 +22,11 @@ describe('meta and registry', () => {
   it('has meta', () => {
     expect(fractionsToy.meta.id).toBe('fractions');
     expect(fractionsToy.meta.subject).toBe('math');
-    expect(fractionsToy.meta.stages).toEqual([3]);
+    expect(fractionsToy.meta.stages).toEqual([1, 2, 3, 4, 5, 6]);
     expect(fractionsToy.meta.title).toBe('Fraction Pizza');
     expect(fractionsToy.meta.icon).toBe('🍕');
     expect(toysFor('math', 3).map(t => t.meta.id)).toContain('fractions');
-    expect(toysFor('math', 1).map(t => t.meta.id)).not.toContain('fractions');
+    for (const st of [1, 2, 3, 4, 5, 6] as const) expect(toysFor('math', st).map(t => t.meta.id)).toContain('fractions');
   });
 });
 
@@ -50,7 +50,9 @@ describe('fractionWords', () => {
 
 describe('generateQuestions', () => {
   it('valid fractions, prompt, target = num, no repeats back to back', () => {
-    const qs = fractionsToy.generateQuestions(3, 200, mulberry32(5));
+    const all = fractionsToy.generateQuestions(3, 1000, mulberry32(5));
+    const qs = all.filter(x => x.kind !== 'quiz') as PizzaQuestion[];
+    expect(all.length).toBe(1000);
     expect(qs.length).toBe(200);
     for (const x of qs) {
       expect([2, 3, 4, 5, 6, 8, 10]).toContain(x.den);
@@ -60,8 +62,8 @@ describe('generateQuestions', () => {
       expect(x.spoken).toBe(`Colour ${fractionWords(x.num, x.den)} of the pizza`);
       expect(x.prompt).toBe(`Colour ${x.num}/${x.den} of the pizza`);
     }
-    for (let i = 1; i < qs.length; i++) expect(`${qs[i].num}/${qs[i].den}`).not.toBe(`${qs[i - 1].num}/${qs[i - 1].den}`);
-    expect(new Set(qs.map(x => x.id)).size).toBe(200);
+    for (let i = 1; i < all.length; i++) expect(all[i].prompt).not.toBe(all[i - 1].prompt);
+    expect(new Set(all.map(x => x.id)).size).toBe(1000);
     expect(new Set(qs.map(x => x.den)).size).toBe(7);
   });
 });
@@ -207,5 +209,105 @@ describe('demonstrate speech for one part', () => {
     v.destroy();
     el.remove();
     vi.useRealTimers();
+  });
+});
+
+describe('quiz questions (grades 1-6)', () => {
+  const quizzes = (stage: Stage, n = 400) =>
+    fractionsToy.generateQuestions(stage, n, mulberry32(11)).filter((x): x is QuizQuestion => x.kind === 'quiz');
+
+  it.each([1, 2, 3, 4, 5, 6] as Stage[])('grade %i: answer is one of 2-4 distinct options, no twin options', stage => {
+    const qs = quizzes(stage);
+    expect(qs.length).toBeGreaterThan(200);
+    for (const x of qs) {
+      expect(x.options, x.prompt).toContain(x.target);
+      expect(x.options.length, x.prompt).toBeGreaterThanOrEqual(3);
+      expect(x.options.length, x.prompt).toBeLessThanOrEqual(4);
+      expect(new Set(x.options).size, x.prompt).toBe(x.options.length);
+    }
+  });
+
+  it('fraction answers never have another option of the same value (except simplest form)', () => {
+    const value = (t: string) => {
+      const m = t.match(/^(?:(\d+) )?(\d+)(?:\/(\d+))?$/);
+      if (!m) return null;
+      const w = Number(m[1] ?? 0), n = Number(m[2]), d = Number(m[3] ?? 1);
+      return m[3] ? (w * d + n) / d : n;
+    };
+    for (const stage of [2, 3, 4, 5, 6] as Stage[]) {
+      for (const x of quizzes(stage)) {
+        if (x.prompt.includes('simplest form') && x.prompt.startsWith('Write')) continue;
+        if (!x.options.every(o => value(o) !== null)) continue;
+        const v = value(x.target);
+        expect(x.options.filter(o => value(o) === v).length, `${x.prompt} ${x.options}`).toBe(1);
+      }
+    }
+  });
+
+  it('known answers', () => {
+    const find = (stage: Stage, start: string) => quizzes(stage, 2000).find(x => x.prompt.startsWith(start))!;
+    expect(find(1, 'What is half of').target).toBe(String(Number(find(1, 'What is half of').prompt.match(/\d+/)![0]) / 2));
+    const four = find(2, 'What is three quarters of');
+    expect(four.target).toBe(String(Number(four.prompt.match(/\d+/)![0]) / 4 * 3));
+    const simp = quizzes(6, 2000).find(x => x.prompt.startsWith('Write') && x.prompt.endsWith('in its simplest form.'))!;
+    expect(simp).toBeTruthy();
+    const [n, d] = simp.prompt.match(/(\d+)\/(\d+)/)!.slice(1).map(Number);
+    const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+    expect(simp.target).toBe(`${n / g(n, d)}/${d / g(n, d)}`);
+  });
+
+  it('fractions in prompts are spoken as words', () => {
+    const x = quizzes(3).find(y => /\d\/\d/.test(y.prompt))!;
+    expect(x.spoken).toBeTruthy();
+    expect(x.spoken).not.toMatch(/\d\/\d/);
+  });
+
+  it('renders choices, selects one, resets; check, describe and explain', () => {
+    const quizQ = quizzes(2)[0];
+    const el = document.createElement('div');
+    const v = fractionsToy.renderChallenge(el, quizQ, mkCtx(false));
+    const choices = [...el.querySelectorAll<HTMLElement>('[data-role="choice"]')];
+    expect(choices.map(c => c.textContent).sort()).toEqual([...quizQ.options].sort());
+    expect(v.getAnswer()).toBeNull();
+    choices[1].click();
+    expect(v.getAnswer()).toBe(choices[1].textContent);
+    expect(choices[1].dataset.selected).toBe('true');
+    v.reset();
+    expect(v.getAnswer()).toBeNull();
+    v.destroy();
+    expect(el.children.length).toBe(0);
+    const wrong = quizQ.options.find(o => o !== quizQ.target)!;
+    expect(fractionsToy.check(quizQ, quizQ.target)).toEqual({ correct: true });
+    expect(fractionsToy.check(quizQ, wrong)).toEqual({ correct: false, hint: quizQ.tip });
+    expect(fractionsToy.check(quizQ, null).hint).toBe('Tap an answer first!');
+    expect(fractionsToy.describeAnswer(quizQ, wrong)).toBe(wrong);
+    expect(fractionsToy.describeAnswer(quizQ, null)).toBe('nothing yet');
+    expect(fractionsToy.explain(quizQ, wrong)).toEqual({ why: `You picked ${wrong}.`, how: quizQ.note });
+  });
+
+  it('demonstrate lights up the right choice and says it', async () => {
+    vi.useFakeTimers();
+    const quizQ = quizzes(4)[0];
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true);
+    const p = fractionsToy.demonstrate!(el, quizQ, ctx);
+    await vi.advanceTimersByTimeAsync(5000);
+    const v = await p;
+    const lit = el.querySelector<HTMLElement>('[data-highlight="true"]')!;
+    expect(lit.textContent).toBe(quizQ.target);
+    expect(ctx.spoken).toEqual([`This one: ${quizQ.target}.`]);
+    v.destroy();
+    el.remove();
+    vi.useRealTimers();
+  });
+
+  it('pizza questions appear in every grade; grade 1 only halves', () => {
+    for (const stage of [1, 2, 3, 4, 5, 6] as Stage[]) {
+      const pz = fractionsToy.generateQuestions(stage, 30, mulberry32(2)).filter(x => x.kind !== 'quiz') as PizzaQuestion[];
+      expect(pz.length, `grade ${stage}`).toBeGreaterThan(0);
+    }
+    const g1 = fractionsToy.generateQuestions(1, 60, mulberry32(2)).filter(x => x.kind !== 'quiz') as PizzaQuestion[];
+    expect(new Set(g1.map(x => x.den))).toEqual(new Set([2]));
   });
 });
