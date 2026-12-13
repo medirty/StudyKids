@@ -74,7 +74,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-1.3 Confetti dan efek suara perayaan (ada)
 - F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline (ada, klaim offline dihapus di fase ini)
 - F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
-- F-1.6 Math kelas 1-6, maksimal 4 mainan per kelas, mengikuti `2026-11-19-math-grades-1-6-design.md`
+- F-1.6 Math kelas 1-6 mencakup semua tujuan belajar Cambridge Primary Mathematics 0096, tanpa batas jumlah mainan per kelas (batas 4 hanya berlaku untuk mapel lain), mengikuti `2026-11-19-math-grades-1-6-design.md` dan tabel cakupannya
 - F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
 - F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
 - F-1.9 Pemilih kelas 1-6
@@ -255,7 +255,7 @@ Urutan (disepakati Bimo). Sebelum Fase 1: PRD, FITUR.md, CLAUDE.md, file prompt,
 
 | Fase | Isi | Kriteria keluar (selain gerbang §10) |
 |---|---|---|
-| 1 | Math kelas 1-6 | Math 1-6 lengkap (maksimal 4 mainan per kelas), kontrak Toy terpisah, kualitas mainan setara prototipe |
+| 1 | Math kelas 1-6 | Math 1-6 lengkap (semua tujuan belajar 0096 tercakup, tanpa batas jumlah mainan), kontrak Toy terpisah, kualitas mainan setara prototipe |
 | 2 | Global Perspectives dan Art & Design | Demo lengkap 3 mapel, halaman depan, karakter, logo |
 | 3 | Akun, progres, laporan | Daftar, anak, progres otomatis, laporan, konten dikunci server, ekspor dan hapus, retensi jalan |
 | 4 | Midtrans dan langganan | Bayar sandbox berhasil, early bird tidak lebih dari 100 pada uji bersamaan, webhook idempoten, kedaluwarsa kembali ke demo |
