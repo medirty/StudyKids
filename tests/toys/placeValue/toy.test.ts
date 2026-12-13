@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { placeValueToy, type PlaceValueQuestion } from '../../../src/toys/math/placeValue';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
-import type { ToyContext } from '../../../src/core/types';
+import type { Stage, ToyContext } from '../../../src/core/types';
 
 const q = (target: number): PlaceValueQuestion => ({ id: 'q1', prompt: `Make ${target}`, target });
-const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
+const mkCtx = (autoRead = false, stage: Stage = 3): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
-    stage: 3 as const, autoRead, spoken: [] as string[], ticks: 0,
+    stage,  autoRead, spoken: [] as string[], ticks: 0,
     speech: { speak: async (t: string) => { c.spoken.push(t); }, stop() {}, available: true },
     sfx: { tick: () => { c.ticks++; }, success() {}, tryAgain() {} },
     celebrate() {},
@@ -24,26 +24,29 @@ describe('meta and registry', () => {
   it('has meta', () => {
     expect(placeValueToy.meta.id).toBe('placeValue');
     expect(placeValueToy.meta.subject).toBe('math');
-    expect(placeValueToy.meta.stages).toEqual([3]);
+    expect(placeValueToy.meta.stages).toEqual([1, 2, 3, 4, 5, 6]);
     expect(placeValueToy.meta.title).toBe('Place Value Blocks');
     expect(placeValueToy.meta.icon).toBe('🧱');
     expect(toysFor('math', 3).map(t => t.meta.id)).toContain('placeValue');
-    expect(toysFor('math', 1).map(t => t.meta.id)).not.toContain('placeValue');
+    for (const st of [1, 2, 3, 4, 5, 6] as const) expect(toysFor('math', st).map(t => t.meta.id)).toContain('placeValue');
   });
 });
 
 describe('generateQuestions', () => {
   it('targets 100..999, prompt, unique ids, no back-to-back repeats', () => {
-    const qs = placeValueToy.generateQuestions(3, 300, mulberry32(9));
-    expect(qs.length).toBe(300);
-    for (const x of qs) {
+    const all = placeValueToy.generateQuestions(3, 300, mulberry32(9));
+    expect(all.length).toBe(300);
+    expect(new Set(all.map(x => x.id)).size).toBe(300);
+    const qs = all.filter(x => x.kind !== 'quiz') as PlaceValueQuestion[] & { target: number }[];
+    expect(qs.length).toBe(75); // one in four is a build question
+    for (const x of qs as { target: number; prompt: string }[]) {
       expect(Number.isInteger(x.target)).toBe(true);
       expect(x.target).toBeGreaterThanOrEqual(100);
       expect(x.target).toBeLessThanOrEqual(999);
       expect(x.prompt).toBe(`Make ${x.target}`);
     }
-    for (let i = 1; i < qs.length; i++) expect(qs[i].target).not.toBe(qs[i - 1].target);
-    expect(new Set(qs.map(x => x.id)).size).toBe(300);
+    const targets = (qs as { target: number }[]).map(x => x.target);
+    for (let i = 1; i < targets.length; i++) expect(targets[i]).not.toBe(targets[i - 1]);
   });
 });
 
@@ -183,5 +186,123 @@ describe('demonstrate without autoRead (R13)', () => {
     v.destroy();
     el.remove();
     vi.useRealTimers();
+  });
+});
+
+describe('grades 1-6', () => {
+  const build = (stage: Stage) => placeValueToy.generateQuestions(stage, 8, mulberry32(3)).find(x => x.kind !== 'quiz') as
+    Extract<PlaceValueQuestion, { target: number }>;
+
+  it.each([
+    [1, ['t', 'o'], '0'], [2, ['t', 'o'], '0'], [3, ['h', 't', 'o'], '0'],
+    [4, ['th', 'h', 't', 'o'], '0'], [5, ['o', 'tn', 'hu'], '0.00'], [6, ['o', 'tn', 'hu', 'ts'], '0.000'],
+  ] as [Stage, string[], string][])('explore at stage %i has columns %j', (stage, cols, zero) => {
+    const el = document.createElement('div');
+    const v = placeValueToy.explore(el, mkCtx(false, stage));
+    expect([...el.querySelectorAll('[data-role="pv-area"]')].map(a => (a as HTMLElement).dataset.col)).toEqual(cols);
+    expect(role(el, 'pv-value').textContent).toBe(zero);
+    v.destroy();
+  });
+
+  it('explore stage 4 shows thousands and reads 4-digit numbers', () => {
+    const el = document.createElement('div');
+    const v = placeValueToy.explore(el, mkCtx(false, 4));
+    plus(el, 'th', 4); plus(el, 'h', 2); plus(el, 'o', 5);
+    expect(role(el, 'pv-value').textContent).toBe('4205');
+    expect(role(el, 'pv-words').textContent).toBe('four thousand, two hundred and five');
+    v.destroy();
+  });
+
+  it('explore stage 5 and 6 show decimals', () => {
+    const el = document.createElement('div');
+    const v = placeValueToy.explore(el, mkCtx(false, 5));
+    plus(el, 'o', 3); plus(el, 'tn', 4); plus(el, 'hu', 7);
+    expect(role(el, 'pv-value').textContent).toBe('3.47');
+    expect(role(el, 'pv-words').textContent).toBe('three point four seven');
+    v.destroy();
+    const el6 = document.createElement('div');
+    const v6 = placeValueToy.explore(el6, mkCtx(false, 6));
+    plus(el6, 'ts', 5);
+    expect(role(el6, 'pv-value').textContent).toBe('0.005');
+    v6.destroy();
+  });
+
+  it('decimal build question: check, hint and explain', () => {
+    const d = { id: 'q1', prompt: 'Make 3.47', kind: 'build' as const, target: 3.47, cols: ['o', 'tn', 'hu'] as ('o' | 'tn' | 'hu')[], dp: 2 };
+    expect(placeValueToy.check(d, { o: 3, tn: 4, hu: 7 })).toEqual({ correct: true });
+    expect(placeValueToy.check(d, { o: 3, tn: 7, hu: 4 }).hint).toBe('Check your tenths.');
+    expect(placeValueToy.explain(d, { o: 3, tn: 4, hu: 1 })).toEqual({
+      why: 'You made 3.41.', how: '3.47 = 3 ones, 4 tenths and 7 hundredths.',
+    });
+    expect(placeValueToy.describeAnswer(d, { o: 3, tn: 4, hu: 7 })).toBe('3.47');
+  });
+
+  it('generated build questions are right for each stage and the toy can build them', () => {
+    for (const stage of [1, 2, 4, 5, 6] as Stage[]) {
+      const b = build(stage) as unknown as { prompt: string; target: number; cols: string[]; dp: number };
+      expect(b.prompt).toBe(`Make ${b.target.toFixed(b.dp)}`);
+      const el = document.createElement('div');
+      const v = placeValueToy.renderChallenge(el, b as unknown as PlaceValueQuestion, mkCtx(false, stage));
+      expect(Object.keys(v.getAnswer() as object)).toEqual(b.cols);
+      v.destroy();
+    }
+  });
+
+  it('demonstrate builds a decimal one block at a time', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    document.body.append(el);
+    const d = { id: 'q1', prompt: 'Make 1.05', kind: 'build' as const, target: 1.05, cols: ['o', 'tn', 'hu'] as ('o' | 'tn' | 'hu')[], dp: 2 };
+    const p = placeValueToy.demonstrate!(el, d, mkCtx(true, 5));
+    await vi.advanceTimersByTimeAsync(10000);
+    const v = await p;
+    expect(blocks(el, 'o')).toBe(1);
+    expect(blocks(el, 'tn')).toBe(0);
+    expect(blocks(el, 'hu')).toBe(5);
+    v.destroy(); el.remove(); vi.useRealTimers();
+  });
+});
+
+describe('quiz questions', () => {
+  const quizQ = placeValueToy.generateQuestions(2, 8, mulberry32(5)).find(x => x.kind === 'quiz') as Extract<PlaceValueQuestion, { kind: 'quiz' }>;
+
+  it('challenge: tap a choice, getAnswer, reset', () => {
+    const el = document.createElement('div');
+    const v = placeValueToy.renderChallenge(el, quizQ, mkCtx(false, 2));
+    expect(v.getAnswer()).toBeNull();
+    const choices = [...el.querySelectorAll<HTMLButtonElement>('[data-role="choice"]')];
+    expect(choices.map(c => c.textContent).sort()).toEqual([...quizQ.options].sort());
+    choices[0].click();
+    expect(v.getAnswer()).toBe(choices[0].textContent);
+    expect(choices[0].dataset.selected).toBe('true');
+    v.reset();
+    expect(v.getAnswer()).toBeNull();
+    v.destroy();
+    expect(el.children.length).toBe(0);
+  });
+
+  it('check, describe and explain', () => {
+    const wrong = quizQ.options.find(o => o !== quizQ.target)!;
+    expect(placeValueToy.check(quizQ, quizQ.target)).toEqual({ correct: true });
+    expect(placeValueToy.check(quizQ, wrong)).toEqual({ correct: false, hint: quizQ.tip });
+    expect(placeValueToy.check(quizQ, null).hint).toBe('Tap an answer first!');
+    expect(placeValueToy.describeAnswer(quizQ, wrong)).toBe(wrong);
+    expect(placeValueToy.describeAnswer(quizQ, null)).toBe('nothing yet');
+    expect(placeValueToy.explain(quizQ, wrong)).toEqual({ why: `You picked ${wrong}.`, how: quizQ.note });
+    expect(placeValueToy.explain(quizQ, null).why).toBe('No answer was picked yet.');
+  });
+
+  it('demonstrate highlights the right choice', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true, 2);
+    const p = placeValueToy.demonstrate!(el, quizQ, ctx);
+    await vi.advanceTimersByTimeAsync(5000);
+    const v = await p;
+    const lit = el.querySelector<HTMLElement>('[data-highlight="true"]')!;
+    expect(lit.textContent).toBe(quizQ.target);
+    expect(ctx.spoken).toEqual([`This one: ${quizQ.target}.`]);
+    v.destroy(); el.remove(); vi.useRealTimers();
   });
 });

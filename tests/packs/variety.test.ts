@@ -18,7 +18,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   fractions: q => q.num,
   multiply: q => q.answer,
   numberLine: q => q.answer,
-  placeValue: q => digitsOf(q.target),
+  placeValue: q => q.kind === 'quiz' ? q.target : digitsOf(q.target, q.cols, q.dp),
   shapes: q => q.target,
 };
 

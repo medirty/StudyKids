@@ -13,3 +13,20 @@ export function numberToWords(n: number): string {
   const hundreds = `${ONES[Math.floor(n / 100)]} hundred`;
   return n % 100 === 0 ? hundreds : `${hundreds} and ${below100(n % 100)}`;
 }
+
+/** Words for 0..9999 ("four thousand, two hundred and five"), used for 4-digit numbers. */
+export function bigNumberToWords(n: number): string {
+  if (!Number.isInteger(n) || n < 0 || n > 9999) throw new RangeError(`bigNumberToWords expects an integer 0..9999, got ${n}`);
+  if (n <= 1000) return numberToWords(n);
+  const thousands = `${ONES[Math.floor(n / 1000)]} thousand`;
+  const rest = n % 1000;
+  if (rest === 0) return thousands;
+  return rest < 100 ? `${thousands} and ${below100(rest)}` : `${thousands}, ${numberToWords(rest)}`;
+}
+
+/** Reads a decimal aloud: 3.47 -> "three point four seven". */
+export function decimalToWords(value: number, dp: number): string {
+  const [whole, frac = ''] = value.toFixed(dp).split('.');
+  const digits = [...frac].map(d => ONES[Number(d)]).join(' ');
+  return `${numberToWords(Number(whole))}${digits ? ` point ${digits}` : ''}`;
+}

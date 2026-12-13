@@ -30,7 +30,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
 
 ### T5 rincian (F-1.6)
-Tabel cakupan: 55 kode selesai, 233 belum (dari `docs/curriculum/math-0096.md`).
+Tabel cakupan: 84 kode selesai, 204 belum (dari `docs/curriculum/math-0096.md`).
 
 - [ ] M1 Perluas 7 mainan lama ke kelas baru
   - [x] Step 1 `strand` di meta mainan dan daftar dikelompokkan
@@ -39,7 +39,8 @@ Tabel cakupan: 55 kode selesai, 233 belum (dari `docs/curriculum/math-0096.md`).
   - [x] Step 4 Counting Jar kelas 1-3
   - [x] Step 5 Number Line Hops kelas 1-6 (20 kode)
   - [x] Step 6 Shape Spotter kelas 1-6 (21 kode)
-  - [ ] Place Value Blocks, Fraction Pizza, Times Tables diperluas (satu mainan satu commit)
+  - [x] Step 7 Place Value Blocks kelas 1-6 (29 kode)
+  - [ ] Fraction Pizza dan Times Tables diperluas (satu mainan satu commit)
   - [ ] Perbaiki "→" di penjelasan Times Tables
   - [ ] Bimo coba satu ronde per kelas
 - [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Number Detective, Money Shop
