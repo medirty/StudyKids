@@ -1,4 +1,4 @@
-import type { ShapeId } from './data';
+import type { Cell, CirclePart, ShapeId } from './data';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag: string, attrs: Record<string, string>): SVGElement => {
@@ -104,4 +104,35 @@ export function setSideLit(svg: Element, index: number, lit: boolean): void {
 }
 export function clearSides(svg: Element): void {
   svg.querySelectorAll('[data-role="side"]').forEach((_, i) => setSideLit(svg, i, false));
+}
+
+/** A flat net: rectangles laid out on a grid, drawn big enough to fill a 0..100 box. */
+export function drawNet(cells: Cell[]): SVGSVGElement {
+  const w = Math.max(...cells.map(c => c.x + c.w));
+  const hgt = Math.max(...cells.map(c => c.y + c.h));
+  const unit = 96 / Math.max(w, hgt);
+  const ox = (100 - w * unit) / 2;
+  const oy = (100 - hgt * unit) / 2;
+  const svg = svgEl('svg', { viewBox: '0 0 100 100', class: 'w-full h-full', 'aria-hidden': 'true', focusable: 'false', 'data-role': 'net' }) as SVGSVGElement;
+  for (const c of cells) {
+    svg.append(svgEl('rect', {
+      x: String(ox + c.x * unit), y: String(oy + c.y * unit), width: String(c.w * unit), height: String(c.h * unit),
+      fill: '#93C5FD', stroke: OUTLINE, 'stroke-width': '1.5', 'stroke-linejoin': 'round',
+    }));
+  }
+  return svg;
+}
+
+/** A circle with one part marked in colour. No words, so the picture does not give the name away. */
+export function drawCirclePart(part: CirclePart): SVGSVGElement {
+  const svg = svgEl('svg', { viewBox: '0 0 100 100', class: 'w-full h-full', 'aria-hidden': 'true', focusable: 'false', 'data-role': 'circle' }) as SVGSVGElement;
+  const marked = '#FF6B6B';
+  svg.append(svgEl('circle', {
+    cx: '50', cy: '50', r: '40', fill: '#FDE68A',
+    stroke: part === 'boundary' ? marked : OUTLINE, 'stroke-width': part === 'boundary' ? '6' : '2',
+  }));
+  if (part === 'radius') svg.append(svgEl('line', { x1: '50', y1: '50', x2: '90', y2: '50', stroke: marked, 'stroke-width': '5', 'stroke-linecap': 'round' }));
+  if (part === 'diameter') svg.append(svgEl('line', { x1: '10', y1: '50', x2: '90', y2: '50', stroke: marked, 'stroke-width': '5', 'stroke-linecap': 'round' }));
+  svg.append(svgEl('circle', { cx: '50', cy: '50', r: part === 'centre' ? '6' : '2.5', fill: part === 'centre' ? marked : OUTLINE }));
+  return svg;
 }

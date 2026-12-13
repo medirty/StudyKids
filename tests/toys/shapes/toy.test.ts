@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { shapesToy, SHAPES, type ShapeId, type ShapeQuestion } from '../../../src/toys/math/shapes';
+import { shapesToy, SHAPES, type FindQuestion, type QuizQuestion, type ShapeId } from '../../../src/toys/math/shapes';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
 import type { ToyContext } from '../../../src/core/types';
 
 const IDS = Object.keys(SHAPES) as ShapeId[];
-const q = (target: ShapeId, options: ShapeId[] = ['circle', 'triangle', 'square', 'rectangle']): ShapeQuestion =>
+const q = (target: ShapeId, options: ShapeId[] = ['circle', 'triangle', 'square', 'rectangle']): FindQuestion =>
   ({ id: 'q1', prompt: `Find the ${SHAPES[target].name}`, target, options });
 const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
@@ -25,11 +25,11 @@ describe('meta, registry, table', () => {
   it('has meta', () => {
     expect(shapesToy.meta.id).toBe('shapes');
     expect(shapesToy.meta.subject).toBe('math');
-    expect(shapesToy.meta.stages).toEqual([1]);
+    expect(shapesToy.meta.stages).toEqual([1, 2, 3, 4, 5, 6]);
     expect(shapesToy.meta.title).toBe('Shape Spotter');
-    expect(shapesToy.meta.icon).toBe('🔺');
+    expect(shapesToy.meta.icon).toBe('ðŸ”º');
     expect(toysFor('math', 1).map(t => t.meta.id)).toContain('shapes');
-    expect(toysFor('math', 3).map(t => t.meta.id)).not.toContain('shapes');
+    expect(toysFor('math', 6).map(t => t.meta.id)).toContain('shapes');
   });
   it('defines all ten shapes with a fact', () => {
     expect(IDS.sort()).toEqual(['circle', 'cone', 'cube', 'cuboid', 'cylinder', 'pyramid', 'rectangle', 'sphere', 'square', 'triangle']);
@@ -46,7 +46,7 @@ describe('meta, registry, table', () => {
 
 describe('generateQuestions', () => {
   it('options contain target, 4 unique ids, same dimension; prompt', () => {
-    const qs = shapesToy.generateQuestions(1, 200, mulberry32(5));
+    const qs = shapesToy.generateQuestions(1, 200, mulberry32(5)) as FindQuestion[];
     expect(qs.length).toBe(200);
     for (const x of qs) {
       expect(x.options.length).toBe(4);
@@ -250,6 +250,101 @@ describe('demonstrate without autoRead (R13)', () => {
     expect(ctx.ticks).toBeGreaterThan(0);
     expect(ctx.spoken).toEqual([]);
     v.destroy();
+    el.remove();
+    vi.useRealTimers();
+  });
+});
+
+const quizzes = (stage: 2 | 3 | 4 | 5 | 6, n = 60, seed = 3) => shapesToy.generateQuestions(stage, n, mulberry32(seed)) as QuizQuestion[];
+
+describe('grades 2-6 quiz questions', () => {
+  it.each([2, 3, 4, 5, 6] as const)('grade %i: 4 or fewer unique options, includes the answer, soft tip', stage => {
+    for (const x of quizzes(stage)) {
+      expect(x.kind).toBe('quiz');
+      expect(x.options).toContain(x.target);
+      expect(new Set(x.options).size).toBe(x.options.length);
+      expect(x.options.length).toBeGreaterThanOrEqual(2);
+      expect(x.options.length).toBeLessThanOrEqual(4);
+      expect(x.tip.length).toBeGreaterThan(5);
+      expect(x.tip.toLowerCase()).not.toContain(x.target.toLowerCase().length > 3 ? x.target.toLowerCase() : '\u0000');
+      expect(shapesToy.check(x, x.target)).toEqual({ correct: true });
+      const other = x.options.find(o => o !== x.target)!;
+      expect(shapesToy.check(x, other)).toEqual({ correct: false, hint: x.tip });
+      expect(shapesToy.check(x, null).correct).toBe(false);
+    }
+  });
+  it('grade 6 radius and diameter questions do the sums right', () => {
+    const rd = quizzes(6, 300, 11).filter(x => /^A circle has a (radius|diameter) of/.test(x.prompt));
+    expect(rd.length).toBeGreaterThan(10);
+    for (const x of rd) {
+      const n = Number(/of (\d+) cm/.exec(x.prompt)![1]);
+      expect(x.target).toBe(x.prompt.includes('radius of') ? `${2 * n} cm` : `${n / 2} cm`);
+    }
+  });
+  it('grade 5 triangle kinds match their sides', () => {
+    const tri = quizzes(5, 300, 4).filter(x => x.prompt.startsWith('A triangle has sides'));
+    expect(tri.length).toBeGreaterThan(10);
+    for (const x of tri) {
+      const sides = x.prompt.match(/\d+/g)!.map(Number);
+      const distinct = new Set(sides).size;
+      expect(x.target).toBe(distinct === 1 ? 'equilateral' : distinct === 2 ? 'isosceles' : 'scalene');
+    }
+  });
+  it('compound block counts multiply', () => {
+    const blocks = quizzes(6, 300, 5).filter(x => x.prompt.startsWith('A block is'));
+    expect(blocks.length).toBeGreaterThan(5);
+    for (const x of blocks) {
+      const [a, b, c] = x.prompt.match(/\d+/g)!.map(Number);
+      expect(x.target).toBe(String(a * b * c));
+    }
+  });
+  it('explain gives a short note; describeAnswer repeats the pick', () => {
+    const x = quizzes(2)[0];
+    const wrong = x.options.find(o => o !== x.target)!;
+    expect(shapesToy.describeAnswer(x, wrong)).toBe(wrong);
+    expect(shapesToy.describeAnswer(x, null)).toBe('nothing yet');
+    expect(shapesToy.explain(x, wrong)).toEqual({ why: `You picked ${wrong}.`, how: x.note });
+  });
+  it('renders choices and a picture without leaking the answer in the DOM', () => {
+    const withPicture = quizzes(6, 300, 6).find(x => x.visual?.type === 'circle')!;
+    const el = document.createElement('div');
+    const v = shapesToy.renderChallenge(el, withPicture, mkCtx());
+    const choices = [...el.querySelectorAll<HTMLElement>('[data-role="choice"]')];
+    expect(choices.map(c => c.textContent)).toEqual(withPicture.options);
+    expect(el.querySelector('[data-role="picture"] svg')).not.toBeNull();
+    for (const c of choices) expect(c.className).toContain('min-h-16');
+    expect(el.innerHTML).not.toMatch(/data-(correct|answer|target)/);
+    expect(v.getAnswer()).toBeNull();
+    choices[1].click();
+    expect(v.getAnswer()).toBe(withPicture.options[1]);
+    expect(choices[1].dataset.selected).toBe('true');
+    choices[0].click();
+    expect(choices[1].dataset.selected).toBe('false');
+    v.reset();
+    expect(v.getAnswer()).toBeNull();
+    v.destroy();
+    expect(el.children.length).toBe(0);
+  });
+  it('draws nets and circle parts', () => {
+    const nets = quizzes(5, 300, 8).filter(x => x.visual?.type === 'net');
+    expect(nets.length).toBeGreaterThan(3);
+    const el = document.createElement('div');
+    shapesToy.renderChallenge(el, nets[0], mkCtx());
+    expect(el.querySelectorAll('svg[data-role="net"] rect').length).toBe(6);
+  });
+  it('demonstrate highlights the right choice and speaks the answer', async () => {
+    vi.useFakeTimers();
+    const x = quizzes(3)[0];
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true);
+    const p = shapesToy.demonstrate!(el, x, ctx);
+    await vi.advanceTimersByTimeAsync(5000);
+    const view = await p;
+    const lit = [...el.querySelectorAll<HTMLElement>('[data-role="choice"][data-highlight="true"]')];
+    expect(lit.map(c => c.textContent)).toEqual([x.target]);
+    expect(ctx.spoken).toEqual([`This one: ${x.target}.`]);
+    view.destroy();
     el.remove();
     vi.useRealTimers();
   });

@@ -1,12 +1,14 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { ShapeQuestion } from '../../../packs/math/shapes';
+import type { FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { button, h } from '../../../ui/dom';
-import { SIDES, clearSides, drawShape, setSideLit } from './draw';
+import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
 import { SHAPES, THREE_D, TWO_D, type ShapeId } from './data';
 
 export { SHAPES };
 export type { ShapeId, ShapeInfo } from './data';
-export type { ShapeQuestion };
+export type { FindQuestion, QuizQuestion, ShapeQuestion };
+
+const isQuiz = (q: ShapeQuestion): q is QuizQuestion => q.kind === 'quiz';
 
 const STEP_MS = 650;
 const DEMO_STEP_MS = 400;
@@ -92,7 +94,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const factEl = h('p', { class: 'text-base font-bold text-slate-600', role: 'fact' });
   const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8', role: 'count' });
   countEl.setAttribute('aria-live', 'polite');
-  const speakBtn = button('🔊', () => { if (current) say(ctx, spokenFor(current)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
+  const speakBtn = button('ðŸ”Š', () => { if (current) say(ctx, spokenFor(current)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
   speakBtn.setAttribute('aria-label', 'Say it');
   const info = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center gap-3 min-w-0 sticky top-2 z-10' },
     h('div', { class: 'flex-1 min-w-0 flex flex-col gap-1' }, nameEl, factEl, countEl), speakBtn);
@@ -130,7 +132,52 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   return { destroy: () => { gen++; timers.cancelAll(); root.remove(); } };
 }
 
-function renderChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): ChallengeView<ShapeId | null> {
+function quizPicture(q: QuizQuestion): HTMLElement | null {
+  const v = q.visual;
+  if (!v) return null;
+  const svg = v.type === 'shape' ? drawShape(v.id) : v.type === 'net' ? drawNet(v.cells) : drawCirclePart(v.part);
+  return h('div', { class: 'bg-white border-4 border-slate-200 rounded-2xl p-2 w-40 h-40 shrink-0', role: 'picture' }, svg);
+}
+
+function makeChoice(text: string, onTap: ((text: string) => void) | null): HTMLButtonElement {
+  const b = h('button', {
+    class: 'toy-btn bg-white border-4 border-slate-200 rounded-2xl min-h-16 min-w-16 px-3 py-2 flex items-center justify-center text-center font-display text-lg font-bold text-slate-700 select-none cursor-pointer w-full',
+    role: 'choice',
+    attrs: { type: 'button', 'data-selected': 'false', 'data-highlight': 'false' },
+    text,
+  });
+  if (onTap) b.addEventListener('click', () => onTap(text));
+  else { b.tabIndex = -1; b.setAttribute('aria-disabled', 'true'); }
+  return b;
+}
+
+function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  let selected: string | null = null;
+  const byText = new Map<string, HTMLButtonElement>();
+  const grid = h('div', { class: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const choose = (text: string) => {
+    selected = text;
+    for (const [k, t] of byText) setSelected(t, k === text);
+    ctx.sfx.tick();
+  };
+  for (const o of q.options) { const b = makeChoice(o, choose); byText.set(o, b); grid.append(b); }
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' });
+  const pic = quizPicture(q);
+  if (pic) root.append(pic);
+  root.append(grid);
+  el.append(root);
+  return {
+    getAnswer: () => selected,
+    reset: () => { selected = null; for (const t of byText.values()) setSelected(t, false); },
+    destroy: () => root.remove(),
+  };
+}
+
+function renderChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  return isQuiz(q) ? renderQuiz(el, q, ctx) : renderFind(el, q, ctx);
+}
+
+function renderFind(el: HTMLElement, q: FindQuestion, ctx: ToyContext): ChallengeView<ShapeId | null> {
   let selected: ShapeId | null = null;
   const tilesById = new Map<ShapeId, HTMLButtonElement>();
   const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
@@ -151,15 +198,47 @@ function renderChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): Ch
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-export const shapesEngine: ToyEngine<ShapeQuestion, ShapeId | null> = {
+async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Promise<View> {
+  const grid = h('div', { class: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const byText = new Map<string, HTMLButtonElement>();
+  for (const o of q.options) { const b = makeChoice(o, null); byText.set(o, b); grid.append(b); }
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' });
+  const pic = quizPicture(q);
+  if (pic) root.append(pic);
+  root.append(grid);
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  await sleep(DEMO_STEP_MS);
+  if (!root.isConnected) return view;
+  const tile = byText.get(q.target)!;
+  setHighlight(tile, true);
+  setPulsing(tile, true);
+  ctx.sfx.tick();
+  if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+  await sleep(DEMO_STEP_MS * 3);
+  return view;
+}
+
+export const shapesEngine: ToyEngine<ShapeQuestion, string | null> = {
   meta: {
-    id: 'shapes', subject: 'math', strand: 'geometry', stages: [1], title: 'Shape Spotter', icon: '🔺',
-    objective: 'Recognise and name flat and solid shapes, and say simple things about their sides, corners and faces.',
+    id: 'shapes', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4, 5, 6], title: 'Shape Spotter', icon: 'ðŸ”º',
+    objective: {
+      1: 'Recognise and name flat and solid shapes, and say simple things about their sides, corners and faces.',
+      2: 'Count the sides and corners of flat shapes, the parts of a circle, and the faces, edges and corners of solids.',
+      3: 'Tell regular from irregular polygons, and name and describe solid shapes from their pictures.',
+      4: 'Join shapes to make new ones, tile a surface, find the flat faces of solids and match nets to solids.',
+      5: 'Sort triangles by their sides, picture solids in different positions and spot nets of a cube.',
+      6: 'Classify quadrilaterals, name the parts of a circle, build compound solids and match nets to solids.',
+    },
   },
   explore,
   renderChallenge,
-  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : `a ${SHAPES[answer].name}`),
+  describeAnswer: (q, answer) => {
+    if (answer === null) return 'nothing yet';
+    return isQuiz(q) ? answer : `a ${SHAPES[answer as ShapeId].name}`;
+  },
   async demonstrate(el, q, ctx) {
+    if (isQuiz(q)) return demonstrateQuiz(el, q, ctx);
     const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8 text-center', role: 'count' });
     const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
     const tilesById = new Map<ShapeId, HTMLButtonElement>();

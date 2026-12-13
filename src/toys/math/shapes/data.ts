@@ -17,3 +17,11 @@ export const SHAPES: Record<ShapeId, ShapeInfo> = {
 export const IDS = Object.keys(SHAPES) as ShapeId[];
 export const TWO_D = IDS.filter(i => SHAPES[i].dim === 2);
 export const THREE_D = IDS.filter(i => SHAPES[i].dim === 3);
+
+// Grades 2-6: short multiple-choice questions, some with a picture (a solid, a flat net, or a circle part).
+export type CirclePart = 'radius' | 'diameter' | 'centre' | 'boundary';
+export interface Cell { x: number; y: number; w: number; h: number }
+export type Visual =
+  | { type: 'shape'; id: ShapeId }
+  | { type: 'net'; cells: Cell[] }
+  | { type: 'circle'; part: CirclePart };
