@@ -117,6 +117,9 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-4.7 Pengingat email sebelum langganan habis (cron)
 - F-4.8 Langganan habis: akun kembali ke mode demo, data tetap, mapel berbayar terkunci
 - F-4.9 Uji pembayaran di sandbox Midtrans
+- F-4.10 Harga normal dan harga early bird disimpan di pengaturan, server yang membacanya saat membuat transaksi
+- F-4.11 Promo diskon dengan kode, kuota, dan masa berlaku, kuota dihitung di server dalam satu transaksi database
+- F-4.12 Harga baru punya tanggal berlaku, sebelum tanggal itu harga lama dipakai untuk semua orang
 
 **Fase 5: Lima mapel sisanya**
 - F-5.1 English kelas 1-6 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
@@ -138,13 +141,20 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-6.10 Notifikasi email berisi tautan ke halaman Marketing
 - F-6.11 Pemanggil API AI satu lapisan yang bisa diganti (awalnya Claude), kunci di config di luar folder publik
 - F-6.12 Batas biaya bulanan agent dan tampilan biaya per proses di admin
+- F-6.13 Admin mengubah harga normal dan harga early bird, dengan tanggal berlaku dan riwayat perubahan
+- F-6.14 Admin membuat dan mengatur promo (besar diskon, kuota, tanggal, kode)
+- F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## 5. Harga dan aturan langganan
 
-- Harga: **Rp49.900 per bulan** untuk 100 pembeli pertama (early bird), **Rp99.900 per bulan** untuk berikutnya.
+- Harga awal: **Rp49.900 per bulan** untuk 100 pembeli pertama (early bird), **Rp99.900 per bulan** untuk berikutnya. Angka ini bisa diubah admin (aturan di bawah).
 - Early bird dihitung dari **pembayaran pertama yang berhasil** (konfirmasi webhook), bukan dari klik bayar. Yang dihitung adalah akun unik pada pembayaran pertamanya.
 - Server menentukan harga dalam satu transaksi database yang mengunci penghitung, supaya pembayaran bersamaan tidak membuat lebih dari 100 early bird.
-- Early bird yang berhenti kurang dari 3 bulan lalu berlangganan lagi tetap Rp49.900. Berhenti lebih dari 3 bulan, harganya menjadi Rp99.900.
+- Early bird yang berhenti kurang dari 3 bulan lalu berlangganan lagi tetap membayar harga early bird yang berlaku. Berhenti lebih dari 3 bulan, harganya menjadi harga normal yang berlaku.
+- Kuota early bird tetap 100 dan hanya untuk peluncuran pertama.
+- Admin bisa mengubah harga normal dan harga early bird. Setiap harga baru punya tanggal berlaku paling cepat 30 hari dari saat diubah. Sebelum tanggal itu harga lama berlaku untuk semua orang. Setelah itu harga baru berlaku untuk semua, termasuk pembeli baru, pelanggan early bird, dan pelanggan lama, mulai pembayaran berikutnya (perpanjangan manual, jadi tidak ada penagihan mengejutkan).
+- Pelanggan aktif diberi tahu lewat email sebulan sebelum tanggal berlaku (WhatsApp menyusul setelah penyedianya dipilih). Setiap perubahan harga dicatat (kapan, dari berapa ke berapa).
+- Promo diskon (misal 20% untuk 10 orang) diatur admin: kode, besar diskon, kuota, masa berlaku. Berlaku untuk pembayaran pertama saja dan tidak digabung dengan early bird, pembeli mendapat satu harga terbaik. Kuota promo dihitung dari pembayaran yang berhasil, dalam satu transaksi database yang mengunci penghitung, sama seperti early bird.
 - Satu pembayaran = satu bulan. Tidak ada bayar beberapa bulan di muka di v1.
 - Masa aktif bertambah satu bulan dihitung dari tanggal yang lebih akhir antara sekarang dan masa aktif saat ini.
 - Perpanjangan manual. Pengingat email (dan mungkin WhatsApp) dikirim cron sebelum habis.
@@ -164,8 +174,10 @@ Tabel (tingkat nama saja, kolom dirancang di rencana Fase 3):
 - `payments`: transaksi, dicocokkan dengan Midtrans.
 - `feedback`: kritik dan saran.
 - `events`: kejadian untuk analytics dasar.
-- `settings`: saklar mapel demo, hari jalan agent, batas biaya agent.
+- `settings`: saklar mapel demo, hari jalan agent, batas biaya agent, harga yang berlaku dan harga terjadwal.
 - `marketing_drafts`: draf jadwal, teks, dan gambar promosi beserta statusnya.
+- `price_changes`: riwayat perubahan harga (kapan, harga lama, harga baru, tanggal berlaku).
+- `promos`: kode promo, besar diskon, kuota, pemakaian, masa berlaku.
 
 Aturan retensi:
 - Cron harian. Akun tanpa login dan tanpa langganan selama **12 bulan**: kirim email peringatan 30 hari sebelumnya dengan tombol "Pertahankan akun", lalu hapus data anak dan akun.
@@ -321,7 +333,7 @@ Sonnet adalah standar. Opus hanya untuk enam kasus di atas. Ragu: pakai Sonnet d
 - Penyedia WhatsApp untuk pengingat (opsional, "mungkin") dan alamat email pengirim.
 - Logo, karakter pendamping, dan halaman depan (lewat mockup).
 - Persetujuan API Instagram, Facebook, dan TikTok untuk posting otomatis. Selama belum ada, Bimo menyalin dan mengunggah dari draf.
-- Mekanisme promosi diskon dari agent (misal diskon Januari): Ideas.md menyebutnya, desain belum mengatur cara kerjanya dan cara ini bertabrakan dengan aturan harga §5. Perlu keputusan Bimo sebelum Fase 6.
+- Promo diskon diatur Bimo lewat kode di admin (§5, F-4.11, F-6.14). Agent marketing hanya menyebutkannya di konten. Masih terbuka: apakah pembeli berkode promo yang masuk 100 pertama tetap dihitung sebagai early bird.
 - Penulisan konten lima mapel baru. Daftar mainan per mapel dan tabel cakupan tujuan belajar dibuat di rencana fasenya.
 - Anggaran performa §9 menunggu persetujuan Bimo.
 - Kebijakan privasi dan tinjauan hukum UU PDP sebelum rilis.

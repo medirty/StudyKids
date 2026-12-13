@@ -57,6 +57,9 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-4.7 Pengingat email sebelum langganan habis (cron)
 - [ ] F-4.8 Langganan habis: akun kembali ke mode demo, data tetap, mapel berbayar terkunci
 - [ ] F-4.9 Uji pembayaran di sandbox Midtrans
+- [ ] F-4.10 Harga normal dan harga early bird disimpan di pengaturan, server yang membacanya saat membuat transaksi
+- [ ] F-4.11 Promo diskon dengan kode, kuota, dan masa berlaku, kuota dihitung di server dalam satu transaksi database
+- [ ] F-4.12 Harga baru punya tanggal berlaku, sebelum tanggal itu harga lama dipakai untuk semua orang
 
 ## Fase 5: Lima mapel sisanya
 
@@ -80,5 +83,8 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.10 Notifikasi email berisi tautan ke halaman Marketing
 - [ ] F-6.11 Pemanggil API AI satu lapisan yang bisa diganti (awalnya Claude), kunci di config di luar folder publik
 - [ ] F-6.12 Batas biaya bulanan agent dan tampilan biaya per proses di admin
+- [ ] F-6.13 Admin mengubah harga normal dan harga early bird, dengan tanggal berlaku dan riwayat perubahan
+- [ ] F-6.14 Admin membuat dan mengatur promo (besar diskon, kuota, tanggal, kode)
+- [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
