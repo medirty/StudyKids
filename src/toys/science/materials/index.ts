@@ -4,7 +4,7 @@ import { createSortToy } from '../sortCommon';
 
 export const materialsToy = createSortToy({
   meta: {
-    id: 'materials', subject: 'science', stages: [1], title: 'Material Sorter', icon: '🧱',
+    id: 'materials', subject: 'science', stages: [1], title: 'Material Sorter', icon: '🧶',
     objective: 'Sort everyday objects by the material they are made of, and describe it as hard, soft, bendy or see-through.',
   },
   items: MATERIAL_ITEMS,

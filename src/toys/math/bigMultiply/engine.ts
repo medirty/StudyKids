@@ -126,7 +126,7 @@ function renderChallenge(el: HTMLElement, _q: BigMultiplyQuestion, ctx: ToyConte
 
 export const bigMultiplyEngine: ToyEngine<BigMultiplyQuestion, number | null> = {
   meta: {
-    id: 'bigMultiply', subject: 'math', strand: 'number', stages: [3], title: 'Big Multiply', icon: '✖️',
+    id: 'bigMultiply', subject: 'math', strand: 'number', stages: [3], title: 'Big Multiply', icon: '🧮',
     objective: 'Multiply numbers up to 100 by 2, 3, 4 or 5 by splitting them into tens and ones.',
   },
   explore,
