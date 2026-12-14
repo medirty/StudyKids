@@ -21,6 +21,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   patterns: q => q.target,
   placeValue: q => q.kind === 'quiz' ? q.target : digitsOf(q.target, q.cols, q.dp),
   shapes: q => q.target,
+  shareGroup: q => q.answer,
 };
 
 const sig = (q: Question) => JSON.stringify({ ...q, id: undefined });

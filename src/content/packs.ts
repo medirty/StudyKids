@@ -14,6 +14,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
   patterns: () => import('../packs/math/patterns').then(m => m.patternsPack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),
+  shareGroup: () => import('../packs/math/shareGroup').then(m => m.shareGroupPack),
   shapes: () => import('../packs/math/shapes').then(m => m.shapesPack),
 };
 

@@ -17,5 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Patterns & Sequences (mainan baru M2), kelas 1, 2, 3: coba Explore dulu, lalu satu ronde Challenge. Cek: Explore mengajarkan semua jenis soal Challenge (ganjil/genap, pola gambar, pola angka, soal "■ + 7 = 19", titik yang bertambah).
-- [ ] Patterns & Sequences kelas 3, soal "growing" (Explore "Growing blocks" dan Challenge): titik teks ●●● diganti kotak biru besar, 5 per baris, supaya mudah dihitung di HP. Teksnya sekarang "blocks", bukan "dots". Aturan ini juga dipakai untuk mainan dan mapel berikutnya.
+- [ ] Share & Group (mainan baru M2), kelas 2 dan 3: coba Explore dulu (pilih Sharing atau Grouping, ubah Groups dan In each), lalu satu ronde Challenge. Cek: Explore mengajarkan semua jenis soal Challenge (bagi rata, bagi per kelompok, keluarga fakta "4 × 6 = 24, jadi 24 ÷ 6", dan bagi sampai 100 untuk kelas 3).
