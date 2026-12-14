@@ -57,6 +57,7 @@ Tabel cakupan: 154 kode selesai, 134 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Measure It kelas 1-3 (13 kode 0096 selesai: 1Gg.02, 1Gg.04, 1Gg.05, 1Gg.08, 2Gg.03, 2Gg.04, 2Gg.06, 2Gg.07, 2Gg.12, 3Gg.02, 3Gg.06, 3Gg.07, 3Gg.11; bandingkan, teko, alat ukur, penggaris, skala, satuan dan perkiraan). Menunggu dicoba Bimo (terakhir: ucapan tangga ukur sudah benar sejak ketukan pertama)
   - [x] Area & Perimeter kelas 3 (2 kode 0096 selesai: 3Gg.03, 3Gg.04). Disetujui Bimo
 - [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
+  - [x] Angles & Turns kelas 2-3 (2 kode 0096 selesai: 2Gg.11, 3Gg.10; putaran ¼ ½ penuh, searah/berlawanan jarum jam, sudut vs sudut siku-siku). Menunggu dicoba Bimo
   - [x] Treasure Map kelas 1-3 (3 kode 0096 selesai: 1Gp.01, 2Gp.01, 3Gp.01; kata posisi, langkah di peta, arah mata angin; Explore: jalan di peta dan tap benda). Menunggu dicoba Bimo
   - Catatan: M3 hanya berisi kelas 4-6 (ditunda), jadi dilewati untuk kelas 1-3
 - [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup

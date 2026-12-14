@@ -28,6 +28,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   measureIt: q => q.target,
   treasureMap: q => q.target,
   areaPerimeter: q => q.target,
+  angles: q => q.target,
 };
 
 const sig = (q: Question) => JSON.stringify({ ...q, id: undefined });

@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Treasure Map (kelas 1, 2, 3): Explore sekarang satu kartu saja. Kelas 1: tap dua benda, dengar "di atas / di bawah / kiri / kanan / between". Kelas 2 dan 3: jalan dengan tombol, tap benda untuk dengar posisinya dari kamu (kelas 3 pakai N, E, S, W). Challenge: satu ronde per kelas, cek peta dan soalnya jelas.
+- [ ] Angles & Turns (kelas 2, 3): kelas 2 putar panah (¼, ½, penuh, searah/berlawanan jarum jam), kelas 3 buka-tutup sudut lalu bandingkan dengan sudut siku-siku. Coba Explore dan satu ronde Challenge per kelas; cek gambar panah dan sudutnya jelas di HP.
