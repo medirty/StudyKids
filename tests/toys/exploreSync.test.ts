@@ -71,3 +71,31 @@ describe('Explore teaches what Challenge asks (grades 1-3)', () => {
     v.destroy();
   });
 });
+
+describe('Fraction Pizza Explore differs for grades 4-6', () => {
+  it('each grade has its own card, and grades 5-6 can add a second pizza', () => {
+    const cards = ([4, 5, 6] as Stage[]).map(g => {
+      const { el, v } = open(fractionsEngine, g);
+      const text = learn(el);
+      const add = !!el.querySelector('[data-role="add-pizza"]');
+      v.destroy();
+      return { text, add };
+    });
+    expect(cards.map(c => c.text)).toHaveLength(3);
+    expect(new Set(cards.map(c => c.text)).size).toBe(3);
+    expect(cards.map(c => c.add)).toEqual([false, true, true]);
+    expect(cards[0].text).toContain('More parts means smaller parts');
+    expect(cards[1].text).toContain('mixed number');
+    expect(cards[2].text).toContain('Simplest form');
+  });
+
+  it('two pizzas give improper fractions and a mixed number at grade 5', () => {
+    const { el, v } = open(fractionsEngine, 5);
+    (el.querySelector('[data-role="add-pizza"]') as HTMLElement).click();
+    const slices = el.querySelectorAll<SVGElement>('[data-role="slice"]');
+    for (let i = 0; i < 6; i++) slices[i].dispatchEvent(new Event('click')); // 6 of 2 x 4 slices
+    expect(el.querySelector('[data-role="fraction"]')!.textContent).toBe('6/4');
+    expect(el.querySelector('[data-role="extra"]')!.textContent).toContain('1 2/4');
+    v.destroy();
+  });
+});

@@ -32,6 +32,30 @@ const LEARN: Record<number, string[]> = {
     'Same bottom number: add or take away the tops only. 2/5 + 1/5 = 3/5.',
     'Half of a big pizza is more than half of a small pizza.',
   ],
+  4: [
+    'More parts means smaller parts. Cut into 8 and each slice is smaller than when you cut into 4.',
+    'One slice is a unit fraction, like 1/5. Colour 3 slices and you have 3 × 1/5 = 3/5.',
+    'Share 3 pizzas between 4 friends and each gets 3/4. Sharing is dividing: 3 ÷ 4 = 3/4.',
+    'Same amount, different cuts: 1/2 = 2/4 = 3/6. Colour a fraction and see "same as" under it. A missing top number: 2/3 = ?/6, because 3 × 2 = 6, so 2 × 2 = 4.',
+    'Same bottom number: add or take away the tops only. 3/8 + 2/8 = 5/8 and 1 − 3/4 = 1/4, because 4/4 − 3/4 = 1/4.',
+    'To put fractions in order, make the bottom numbers the same, or look at the size of the slices.',
+  ],
+  5: [
+    'Tap "Add a second pizza" to go past one whole. 7/4 is 7 slices of quarters: one whole pizza and 3/4 more, so 7/4 = 1 3/4.',
+    'Improper fraction (top bigger than bottom) to mixed number: how many whole pizzas fit in? 11/4: 4 + 4 = 8, 3 left, so 2 3/4. Mixed number to improper: 2 3/4 = 2 × 4 + 3 = 11/4.',
+    'Dividing is a fraction: 3 ÷ 4 = 3/4. The number you divide goes on top, the number you divide by goes on the bottom.',
+    'A fraction of a number: 3/4 of 12. Find one part, 12 ÷ 4 = 3. Then take 3 parts: 3 × 3 = 9.',
+    'Different bottom numbers? Make them the same first. 1/2 + 1/4: 1/2 = 2/4, so 2/4 + 1/4 = 3/4.',
+    '1/4 × 3 = 3/4: multiply the top. 1/4 ÷ 3 = 1/12: each quarter is cut into 3 smaller parts.',
+  ],
+  6: [
+    'Simplest form: divide the top and bottom by the same number. Colour 6 of 8 slices: the "simplest" line shows 6/8 = 3/4, because both ÷ 2.',
+    'Add a second pizza to see improper fractions. 9 ÷ 4 = 9/4, which is 2 whole pizzas and 1/4 more.',
+    'Add or take away with different bottom numbers: 1/2 + 2/5. Use 10 as the bottom: 5/10 + 4/10 = 9/10. Then check if it can be simpler.',
+    'Multiply a fraction by a number: multiply the top. 2/5 × 3 = 6/5 = 1 1/5.',
+    'Divide a fraction by a number: multiply the bottom. 3/4 ÷ 3 = 3/12 = 1/4 in simplest form. 1 ÷ 3 = 1/3.',
+    'A fraction of a number: 5/6 of 18. 18 ÷ 6 = 3, then 3 × 5 = 15.',
+  ],
 };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -118,11 +142,21 @@ function createPizza(den: number, onToggle: ((count: number) => void) | null): P
   };
 }
 
+const WORD_NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const dens = DENS_FOR[ctx.stage];
   let den = dens.includes(4) && ctx.stage > 1 ? 4 : dens[0];
-  let pizza: Pizza;
+  const canAddPizza = ctx.stage >= 5; // grades 5 and 6 go past one whole
+  let pizzas = 1;
+  let list: Pizza[] = [];
+  // Several pizzas act as one: the count is the total number of coloured slices.
+  const pizza = {
+    count: () => list.reduce((t, p) => t + p.count(), 0),
+    clear: () => list.forEach(p => p.clear()),
+  };
   const stage = h('div', { class: 'w-full' });
+  const extraEl = h('div', { class: 'text-center text-sm font-bold text-slate-500 min-h-5', role: 'extra' });
   const fractionEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'fraction' });
   fractionEl.setAttribute('aria-live', 'polite');
   const wordsEl = h('div', { class: 'font-display text-xl font-bold text-slate-600 min-h-7 text-center', role: 'words' });
@@ -130,23 +164,42 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const words = () => {
     const n = pizza.count();
     if (n === 0) return '';
-    return n === den ? 'one whole pizza' : fractionWords(n, den);
+    if (n === den) return 'one whole pizza';
+    if (n < den) return fractionWords(n, den);
+    const w = Math.floor(n / den), r = n % den;
+    return r === 0 ? `${WORD_NUMS[w]} whole pizzas` : `${WORD_NUMS[w]} whole pizza${w > 1 ? 's' : ''} and ${fractionWords(r, den)}`;
+  };
+  const extra = () => {
+    const n = pizza.count();
+    if (n === 0) return '';
+    const g = gcd(n, den);
+    if (ctx.stage === 4) return `Each slice is 1/${den}. ${n} × 1/${den} = ${n}/${den}.`;
+    if (ctx.stage === 5) {
+      if (n > den) return `${n}/${den} = ${Math.floor(n / den)}${n % den ? ` ${n % den}/${den}` : ''}${n % den ? ' (mixed number)' : ''}`;
+      return `${n} ÷ ${den} = ${n}/${den}`;
+    }
+    if (ctx.stage === 6) {
+      const head = n > den ? 'More than one whole, so an improper fraction. ' : '';
+      return `${head}${g > 1 && n !== den ? `Simplest form: ${n}/${den} = ${n / g}/${den / g} (both ÷ ${g})` : n === den ? '' : 'Already in simplest form.'}`;
+    }
+    return '';
   };
   const refresh = () => {
     fractionEl.textContent = `${pizza.count()}/${den}`;
     const n = pizza.count();
     const g = gcd(n, den);
-    const same = ctx.stage >= 2 && n > 0 && n < den && g > 1 ? ` (same as ${n / g}/${den / g})` : '';
+    const same = ctx.stage >= 2 && ctx.stage < 6 && n > 0 && n < den && g > 1 ? ` (same as ${n / g}/${den / g})` : '';
     wordsEl.textContent = n === 0 ? 'Tap slices to colour them' : words() + same;
+    extraEl.textContent = extra();
   };
   const build = (d: number) => {
     den = d;
-    pizza = createPizza(den, () => {
+    list = Array.from({ length: pizzas }, () => createPizza(den, () => {
       refresh();
       ctx.sfx.tick();
       if (ctx.autoRead && pizza.count() > 0) say(ctx, words());
-    });
-    stage.replaceChildren(pizza.root);
+    }));
+    stage.replaceChildren(h('div', { class: `grid ${pizzas > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2` }, ...list.map(p => p.root)));
     refresh();
     for (const b of choosers) {
       const on = Number(b.dataset.parts) === den;
@@ -164,6 +217,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   });
   const speakBtn = button('🔊', () => { if (pizza.count() > 0) say(ctx, words()); }, 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the fraction');
+  const addBtn = canAddPizza ? button('➕ Add a second pizza', () => {
+    pizzas = pizzas === 1 ? 2 : 1;
+    addBtn!.textContent = pizzas === 1 ? '➕ Add a second pizza' : '➖ Back to one pizza';
+    build(den); ctx.sfx.tick();
+  }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'add-pizza') : null;
   const clearBtn = button('🧺 Start again', () => { pizza.clear(); refresh(); ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
 
   const root = h('div', { class: 'flex flex-col gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
@@ -173,7 +231,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex items-center justify-center gap-4' },
       fractionEl, speakBtn),
     wordsEl,
-    h('div', { class: 'flex justify-center' }, clearBtn),
+    extraEl,
+    h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(addBtn ? [addBtn] : []), clearBtn),
     LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
   el.append(root);
   build(den);
