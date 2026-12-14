@@ -13,10 +13,13 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
+- PENTING, semua mainan: Explore tiap kelas tidak boleh sama dengan kelas lain pada mainan yang sama.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- (tester) Graph Builder kelas 1, 2, 3: UI 360/768/1280, satu ronde Challenge, dan console BELUM dicek mesin karena alat browser Playwright ditolak izin di sesi ini. Menunggu Bimo (atau jalankan ulang /tes dengan izin browser).
 
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Graph Builder (kelas 1, 2, 3), mainan baru: kelas 1 grafik kotak, gambar, tabel, hitung gambar, pilih kotak warna; kelas 2 ditambah selisih, jumlah, sama banyak, cocokkan tabel; kelas 3 ditambah tally, grafik batang, rentang, diagram Venn dan Carroll. Di Explore: ketuk gambar untuk menambah suara dan lihat grafiknya berubah (ada tombol "Start again"). Coba Explore dan satu ronde Challenge per kelas; cek grafik muat di layar 360px dan tombol mudah diketuk di HP.
-- [ ] Graph Builder, kelas 2, "Sort it" (Explore dan Challenge): sekarang beda dari kelas 1, ada 4 kotak (warna dan buah atau bukan buah, contoh "Red fruit", "Red, not a fruit"). Coba satu ronde.
+- [x] Graph Builder (kelas 1, 2, 3), mainan baru: kelas 1 grafik kotak, gambar, tabel, hitung gambar, pilih kotak warna; kelas 2 ditambah selisih, jumlah, sama banyak, cocokkan tabel; kelas 3 ditambah tally, grafik batang, rentang, diagram Venn dan Carroll. Di Explore: ketuk gambar untuk menambah suara dan lihat grafiknya berubah (ada tombol "Start again"). Coba Explore dan satu ronde Challenge per kelas; cek grafik muat di layar 360px dan tombol mudah diketuk di HP.
+- [ ] Graph Builder, kelas 2 dan 3, Explore: kartu baru "Count, then write a table" (ketuk "Count 🍎 Apple", angka masuk ke tabel, lanjut sampai cocok) supaya soal "Which table shows the pictures?" sudah diajarkan. Kelas 3 "Make a graph" sekarang beda dari kelas 2: angka lebih besar (total 24, bukan 10) dan ada kalimat "The range is 6". Coba Explore kelas 2 dan 3; cek kartu baru muat di 360px.
+- [x] Graph Builder, kelas 2, "Sort it" (Explore dan Challenge): sekarang beda dari kelas 1, ada 4 kotak (warna dan buah atau bukan buah, contoh "Red fruit", "Red, not a fruit"). Coba satu ronde.

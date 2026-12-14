@@ -27,6 +27,7 @@ const LEARN: Record<Stage, string[]> = {
     'On a bar chart, follow the end of the bar down to the numbers to read it.',
     'In a Venn or Carroll diagram, the middle is the ones who are in both groups.',
     'The difference between the most and the least tells you how spread out the numbers are.',
+    'To make a table from loose pictures, count each kind and write its number. Then check the total.',
   ],
 } as Record<Stage, string[]>;
 
@@ -56,6 +57,7 @@ function describeGraph(cats: Cat[], stage: Stage): string {
     if (hi !== lo) parts.push(`${joinNames(top)} has ${hi - lo} more than ${joinNames(low)}.`);
     parts.push(`Altogether there are ${all}.`);
   }
+  if (stage === 3 && hi !== lo) parts.push(`The range is ${hi - lo}: the most take away the least.`);
   if (stage >= 2) {
     const twins = cats.filter(c => cats.filter(d => d.n === c.n).length > 1 && c.n > 0);
     if (twins.length >= 2 && hi !== lo) parts.push(`${joinNames(twins.map(c => c.label))} are the same.`);
@@ -71,7 +73,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   // Card 1: collect votes, then see them as a graph.
   let themeIx = 0, style: ChartStyle = stylesFor(ctx.stage)[0];
-  const start = (): number[] => THEMES[themeIx].cats.map((_, i) => [3, 1, 4, 2][i] ?? 2).slice(0, ctx.stage === 1 ? 3 : 4);
+  const START: Record<Stage, number[]> = { 1: [3, 1, 4], 2: [3, 1, 4, 2], 3: [7, 3, 9, 5] } as Record<Stage, number[]>;
+  const start = (): number[] => START[ctx.stage] ?? START[2];
   let votes: number[] = [];
   const reset = (to: number[]) => { votes = to.flatMap((n, i) => Array<number>(n).fill(i)); };
   reset(start());
@@ -100,6 +103,37 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'Make a graph' }), themeChips,
     h('div', { class: 'text-sm font-bold text-slate-500', text: 'Tap to add a vote' }), voteBtns, pile, styleChips, chart,
     button('Start again', () => { votes = []; paint(true); ctx.sfx.tick(); }, CHIP, 'graph-clear'), out));
+
+  // Card 1b (grades 2 and 3): count loose pictures of each kind, then write the counts in a table.
+  if (ctx.stage >= 2) {
+    const SETS: number[][] = ctx.stage === 2 ? [[3, 1, 4], [2, 4, 1], [1, 3, 5]] : [[5, 2, 6], [4, 6, 3], [2, 5, 1]];
+    let setIx = 0;
+    let counted = new Set<number>();
+    const pics = h('div', { class: 'w-full', role: 'count-pictures' });
+    const rows = h('div', { class: 'w-full flex flex-col gap-2' });
+    const cOut = outEl('count-verdict');
+    const paintCount = (msg: string) => {
+      const ns = SETS[setIx], cs = THEMES[setIx % THEMES.length].cats.slice(0, 3);
+      // Mix the kinds so the pictures are loose, not already in groups.
+      const items: string[] = [];
+      for (let r = 0; r < Math.max(...ns); r++) cs.forEach((c, i) => { if (r < ns[i]) items.push(c.emoji); });
+      pics.replaceChildren(rawPicture(items));
+      rows.replaceChildren(...cs.map((c, i) => h('div', { class: 'grid items-center gap-2', style: { gridTemplateColumns: 'minmax(0, 1fr) 56px' } },
+        button(`Count ${c.emoji} ${c.label}`, () => {
+          counted.add(i);
+          cOut.textContent = counted.size === cs.length
+            ? `Yes! ${cs.map((k, j) => `${k.label} ${ns[j]}`).join(', ')}. This table matches the pictures.`
+            : `Count the ${c.emoji}: ${ns[i]}. Write ${ns[i]} in the table.`;
+          speak(cOut.textContent); paintCount(cOut.textContent); ctx.sfx.tick();
+        }, counted.has(i) ? CHIP_ON : CHIP, `count-row-${i}`),
+        h('div', { class: 'h-10 flex items-center justify-center rounded-lg border-2 border-slate-300 font-display text-lg font-bold text-ocean', role: `count-cell-${i}`, text: counted.has(i) ? String(ns[i]) : '?' }))));
+      for (const r of rows.children) r.setAttribute('data-role', 'count-row');
+      cOut.textContent = msg;
+    };
+    paintCount('Tap a kind to count it. Then its number goes in the table.');
+    cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'Count, then write a table' }), pics, rows,
+      button('Next pictures', () => { setIx = (setIx + 1) % SETS.length; counted = new Set(); paintCount('Tap a kind to count it. Then its number goes in the table.'); ctx.sfx.tick(); }, CHIP, 'count-next'), cOut));
+  }
 
   // Card 2 (grades 1 and 2): sort things into boxes.
   if (ctx.stage <= 2) {

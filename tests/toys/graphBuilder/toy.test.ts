@@ -231,6 +231,41 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
+  it.each([2, 3] as Stage[])('grade %i: count loose pictures, then write the counts in a table (what "match" asks)', stage => {
+    const { el, v } = open(stage);
+    expect(all(el, 'count-row')).toHaveLength(3);
+    expect($(el, 'count-cell-0').textContent).toBe('?');
+    $(el, 'count-row-0').click();
+    expect($(el, 'count-cell-0').textContent).toMatch(/^\d+$/);
+    expect($(el, 'count-cell-1').textContent).toBe('?');
+    expect($(el, 'count-verdict').textContent).not.toContain('matches');
+    $(el, 'count-row-1').click();
+    $(el, 'count-row-2').click();
+    expect($(el, 'count-verdict').textContent).toContain('matches the pictures');
+    const total = all(el, 'count-pictures')[0].querySelectorAll('span').length;
+    expect([0, 1, 2].reduce((s, i) => s + Number($(el, `count-cell-${i}`).textContent), 0)).toBe(total);
+    $(el, 'count-next').click();
+    expect($(el, 'count-cell-0').textContent).toBe('?');
+    v.destroy();
+  });
+
+  it('grade 1 has no count-and-table card', () => {
+    const { el, v } = open(1);
+    expect(all(el, 'count-row')).toHaveLength(0);
+    v.destroy();
+  });
+
+  it('grade 3 Make a graph is not the same as grade 2: bigger numbers and the range', () => {
+    const g2 = open(2), g3 = open(3);
+    expect($(g2.el, 'graph-verdict').textContent).toContain('Altogether there are 10');
+    expect($(g2.el, 'graph-verdict').textContent).not.toContain('range');
+    expect($(g3.el, 'graph-verdict').textContent).toContain('Altogether there are 24');
+    expect($(g3.el, 'graph-verdict').textContent).toContain('The range is 6');
+    expect($(g3.el, 'graph-verdict').textContent).not.toBe($(g2.el, 'graph-verdict').textContent);
+    expect(all(g2.el, 'chart-tally')).toHaveLength(0);
+    g2.v.destroy(); g3.v.destroy();
+  });
+
   it('the vote buttons stop at the top of the graph', () => {
     const { el, v } = open(1);
     for (let i = 0; i < 20; i++) $(el, 'vote-0').click();
