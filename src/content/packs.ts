@@ -7,6 +7,7 @@ import { composeToy } from '../core/contentPack';
 type AnyPack = ContentPack<any, any>;
 
 const LOADERS: Record<string, () => Promise<AnyPack>> = {
+  bigMultiply: () => import('../packs/math/bigMultiply').then(m => m.bigMultiplyPack),
   clock: () => import('../packs/math/clock').then(m => m.clockPack),
   count20: () => import('../packs/math/count20').then(m => m.count20Pack),
   fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),

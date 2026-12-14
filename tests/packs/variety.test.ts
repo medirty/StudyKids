@@ -22,6 +22,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   placeValue: q => q.kind === 'quiz' ? q.target : digitsOf(q.target, q.cols, q.dp),
   shapes: q => q.target,
   shareGroup: q => q.answer,
+  bigMultiply: q => q.answer,
 };
 
 const sig = (q: Question) => JSON.stringify({ ...q, id: undefined });

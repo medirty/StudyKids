@@ -28,6 +28,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   },
   shapes: q => [q.options.find((o: string) => o !== q.target), null],
   shareGroup: q => [q.answer + 1, null],
+  bigMultiply: q => [q.answer + 1, null],
 };
 const shownAnswer: Record<string, (a: any) => string> = {
   clock: a => typeof a === 'string' ? a : spokenTime(a, false).phrase,
