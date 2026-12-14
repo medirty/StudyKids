@@ -201,8 +201,13 @@ function renderChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Ch
   const paint = () => {
     for (const m of marks) {
       const on = m.value === chosen;
+      m.btn.classList.toggle('border-sky-100', !on);
       m.btn.classList.toggle('border-ocean', on);
-      m.btn.classList.toggle('bg-sky-50', on);
+      m.btn.classList.toggle('bg-white', !on);
+      m.btn.classList.toggle('bg-sky-100', on);
+      m.btn.classList.toggle('ring-4', on);
+      m.btn.classList.toggle('ring-ocean/30', on);
+      m.btn.classList.toggle('scale-[1.03]', on);
       m.btn.setAttribute('aria-pressed', String(on));
     }
   };
