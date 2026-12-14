@@ -33,6 +33,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   timeTrip: q => [q.options.find((o: string) => o !== q.target), null],
   mirrorMove: q => [q.options.find((o: string) => o !== q.target), null],
   graphBuilder: q => [q.options.find((o: string) => o !== q.target), null],
+  chanceSpinner: q => [q.options.find((o: string) => o !== q.target), null],
   angles: q => [q.options.find((o: string) => o !== q.target), null],
   areaPerimeter: q => [q.options.find((o: string) => o !== q.target), null],
   treasureMap: q => [q.options.find((o: string) => o !== q.target), null],

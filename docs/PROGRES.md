@@ -63,7 +63,7 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - Catatan: M3 hanya berisi kelas 4-6 (ditunda), jadi dilewati untuk kelas 1-3
 - [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup
   - [x] Graph Builder kelas 1-3 (9 kode 0096 selesai: 1Ss.01-03, 2Ss.01-03, 3Ss.01-03; grafik kotak, gambar, tabel, tally, batang, Venn dan Carroll). Menunggu dicoba Bimo
-  - [ ] Chance Spinner kelas 2-3 (2Sp.01, 2Sp.02, 3Sp.01, 3Sp.02)
+  - [x] Chance Spinner kelas 2-3 (4 kode 0096 selesai: 2Sp.01, 2Sp.02, 3Sp.01, 3Sp.02; pola teratur/acak, apa yang bisa terjadi, will / will not / might, dadu, hitung hasil putaran). Menunggu dicoba Bimo
   - [ ] Cek semua kode kelas 1-3 tertutup
 
 ## Fase 2 sampai 6

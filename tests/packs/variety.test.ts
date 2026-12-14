@@ -31,6 +31,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   angles: q => q.target,
   mirrorMove: q => q.target,
   graphBuilder: q => q.target,
+  chanceSpinner: q => q.target,
 };
 
 const sig = (q: Question) => JSON.stringify({ ...q, id: undefined });

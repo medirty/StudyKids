@@ -10,6 +10,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   angles: () => import('../packs/math/angles').then(m => m.anglesPack),
   areaPerimeter: () => import('../packs/math/areaPerimeter').then(m => m.areaPerimeterPack),
   bigMultiply: () => import('../packs/math/bigMultiply').then(m => m.bigMultiplyPack),
+  chanceSpinner: () => import('../packs/math/chanceSpinner').then(m => m.chanceSpinnerPack),
   clock: () => import('../packs/math/clock').then(m => m.clockPack),
   count20: () => import('../packs/math/count20').then(m => m.count20Pack),
   fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),
