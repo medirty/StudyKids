@@ -168,7 +168,10 @@ describe('explore teaches what challenge asks', () => {
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m = metre', 'cm = centimetre']);
     expect($(el, 'stair-link').textContent).toBe('↓ 1 m = 100 cm');
     all(el, 'stair-step')[1].click();
-    expect($(el, 'stair-verdict').textContent).toContain('cm means centimetres');
+    expect($(el, 'stair-verdict').textContent).toContain('2 m (metres) = 200 cm (centimetres)');
+    expect(all(el, 'stair-value').map(b => b.textContent)).toEqual(['2 m (metres)', '200 cm (centimetres)']);
+    $(el, 'stair-amount-up').click();
+    expect(all(el, 'stair-value')[1].textContent).toBe('300 cm (centimetres)');
     v.destroy();
   });
 
@@ -183,7 +186,7 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'thing-verdict').textContent).toContain('Use g (grams) for light things');
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['km = kilometre', 'm = metre', 'cm = centimetre', 'kg = kilogram', 'g = gram', 'l = litre', 'ml = millilitre']);
     all(el, 'stair-step')[4].click();
-    expect($(el, 'stair-verdict').textContent).toContain('A coin is about 5 g (grams)');
+    expect(all(el, 'stair-verdict')[1].textContent).toContain('2 kg (kilograms) = 2000 g (grams)');
     all(el, 'conv-chip')[2].click();
     expect($(el, 'conv-verdict').textContent).toBe('1 kg (kilogram) = 1000 g (grams). 2 kg (kilograms) = 2000 g (grams). 3 kg (kilograms) = 3000 g (grams).');
     expect(all(el, 'tool-chip')).toHaveLength(4);

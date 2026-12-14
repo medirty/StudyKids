@@ -245,24 +245,47 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   // Grades 2-3: the measuring staircase. Big units at the top, small units at the bottom.
   if (stage >= 2) {
     const fams: Family[] = stage >= 3 ? FAMILIES : ['length'];
-    const out = outEl('stair-verdict', 'Tap a step!');
     const stairs = fams.map(f => {
       const us = (stage >= 3 ? STAIRS[f] : STAIRS[f].filter(u => u === 'm' || u === 'cm'));
+      // How many of each unit make one of the top unit.
+      const factor = us.map((_, i) => us.slice(1, i + 1).reduce((acc, u, j) => acc * CONVERT.find(x => x.big === us[j] && x.small === u)!.n, 1));
+      let sel = 0, amount = 2;
+      const out = outEl('stair-verdict', 'Tap a step to walk down!');
+      const amountEl = h('div', { class: 'font-display text-lg font-bold text-ocean text-center', role: 'stair-amount' });
       const rows: HTMLElement[] = [];
+      const walkers: HTMLElement[] = [], values: HTMLElement[] = [], btns: HTMLButtonElement[] = [];
       us.forEach((u, i) => {
         if (i > 0) {
           const c = CONVERT.find(x => x.big === us[i - 1] && x.small === u)!;
           rows.push(h('div', { class: 'text-xs font-extrabold text-slate-400', style: { marginLeft: `${i * 14}%` }, role: 'stair-link', text: `↓ 1 ${c.big} = ${c.n} ${c.small}` }));
         }
-        rows.push(h('div', { style: { marginLeft: `${i * 14}%` } }, button(`${u} = ${UNIT_NAME[u].name}`, () => {
-          out.textContent = `${u} means ${UNIT_NAME[u].name}s. ${withNames(UNIT_NAME[u].example)}`;
-          ctx.sfx.tick(); speak(out.textContent);
-        }, CHIP, 'stair-step')));
+        const walker = h('span', { class: 'text-2xl leading-none w-7 text-center shrink-0' });
+        const value = h('span', { class: 'text-sm font-extrabold text-slate-600', role: 'stair-value' });
+        const btn = button(`${u} = ${UNIT_NAME[u].name}`, () => { sel = i; paint(true); ctx.sfx.tick(); speak(out.textContent!); }, CHIP, 'stair-step');
+        walkers.push(walker); values.push(value); btns.push(btn);
+        rows.push(h('div', { class: 'flex items-center gap-2 min-w-0', style: { marginLeft: `${i * 14}%` } }, walker, btn, value));
       });
-      return h('div', { class: 'flex flex-col gap-1 min-w-0' }, h('div', { class: 'text-xs font-extrabold text-slate-500', text: FAMILY_NAME[f] }), ...rows);
+      const paint = (say_: boolean) => {
+        us.forEach((u, i) => {
+          walkers[i].textContent = i === sel ? '🚶' : '';
+          values[i].textContent = withNames(`${amount * factor[i]} ${u}`);
+          btns[i].classList.toggle('border-ocean', i === sel);
+          btns[i].classList.toggle('bg-sky-50', i === sel);
+        });
+        amountEl.textContent = `Start with ${withNames(`${amount} ${us[0]}`)}`;
+        if (say_ || sel > 0) {
+          out.textContent = sel === 0
+            ? `You are on the top step. ${withNames(`${amount} ${us[0]}`)} is just ${withNames(`${amount} ${us[0]}`)}. Walk down to change the unit!`
+            : `${withNames(`${amount} ${us[0]}`)} = ${withNames(`${amount * factor[sel]} ${us[sel]}`)}. Down the stairs the units get smaller, so you need more of them.`;
+        }
+      };
+      const change = (by: number) => { amount = Math.min(5, Math.max(1, amount + by)); paint(false); ctx.sfx.tick(); if (sel > 0) speak(out.textContent!); };
+      paint(false);
+      return h('div', { class: 'flex flex-col gap-1 min-w-0' }, h('div', { class: 'text-xs font-extrabold text-slate-500', text: FAMILY_NAME[f] }),
+        amountEl, adjuster('stair-amount', () => change(-1), () => change(1)), ...rows, out);
     });
     cards.push(h('div', { class: `${CARD} border-violet-100` }, h('div', { class: TITLE, text: 'The measuring staircase' }),
-      h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Big units are at the top. Going down, the units get smaller, so you need more of them.' }), ...stairs, out));
+      h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Big units are at the top. Tap a step to walk down. The units get smaller, so you need more of them.' }), ...stairs));
   }
 
   // Grade 3: how many small units in a big unit.
