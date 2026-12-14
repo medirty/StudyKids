@@ -42,7 +42,7 @@ interface DotGrid {
 }
 
 /** Rows of dots in a CSS grid whose width is capped so a 10 x 10 array always fits (dots shrink with the column). */
-function createDotGrid(cols: number): DotGrid {
+function createDotGrid(cols: number, split = 0): DotGrid {
   const root = h('div', {
     class: 'grid gap-1 mx-auto',
     role: 'dot-grid',
@@ -51,16 +51,18 @@ function createDotGrid(cols: number): DotGrid {
   return {
     root,
     addRow(row) {
-      const colour = row % 2 === 0 ? 'bg-coral' : 'bg-ocean';
+      const rowColour = row % 2 === 0 ? 'bg-coral' : 'bg-ocean';
       for (let c = 0; c < cols; c++) {
+        // With a split, the left part and the right part get their own colours so the two sums can be seen.
+        const colour = split > 0 ? (c < split ? 'bg-coral' : 'bg-ocean') : rowColour;
         root.append(h('span', { class: `block aspect-square rounded-full ${colour}`, role: 'dot', attrs: { 'data-row': String(row) } }));
       }
     },
   };
 }
 
-function dotArray(rows: number, cols: number): HTMLElement {
-  const g = createDotGrid(cols);
+function dotArray(rows: number, cols: number, split = 0): HTMLElement {
+  const g = createDotGrid(cols, split);
   for (let r = 0; r < rows; r++) g.addRow(r);
   return g.root;
 }
@@ -71,6 +73,11 @@ const spokenProduct = (a: number, b: number) => `${a} times ${b} is ${a * b}`;
 function explore(el: HTMLElement, ctx: ToyContext): View {
   let rows = 3;
   let cols = 4;
+  let splitAt = 0; // 0 = no split; otherwise the first `splitAt` columns are one part (grade 3 and up)
+  let third = 0; // 0 = no third number; otherwise rows x cols x third (grade 4)
+  const canSwap = ctx.stage >= 3;
+  const canSplit = ctx.stage >= 3;
+  const canChain = ctx.stage >= 4;
 
   const equationEl = h('div', { class: 'font-display text-4xl sm:text-5xl font-bold text-slate-800 leading-tight', role: 'equation' });
   equationEl.setAttribute('aria-live', 'polite');
@@ -82,7 +89,22 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const update = () => {
     equationEl.textContent = equation(rows, cols);
     skipEl.textContent = skipCount(rows, cols).join(', ');
-    dotsBox.replaceChildren(dotArray(rows, cols));
+    if (splitAt >= cols) splitAt = 0;
+    dotsBox.replaceChildren(dotArray(rows, cols, splitAt));
+    if (swapEl) swapEl.textContent = `Turn it: ${rows} × ${cols} = ${cols} × ${rows}. Both make ${rows * cols}.`;
+    if (splitEl) {
+      splitEl.textContent = splitAt > 0
+        ? `${rows} × ${cols} = ${rows} × ${splitAt} + ${rows} × ${cols - splitAt} = ${rows * splitAt} + ${rows * (cols - splitAt)} = ${rows * cols}`
+        : 'Tap Split to cut the dots into two easier parts.';
+      splitBtn!.textContent = splitAt > 0 ? '✂️ Join' : '✂️ Split';
+      splitBtn!.disabled = cols < 2;
+    }
+    if (chainEl) {
+      chainEl.textContent = third > 0
+        ? `${rows} × ${cols} × ${third} = ${rows * cols} × ${third} = ${rows * cols * third}`
+        : 'Tap × 3rd number to multiply three numbers.';
+      chainBtn!.textContent = third > 0 ? '− Remove 3rd number' : '× 3rd number';
+    }
     for (const [k, v] of Object.entries({ rows, cols })) valueEls[k]!.textContent = String(v);
   };
   const change = (which: 'rows' | 'cols', delta: number) => {
@@ -94,6 +116,46 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     update();
     if (ctx.autoRead) say(ctx, spokenProduct(rows, cols));
   };
+
+  let swapEl: HTMLElement | null = null;
+  let splitEl: HTMLElement | null = null;
+  let splitBtn: HTMLButtonElement | null = null;
+  let chainEl: HTMLElement | null = null;
+  let chainBtn: HTMLButtonElement | null = null;
+  const toolCard = (...kids: (HTMLElement | null)[]) =>
+    h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-violet-100 toy-card flex flex-col items-center gap-2 text-center' }, ...kids);
+  const tools: HTMLElement[] = [];
+  if (canSwap) {
+    swapEl = h('p', { class: 'text-sm font-bold text-slate-700', role: 'swap-line' });
+    tools.push(toolCard(
+      button('🔄 Swap', () => { [rows, cols] = [cols, rows]; splitAt = 0; ctx.sfx.tick(); update(); }, 'bg-violet-100 text-violet-900 border-2 border-violet-200 text-base', 'swap'),
+      swapEl));
+  }
+  if (canSplit) {
+    splitEl = h('p', { class: 'text-sm font-bold text-slate-700 break-words', role: 'split-line' });
+    splitBtn = button('✂️ Split', () => { splitAt = splitAt > 0 ? 0 : Math.max(1, Math.ceil(cols / 2)); ctx.sfx.tick(); update(); }, 'bg-violet-100 text-violet-900 border-2 border-violet-200 text-base', 'split');
+    const moveSplit = (d: number) => {
+      if (splitAt === 0) return;
+      splitAt = Math.min(cols - 1, Math.max(1, splitAt + d)); ctx.sfx.tick(); update();
+    };
+    tools.push(toolCard(
+      h('div', { class: 'flex items-center gap-2' },
+        button('◀', () => moveSplit(-1), 'bg-sky-100 text-sky-900 border-2 border-sky-200', 'split-left'),
+        splitBtn,
+        button('▶', () => moveSplit(1), 'bg-sky-100 text-sky-900 border-2 border-sky-200', 'split-right')),
+      splitEl));
+  }
+  if (canChain) {
+    chainEl = h('p', { class: 'text-sm font-bold text-slate-700', role: 'chain-line' });
+    chainBtn = button('× 3rd number', () => { third = third > 0 ? 0 : 2; ctx.sfx.tick(); update(); }, 'bg-violet-100 text-violet-900 border-2 border-violet-200 text-base', 'chain');
+    const moveThird = (d: number) => { if (third > 0) { third = Math.min(10, Math.max(1, third + d)); ctx.sfx.tick(); update(); } };
+    tools.push(toolCard(
+      h('div', { class: 'flex items-center gap-2' },
+        button('−', () => moveThird(-1), 'bg-sky-100 text-sky-900 border-2 border-sky-200', 'third-down'),
+        chainBtn,
+        button('+', () => moveThird(1), 'bg-sky-100 text-sky-900 border-2 border-sky-200', 'third-up')),
+      chainEl));
+  }
 
   const valueEls: Record<string, HTMLElement> = {};
   const stepper = (which: 'rows' | 'cols', label: string) => {
@@ -114,7 +176,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'flex items-center justify-center gap-4' }, equationEl, speakBtn),
     h('div', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Counting in steps' }), skipEl);
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard,
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard, ...tools,
     LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
   el.append(root);
   update();

@@ -35,6 +35,7 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
 - [x] M1 Perluas 7 mainan lama ke kelas baru
   - [x] Perbaikan masukan Bimo putaran 2: Counting Jar kelas 3 pakai pita (band) bukan titik, Place Value tanpa perkalian dan soal 979 diperjelas, Fraction Pizza tampil "same as", Times Tables contoh bagian hilang. Menunggu tes ulang Bimo
   - [x] Perbaikan masukan Bimo: Explore disinkronkan dengan Challenge (kelas 1-3), Counting Jar kelas 3 diperjelas. Menunggu tes ulang Bimo
+  - [x] Perbaikan masukan Bimo: Explore kelas 2 dan 3 dibedakan untuk Times Tables (swap, split, 3 angka), Shape Spotter (bagian lingkaran, wajah dan sisi, regular), Tick-Tock Time, Treasure Map (tulis gerakan, jalur kompas), Mirror & Move. Menunggu dicoba Bimo
   - [x] Step 1 `strand` di meta mainan dan daftar dikelompokkan
   - [x] Step 2 Tabel cakupan 0096 dan tesnya
   - [x] Step 3 Tick-Tock Time untuk kelas 2 dan 4

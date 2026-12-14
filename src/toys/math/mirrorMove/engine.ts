@@ -70,12 +70,19 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       button('Turn it', () => { turns = (turns + 1) % 4; paint(true); ctx.sfx.tick(); }, CHIP, 'turn-it'), out));
   } else {
     // Fold a shape: is the line a line of symmetry?
+    // Grade 2 folds the 4 plain shapes. Grade 3 also gets the trickier ones and sees both lines at once.
+    const shapes = ctx.stage === 3 ? SYM_SHAPES : SYM_SHAPES.slice(0, 4);
     let shape = 0, line: Axis | null = null, foldAgain: (() => void) | null = null;
     const pic = h('div', { class: 'flex justify-center w-full min-h-[120px]' });
     const out = outEl('sym-verdict', 'Pick a line to test. Does the shape match when it is folded?');
+    const bothEl = h('p', { class: 'text-sm font-bold text-slate-600 text-center', role: 'sym-both' });
     const lineBtns = h('div', { class: 'flex flex-wrap justify-center gap-2' });
     const paintSym = (announce: boolean) => {
-      const rows = SYM_SHAPES[shape];
+      const rows = shapes[shape];
+      if (ctx.stage === 3) {
+        const mark = (a: Axis) => (hasSymmetry(rows, a) ? 'yes' : 'no');
+        bothEl.textContent = `Both lines: up and down ${mark('vertical')}, across ${mark('horizontal')}.`;
+      }
       if (line) {
         const f = foldPicture(rows, line);
         pic.replaceChildren(f.svg);
@@ -97,7 +104,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     paintSym(false);
     cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Fold it' }), pic, lineBtns,
       button('Fold it again', () => { if (foldAgain) { foldAgain(); ctx.sfx.tick(); } }, CHIP, 'sym-fold'),
-      button('Next shape', () => { shape = (shape + 1) % SYM_SHAPES.length; line = null; out.textContent = 'Pick a line to test. Does the shape match when it is folded?'; paintSym(false); ctx.sfx.tick(); }, CHIP, 'sym-next'), out));
+      ctx.stage === 3 ? bothEl : null,
+      button('Next shape', () => { shape = (shape + 1) % shapes.length; line = null; out.textContent = 'Pick a line to test. Does the shape match when it is folded?'; paintSym(false); ctx.sfx.tick(); }, CHIP, 'sym-next'), out));
 
     // Mirror: tap a square and see its reflection.
     let axis: Axis = 'vertical', dot: Cell | null = null;
@@ -114,7 +122,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       }
       if (dot && ghost) {
         const d = mirrorDistance(dot, axis);
-        mOut.textContent = `${cellName(dot)} is ${d} square${d === 1 ? '' : 's'} from the mirror. Its reflection is ${d} square${d === 1 ? '' : 's'} on the other side: ${cellName(ghost)}.`;
+        const stays = ctx.stage === 3 ? (axis === 'vertical' ? ' It stays in the same row.' : ' It stays in the same column.') : '';
+        mOut.textContent = `${cellName(dot)} is ${d} square${d === 1 ? '' : 's'} from the mirror. Its reflection is ${d} square${d === 1 ? '' : 's'} on the other side: ${cellName(ghost)}.${stays}`;
         if (announce) speak(mOut.textContent);
       } else mOut.textContent = 'Tap a square. The mirror makes a reflection of it.';
     };

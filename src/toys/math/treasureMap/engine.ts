@@ -129,11 +129,25 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     ctx.sfx.tick(); speak(out.textContent);
   } }));
   const arrow = ['⬆️', '⬇️', '⬅️', '➡️'];
+  // Grade 3: the path so far, with steps in the same direction joined: "2 east, 1 south".
+  const steps: string[] = [];
+  const pathEl = h('div', { class: 'text-sm font-bold text-slate-600 text-center min-h-6', role: 'path' });
+  const paintPath = () => {
+    const parts: string[] = [];
+    for (const g of steps) {
+      const last = parts[parts.length - 1];
+      if (last && last.endsWith(` ${g}`)) parts[parts.length - 1] = `${parseInt(last, 10) + 1} ${g}`;
+      else parts.push(`1 ${g}`);
+    }
+    pathEl.textContent = parts.length ? `Your path: ${parts.join(', ')}` : 'Your path will show here.';
+  };
+  paintPath();
   const walk = (i: number) => {
     const w = ways[i];
     const r = me.r + w.dr, c = me.c + w.dc;
     if (r < 0 || c < 0 || r >= map.rows || c >= map.cols) { out.textContent = 'That is the edge of the map. Try another way.'; ctx.sfx.tryAgain(); speak(out.textContent); return; }
     me = { r, c }; paint();
+    steps.push(w.go); paintPath();
     const on = map.items.find(k => k.r === r && k.c === c);
     const net = me.r === start.r && me.c === start.c ? 'You are back at the start.' : `From the start: ${fmtMove(ways, me.c - start.c, me.r - start.r)}.`;
     out.textContent = `You moved 1 ${w.go}. ${on ? `You are on the ${on.name}.` : 'You are on an empty square.'} ${net}`;
@@ -141,11 +155,34 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   };
   const pad = h('div', { class: 'flex flex-wrap justify-center gap-2' },
     ...ways.map((w, i) => button(`${arrow[i]} ${cap(w.go)}`, () => walk(i), CHIP, `walk-${w.go}`)),
-    button('Back to start', () => { me = { ...start }; paint(); out.textContent = 'You are back at the start.'; ctx.sfx.tick(); }, CHIP, 'walk-reset'));
+    button('Back to start', () => { me = { ...start }; steps.length = 0; paintPath(); paint(); out.textContent = 'You are back at the start.'; ctx.sfx.tick(); }, CHIP, 'walk-reset'));
+  // Grade 2: write a move (squares across, squares down), then press Go to follow it.
+  let across = 2, down = 1;
+  const planEl = h('div', { class: 'font-display text-lg font-bold text-coral text-center', role: 'plan' });
+  const planPaint = () => { planEl.textContent = `Move: ${fmtMove(ways, across, down)}`; };
+  const nudge = (which: 'across' | 'down', d: number) => {
+    if (which === 'across') across = Math.min(4, Math.max(-4, across + d)); else down = Math.min(3, Math.max(-3, down + d));
+    ctx.sfx.tick(); planPaint();
+  };
+  const goPlan = () => {
+    const r = me.r + down, c = me.c + across;
+    if (r < 0 || c < 0 || r >= map.rows || c >= map.cols) { out.textContent = 'That move goes off the map. Try a smaller move.'; ctx.sfx.tryAgain(); speak(out.textContent); return; }
+    me = { r, c }; paint();
+    const on = map.items.find(k => k.r === r && k.c === c);
+    out.textContent = `You followed ${fmtMove(ways, across, down)}. ${on ? `You landed on the ${on.name}.` : 'You landed on an empty square.'}`;
+    ctx.sfx.tick(); speak(out.textContent);
+  };
+  const planner = ctx.stage === 2 ? h('div', { class: `${CARD} border-violet-100` },
+    h('div', { class: TITLE, text: 'Write a move' }),
+    h('div', { class: 'flex flex-wrap justify-center gap-2' },
+      button('◀ Across', () => nudge('across', -1), CHIP, 'across-less'), button('Across ▶', () => nudge('across', 1), CHIP, 'across-more'),
+      button('▲ Down', () => nudge('down', -1), CHIP, 'down-less'), button('Down ▼', () => nudge('down', 1), CHIP, 'down-more')),
+    planEl, button('Go!', goPlan, 'bg-coral text-white', 'plan-go')) : null;
+  planPaint();
   paint();
   const card = h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'Walk the map' }),
-    h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Tap a button to move 1 square. The 🚶 shows where you are. Tap a thing to hear where it is from you.' }), box, pad, out);
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, card, learnCard(LEARN[ctx.stage] ?? LEARN[3]!));
+    h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Tap a button to move 1 square. The 🚶 shows where you are. Tap a thing to hear where it is from you.' }), box, pad, ...(compass ? [pathEl] : []), out);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, card, planner, learnCard(LEARN[ctx.stage] ?? LEARN[3]!));
   el.append(root);
   return { destroy: () => root.remove() };
 }

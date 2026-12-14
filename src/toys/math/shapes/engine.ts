@@ -2,7 +2,7 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { button, h } from '../../../ui/dom';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
-import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, factFor, type ShapeId } from './data';
+import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, REGULARITY, SOLID_PARTS, factFor, type CirclePart, type ShapeId } from './data';
 
 export { SHAPES };
 export type { ShapeId, ShapeInfo } from './data';
@@ -99,6 +99,35 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const info = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center gap-3 min-w-0 sticky top-2 z-10' },
     h('div', { class: 'flex-1 min-w-0 flex flex-col gap-1' }, nameEl, factEl, countEl), speakBtn);
 
+  // Grade 2 and up: a small panel under the name shows what Challenge asks about (circle parts, faces and edges, regular or not).
+  const partsBox = h('div', { class: 'bg-amber-50 rounded-2xl border-4 border-amber-200 p-3 flex flex-col items-center gap-2 text-center', role: 'parts' });
+  partsBox.hidden = true;
+  const showParts = (id: ShapeId) => {
+    partsBox.replaceChildren();
+    partsBox.hidden = true;
+    if (ctx.stage < 2) return;
+    if (id === 'circle') {
+      const pic = h('div', { class: 'w-28 h-28', role: 'circle-pic' }, drawCirclePart('centre'));
+      const label = h('p', { class: 'text-sm font-bold text-slate-700', role: 'circle-label', text: 'Tap a part of the circle.' });
+      const show = (part: CirclePart, text: string) => { pic.replaceChildren(drawCirclePart(part)); label.textContent = text; ctx.sfx.tick(); };
+      const btn = (part: CirclePart, text: string) => {
+        const b = button(part === 'centre' ? 'Centre' : 'Boundary', () => show(part, text), 'bg-white border-2 border-amber-300 text-amber-900 text-sm', 'circle-part');
+        b.dataset.part = part;
+        return b;
+      };
+      partsBox.append(pic, h('div', { class: 'flex gap-2' },
+        btn('centre', 'The centre is the dot in the middle.'),
+        btn('boundary', 'The boundary is the line all around the outside.')), label);
+      partsBox.hidden = false;
+    } else if (SOLID_PARTS[id]) {
+      partsBox.append(h('p', { class: 'text-sm font-bold text-slate-700', role: 'solid-parts', text: SOLID_PARTS[id] }));
+      partsBox.hidden = false;
+    } else if (ctx.stage >= 3 && REGULARITY[id]) {
+      partsBox.append(h('p', { class: 'text-sm font-bold text-slate-700', role: 'regularity', text: REGULARITY[id] }));
+      partsBox.hidden = false;
+    }
+  };
+
   const select = (id: ShapeId) => {
     const myGen = ++gen;
     timers.cancelAll();
@@ -109,6 +138,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     nameEl.textContent = cap(SHAPES[id].name);
     factEl.textContent = factFor(id, ctx.stage);
     countEl.textContent = '';
+    showParts(id);
     ctx.sfx.tick();
     if (ctx.autoRead) say(ctx, spokenFor(id, ctx.stage));
     if (SHAPES[id].dim === 2) {
@@ -127,7 +157,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   };
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
-    info, section('Flat shapes', ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section('Solid shapes', THREE_D));
+    info, partsBox, section('Flat shapes', ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section('Solid shapes', THREE_D));
   el.append(root);
   return { destroy: () => { gen++; timers.cancelAll(); root.remove(); } };
 }

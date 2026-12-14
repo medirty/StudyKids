@@ -38,8 +38,9 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const stage1 = ctx.stage === 1;
   let useQuarter = false;
   let showDigital = true;
-  let zones = true;
-  let snapOn = false;
+  const stage2 = ctx.stage === 2;
+  let zones = !stage2; // grade 2 reads the long hand in 5s first; past and to zones come in at grade 3
+  let snapOn = stage2;
   let dragged = false;
   let destroyed = false;
 
@@ -47,12 +48,13 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const hintEl = h('p', { class: 'text-sm sm:text-base font-bold text-emerald-700 bg-emerald-50 inline-block px-4 py-1.5 rounded-2xl mb-4', role: 'hint' });
   const digitalEl = h('span', { class: 'font-display text-xl sm:text-2xl font-bold text-slate-700 tracking-wider transition', role: 'digital' });
   const stage4 = ctx.stage === 4;
+  const minuteEl = h('p', { class: 'text-sm font-bold text-slate-600 mt-1', role: 'minutes' });
   let afternoon = false;
   const digital24El = h('span', { class: 'font-display text-xl sm:text-2xl font-bold text-violet-700 tracking-wider', role: 'digital24' });
   const ampmBtn = button('', () => { afternoon = !afternoon; update(); }, 'bg-white border border-slate-300 text-slate-600 text-sm', 'ampm');
 
   const { face, box } = mountFace(h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-4 sm:p-6 w-full overflow-hidden' }), {
-    minutes: 195, snap: 1, zones: true, interactive: true,
+    minutes: 195, snap: stage2 ? 5 : 1, zones: !stage2, interactive: true,
     onChange: (_t, major) => { dragged = true; ctx.sfx.tick(major); update(); },
   });
   const faceCard = box.parentElement!;
@@ -67,6 +69,14 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     hintEl.className = `text-sm sm:text-base font-bold inline-block px-4 py-1.5 rounded-2xl mb-4 ${
       s.zone === 'to' ? 'text-violet-700 bg-violet-50' : s.zone === 'past' ? 'text-emerald-700 bg-emerald-50' : 'text-sky-700 bg-sky-50'}`;
     digitalEl.textContent = digitalTime(t);
+    const hm = hourMinute(t);
+    if (stage2) {
+      minuteEl.textContent = hm.minute % 5 === 0
+        ? `Long hand on ${hm.minute / 5}: ${hm.minute / 5} × 5 = ${hm.minute} minutes`
+        : `Between two numbers: ${hm.minute} minutes`;
+    } else if (ctx.stage === 3) {
+      minuteEl.textContent = hm.minute === 0 ? "On the hour: 0 minutes" : `${hm.minute} minutes past ${hm.hour12}  ·  ${60 - hm.minute} minutes to ${hm.nextHour12}`;
+    }
     if (stage4) {
       digital24El.textContent = digital24(hour24(t, afternoon), hourMinute(t).minute);
       ampmBtn.textContent = afternoon ? '🌙 Afternoon' : '☀️ Morning';
@@ -86,14 +96,14 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   }, 'bg-white border border-slate-300 text-slate-600 text-sm', 'digital-toggle');
   const phraseHead = h('div', { class: 'flex items-center justify-between gap-2 flex-wrap mb-2' },
     h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'How we say it' }));
-  if (!stage1) {
+  if (!stage1 && !stage2) {
     const pt = button('', () => { useQuarter = !useQuarter; ptLabel(); update(); }, 'bg-amber-100 text-amber-800 text-xs', 'phrase-toggle');
     const ptLabel = () => { pt.textContent = `Style: ${useQuarter ? 'quarter past / to' : '15 past / 15 to'} 🔄`; };
     ptLabel();
     phraseHead.append(pt);
   }
   const phraseCard = h('div', { class: 'bg-white rounded-3xl p-5 sm:p-6 border-4 border-sky-100 toy-card text-center' },
-    phraseHead, phraseEl, hintEl,
+    phraseHead, phraseEl, hintEl, ...(ctx.stage === 2 || ctx.stage === 3 ? [minuteEl] : []),
     h('div', { class: 'flex flex-wrap items-center justify-center gap-3 pt-3 border-t-2 border-slate-100' },
       speakBtn,
       h('div', { class: 'flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-2xl border-2 border-slate-200' }, digitalEl, digitalToggle),
@@ -129,7 +139,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     jumpGrid, stepRow);
 
   const controls: HTMLElement[] = [];
-  if (!stage1) {
+  if (!stage1 && !stage2) {
     const zt = button('', () => { zones = !zones; face.setZones(zones); label(); }, 'bg-white border-2 border-slate-200 text-sm', 'zone-toggle');
     const st = button('', () => { snapOn = !snapOn; face.setSnap(snapOn ? 5 : 1); label(); }, 'bg-white border-2 border-slate-200 text-sm', 'snap-toggle');
     const label = () => {

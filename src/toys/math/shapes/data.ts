@@ -53,6 +53,26 @@ const MORE_3: Partial<Record<ShapeId, string>> = {
   sphere: 'A sphere has no flat faces at all.',
 };
 
+/** Faces, edges and corners of the solids, shown in Explore from grade 2. Round parts are described in words. */
+export const SOLID_PARTS: Record<string, string> = {
+  cube: '6 flat faces · 12 edges · 8 corners',
+  cuboid: '6 flat faces · 12 edges · 8 corners',
+  sphere: '0 flat faces · 0 edges · 0 corners',
+  cylinder: '2 flat faces + 1 curved face · 2 curved edges · 0 corners',
+  cone: '1 flat face + 1 curved face · 1 curved edge · 1 corner',
+  pyramid: '5 flat faces (1 square + 4 triangles) · 8 edges · 5 corners',
+};
+
+/** Regular or irregular, shown in Explore from grade 3. A shape is regular when every side and angle is equal. */
+export const REGULARITY: Record<string, string> = {
+  triangle: 'Equal sides: regular (equilateral). Sides not equal: irregular.',
+  square: 'All sides and angles equal: regular.',
+  rectangle: 'Sides are not all equal: irregular.',
+  pentagon: 'Equal sides and angles: regular. One side different: irregular.',
+  hexagon: 'Equal sides and angles: regular. Not equal: irregular.',
+  octagon: 'Equal sides and angles: regular. Not equal: irregular.',
+};
+
 /** The fact shown in Explore for a grade. Grade 1 keeps the short fact. */
 export const factFor = (id: ShapeId, grade: number): string =>
   [SHAPES[id].fact, grade >= 2 ? MORE_2[id] : '', grade >= 3 ? MORE_3[id] : ''].filter(Boolean).join(' ');

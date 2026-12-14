@@ -5,6 +5,10 @@ import { multiplyEngine } from '../../src/toys/math/multiply/engine';
 import { numberLineEngine } from '../../src/toys/math/numberLine/engine';
 import { TRICKS, trickAnswer } from '../../src/toys/math/numberLine/tricks';
 import { lineHi, lineScale, round } from '../../src/toys/math/numberLine/scale';
+import { shapesEngine } from '../../src/toys/math/shapes/engine';
+import { clockEngine } from '../../src/toys/math/clock/engine';
+import { treasureMapEngine } from '../../src/toys/math/treasureMap/engine';
+import { mirrorMoveEngine } from '../../src/toys/math/mirrorMove/engine';
 import { count20Engine } from '../../src/toys/math/count20/engine';
 import type { Stage, ToyContext, ToyEngine } from '../../src/core/types';
 
@@ -189,5 +193,93 @@ describe('Number Line Hops Explore has frog tricks that differ per grade', () =>
     (el.querySelector('[data-trick="Swap it"]') as HTMLElement).click();
     expect(el.querySelector('[data-role="trick-sum"]')!.textContent).toBe('3 + 245 = 248');
     v.destroy();
+  });
+});
+
+describe('Explore differs per grade: Times Tables, Shape Spotter, Tick-Tock, Treasure Map, Mirror & Move', () => {
+  const click = (el: HTMLElement, sel: string, n = 1) => { for (let i = 0; i < n; i++) (el.querySelector(sel) as HTMLElement).click(); };
+  const text = (el: HTMLElement, sel: string) => el.querySelector(sel)?.textContent ?? '';
+
+  it('Times Tables: grade 2 has no tools, grade 3 swaps and splits, grade 4 also multiplies three numbers', () => {
+    const g2 = open(multiplyEngine, 2);
+    expect(g2.el.querySelector('[data-role="swap"]')).toBeNull();
+    expect(g2.el.querySelector('[data-role="split"]')).toBeNull();
+    g2.v.destroy();
+
+    const g3 = open(multiplyEngine, 3); // starts at 3 rows x 4 columns
+    expect(g3.el.querySelector('[data-role="chain"]')).toBeNull();
+    click(g3.el, '[data-role="swap"]');
+    expect(text(g3.el, '[data-role="equation"]')).toBe('4 × 3 = 12');
+    click(g3.el, '[data-role="split"]'); // 4 rows x 3 columns, split at 2
+    expect(text(g3.el, '[data-role="split-line"]')).toBe('4 × 3 = 4 × 2 + 4 × 1 = 8 + 4 = 12');
+    expect(g3.el.querySelectorAll('[data-role="dot"].bg-ocean')).toHaveLength(4);
+    g3.v.destroy();
+
+    const g4 = open(multiplyEngine, 4);
+    click(g4.el, '[data-role="chain"]');
+    expect(text(g4.el, '[data-role="chain-line"]')).toBe('3 × 4 × 2 = 12 × 2 = 24');
+    g4.v.destroy();
+  });
+
+  it('Shape Spotter: grade 1 has no panel, grade 2 shows circle parts and solid counts, grade 3 adds regular or irregular', () => {
+    const tap = (el: HTMLElement, id: string) => (el.querySelector(`[data-shape="${id}"]`) as HTMLElement).click();
+    const g1 = open(shapesEngine, 1);
+    tap(g1.el, 'cube');
+    expect(g1.el.querySelector('[data-role="solid-parts"]')).toBeNull();
+    g1.v.destroy();
+
+    const g2 = open(shapesEngine, 2);
+    tap(g2.el, 'circle');
+    click(g2.el, '[data-part="boundary"]');
+    expect(text(g2.el, '[data-role="circle-label"]')).toContain('boundary');
+    tap(g2.el, 'cube');
+    expect(text(g2.el, '[data-role="solid-parts"]')).toContain('12 edges');
+    tap(g2.el, 'pentagon');
+    expect(g2.el.querySelector('[data-role="regularity"]')).toBeNull();
+    g2.v.destroy();
+
+    const g3 = open(shapesEngine, 3);
+    tap(g3.el, 'rectangle');
+    expect(text(g3.el, '[data-role="regularity"]')).toContain('irregular');
+    g3.v.destroy();
+  });
+
+  it('Tick-Tock Time: grade 2 counts the long hand in 5s, grade 3 shows past and to', () => {
+    const g2 = open(clockEngine, 2); // starts at 3:15
+    expect(text(g2.el, '[data-role="minutes"]')).toBe('Long hand on 3: 3 × 5 = 15 minutes');
+    expect(g2.el.querySelector('[data-role="zone-toggle"]')).toBeNull();
+    expect(g2.el.querySelector('[data-role="phrase-toggle"]')).toBeNull();
+    g2.v.destroy();
+    const g3 = open(clockEngine, 3);
+    expect(text(g3.el, '[data-role="minutes"]')).toBe('15 minutes past 3  ·  45 minutes to 4');
+    expect(g3.el.querySelector('[data-role="zone-toggle"]')).not.toBeNull();
+    g3.v.destroy();
+  });
+
+  it('Treasure Map: grade 2 writes and follows a move, grade 3 records a compass path', () => {
+    const g2 = open(treasureMapEngine, 2);
+    expect(text(g2.el, '[data-role="plan"]')).toBe('Move: 2 right, 1 down');
+    click(g2.el, '[data-role="plan-go"]'); // start (row 1, col 1) -> row 2, col 3
+    expect(text(g2.el, '[data-role="walk-verdict"]')).toContain('You followed 2 right, 1 down. You landed on an empty square.');
+    expect(g2.el.querySelector('[data-role="path"]')).toBeNull();
+    g2.v.destroy();
+
+    const g3 = open(treasureMapEngine, 3);
+    expect(g3.el.querySelector('[data-role="plan-go"]')).toBeNull();
+    click(g3.el, '[data-role="walk-east"]', 2);
+    click(g3.el, '[data-role="walk-south"]');
+    expect(text(g3.el, '[data-role="path"]')).toBe('Your path: 2 east, 1 south');
+    click(g3.el, '[data-role="walk-reset"]');
+    expect(text(g3.el, '[data-role="path"]')).toBe('Your path will show here.');
+    g3.v.destroy();
+  });
+
+  it('Mirror & Move: grade 3 tests both lines and says which row or column stays', () => {
+    const g2 = open(mirrorMoveEngine, 2);
+    expect(g2.el.querySelector('[data-role="sym-both"]')).toBeNull();
+    g2.v.destroy();
+    const g3 = open(mirrorMoveEngine, 3);
+    expect(text(g3.el, '[data-role="sym-both"]')).toMatch(/^Both lines: up and down (yes|no), across (yes|no)\.$/);
+    g3.v.destroy();
   });
 });

@@ -16,11 +16,12 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - PENTING, semua mainan: Explore tiap kelas tidak boleh sama dengan kelas lain pada mainan yang sama.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
-- (tester) Times Tables kelas 2, 3, 4: widget Explore sama persis (stepper baris/kolom + titik); hanya kartu teks yang beda. Soal swap, split, chain (a × b × c), dan hitung maju (kelas 3-4) hanya diajarkan lewat teks, tidak ada yang bisa dicoba. Kelas 3 dan 4 hampir sama.
-- (tester) Shape Spotter kelas 2-6: Explore sama (14 bentuk ketuk); hanya teks fakta bertambah sampai kelas 3, kelas 3, 4, 5, 6 identik. Challenge kelas 4-6 menanyakan jaring (net) kubus/piramida, sudut piramida dibalik, jaring jadi bentuk apa; belum diajarkan. Kelas 2 juga menanyakan bagian lingkaran (garis tepi/jari-jari); cek apakah Explore menunjukkan.
-- (tester) Tick-Tock Time kelas 2 dan 3: Explore identik (jam, zona past/to, tombol, teks sama). Kelas 1 dan 4 sudah beda.
-- (tester) Treasure Map kelas 2 dan 3: Explore hampir sama (peta jalan yang sama, tombol Up/Down/Left/Right diganti North/South/West/East dan ada huruf kompas). Mirror & Move kelas 2 dan 3 juga berbagi kartu Fold it dan Mirror; kelas 3 hanya menambah tombol sumbu cermin.
-
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 - [ ] Pemilih kelas (halaman depan): hanya Grade 1, 2, 3 yang tampil (kelas 4-6 disembunyikan), tulisan "Kelas N" dihapus karena aplikasi full English. Pilih satu kelas, muat ulang halaman: harus langsung masuk ke kelas itu. Coba di HP (360px) dan iPad.
+- [ ] Times Tables kelas 3: Explore punya tombol Swap dan Split (titik dibagi dua warna). Kelas 2 tetap tanpa tombol itu. (Kelas 4 menambah "× 3rd number".)
+- [ ] Shape Spotter kelas 2: ketuk lingkaran, ada tombol Centre dan Boundary; ketuk bentuk 3D, ada jumlah wajah, sisi, sudut. Kelas 3 menambah teks regular atau irregular pada bentuk datar.
+- [ ] Tick-Tock Time kelas 2: tanpa zona past/to, jarum panjang melompat per 5 menit dan ada teks "Long hand on 3: 3 × 5 = 15". Kelas 3: ada zona past/to dan teks "15 minutes past 3 · 45 minutes to 4".
+- [ ] Treasure Map kelas 2: kartu "Write a move" (Across/Down lalu Go!). Kelas 3: kompas dan teks "Your path: 2 east, 1 south".
+- [ ] Mirror & Move kelas 2 dan 3: kelas 3 punya bentuk lipat lebih banyak, teks "Both lines: ..." dan penjelasan "same row / same column" pada cermin. Kelas 2 tetap ada kartu bunga.
+- [ ] Pemilih kelas di layar kecil (320 dan 360px): tiga kartu rapi dan di tengah.
