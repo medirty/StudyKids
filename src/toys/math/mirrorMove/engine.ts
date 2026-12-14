@@ -1,0 +1,187 @@
+import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
+import {
+  SHAPE_NAMES, SOLIDS, cellName, inSentence, hasSymmetry, mirrorDistance, reflectCell, turnCells,
+  type Axis, type Cell, type MirrorQuestion,
+} from '../../../packs/math/mirrorMove';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
+import { cellsPicture, mirrorGrid, petalsPicture, pictureFor, symPicture } from './draw';
+
+export type { MirrorQuestion };
+
+const LEARN: Record<Stage, string[]> = {
+  1: [
+    'Turning a shape round does not change it. It is still the same shape.',
+    'A shape can point up, down, left or right and still be the same shape.',
+    'To check, turn the first shape round in your mind. Does it fit the second one?',
+  ],
+  2: [
+    'A line of symmetry is a fold line. Both halves match exactly, like a butterfly.',
+    'A vertical line goes up and down. A horizontal line goes across. A shape can have both, one, or none.',
+    'A mirror makes a reflection. It is the same distance from the mirror, on the other side.',
+    'Turn a shape a whole turn. How many times it looks the same is how many times it repeats.',
+  ],
+  3: [
+    'A line of symmetry is a fold line. Both halves match exactly.',
+    'A vertical line goes up and down. A horizontal line goes across. A shape can have both, one, or none.',
+    'A reflection is the same distance from the mirror as the dot, on the other side.',
+    'A mirror that goes up and down moves the dot across, and it stays in the same row.',
+    'A mirror that goes across moves the dot up or down, and it stays in the same column.',
+  ],
+} as Record<Stage, string[]>;
+
+const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+const CARD = 'bg-white rounded-3xl p-3 border-4 toy-card flex flex-col gap-2 min-w-0 items-center';
+const TITLE = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
+const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-10 text-sm';
+const CHIP_ON = 'bg-sky-100 border-2 border-sky-400 text-sky-900 !px-3 !min-h-10 text-sm';
+const OUT = 'font-display text-base font-bold text-ocean text-center min-h-8';
+const AXIS_WORD: Record<Axis, string> = { vertical: 'up and down', horizontal: 'across' };
+
+const SYM_SHAPES = [
+  ['..#..', '.###.', '#####'], ['#####', '..#..', '..#..'], ['..#..', '..#..', '#####', '..#..', '..#..'],
+  ['#..', '#..', '###'], ['#.#', '###', '#.#'], ['#.#.#', '#####'],
+];
+
+function explore(el: HTMLElement, ctx: ToyContext): View {
+  const speak = (t: string) => { if (ctx.autoRead) say(ctx, t); };
+  const outEl = (role: string, text = '') => { const o = h('div', { class: OUT, role, text }); o.setAttribute('aria-live', 'polite'); return o; };
+  const cards: HTMLElement[] = [];
+
+  if (ctx.stage === 1) {
+    // Turn a shape: it stays the same shape.
+    let name = SHAPE_NAMES[0], turns = 0;
+    const pics = h('div', { class: 'flex items-end justify-center gap-4 w-full' });
+    const out = outEl('turn-verdict');
+    const chips = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+    const paint = (announce: boolean) => {
+      pics.replaceChildren(
+        h('div', { class: 'flex flex-col items-center flex-1 min-w-0' }, cellsPicture(SOLIDS[name], `The ${name}`), h('div', { class: TITLE, text: 'First' })),
+        h('div', { class: 'flex flex-col items-center flex-1 min-w-0' }, cellsPicture(turnCells(SOLIDS[name], turns), `The ${name}, turned`, '#F59E0B'), h('div', { class: TITLE, text: 'Turned' })));
+      chips.replaceChildren(...SHAPE_NAMES.map(n => button(n, () => { name = n; turns = 0; paint(true); ctx.sfx.tick(); }, n === name ? CHIP_ON : CHIP, `shape-${n}`)));
+      out.textContent = turns % 4 === 0 ? `This is the ${inSentence(name)}. Tap Turn it to turn it round.` : `It is turned round, but it is still the ${inSentence(name)}. Turning does not change a shape.`;
+      if (announce) speak(out.textContent);
+    };
+    paint(false);
+    cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'Turn a shape' }), pics, chips,
+      button('Turn it', () => { turns = (turns + 1) % 4; paint(true); ctx.sfx.tick(); }, CHIP, 'turn-it'), out));
+  } else {
+    // Fold a shape: is the line a line of symmetry?
+    let shape = 0, line: Axis | null = null;
+    const pic = h('div', { class: 'flex justify-center w-full min-h-[120px]' });
+    const out = outEl('sym-verdict', 'Pick a line to test. Does the shape match when it is folded?');
+    const lineBtns = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+    const paintSym = (announce: boolean) => {
+      const rows = SYM_SHAPES[shape];
+      pic.replaceChildren(symPicture(rows, line ?? undefined));
+      lineBtns.replaceChildren(
+        button('Up and down line', () => { line = 'vertical'; paintSym(true); ctx.sfx.tick(); }, line === 'vertical' ? CHIP_ON : CHIP, 'sym-vertical'),
+        button('Across line', () => { line = 'horizontal'; paintSym(true); ctx.sfx.tick(); }, line === 'horizontal' ? CHIP_ON : CHIP, 'sym-horizontal'));
+      if (line) {
+        const yes = hasSymmetry(rows, line);
+        out.textContent = yes ? `Fold it along the ${AXIS_WORD[line]} line. Both halves match, so it is a line of symmetry.` : `Fold it along the ${AXIS_WORD[line]} line. The halves do not match, so it is not a line of symmetry.`;
+        if (announce) speak(out.textContent);
+      }
+    };
+    paintSym(false);
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Fold it' }), pic, lineBtns,
+      button('Next shape', () => { shape = (shape + 1) % SYM_SHAPES.length; line = null; out.textContent = 'Pick a line to test. Does the shape match when it is folded?'; paintSym(false); ctx.sfx.tick(); }, CHIP, 'sym-next'), out));
+
+    // Mirror: tap a square and see its reflection.
+    let axis: Axis = 'vertical', dot: Cell | null = null;
+    const grid = h('div', { class: 'flex justify-center w-full' });
+    const mOut = outEl('mirror-verdict', 'Tap a square. The mirror makes a reflection of it.');
+    const axisBtns = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+    const paintMirror = (announce: boolean) => {
+      const ghost = dot ? reflectCell(dot, axis) : null;
+      grid.replaceChildren(mirrorGrid(axis, dot, ghost, cell => { dot = cell; paintMirror(true); ctx.sfx.tick(); }));
+      if (ctx.stage === 3) {
+        axisBtns.replaceChildren(
+          button('Mirror up and down', () => { axis = 'vertical'; paintMirror(!!dot); ctx.sfx.tick(); }, axis === 'vertical' ? CHIP_ON : CHIP, 'mirror-vertical'),
+          button('Mirror across', () => { axis = 'horizontal'; paintMirror(!!dot); ctx.sfx.tick(); }, axis === 'horizontal' ? CHIP_ON : CHIP, 'mirror-horizontal'));
+      }
+      if (dot && ghost) {
+        const d = mirrorDistance(dot, axis);
+        mOut.textContent = `${cellName(dot)} is ${d} square${d === 1 ? '' : 's'} from the mirror. Its reflection is ${d} square${d === 1 ? '' : 's'} on the other side: ${cellName(ghost)}.`;
+        if (announce) speak(mOut.textContent);
+      } else mOut.textContent = 'Tap a square. The mirror makes a reflection of it.';
+    };
+    paintMirror(false);
+    const mirrorCard = h('div', { class: `${CARD} border-rose-100` }, h('div', { class: TITLE, text: 'Mirror' }), grid, ctx.stage === 3 ? axisBtns : null, mOut);
+
+    if (ctx.stage === 2) {
+      // Turn a flower: how many times does it look the same?
+      let n = 3, k = 0;
+      const flower = h('div', { class: 'flex justify-center w-full' });
+      const fOut = outEl('petal-verdict');
+      const chips = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+      let spin: SVGElement | null = null;
+      const paintFlower = () => {
+        const p = petalsPicture(n, 0, true);
+        spin = p.spin;
+        flower.replaceChildren(p.svg);
+        chips.replaceChildren(...[2, 3, 4, 5, 6].map(x => button(`${x} petals`, () => { n = x; k = 0; paintFlower(); ctx.sfx.tick(); }, x === n ? CHIP_ON : CHIP, `petals-${x}`)));
+        fOut.textContent = `The flower has ${n} petals. Tap Turn to the next match and follow the orange petal.`;
+      };
+      paintFlower();
+      const next = () => {
+        k += 1;
+        if (k > n) { k = 1; if (spin) { spin.style.transition = 'none'; spin.style.transform = 'rotate(0deg)'; void spin.getBoundingClientRect(); } }
+        if (spin) { spin.style.transition = 'transform 0.5s ease'; spin.style.transform = `rotate(${(k * 360) / n}deg)`; }
+        fOut.textContent = k === n ? `A whole turn! It looked the same ${n} times.` : `It looks the same again. That is ${k} time${k === 1 ? '' : 's'}.`;
+        ctx.sfx.tick();
+        speak(fOut.textContent);
+      };
+      cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'Turn and repeat' }), flower, chips,
+        button('Turn to the next match', next, CHIP, 'petal-next'), fOut));
+    }
+    cards.push(mirrorCard);
+  }
+
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, learnCard(LEARN[ctx.stage] ?? LEARN[2]));
+  el.append(root);
+  return { destroy: () => root.remove() };
+}
+
+function renderBody(el: HTMLElement, q: MirrorQuestion): { root: HTMLElement; box: HTMLElement } {
+  const box = h('div', { class: 'w-full min-w-0' });
+  const pics = pictureFor(q.view, { a: 'The first shape', b: 'The second shape' });
+  const caps = q.view.type === 'pair' ? ['First', 'Second'] : [];
+  const pic = h('div', { class: 'flex items-end justify-center gap-4 w-full', role: 'mirror-picture' },
+    ...pics.map((p, i) => h('div', { class: 'flex flex-col items-center flex-1 min-w-0' }, p, caps[i] ? h('div', { class: TITLE, text: caps[i] }) : null)));
+  const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, pic, box);
+  el.append(root);
+  return { root, box };
+}
+
+function renderChallenge(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  const { root, box } = renderBody(el, q);
+  const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
+  return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
+}
+
+export const mirrorMoveEngine: ToyEngine<MirrorQuestion, string | null> = {
+  meta: {
+    id: 'mirrorMove', subject: 'math', strand: 'geometry', stages: [1, 2, 3], title: 'Mirror & Move', icon: '🪞',
+    objective: 'Spot turned shapes, find lines of symmetry, count repeats in a turn and reflect a point in a mirror line.',
+  },
+  explore,
+  renderChallenge,
+  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
+  async demonstrate(el, q, ctx) {
+    const { root, box } = renderBody(el, q);
+    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+    cards.setLocked(true);
+    const view: View = { destroy: () => root.remove() };
+    await sleep(400);
+    if (!root.isConnected) return view;
+    cards.highlight(q.target, 'correct');
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+    await sleep(800);
+    return view;
+  },
+};

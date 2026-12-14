@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Angles & Turns (kelas 2, 3): kelas 2 putar panah (¼, ½, penuh, searah/berlawanan jarum jam), kelas 3 buka-tutup sudut lalu bandingkan dengan sudut siku-siku. Coba Explore dan satu ronde Challenge per kelas; cek gambar panah dan sudutnya jelas di HP.
+- [ ] Mirror & Move (kelas 1, 2, 3): kelas 1 putar bentuk (sama atau beda), kelas 2 garis simetri, bunga berputar, dan cermin, kelas 3 garis simetri dan cermin tegak atau mendatar. Coba Explore dan satu ronde Challenge per kelas; cek kotak cermin (A-F, 1-6) mudah diketuk di HP.

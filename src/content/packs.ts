@@ -14,6 +14,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   count20: () => import('../packs/math/count20').then(m => m.count20Pack),
   fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),
   measureIt: () => import('../packs/math/measureIt').then(m => m.measureItPack),
+  mirrorMove: () => import('../packs/math/mirrorMove').then(m => m.mirrorMovePack),
   moneyShop: () => import('../packs/math/moneyShop').then(m => m.moneyShopPack),
   multiply: () => import('../packs/math/multiply').then(m => m.multiplyPack),
   numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
