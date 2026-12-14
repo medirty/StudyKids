@@ -1,6 +1,6 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
 import {
-  MAX_COUNT, SETS_PAIRS, SORT_COLOURS, SORT_ITEMS, THEMES, stylesFor,
+  MAX_COUNT, SETS_PAIRS, SORT_COLOURS, SORT_ITEMS, THEMES, stylesFor, twoWayBox, twoWayBoxes,
   type Cat, type ChartStyle, type GraphQuestion, type SetsStyle,
 } from '../../../packs/math/graphBuilder';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
@@ -112,10 +112,15 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       const it = SORT_ITEMS[ix];
       item.textContent = it.emoji;
       const other = SORT_COLOURS.filter(c => c !== it.colour)[ix % 3];
-      options = ix % 2 ? [`${other} things`, `${it.colour} things`] : [`${it.colour} things`, `${other} things`];
+      const two = ctx.stage === 2;
+      const answer = two ? twoWayBox(it.colour, it.fruit) : `${it.colour} things`;
+      const base = two ? twoWayBoxes(it, other) : [`${it.colour} things`, `${other} things`];
+      options = ix % 2 ? [...base].reverse() : base;
       boxes.replaceChildren(...options.map(o => button(o, () => {
-        const right = o === `${it.colour} things`;
-        sOut.textContent = right ? `Yes! The ${it.name} is ${it.colour.toLowerCase()}, so it goes in the ${it.colour.toLowerCase()} box.` : `Look at the colour of the ${it.name}. Which box has that colour?`;
+        const right = o === answer;
+        sOut.textContent = right
+          ? (two ? `Yes! The ${it.name} is ${it.colour.toLowerCase()} and ${it.fruit ? 'a fruit' : 'not a fruit'}, so it goes in the "${answer}" box.` : `Yes! The ${it.name} is ${it.colour.toLowerCase()}, so it goes in the ${it.colour.toLowerCase()} box.`)
+          : (two ? `Ask two questions about the ${it.name}. What colour is it? Is it a fruit?` : `Look at the colour of the ${it.name}. Which box has that colour?`);
         speak(sOut.textContent); ctx.sfx.tick();
       }, CHIP, `box-${o}`)));
       sOut.textContent = msg;

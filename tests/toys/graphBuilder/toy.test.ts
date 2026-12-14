@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { graphBuilderToy } from '../../../src/toys/math/graphBuilder';
-import { MAX_COUNT, summary, type GraphQuestion } from '../../../src/packs/math/graphBuilder';
+import { MAX_COUNT, SORT_ITEMS, summary, twoWayBox, type GraphQuestion } from '../../../src/packs/math/graphBuilder';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
 import type { Stage, ToyContext } from '../../../src/core/types';
@@ -107,6 +107,18 @@ describe('generateQuestions', () => {
     }
   });
 
+  it('sort box grade 2: four boxes, colour and fruit, one right answer', () => {
+    const qs = gen(2, 300).filter(y => y.kind === 'sortBox');
+    expect(qs.length).toBeGreaterThan(0);
+    for (const x of qs) {
+      expect(x.options).toHaveLength(4);
+      expect(new Set(x.options).size).toBe(4);
+      expect(x.options).toContain(x.target);
+      const it = SORT_ITEMS.find(i => x.prompt.includes(`the ${i.name} `))!;
+      expect(x.target).toBe(twoWayBox(it.colour, it.fruit));
+    }
+  });
+
   it('Venn and Carroll answers agree with the numbers', () => {
     const qs = gen(3, 400).filter(x => x.kind === 'sets');
     expect(new Set(qs.map(x => x.view.type === 'sets' && x.view.style))).toEqual(new Set(['venn', 'carroll']));
@@ -199,8 +211,18 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 1 and 2 can sort an item into a box, with a soft reply when it is wrong', () => {
+  it('grade 2 sorts by colour and fruit into four boxes, with a soft reply when it is wrong', () => {
     const { el, v } = open(2);
+    $(el, 'box-Red fruit').click();
+    expect($(el, 'sort-verdict').textContent).toContain('Yes!');
+    $(el, 'box-Yellow fruit').click();
+    expect($(el, 'sort-verdict').textContent).toContain('Is it a fruit?');
+    expect($(el, 'sort-verdict').textContent).not.toMatch(/wrong/i);
+    v.destroy();
+  });
+
+  it('grade 1 can sort an item into a box, with a soft reply when it is wrong', () => {
+    const { el, v } = open(1);
     $(el, 'box-Red things').click();
     expect($(el, 'sort-verdict').textContent).toContain('Yes!');
     $(el, 'box-Yellow things').click();

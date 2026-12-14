@@ -38,13 +38,19 @@ export const SETS_PAIRS = [
 ];
 export type SetsPair = (typeof SETS_PAIRS)[number];
 
-export const SORT_ITEMS: { emoji: string; name: string; colour: string }[] = [
-  { emoji: '🍎', name: 'apple', colour: 'Red' }, { emoji: '🍓', name: 'strawberry', colour: 'Red' }, { emoji: '🍒', name: 'cherries', colour: 'Red' },
-  { emoji: '🍌', name: 'banana', colour: 'Yellow' }, { emoji: '🌻', name: 'sunflower', colour: 'Yellow' }, { emoji: '🍋', name: 'lemon', colour: 'Yellow' },
-  { emoji: '🐸', name: 'frog', colour: 'Green' }, { emoji: '🥦', name: 'broccoli', colour: 'Green' }, { emoji: '🥒', name: 'cucumber', colour: 'Green' },
-  { emoji: '🐳', name: 'whale', colour: 'Blue' }, { emoji: '🫐', name: 'blueberries', colour: 'Blue' },
+export const SORT_ITEMS: { emoji: string; name: string; colour: string; fruit: boolean }[] = [
+  { emoji: '🍎', name: 'apple', colour: 'Red', fruit: true }, { emoji: '🍓', name: 'strawberry', colour: 'Red', fruit: true }, { emoji: '🍒', name: 'cherries', colour: 'Red', fruit: true },
+  { emoji: '🍌', name: 'banana', colour: 'Yellow', fruit: true }, { emoji: '🌻', name: 'sunflower', colour: 'Yellow', fruit: false }, { emoji: '🍋', name: 'lemon', colour: 'Yellow', fruit: true },
+  { emoji: '🐸', name: 'frog', colour: 'Green', fruit: false }, { emoji: '🥦', name: 'broccoli', colour: 'Green', fruit: false }, { emoji: '🥬', name: 'lettuce', colour: 'Green', fruit: false },
+  { emoji: '🐳', name: 'whale', colour: 'Blue', fruit: false }, { emoji: '🫐', name: 'blueberries', colour: 'Blue', fruit: true },
 ];
 export const SORT_COLOURS = ['Red', 'Yellow', 'Green', 'Blue'];
+
+/** Grade 2 sorts by two things at once (a Carroll diagram): colour, and fruit or not. */
+export const twoWayBox = (colour: string, fruit: boolean): string => (fruit ? `${colour} fruit` : `${colour}, not a fruit`);
+/** The four boxes for one item at grade 2. `colourOther` is any colour that differs from the item's. */
+export const twoWayBoxes = (it: { colour: string; fruit: boolean }, colourOther: string): string[] =>
+  [twoWayBox(it.colour, it.fruit), twoWayBox(it.colour, !it.fruit), twoWayBox(colourOther, it.fruit), twoWayBox(colourOther, !it.fruit)];
 
 export const MAX_COUNT: Record<number, number> = { 1: 6, 2: 8, 3: 10 };
 const CATS: Record<number, number> = { 1: 3, 2: 4, 3: 4 };
@@ -179,9 +185,15 @@ const match: Maker = (rng, stage) => {
 };
 
 // 1Ss.02, 2Ss.02: sort an object into the right box (a Carroll diagram with one question).
-const sortBox: Maker = rng => {
+const sortBox: Maker = (rng, stage) => {
   const item = pick(rng, SORT_ITEMS);
   const other = pick(rng, SORT_COLOURS.filter(c => c !== item.colour));
+  if (stage === 2) {
+    const boxes = twoWayBoxes(item, other);
+    return { kind: 'sortBox', view: { type: 'item', emoji: item.emoji }, prompt: `Which box does the ${item.name} go in?`, target: boxes[0], options: shuffle(rng, boxes),
+      tip: 'Ask two questions. What colour is it? Is it a fruit? Pick the box that says both.',
+      note: `The ${item.name} is ${item.colour.toLowerCase()} and ${item.fruit ? 'it is a fruit' : 'it is not a fruit'}, so it goes in the "${boxes[0]}" box.` };
+  }
   const target = `${item.colour} things`;
   return { kind: 'sortBox', view: { type: 'item', emoji: item.emoji }, prompt: `Which box does the ${item.name} go in?`, target,
     options: shuffle(rng, [target, `${other} things`]),
