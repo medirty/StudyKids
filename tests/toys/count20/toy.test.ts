@@ -472,3 +472,42 @@ describe('grade 2: jar of bands of 10', () => {
     v.destroy();
   });
 });
+
+describe('grade 1: quick look and guess the jar in Explore', () => {
+  it('quick look flashes dots in ten-frame order, hides them, then tells how many', () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    const v = count20Toy.explore(el, mkCtx(false, 1));
+    const btn = el.querySelector('[data-role="quick-look"]') as HTMLElement;
+    btn.click();
+    const box = el.querySelector('[data-role="look-box"]') as HTMLElement;
+    const on = () => [...box.querySelectorAll<HTMLElement>('[data-on="true"]')].length;
+    expect(on()).toBeGreaterThan(0);
+    expect(el.querySelector('[data-role="look-answer"]')!.textContent).toBe('');
+    vi.advanceTimersByTime(1600);
+    expect(box.dataset.hidden).toBe('true');
+    expect(el.querySelector('[data-role="look-answer"]')!.textContent).toMatch(/^There were \d+\./);
+    v.destroy();
+    vi.useRealTimers();
+  });
+  it('guess the jar: slider fills the apple jar and says about 5, 10, 15 or 20', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.explore(el, mkCtx(false, 1));
+    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
+    slider.value = '13';
+    slider.dispatchEvent(new Event('input'));
+    expect(el.querySelector('[data-role="jars"]')!.textContent).toContain('About 15 apples');
+    expect(el.querySelector('[data-role="jar-dots"]')!.getAttribute('data-count')).toBe('13');
+    expect(el.textContent).not.toContain('●');
+    v.destroy();
+    expect(el.children.length).toBe(0);
+  });
+  it('grades 2 and 3 do not get the grade 1 extras', () => {
+    for (const s of [2, 3] as const) {
+      const el = document.createElement('div');
+      const v = count20Toy.explore(el, mkCtx(false, s));
+      expect(el.querySelector('[data-role="quick-look"]')).toBeNull();
+      v.destroy();
+    }
+  });
+});

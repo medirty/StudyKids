@@ -176,6 +176,57 @@ function exploreJar(el: HTMLElement, ctx: ToyContext, unit = 100): View {
   return { destroy: () => root.remove() };
 }
 
+const LOOK_SEQUENCE = [3, 5, 7, 4, 8, 6, 9, 2, 10];
+
+/** Grade 1 only: practise what the Challenge asks. Quick look (flash dots) and guess the jar (about 5, 10, 15, 20). */
+function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
+  // Quick look: dots show in ten-frame order for a moment, then the child hears how many and a way to see it fast.
+  const box = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 min-h-24 p-3 flex items-center justify-center w-full', role: 'look-box' });
+  box.dataset.hidden = 'true';
+  box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '👀 Tap Quick look!' }));
+  const answer = h('p', { class: 'text-center font-bold text-slate-600 min-h-6', role: 'look-answer', text: '' });
+  answer.setAttribute('aria-live', 'polite');
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let turn = 0;
+  const look = () => {
+    clearTimeout(timer);
+    const n = LOOK_SEQUENCE[turn++ % LOOK_SEQUENCE.length];
+    box.dataset.hidden = 'false';
+    box.replaceChildren(dotGrid(Array.from({ length: n }, (_, i) => i), 2));
+    answer.textContent = '';
+    timer = setTimeout(() => {
+      box.dataset.hidden = 'true';
+      box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '🙈 The dots are hiding!' }));
+      const text = n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. Spot the group in one look.`;
+      answer.textContent = text;
+      if (ctx.autoRead) say(ctx, text);
+    }, FLASH_MS);
+  };
+  const lookBtn = button('👀 Quick look', look, 'bg-sky-500 text-white', 'quick-look');
+  const lookCard = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col items-center gap-3' },
+    h('h3', { class: 'font-display font-bold text-slate-700', text: '👀 How many dots did you see?' }), box, answer, lookBtn);
+
+  // Guess the jar: slide to fill an apple jar. Count a small group, then guess about 5, 10, 15 or 20.
+  const holder = h('div', { class: 'w-full max-w-[420px] mx-auto min-w-0' });
+  const jarsEl = h('p', { class: 'text-center text-sm font-bold text-slate-600', role: 'jars' });
+  jarsEl.setAttribute('aria-live', 'polite');
+  const show = (n: number) => {
+    holder.replaceChildren(jar(n, { apple: true }));
+    const near = Math.round(n / 5) * 5;
+    jarsEl.textContent = near === 0 ? 'Almost empty!' : `About ${near} apples. You do not need to count each one.`;
+  };
+  const slider = h('input', { attrs: { type: 'range', min: '0', max: '20', step: '1', value: '0', 'aria-label': 'How many apples in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
+  slider.addEventListener('input', () => { show(Number(slider.value)); ctx.sfx.tick(); });
+  show(0);
+  const jarCard = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col gap-3' },
+    h('h3', { class: 'text-center font-display font-bold text-slate-700', text: '🫙 About how many apples?' }), holder, slider, jarsEl,
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Count a small group, like 5. Then see how many groups fit.' }));
+
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, lookCard, jarCard);
+  el.append(root);
+  return { destroy: () => { clearTimeout(timer); root.remove(); } };
+}
+
 function explore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 3) return exploreJar(el, ctx);
   const big = ctx.stage === 2;
@@ -203,7 +254,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const jarView = exploreJar(el, ctx, 10);
     return { destroy: () => { root.remove(); jarView.destroy(); } };
   }
-  return { destroy: () => root.remove() };
+  const extras = exploreGrade1Extras(el, ctx);
+  return { destroy: () => { root.remove(); extras.destroy(); } };
 }
 
 type Q<K extends Count20Question['kind']> = Extract<Count20Question, { kind: K }>;
