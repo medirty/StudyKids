@@ -78,9 +78,9 @@ export const TOOLS: { tool: string; does: string; jobs: string[] }[] = [
 export type Unit = 'cm' | 'm' | 'km' | 'g' | 'kg' | 'ml' | 'l';
 export const FAMILY_UNITS: Record<Family, Unit[]> = { length: ['cm', 'm', 'km'], mass: ['g', 'kg'], capacity: ['ml', 'l'] };
 export const UNIT_RULE: Record<Family, string> = {
-  length: 'Use cm for small things, m for bigger things, and km for far away.',
-  mass: 'Use g for light things and kg for heavy things.',
-  capacity: 'Use ml for small amounts and l for big amounts.',
+  length: 'Use cm (centimetres) for small things, m (metres) for bigger things, and km (kilometres) for far away.',
+  mass: 'Use g (grams) for light things and kg (kilograms) for heavy things.',
+  capacity: 'Use ml (millilitres) for small amounts and l (litres) for big amounts.',
 };
 /** How things are in real life, so children can guess the number and the unit. */
 export interface Thing { fam: Family; q: string; v: number; u: Unit; e: string }
@@ -118,6 +118,15 @@ export const CONVERT: { big: Unit; small: Unit; n: number; fam: Family }[] = [
   { big: 'kg', small: 'g', n: 1000, fam: 'mass' },
   { big: 'l', small: 'ml', n: 1000, fam: 'capacity' },
 ];
+
+/** Adds the unit name after each number with a unit: "5 g" becomes "5 g (grams)". */
+export const withNames = (s: string): string => s.replace(/(\d)°C(?! \()/g, '$1°C (degrees Celsius)').replace(/\b(\d+(?:\.\d+)?) (km|kg|cm|ml|g|m|l)\b(?! \()/g,
+  (_, n: string, u: Unit) => `${n} ${u} (${UNIT_NAME[u].name}${n === '1' ? '' : 's'})`);
+/** For speech: "5 g (grams)" is read as "5 grams". */
+export const speakUnits = (s: string): string => s.replace(/°C \(degrees Celsius\)/g, ' degrees Celsius').replace(/\b(km|kg|cm|ml|g|m|l) \(([a-z]+)\)/g, '$2');
+
+/** The measuring staircase: from the biggest unit down to the smallest. */
+export const STAIRS: Record<Family, Unit[]> = { length: ['km', 'm', 'cm'], mass: ['kg', 'g'], capacity: ['l', 'ml'] };
 
 /** A scale to read: ticks every `step`, a number on every `labelEvery`-th tick. */
 export interface ScaleDef { id: string; name: string; unit: string; max: number; step: number; labelEvery: number; color: 'blue' | 'amber' | 'rose'; ask: string }

@@ -4,7 +4,7 @@ import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import {
-  CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage,
+  CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, STAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, speakUnits, thingsForStage, withNames,
   type Family, type Unit,
 } from './words';
 
@@ -24,7 +24,7 @@ const LEARN: Record<number, string[]> = {
     'Capacity is the most a container can hold. Half full is half of that.',
   ],
   3: [
-    '1 m = 100 cm. 1 km = 1000 m. 1 kg = 1000 g. 1 l = 1000 ml.',
+    '1 metre = 100 centimetres. 1 kilometre = 1000 metres. 1 kilogram = 1000 grams. 1 litre = 1000 millilitres.',
     'Use small units for small things and big units for big things.',
     'To compare, change both to the same unit first.',
     'On a scale, find how much one small step is. Then count the steps. A thermometer is a scale for hot and cold.',
@@ -78,7 +78,7 @@ function jugEl(frac: number): HTMLElement {
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const stage = ctx.stage;
   const cards: (HTMLElement | null)[] = [];
-  const speak = (t: string) => { if (ctx.autoRead) say(ctx, t); };
+  const speak = (t: string) => { if (ctx.autoRead) say(ctx, speakUnits(t)); };
   const outEl = (role: string, text = '') => { const o = h('div', { class: OUT, role, text }); o.setAttribute('aria-live', 'polite'); return o; };
   const adjuster = (role: string, onDown: () => void, onUp: () => void) => h('div', { class: 'flex justify-center gap-3' },
     button('−', onDown, 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0', `${role}-down`),
@@ -152,7 +152,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const out = outEl('ruler-verdict');
     const paint = () => {
       box.replaceChildren(scaleEl({ unit: 'cm', max: 12, step: 1, labelEvery: 1, color: 'amber', value: v }));
-      out.textContent = `The line starts at 0 and stops at ${v}. It is ${v} cm long. To draw a ${v} cm line, start at 0 and stop at ${v}.`;
+      out.textContent = `The line starts at 0 and stops at ${v}. It is ${withNames(`${v} cm`)} long. To draw a ${withNames(`${v} cm`)} line, start at 0 and stop at ${v}.`;
     };
     const change = (by: number) => { v = Math.min(12, Math.max(1, v + by)); paint(); ctx.sfx.tick(); speak(out.textContent!); };
     paint();
@@ -169,9 +169,9 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const paint = () => {
       const v = k * d.step;
       box.replaceChildren(scaleEl({ unit: d.unit, max: d.max, step: d.step, labelEvery: d.labelEvery, color: d.color, value: v }));
-      out.textContent = `Each small step is ${d.step} ${d.unit}. The bar reaches ${fmtVal(v, d.unit)}.`;
+      out.textContent = `Each small step is ${withNames(fmtVal(d.step, d.unit))}. The bar reaches ${withNames(fmtVal(v, d.unit))}.`;
     };
-    const spokenAnswer = () => `The bar reaches ${fmtVal(k * d.step, d.unit)}.`;
+    const spokenAnswer = () => `The bar reaches ${withNames(fmtVal(k * d.step, d.unit))}.`;
     const change = (by: number) => { k = Math.min(d.max / d.step, Math.max(1, k + by)); paint(); ctx.sfx.tick(); speak(spokenAnswer()); };
     const c = chips(defs.map(x => x.name), 'scale-chip', i => { d = defs[i]; k = 3; paint(); ctx.sfx.tick(); speak(spokenAnswer()); });
     c.select(0); paint();
@@ -197,7 +197,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const out2 = outEl('cap-verdict');
     const paint = () => {
       box.replaceChildren(jugEl(half ? 0.5 : 1));
-      out2.textContent = half ? `Half of ${size} is ${size / 2}. Half full is ${size / 2} ml.` : `The jug is full. Its capacity is ${size} ml: the most it can hold. ml means millilitres.`;
+      out2.textContent = half ? `Half of ${size} is ${size / 2}. Half full is ${withNames(`${size / 2} ml`)}.` : `The jug is full. Its capacity is ${withNames(`${size} ml`)}: the most it can hold.`;
     };
     const sizes = [200, 400, 600, 1000];
     const sizeChips = chips(sizes.map(s => `${s} ml`), 'cap-size', i => { size = sizes[i]; paint(); ctx.sfx.tick(); speak(out2.textContent!); });
@@ -220,7 +220,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       box.replaceChildren(chips(items.map(t => cap(t.q.replace(/^how (long|tall|heavy|far|much) /, ''))), 'thing-chip', i => {
         const t = items[i];
         pic.textContent = t.e;
-        out.textContent = `${cap(t.q)}: about ${fmtVal(t.v, t.u)}. ${UNIT_RULE[fam]}`;
+        out.textContent = `${cap(t.q)}: about ${withNames(fmtVal(t.v, t.u))}. ${UNIT_RULE[fam]}`;
         ctx.sfx.tick(); speak(out.textContent);
       }).el);
       pic.textContent = '🤔'; out.textContent = 'Now tap something!';
@@ -236,10 +236,33 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const out = outEl('unit-verdict', 'Tap a letter!');
     const c = chips(units, 'unit-chip', i => {
       const u = UNIT_NAME[units[i]];
-      out.textContent = `${units[i]} means ${u.name}s. ${u.example}`;
+      out.textContent = `${units[i]} means ${u.name}s. ${withNames(u.example)}`;
       ctx.sfx.tick(); speak(out.textContent);
     });
     cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'What do the letters mean?' }), c.el, out));
+  }
+
+  // Grades 2-3: the measuring staircase. Big units at the top, small units at the bottom.
+  if (stage >= 2) {
+    const fams: Family[] = stage >= 3 ? FAMILIES : ['length'];
+    const out = outEl('stair-verdict', 'Tap a step!');
+    const stairs = fams.map(f => {
+      const us = (stage >= 3 ? STAIRS[f] : STAIRS[f].filter(u => u === 'm' || u === 'cm'));
+      const rows: HTMLElement[] = [];
+      us.forEach((u, i) => {
+        if (i > 0) {
+          const c = CONVERT.find(x => x.big === us[i - 1] && x.small === u)!;
+          rows.push(h('div', { class: 'text-xs font-extrabold text-slate-400', style: { marginLeft: `${i * 14}%` }, role: 'stair-link', text: `↓ 1 ${c.big} = ${c.n} ${c.small}` }));
+        }
+        rows.push(h('div', { style: { marginLeft: `${i * 14}%` } }, button(`${u} = ${UNIT_NAME[u].name}`, () => {
+          out.textContent = `${u} means ${UNIT_NAME[u].name}s. ${withNames(UNIT_NAME[u].example)}`;
+          ctx.sfx.tick(); speak(out.textContent);
+        }, CHIP, 'stair-step')));
+      });
+      return h('div', { class: 'flex flex-col gap-1 min-w-0' }, h('div', { class: 'text-xs font-extrabold text-slate-500', text: FAMILY_NAME[f] }), ...rows);
+    });
+    cards.push(h('div', { class: `${CARD} border-violet-100` }, h('div', { class: TITLE, text: 'The measuring staircase' }),
+      h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Big units are at the top. Going down, the units get smaller, so you need more of them.' }), ...stairs, out));
   }
 
   // Grade 3: how many small units in a big unit.
@@ -247,7 +270,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const out = outEl('conv-verdict', 'Tap a unit!');
     const c = chips(CONVERT.map(x => `1 ${x.big}`), 'conv-chip', i => {
       const x = CONVERT[i];
-      out.textContent = [1, 2, 3].map(n => `${n} ${x.big} = ${n * x.n} ${x.small}`).join('. ') + '.';
+      out.textContent = [1, 2, 3].map(n => withNames(`${n} ${x.big}`) + ` = ${withNames(`${n * x.n} ${x.small}`)}`).join('. ') + '.';
       ctx.sfx.tick(); speak(out.textContent);
     });
     cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Big units and small units' }), c.el, out,

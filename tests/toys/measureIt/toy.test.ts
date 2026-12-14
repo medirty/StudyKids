@@ -150,8 +150,8 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'ladder-verdict').textContent).toContain('has more mass than');
     expect($(el, 'ruler-verdict').textContent).toContain('stops at 7');
     $(el, 'ruler-up').click();
-    expect($(el, 'ruler-verdict').textContent).toContain('8 cm long');
-    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 10 ml. The bar reaches 30 ml.');
+    expect($(el, 'ruler-verdict').textContent).toContain('8 cm (centimetres) long');
+    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 10 ml (millilitres). The bar reaches 30 ml (millilitres).');
     expect(all(el, 'scale-chip')).toHaveLength(0); // the ruler card already covers the ruler
     expect($(el, 'ladder-verdict').textContent).toContain('Mass is how much stuff is inside');
     all(el, 'unit-chip')[2].click();
@@ -161,24 +161,31 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'mass-verdict').textContent).toContain('has more mass than a big balloon');
     expect($(el, 'cap-verdict').textContent).toContain('capacity is 400 ml');
     all(el, 'cap-state')[1].click();
-    expect($(el, 'cap-verdict').textContent).toBe('Half of 400 is 200. Half full is 200 ml.');
+    expect($(el, 'cap-verdict').textContent).toBe('Half of 400 is 200. Half full is 200 ml (millilitres).');
     all(el, 'thing-chip')[1].click();
     expect($(el, 'thing-verdict').textContent).toContain('about 15 cm');
     expect($(el, 'learn').textContent).toContain('start at 0');
+    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m = metre', 'cm = centimetre']);
+    expect($(el, 'stair-link').textContent).toBe('↓ 1 m = 100 cm');
+    all(el, 'stair-step')[1].click();
+    expect($(el, 'stair-verdict').textContent).toContain('cm means centimetres');
     v.destroy();
   });
 
   it('grade 3: scales with a thermometer, sizes, conversions and the thermometer tool', () => {
     const { el, v } = open(3);
     all(el, 'scale-chip')[2].click();
-    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 2 °C. The bar reaches 6°C.');
+    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 2°C (degrees Celsius). The bar reaches 6°C (degrees Celsius).');
     expect(all(el, 'thing-chip')).toHaveLength(0);
     all(el, 'thing-fam')[1].click();
     expect($(el, 'thing-intro').textContent).toContain('Mass is how much stuff');
     all(el, 'thing-chip')[0].click();
-    expect($(el, 'thing-verdict').textContent).toContain('Use g for light things');
+    expect($(el, 'thing-verdict').textContent).toContain('Use g (grams) for light things');
+    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['km = kilometre', 'm = metre', 'cm = centimetre', 'kg = kilogram', 'g = gram', 'l = litre', 'ml = millilitre']);
+    all(el, 'stair-step')[4].click();
+    expect($(el, 'stair-verdict').textContent).toContain('A coin is about 5 g (grams)');
     all(el, 'conv-chip')[2].click();
-    expect($(el, 'conv-verdict').textContent).toBe('1 kg = 1000 g. 2 kg = 2000 g. 3 kg = 3000 g.');
+    expect($(el, 'conv-verdict').textContent).toBe('1 kg (kilogram) = 1000 g (grams). 2 kg (kilograms) = 2000 g (grams). 3 kg (kilograms) = 3000 g (grams).');
     expect(all(el, 'tool-chip')).toHaveLength(4);
     all(el, 'tool-chip')[3].click();
     expect($(el, 'tool-verdict').textContent).toContain('hot or cold');
