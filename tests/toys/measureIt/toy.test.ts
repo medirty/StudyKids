@@ -142,6 +142,20 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
+  it('grade 3 staircase: the very first tap on a step speaks that step, not the one before', () => {
+    const said: string[] = [];
+    const ctx: ToyContext = { ...mkCtx(3), autoRead: true, speech: { speak: async (t: string) => { said.push(t); }, stop() {}, available: true } };
+    const el = document.createElement('div');
+    const v = measureItToy.explore(el, ctx);
+    $(el, 'stair-all').click();
+    said.length = 0;
+    all(el, 'stair-step')[1].click(); // hm
+    expect(said.at(-1)).toContain('2 kilometres is 20 hectometres');
+    all(el, 'stair-step')[3].click(); // m
+    expect(said.at(-1)).toContain('2 kilometres is 2,000 metres');
+    v.destroy();
+  });
+
   it('grade 2: ruler, scale, mass, capacity and a sensible size', () => {
     const { el, v } = open(2);
     all(el, 'fam-chip')[1].click();

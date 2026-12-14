@@ -256,6 +256,13 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       const used: string[] = stage >= 3 ? STAIRS[fam] : ['m', 'cm'];
       return stage >= 3 && full ? all : all.filter(s => used.includes(s.sym));
     };
+    // Read the state at call time, so a tap speaks the step that was just chosen, not the one painted before.
+    const spoken = () => {
+      const us = stepsNow(), top = us[0], here = us[sel], d = top.pow - here.pow;
+      return sel === 0
+        ? `You are on the top step. Walk down to change the unit!`
+        : `${unitSpoken(amount, top)} is ${unitSpoken(amount * pow10(d), here)}. Going down makes the unit smaller, so you need ${num(pow10(d))} times as many.`;
+    };
     const paint = (talk: boolean) => {
       const us = stepsNow();
       if (sel >= us.length) sel = 0;
@@ -269,9 +276,6 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
           h('span', { class: 'text-2xl leading-none w-7 text-center shrink-0', text: i === sel ? '🚶' : '' }), btn,
           h('span', { class: 'text-sm font-extrabold text-slate-600', role: 'stair-value', text: unitText(amount * pow10(top.pow - s.pow), s) })));
       });
-      const spoken = () => (sel === 0
-        ? `You are on the top step. Walk down to change the unit!`
-        : `${unitSpoken(amount, top)} is ${unitSpoken(amount * pow10(d), here)}. Going down makes the unit smaller, so you need ${num(pow10(d))} times as many.`);
       if (talk || sel > 0) {
         out.textContent = sel === 0
           ? `You are on the top step. ${unitText(amount, top)} is just ${unitText(amount, top)}. Walk down to change the unit!`
