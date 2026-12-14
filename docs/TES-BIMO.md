@@ -2,6 +2,8 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
+**Posisi sekarang: Fase 1, setelah T6 (berikutnya T7).**
+
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
 2. Tulis masukanmu di "Catatan Bimo" (satu poin per baris, sebut nama mainan dan kelasnya), lalu beri tahu Claude di chat.
@@ -18,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [ ] Pemilih kelas (halaman depan): ikon speaker dan suara dihapus dari kartu Grade. Cek di HP dan laptop: kartu hanya tulisan "Grade N", ketuk langsung masuk tanpa suara.
+- [x] Pemilih kelas (halaman depan): ikon speaker dan suara dihapus dari kartu Grade. Cek di HP dan laptop: kartu hanya tulisan "Grade N", ketuk langsung masuk tanpa suara.
