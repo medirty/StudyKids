@@ -15,6 +15,7 @@ const LEARN: Record<Stage, string[]> = {
     'A graph shows how many of each kind. Count the boxes or pictures to read it.',
     'The longest column has the most. The shortest column has the least.',
     'Sorting things into boxes by colour or kind makes them easy to count.',
+    'To count loose pictures, count one kind at a time. Touch each picture once.',
   ],
   2: [
     'A graph, a pictogram and a table can show the same numbers in different ways.',
@@ -105,16 +106,21 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'text-sm font-bold text-slate-500', text: 'Tap to add a vote' }), voteBtns, pile, styleChips, chart,
     button('Start again', () => { votes = []; paint(true); ctx.sfx.tick(); }, CHIP, 'graph-clear'), out));
 
-  // Card 1b (grades 2 and 3): count loose pictures of each kind, then write the counts in a table.
-  if (ctx.stage >= 2) {
-    const SETS: number[][] = ctx.stage === 2 ? [[3, 1, 4], [2, 4, 1], [1, 3, 5]] : [[5, 2, 6], [4, 6, 3], [2, 5, 1]];
+  // Card 1b: count loose pictures of each kind. Grades 2 and 3 then write the counts in a table.
+  {
+    const SETS: Record<Stage, number[][]> = {
+      1: [[3, 2], [1, 4], [5, 2]], 2: [[3, 1, 4], [2, 4, 1], [1, 3, 5]], 3: [[5, 2, 6], [4, 6, 3], [2, 5, 1]],
+    } as Record<Stage, number[][]>;
+    const sets = SETS[ctx.stage] ?? SETS[2];
+    const kinds = sets[0].length;
+    const first = ctx.stage === 1 ? 'Tap a kind to count it. Look at each picture once.' : 'Tap a kind to count it. Then its number goes in the table.';
     let setIx = 0;
     let counted = new Set<number>();
     const pics = h('div', { class: 'w-full', role: 'count-pictures' });
     const rows = h('div', { class: 'w-full flex flex-col gap-2' });
     const cOut = outEl('count-verdict');
     const paintCount = (msg: string) => {
-      const ns = SETS[setIx], cs = THEMES[setIx % THEMES.length].cats.slice(0, 3);
+      const ns = sets[setIx], cs = THEMES[setIx % THEMES.length].cats.slice(0, kinds);
       // Mix the kinds so the pictures are loose, not already in groups.
       const items: string[] = [];
       for (let r = 0; r < Math.max(...ns); r++) cs.forEach((c, i) => { if (r < ns[i]) items.push(c.emoji); });
@@ -123,17 +129,17 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
         button(`Count ${c.emoji} ${c.label}`, () => {
           counted.add(i);
           cOut.textContent = counted.size === cs.length
-            ? `Yes! ${cs.map((k, j) => `${k.label} ${ns[j]}`).join(', ')}. This table matches the pictures.`
-            : `Count the ${c.emoji}: ${ns[i]}. Write ${ns[i]} in the table.`;
+            ? `Yes! ${cs.map((k, j) => `${k.label} ${ns[j]}`).join(', ')}. ${ctx.stage === 1 ? 'You counted every kind.' : 'This table matches the pictures.'}`
+            : `Count the ${c.emoji}: ${ns[i]}.${ctx.stage === 1 ? '' : ` Write ${ns[i]} in the table.`}`;
           speak(cOut.textContent); paintCount(cOut.textContent); ctx.sfx.tick();
         }, counted.has(i) ? CHIP_ON : CHIP, `count-row-${i}`),
         h('div', { class: 'h-10 flex items-center justify-center rounded-lg border-2 border-slate-300 font-display text-lg font-bold text-ocean', role: `count-cell-${i}`, text: counted.has(i) ? String(ns[i]) : '?' }))));
       for (const r of rows.children) r.setAttribute('data-role', 'count-row');
       cOut.textContent = msg;
     };
-    paintCount('Tap a kind to count it. Then its number goes in the table.');
-    cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'Count, then write a table' }), pics, rows,
-      button('Next pictures', () => { setIx = (setIx + 1) % SETS.length; counted = new Set(); paintCount('Tap a kind to count it. Then its number goes in the table.'); ctx.sfx.tick(); }, CHIP, 'count-next'), cOut));
+    paintCount(first);
+    cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: ctx.stage === 1 ? 'Count the pictures' : 'Count, then write a table' }), pics, rows,
+      button('Next pictures', () => { setIx = (setIx + 1) % sets.length; counted = new Set(); paintCount(first); ctx.sfx.tick(); }, CHIP, 'count-next'), cOut));
   }
 
   // Card 2 (grades 1 and 2): sort things into boxes.

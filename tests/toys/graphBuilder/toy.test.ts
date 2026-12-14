@@ -249,9 +249,20 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 1 has no count-and-table card', () => {
+  it('grade 1: count loose pictures of two kinds (what "count" asks), no table', () => {
     const { el, v } = open(1);
-    expect(all(el, 'count-row')).toHaveLength(0);
+    expect(all(el, 'count-row')).toHaveLength(2);
+    expect($(el, 'count-cell-0').textContent).toBe('?');
+    $(el, 'count-row-0').click();
+    expect($(el, 'count-cell-0').textContent).toMatch(/^\d+$/);
+    expect($(el, 'count-cell-1').textContent).toBe('?');
+    expect($(el, 'count-verdict').textContent).not.toContain('table');
+    $(el, 'count-row-1').click();
+    expect($(el, 'count-verdict').textContent).toContain('You counted every kind');
+    const total = all(el, 'count-pictures')[0].querySelectorAll('span').length;
+    expect([0, 1].reduce((s, i) => s + Number($(el, `count-cell-${i}`).textContent), 0)).toBe(total);
+    $(el, 'count-next').click();
+    expect($(el, 'count-cell-0').textContent).toBe('?');
     v.destroy();
   });
 
