@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It, kartu "The measuring staircase" (kelas 3, Explore, pilih Length lalu "Show all steps"): ketuk hm, lalu dam, lalu m. Sekarang ucapan langsung menyebut satuan yang baru kamu tekan sejak ketukan pertama (misal "2 kilometres is 20 hectometres"), bukan satuan sebelumnya. Coba juga kelas 2 (m dan cm).
+- [ ] Area & Perimeter (mainan baru, kelas 3 saja): Explore: ubah lebar dan tinggi, pindah antara Perimeter dan Area, tombol "Make it a square", lalu warnai kotak di grid. Challenge: satu ronde, cek gambar grid dan soalnya jelas.

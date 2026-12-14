@@ -28,12 +28,13 @@ import { placeValueEngine } from '../toys/math/placeValue/engine';
 import { shapesEngine } from '../toys/math/shapes/engine';
 import { timeTripEngine } from '../toys/math/timeTrip/engine';
 import { measureItEngine } from '../toys/math/measureIt/engine';
+import { areaPerimeterEngine } from '../toys/math/areaPerimeter/engine';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyToyEntry = ToyEngine<any, any> | Toy<any, any>;
 
 // Toys are listed here explicitly. The order is the order kids see: easiest first (Cambridge progression), left to right, then down.
-export const TOYS: AnyToyEntry[] = [count20Engine, placeValueEngine, numberLineEngine, moneyShopEngine, patternsEngine, fractionsEngine, multiplyEngine, shareGroupEngine, bigMultiplyEngine, shapesEngine, clockEngine, timeTripEngine, measureItEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
+export const TOYS: AnyToyEntry[] = [count20Engine, placeValueEngine, numberLineEngine, moneyShopEngine, patternsEngine, fractionsEngine, multiplyEngine, shareGroupEngine, bigMultiplyEngine, shapesEngine, clockEngine, timeTripEngine, measureItEngine, areaPerimeterEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
 
 export function toysFor(subject: SubjectId, stage: Stage): AnyToyEntry[] {
   return TOYS.filter(t => t.meta.subject === subject && t.meta.stages.includes(stage));
