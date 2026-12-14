@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Big Multiply, kelas 3: buka Explore, ubah Number dan Times, lihat balok puluhan (biru) dan satuan (merah) dan langkah "pisah, kali, tambah". Lalu satu ronde Challenge (tiga jenis soal: hitung, isi bagian satuan, cerita). Cek: Explore sudah mengajarkan semua jenis soal Challenge.
+- [ ] Big Multiply, kelas 3: buka Explore, ubah Number dan Times, lihat balok puluhan (biru) dan satuan (merah) dan langkah "pisah, kali, tambah". Lalu satu ronde Challenge (tiga jenis soal: hitung, isi bagian satuan, cerita). Cek: (1) Explore kini menampilkan satu baris balok per kelompok (Group 1..4) dengan legenda "blue stick = 1 ten, red square = 1 one", dan baris langkah berwarna sama; (2) bagian satuan ditulis juga sebagai penjumlahan (9 + 9 + 9 + 9 = 36), supaya soal seperti "10 × 4 = 40, what is 9 × 4?" terajarkan; (3) Explore sudah mengajarkan semua jenis soal Challenge.

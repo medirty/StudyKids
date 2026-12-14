@@ -6,9 +6,10 @@ import { learnCard } from '../learnCard';
 export type { BigMultiplyQuestion };
 
 const LEARN = [
-  'Big numbers are easier in parts. Split 23 into 20 and 3.',
+  'Big numbers are easier in parts. Split 23 into 2 tens (20) and 3 ones (3).',
   'Multiply each part: 20 × 4 = 80 and 3 × 4 = 12.',
   'Then add the parts: 80 + 12 = 92. So 23 × 4 = 92.',
+  'Ones part tricky, like 9 × 4? Add it up: 9 + 9 + 9 + 9 = 36.',
 ];
 
 const MAX_DIGITS = 3;
@@ -39,8 +40,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const maxNumber = () => Math.floor(MAX_PRODUCT / times);
   const eq = h('div', { class: 'font-display text-4xl sm:text-5xl font-bold text-coral leading-tight', role: 'equation' });
   eq.setAttribute('aria-live', 'polite');
-  const split = h('div', { class: 'font-display text-xl font-bold text-ocean leading-snug', role: 'split' });
-  const rods = h('div', { class: 'flex flex-wrap items-end gap-2 bg-sky-50 border-4 border-sky-200 rounded-2xl p-3 min-h-16 w-full min-w-0' });
+  const split = h('div', { class: 'font-display text-xl font-bold leading-snug flex flex-col gap-1 text-left', role: 'split' });
+  const rods = h('div', { class: 'flex flex-col gap-2 bg-sky-50 border-4 border-sky-200 rounded-2xl p-3 w-full min-w-0' });
+  const legend = h('div', { class: 'flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-bold text-slate-600' },
+    h('span', { class: 'flex items-center gap-1' }, h('span', { class: 'block w-3 h-8 rounded-md bg-ocean' }), 'blue stick = 1 ten (10)'),
+    h('span', { class: 'flex items-center gap-1' }, h('span', { class: 'block w-3 h-3 rounded-sm bg-coral' }), 'red square = 1 one (1)'));
   const spoken = () => {
     const t = number - (number % 10), o = number % 10;
     return `${number} times ${times}. ${t} times ${times} is ${t * times}. ${o} times ${times} is ${o * times}. Together, ${number * times}`;
@@ -48,13 +52,19 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const paint = () => {
     const total = number * times, tens = number - (number % 10), ones = number % 10;
     eq.textContent = `${number} × ${times} = ${total}`;
+    const sum = (n: number) => Array.from({ length: times }, () => n).join(' + ');
     split.replaceChildren(
-      h('div', { text: `${tens} × ${times} = ${tens * times}` }),
-      ...(ones > 0 ? [h('div', { text: `${ones} × ${times} = ${ones * times}` })] : []),
-      h('div', { text: `${tens * times} + ${ones * times} = ${total}` }));
-    rods.replaceChildren(
-      ...Array.from({ length: (tens * times) / 10 }, () => h('span', { class: 'block w-4 h-14 rounded-md bg-ocean', role: 'ten-rod' })),
-      ...Array.from({ length: ones * times }, () => h('span', { class: 'block w-4 h-4 rounded-md bg-coral', role: 'one-block' })));
+      h('div', { class: 'text-slate-500 text-base', text: `${number} = ${tens / 10} ${tens / 10 === 1 ? 'ten' : 'tens'}${ones > 0 ? ` + ${ones} ${ones === 1 ? 'one' : 'ones'}` : ''}` }),
+      h('div', { class: 'text-ocean', text: `${tens} × ${times} = ${tens * times}` }),
+      ...(ones > 0 ? [h('div', { class: 'text-coral', text: `${ones} × ${times} = ${ones * times}` }),
+        h('div', { class: 'text-coral/80 text-base', text: `(${sum(ones)} = ${ones * times})` })] : []),
+      h('div', { class: 'text-emerald-700', text: `${tens * times} + ${ones * times} = ${total}` }));
+    rods.replaceChildren(...Array.from({ length: times }, (_, i) => h('div', { class: 'flex items-end gap-2 flex-wrap' },
+      h('span', { class: 'text-xs font-extrabold text-slate-400 w-14 shrink-0', text: `Group ${i + 1}` }),
+      h('div', { class: 'flex items-end gap-1' },
+        ...Array.from({ length: tens / 10 }, () => h('span', { class: 'block w-3 h-10 rounded-md bg-ocean', role: 'ten-rod' }))),
+      h('div', { class: 'flex flex-wrap items-end gap-1 max-w-[120px]' },
+        ...Array.from({ length: ones }, () => h('span', { class: 'block w-3 h-3 rounded-sm bg-coral', role: 'one-block' }))))));
     sn.paint(); st.paint();
   };
   const changed = () => { ctx.sfx.tick(); paint(); if (ctx.autoRead) say(ctx, spoken()); };
@@ -64,6 +74,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   speakBtn.setAttribute('aria-label', 'Say the multiplication');
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card grid grid-cols-2 gap-2' }, sn.el, st.el),
+    legend,
     rods,
     h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-emerald-100 toy-card text-center flex flex-col items-center gap-2' },
       h('div', { class: 'flex items-center justify-center gap-4' }, eq, speakBtn), split),
