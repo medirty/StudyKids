@@ -4,8 +4,8 @@ import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import {
-  CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, STAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, speakUnits, thingsForStage, withNames,
-  type Family, type Unit,
+  CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, FULL_STAIRS, LADDERS, MASS_PAIRS, STAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, speakUnits, thingsForStage, withNames,
+  type Family, type Step, type Unit,
 } from './words';
 
 export type { MeasureQuestion };
@@ -242,51 +242,58 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'What do the letters mean?' }), c.el, out));
   }
 
-  // Grades 2-3: the measuring staircase. Big units at the top, small units at the bottom.
+  // Grades 2-3: the measuring staircase. Big units at the top, small units at the bottom. Each step down is x10.
   if (stage >= 2) {
-    const fams: Family[] = stage >= 3 ? FAMILIES : ['length'];
-    const stairs = fams.map(f => {
-      const us = (stage >= 3 ? STAIRS[f] : STAIRS[f].filter(u => u === 'm' || u === 'cm'));
-      // How many of each unit make one of the top unit.
-      const factor = us.map((_, i) => us.slice(1, i + 1).reduce((acc, u, j) => acc * CONVERT.find(x => x.big === us[j] && x.small === u)!.n, 1));
-      let sel = 0, amount = 2;
-      const out = outEl('stair-verdict', 'Tap a step to walk down!');
-      const amountEl = h('div', { class: 'font-display text-lg font-bold text-ocean text-center', role: 'stair-amount' });
+    let fam: Family = 'length', full = false, sel = 0, amount = 2;
+    const box = h('div', { class: 'flex flex-col gap-1 min-w-0' });
+    const out = outEl('stair-verdict', 'Tap a step to walk down!');
+    const pow10 = (n: number) => 10 ** n;
+    const num = (n: number) => n.toLocaleString('en-US');
+    const unitText = (n: number, s: Step) => `${num(n)} ${s.sym} (${s.name}${n === 1 ? '' : 's'})`;
+    const unitSpoken = (n: number, s: Step) => `${num(n)} ${s.name}${n === 1 ? '' : 's'}`;
+    const stepsNow = (): Step[] => {
+      const all = FULL_STAIRS[fam];
+      const used: string[] = stage >= 3 ? STAIRS[fam] : ['m', 'cm'];
+      return stage >= 3 && full ? all : all.filter(s => used.includes(s.sym));
+    };
+    const paint = (talk: boolean) => {
+      const us = stepsNow();
+      if (sel >= us.length) sel = 0;
+      const top = us[0], here = us[sel], d = top.pow - here.pow;
+      const indent = us.length > 4 ? 6 : 12;
       const rows: HTMLElement[] = [];
-      const walkers: HTMLElement[] = [], values: HTMLElement[] = [], btns: HTMLButtonElement[] = [];
-      us.forEach((u, i) => {
-        if (i > 0) {
-          const c = CONVERT.find(x => x.big === us[i - 1] && x.small === u)!;
-          rows.push(h('div', { class: 'text-xs font-extrabold text-slate-400', style: { marginLeft: `${i * 14}%` }, role: 'stair-link', text: `↓ 1 ${c.big} = ${c.n} ${c.small}` }));
-        }
-        const walker = h('span', { class: 'text-2xl leading-none w-7 text-center shrink-0' });
-        const value = h('span', { class: 'text-sm font-extrabold text-slate-600', role: 'stair-value' });
-        const btn = button(`${u} = ${UNIT_NAME[u].name}`, () => { sel = i; paint(true); ctx.sfx.tick(); speak(out.textContent!); }, CHIP, 'stair-step');
-        walkers.push(walker); values.push(value); btns.push(btn);
-        rows.push(h('div', { class: 'flex items-center gap-2 min-w-0', style: { marginLeft: `${i * 14}%` } }, walker, btn, value));
+      us.forEach((s, i) => {
+        if (i > 0) rows.push(h('div', { class: 'text-xs font-extrabold text-slate-400', style: { marginLeft: `${i * indent}%` }, role: 'stair-link', text: `↓ 1 ${us[i - 1].sym} = ${num(pow10(us[i - 1].pow - s.pow))} ${s.sym}` }));
+        const btn = button(s.sym, () => { sel = i; paint(true); ctx.sfx.tick(); speak(spoken()); }, `${CHIP} min-w-14 ${i === sel ? 'border-ocean bg-sky-50' : ''}`, 'stair-step');
+        rows.push(h('div', { class: 'flex items-center gap-2 min-w-0', style: { marginLeft: `${i * indent}%` } },
+          h('span', { class: 'text-2xl leading-none w-7 text-center shrink-0', text: i === sel ? '🚶' : '' }), btn,
+          h('span', { class: 'text-sm font-extrabold text-slate-600', role: 'stair-value', text: unitText(amount * pow10(top.pow - s.pow), s) })));
       });
-      const paint = (say_: boolean) => {
-        us.forEach((u, i) => {
-          walkers[i].textContent = i === sel ? '🚶' : '';
-          values[i].textContent = withNames(`${amount * factor[i]} ${u}`);
-          btns[i].classList.toggle('border-ocean', i === sel);
-          btns[i].classList.toggle('bg-sky-50', i === sel);
-        });
-        amountEl.textContent = `Start with ${withNames(`${amount} ${us[0]}`)}`;
-        if (say_ || sel > 0) {
-          out.textContent = sel === 0
-            ? `You are on the top step. ${withNames(`${amount} ${us[0]}`)} is just ${withNames(`${amount} ${us[0]}`)}. Walk down to change the unit!`
-            : `${withNames(`${amount} ${us[0]}`)} = ${withNames(`${amount * factor[sel]} ${us[sel]}`)}. Down the stairs the units get smaller, so you need more of them.`;
-        }
-      };
-      const change = (by: number) => { amount = Math.min(5, Math.max(1, amount + by)); paint(false); ctx.sfx.tick(); if (sel > 0) speak(out.textContent!); };
-      paint(false);
-      return h('div', { class: 'flex flex-col gap-1 min-w-0' }, h('div', { class: 'text-xs font-extrabold text-slate-500', text: FAMILY_NAME[f] }),
-        amountEl, adjuster('stair-amount', () => change(-1), () => change(1)), ...rows, out);
-    });
+      const spoken = () => (sel === 0
+        ? `You are on the top step. Walk down to change the unit!`
+        : `${unitSpoken(amount, top)} is ${unitSpoken(amount * pow10(d), here)}. Going down makes the unit smaller, so you need ${num(pow10(d))} times as many.`);
+      if (talk || sel > 0) {
+        out.textContent = sel === 0
+          ? `You are on the top step. ${unitText(amount, top)} is just ${unitText(amount, top)}. Walk down to change the unit!`
+          : `${unitText(amount, top)} = ${unitText(amount * pow10(d), here)}. Going down makes the unit smaller, so you need ${num(pow10(d))} times as many.`;
+      }
+      box.replaceChildren(
+        h('div', { class: 'font-display text-lg font-bold text-ocean text-center', role: 'stair-amount', text: `Start with ${unitText(amount, top)}` }),
+        adjuster('stair-amount', () => change(-1), () => change(1)), ...rows,
+        ...(full ? [h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Every step down is × 10. The decimal point moves one place to the right.' })] : []));
+    };
+    const change = (by: number) => { amount = Math.min(5, Math.max(1, amount + by)); paint(false); ctx.sfx.tick(); if (sel > 0) speak(out.textContent!); };
+    const topic = stage >= 3 ? chips(FAMILIES.map(f => FAMILY_NAME[f]), 'stair-fam', i => { fam = FAMILIES[i]; sel = 0; out.textContent = 'Tap a step to walk down!'; paint(false); }) : null;
+    topic?.select(0);
+    const more = stage >= 3 ? button('Show all steps', () => {
+      full = !full; sel = 0; more!.textContent = full ? 'Show fewer steps' : 'Show all steps'; out.textContent = 'Tap a step to walk down!'; paint(false); ctx.sfx.tick();
+    }, `${CHIP} self-center`, 'stair-all') : null;
+    paint(false);
     cards.push(h('div', { class: `${CARD} border-violet-100` }, h('div', { class: TITLE, text: 'The measuring staircase' }),
-      h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Big units are at the top. Tap a step to walk down. The units get smaller, so you need more of them.' }), ...stairs));
+      h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Big units are at the top. Tap a step to walk down. The units get smaller, so you need more of them.' }),
+      topic?.el ?? null, box, more, out));
   }
+
 
   // Grade 3: how many small units in a big unit.
   if (stage === 3) {

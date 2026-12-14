@@ -165,7 +165,7 @@ describe('explore teaches what challenge asks', () => {
     all(el, 'thing-chip')[1].click();
     expect($(el, 'thing-verdict').textContent).toContain('about 15 cm');
     expect($(el, 'learn').textContent).toContain('start at 0');
-    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m = metre', 'cm = centimetre']);
+    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m', 'cm']);
     expect($(el, 'stair-link').textContent).toBe('↓ 1 m = 100 cm');
     all(el, 'stair-step')[1].click();
     expect($(el, 'stair-verdict').textContent).toContain('2 m (metres) = 200 cm (centimetres)');
@@ -184,9 +184,15 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'thing-intro').textContent).toContain('Mass is how much stuff');
     all(el, 'thing-chip')[0].click();
     expect($(el, 'thing-verdict').textContent).toContain('Use g (grams) for light things');
-    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['km = kilometre', 'm = metre', 'cm = centimetre', 'kg = kilogram', 'g = gram', 'l = litre', 'ml = millilitre']);
-    all(el, 'stair-step')[4].click();
-    expect(all(el, 'stair-verdict')[1].textContent).toContain('2 kg (kilograms) = 2000 g (grams)');
+    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['km', 'm', 'cm']);
+    all(el, 'stair-fam')[1].click();
+    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['kg', 'g']);
+    all(el, 'stair-step')[1].click();
+    expect($(el, 'stair-verdict').textContent).toContain('2 kg (kilograms) = 2,000 g (grams)');
+    $(el, 'stair-all').click();
+    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg']);
+    all(el, 'stair-step')[6].click();
+    expect($(el, 'stair-verdict').textContent).toContain('2 kg (kilograms) = 2,000,000 mg (milligrams)');
     all(el, 'conv-chip')[2].click();
     expect($(el, 'conv-verdict').textContent).toBe('1 kg (kilogram) = 1000 g (grams). 2 kg (kilograms) = 2000 g (grams). 3 kg (kilograms) = 3000 g (grams).');
     expect(all(el, 'tool-chip')).toHaveLength(4);

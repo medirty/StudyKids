@@ -128,6 +128,12 @@ export const speakUnits = (s: string): string => s.replace(/°C \(degrees Celsiu
 /** The measuring staircase: from the biggest unit down to the smallest. */
 export const STAIRS: Record<Family, Unit[]> = { length: ['km', 'm', 'cm'], mass: ['kg', 'g'], capacity: ['l', 'ml'] };
 
+/** The full metric staircase: kilo, hecto, deca, the base unit, deci, centi, milli. pow is the power of 10 compared with the base unit. */
+export interface Step { sym: string; name: string; pow: number }
+const PREFIXES: [string, string, number][] = [['k', 'kilo', 3], ['h', 'hecto', 2], ['da', 'deca', 1], ['', '', 0], ['d', 'deci', -1], ['c', 'centi', -2], ['m', 'milli', -3]];
+const fullStairs = (sym: string, name: string): Step[] => PREFIXES.map(([p, pn, pow]) => ({ sym: p + sym, name: pn + name, pow }));
+export const FULL_STAIRS: Record<Family, Step[]> = { length: fullStairs('m', 'metre'), mass: fullStairs('g', 'gram'), capacity: fullStairs('l', 'litre') };
+
 /** A scale to read: ticks every `step`, a number on every `labelEvery`-th tick. */
 export interface ScaleDef { id: string; name: string; unit: string; max: number; step: number; labelEvery: number; color: 'blue' | 'amber' | 'rose'; ask: string }
 export const GRADE2_SCALES: ScaleDef[] = [
