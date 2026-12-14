@@ -11,7 +11,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.3 Confetti dan efek suara perayaan
 - [x] F-1.4 PWA bisa dipasang di layar utama, tanpa klaim offline
 - [x] F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
-- [ ] F-1.6 Math kelas 1-3 mencakup semua tujuan belajar Cambridge 0096, tanpa batas jumlah mainan per kelas
+- [x] F-1.6 Math kelas 1-3 mencakup semua tujuan belajar Cambridge 0096, tanpa batas jumlah mainan per kelas
 - [x] F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
 - [x] F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
 - [ ] F-1.9 Pemilih kelas 1-3 (kelas 4-6 disembunyikan, lihat F-1.14)

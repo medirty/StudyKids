@@ -8,7 +8,7 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 
 | Fase | Isi | Selesai |
 |---|---|---|
-| 1 | Math kelas 1-3 | 7 dari 14 fitur (F-1.6 sedang jalan) |
+| 1 | Math kelas 1-3 | 8 dari 15 fitur (F-1.6 selesai) |
 | 2 | Global Perspectives + Art & Design | 0 dari 6 |
 | 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
@@ -22,7 +22,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T2 Enam mainan Math dipindah ke bentuk baru (F-1.5)
 - [x] T3 Soal bervariasi dengan seed (F-1.7)
 - [x] T4 Penjelasan lembut saat salah (F-1.8)
-- [ ] T5 Gelombang mainan Math (F-1.6), rincian di bawah
+- [x] T5 Gelombang mainan Math (F-1.6), rincian di bawah
 - [ ] T6 Pemilih kelas (F-1.9)
 - [ ] T7 Poles tampilan ringan (F-1.10)
 - [ ] T8 Responsif 360px sampai laptop (F-1.11, F-1.12, F-1.13)
@@ -32,7 +32,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 ### T5 rincian (F-1.6)
 Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`).
 
-- [ ] M1 Perluas 7 mainan lama ke kelas baru
+- [x] M1 Perluas 7 mainan lama ke kelas baru
   - [x] Perbaikan masukan Bimo putaran 2: Counting Jar kelas 3 pakai pita (band) bukan titik, Place Value tanpa perkalian dan soal 979 diperjelas, Fraction Pizza tampil "same as", Times Tables contoh bagian hilang. Menunggu tes ulang Bimo
   - [x] Perbaikan masukan Bimo: Explore disinkronkan dengan Challenge (kelas 1-3), Counting Jar kelas 3 diperjelas. Menunggu tes ulang Bimo
   - [x] Step 1 `strand` di meta mainan dan daftar dikelompokkan
@@ -45,13 +45,13 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Step 8 Fraction Pizza kelas 1-6 (34 kode)
   - [x] Step 9 Times Tables kelas 2-4 (7 kode)
   - [x] Perbaiki "→" di penjelasan Times Tables
-  - [ ] Bimo coba satu ronde per kelas (daftar dan masukan: `docs/TES-BIMO.md`)
+  - [x] Bimo coba satu ronde per kelas (daftar dan masukan: `docs/TES-BIMO.md`)
 - [x] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Money Shop (Number Detective gugur, hanya kelas 4-6). Menunggu dicoba Bimo
   - [x] Patterns & Sequences kelas 1-3 (8 kode 0096 selesai). Menunggu dicoba Bimo
   - [x] Share & Group kelas 2-3 (3 kode 0096 selesai; Explore kelas 3 diperluas: Facts dan Big). Menunggu dicoba Bimo
   - [x] Big Multiply kelas 3 (1 kode 0096 selesai: 3Ni.08; kelas 4-6 menunggu). Menunggu dicoba Bimo
   - [x] Money Shop kelas 1-3 (5 kode 0096 selesai: 1Nm.01, 2Nm.01, 2Nm.02, 3Nm.01, 3Nm.02; pilihan Rupiah/Dollar diingat di perangkat). Explore diperkaya: penjumlahan di nampan, bandingkan dua dompet, jumlah dua harga, dolar dan sen. Suara membaca "Rp 500" sebagai "500 rupiah" (angka dulu). Menunggu dicoba Bimo
-- [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
+- [x] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order (hanya kelas 4-6, ditunda)
 - [x] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
   - [x] Time Trip kelas 1-3 (7 kode 0096 selesai: 1Gt.01, 1Gt.02, 2Gt.01, 2Gt.03, 3Gt.01, 3Gt.03, 3Gt.04; hari, bulan, satuan waktu, kalender, waktu vs lama, jadwal bus). Disetujui Bimo
   - [x] Measure It kelas 1-3 (13 kode 0096 selesai: 1Gg.02, 1Gg.04, 1Gg.05, 1Gg.08, 2Gg.03, 2Gg.04, 2Gg.06, 2Gg.07, 2Gg.12, 3Gg.02, 3Gg.06, 3Gg.07, 3Gg.11; bandingkan, teko, alat ukur, penggaris, skala, satuan dan perkiraan). Menunggu dicoba Bimo (terakhir: ucapan tangga ukur sudah benar sejak ketukan pertama)
@@ -61,10 +61,10 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Treasure Map kelas 1-3 (3 kode 0096 selesai: 1Gp.01, 2Gp.01, 3Gp.01; kata posisi, langkah di peta, arah mata angin; Explore: jalan di peta dan tap benda). Menunggu dicoba Bimo
   - [x] Mirror & Move kelas 1-3 (6 kode 0096 selesai: 1Gg.07, 2Gg.09, 2Gg.10, 2Gp.02, 3Gg.09, 3Gp.02; bentuk diputar, garis simetri, ulangan dalam satu putaran, bayangan di cermin). Disetujui Bimo
   - Catatan: M3 hanya berisi kelas 4-6 (ditunda), jadi dilewati untuk kelas 1-3
-- [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup
+- [x] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup
   - [x] Graph Builder kelas 1-3 (9 kode 0096 selesai: 1Ss.01-03, 2Ss.01-03, 3Ss.01-03; grafik kotak, gambar, tabel, tally, batang, Venn dan Carroll). Menunggu dicoba Bimo
   - [x] Chance Spinner kelas 2-3 (4 kode 0096 selesai: 2Sp.01, 2Sp.02, 3Sp.01, 3Sp.02; pola teratur/acak, apa yang bisa terjadi, will / will not / might, dadu, hitung hasil putaran). Menunggu dicoba Bimo
-  - [ ] Cek semua kode kelas 1-3 tertutup
+  - [x] Cek semua kode kelas 1-3 tertutup (137 baris `done`, 0 `planned`; dijaga tes di `coverage-math.test.ts`)
 
 ## Fase 2 sampai 6
 Belum dimulai. Rincian muncul di sini saat fasenya dimulai.

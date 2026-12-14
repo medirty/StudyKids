@@ -45,6 +45,11 @@ describe('Math 0096 coverage table', () => {
     for (const r of rows) expect(PLANNED_TOYS, r.code).toContain(r.toyId);
   });
 
+  it('every stage 1-3 code is done (phase 1 scope)', () => {
+    const open = rows.filter(r => r.stage <= 3 && r.status !== 'done').map(r => r.code);
+    expect(open).toEqual([]);
+  });
+
   it('done rows point to a real toy that covers the stage', () => {
     for (const r of rows.filter(x => x.status === 'done')) {
       const toy = findToy(r.toyId);
