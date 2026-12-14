@@ -166,6 +166,36 @@ describe('explore', () => {
   });
 });
 
+describe('explore teaches every Challenge kind', () => {
+  it('the tray writes the running addition, biggest first', () => {
+    const el = document.createElement('div');
+    moneyShopToy.explore(el, ctx(2));
+    wallet(el, 500).click(); wallet(el, 2000).click();
+    expect($(el, 'tray-sum').textContent).toBe('Rp 2,000 + Rp 500 = Rp 2,500');
+  });
+
+  it('grade 2 shows two purses with totals and says which has more', () => {
+    const el = document.createElement('div');
+    moneyShopToy.explore(el, ctx(2));
+    expect($(el, 'compare-card')).not.toBeNull();
+    expect($(el, 'compare-result').textContent).toMatch(/^Purse [AB] has more: /);
+    expect(el.querySelector('[data-role="total-card"]')).toBeNull();
+    $(el, 'compare-new').click();
+    expect(all(el, 'compare-item').length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('grade 3 adds two prices; Dollar also splits dollars and cents', () => {
+    const el = document.createElement('div');
+    moneyShopToy.explore(el, ctx(3));
+    expect($(el, 'total-result').textContent).toMatch(/^Rp [\d,]+ \+ Rp [\d,]+ = Rp [\d,]+$/);
+    expect(el.querySelector('[data-role="compare-card"]')).toBeNull();
+    el.querySelector<HTMLElement>('[data-id="dollar"]')!.click();
+    expect($(el, 'price-split').textContent).toBe('3 dollars and 50 cents = $3.50');
+    $(el, 'price-up').click();
+    expect($(el, 'price-split').textContent).toBe('3 dollars and 55 cents = $3.55');
+  });
+});
+
 describe('challenge view', () => {
   it('choice questions: nothing chosen at first, the tapped option is the answer, reset clears it', () => {
     setCurrency('rupiah');

@@ -78,7 +78,9 @@ function payPad(cur: CurrencyId, pool: number[], fmt: (n: number) => string, ctx
   const trayEl = h('div', { class: 'flex flex-wrap items-center justify-center gap-2 min-h-[72px] w-full', role: 'tray' });
   const totalEl = h('div', { class: 'font-display text-3xl font-bold text-coral', role: 'tray-total' });
   totalEl.setAttribute('aria-live', 'polite');
+  const sumEl = h('div', { class: 'text-sm font-bold text-slate-500 text-center break-words max-w-full', role: 'tray-sum' });
   const paint = () => {
+    sumEl.textContent = tray.length > 1 ? `${tray.map(v => fmt(v)).join(' + ')} = ${fmt(sum(tray))}` : '';
     trayEl.replaceChildren(...(tray.length === 0
       ? [h('span', { class: 'text-sm font-bold text-slate-400', text: 'Tap coins and notes below' })]
       : tray.map((v, i) => piece(cur, v, 'tray-item', () => { tray.splice(i, 1); ctx.sfx.tick(); paint(); onChange(); }))));
@@ -96,11 +98,68 @@ function payPad(cur: CurrencyId, pool: number[], fmt: (n: number) => string, ctx
     ...CURRENCIES[cur].denoms.filter(d => pool.includes(d.value)).map(d => piece(cur, d.value, 'wallet-item', () => add(d.value))));
   const el = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0' },
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card w-full flex flex-col items-center gap-2' },
-      trayEl, h('div', { class: 'flex items-center gap-3' }, totalEl, clearBtn)),
+      trayEl, sumEl, h('div', { class: 'flex items-center gap-3' }, totalEl, clearBtn)),
     wallet);
   paint();
   return { el, items: () => tray, clear: () => { tray = []; paint(); } };
 }
+
+const rand = (n: number) => Math.floor(Math.random() * n);
+
+/** Grade 2 Explore: two purses side by side. Add each one, then see which has more. */
+function compareCard(cur: CurrencyId, fmt: (n: number) => string): HTMLElement {
+  const pool = poolOf(cur, 2);
+  const maxTotal = cur === 'rupiah' ? 20000 : 500;
+  const make = () => {
+    for (;;) {
+      const items = Array.from({ length: 2 + rand(2) }, () => pool[rand(pool.length)]).sort((a, b) => b - a);
+      if (sum(items) <= maxTotal) return items;
+    }
+  };
+  const box = h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-violet-100 toy-card flex flex-col items-center gap-2 w-full', role: 'compare-card' });
+  const paint = () => {
+    let a = make(), b = make();
+    while (sum(a) === sum(b)) b = make();
+    const col = (name: string, items: number[], win: boolean) => h('div', { class: `flex flex-col items-center gap-1 rounded-2xl border-4 p-2 min-w-0 ${win ? 'border-emerald-300 bg-emerald-50' : 'border-slate-100'}` },
+      h('span', { class: 'text-sm font-extrabold text-slate-500', text: name }),
+      row('justify-center', ...items.map(v => piece(cur, v, 'compare-item'))),
+      h('span', { class: 'text-xs font-bold text-slate-500 text-center break-words max-w-full', text: `${items.map(v => fmt(v)).join(' + ')} = ${fmt(sum(items))}` }));
+    box.replaceChildren(
+      h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Which purse has more?' }),
+      h('div', { class: 'grid grid-cols-2 gap-2 w-full' }, col('Purse A', a, sum(a) > sum(b)), col('Purse B', b, sum(b) > sum(a))),
+      h('div', { class: 'font-display text-lg font-bold text-emerald-700 text-center', role: 'compare-result', text: `Purse ${sum(a) > sum(b) ? 'A' : 'B'} has more: ${fmt(Math.max(sum(a), sum(b)))} is bigger than ${fmt(Math.min(sum(a), sum(b)))}.` }),
+      button('🔄 New purses', paint, 'bg-violet-100 text-violet-900 border-2 border-violet-200 text-base', 'compare-new'));
+  };
+  paint();
+  return box;
+}
+
+/** Grade 3 Explore: two prices added together. */
+function totalCard(cur: CurrencyId, fmt: (n: number) => string): HTMLElement {
+  const c = CURRENCIES[cur];
+  const half = c.prices[3].max / 2;
+  const box = h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-violet-100 toy-card flex flex-col items-center gap-2 w-full', role: 'total-card' });
+  const price = () => c.small * (Math.ceil(c.prices[3].min / c.small) + rand(Math.floor(half / c.small) - Math.ceil(c.prices[3].min / c.small) + 1));
+  const paint = () => {
+    const x = price(), y = price();
+    box.replaceChildren(
+      h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Two things, how much altogether?' }),
+      row('justify-center', h('span', { class: 'text-4xl', text: '🧸' }), h('span', { class: 'font-display text-xl font-bold text-ocean', text: fmt(x) }),
+        h('span', { class: 'font-display text-xl font-bold text-slate-500', text: '+' }),
+        h('span', { class: 'text-4xl', text: '⚽' }), h('span', { class: 'font-display text-xl font-bold text-ocean', text: fmt(y) })),
+      h('div', { class: 'font-display text-lg font-bold text-emerald-700 text-center', role: 'total-result', text: `${fmt(x)} + ${fmt(y)} = ${fmt(x + y)}` }),
+      button('🔄 New prices', paint, 'bg-violet-100 text-violet-900 border-2 border-violet-200 text-base', 'total-new'));
+  };
+  paint();
+  return box;
+}
+
+/** Grade 3 Dollar: split a price into dollars and cents. */
+const dollarsAndCents = (amount: number) => {
+  const d = Math.floor(amount / 100), ct = amount % 100;
+  return `${fmtMoneyWords(d, 'dollar')} and ${fmtMoneyWords(ct, 'cent')} = $${(amount / 100).toFixed(2)}`;
+};
+const fmtMoneyWords = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
 
 const defaultPrice = (cur: CurrencyId, stage: Stage) => (stage === 2 ? (cur === 'rupiah' ? 2500 : 75) : (cur === 'rupiah' ? 6500 : 350));
 
@@ -143,7 +202,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
     const priceTag = h('div', { class: 'font-display text-3xl font-bold text-ocean', role: 'price' });
     const emoji = h('div', { class: 'text-5xl leading-none', text: EMOJI[Math.round(price / c.small) % EMOJI.length] });
-    const paintPrice = () => {
+    let paintPrice = () => {
       priceTag.textContent = fmt(price);
       emoji.textContent = EMOJI[Math.round(price / c.small) % EMOJI.length];
       paintResult();
@@ -164,7 +223,12 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
     const speakBtn = button('🔊', () => say(ctx, summary()), 'bg-amber-toy text-white text-2xl', 'speak');
     speakBtn.setAttribute('aria-label', 'Say the money');
-    body.replaceChildren(...[shop ? shopCard : null, pad.el, shop ? result : null,
+    const split = h('div', { class: 'text-sm font-bold text-slate-500 text-center', role: 'price-split' });
+    const showSplit = usesDecimal(cur, stage);
+    const basePaint = paintPrice;
+    paintPrice = () => { basePaint(); split.textContent = showSplit ? dollarsAndCents(price) : ''; };
+    body.replaceChildren(...[shop ? shopCard : null, shop && showSplit ? split : null, pad.el, shop ? result : null,
+      stage === 2 ? compareCard(cur, fmt) : null, stage >= 3 ? totalCard(cur, fmt) : null,
       row('justify-center', speakBtn)].filter((x): x is HTMLElement => x !== null));
     if (shop) paintPrice();
   };
