@@ -151,6 +151,20 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
+  it('grade 2: the fold animation turns one half over the dashed line', () => {
+    const { el, v } = open(2);
+    expect(el.querySelector('clipPath')).toBeNull(); // no line picked yet, nothing to fold
+    $(el, 'sym-vertical').click();
+    expect(el.querySelectorAll('clipPath')).toHaveLength(2);
+    $(el, 'sym-fold').click();
+    const flap = el.querySelector('g[clip-path]')!.nextElementSibling as SVGElement;
+    expect(flap.style.transform).toBe('scaleX(-1)');
+    $(el, 'sym-horizontal').click();
+    $(el, 'sym-fold').click();
+    expect((el.querySelector('g[clip-path]')!.nextElementSibling as SVGElement).style.transform).toBe('scaleY(-1)');
+    v.destroy();
+  });
+
   it('grade 2: turns a flower and counts the repeats', () => {
     const { el, v } = open(2);
     for (let i = 0; i < 2; i++) $(el, 'petal-next').click();

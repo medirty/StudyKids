@@ -33,6 +33,53 @@ export function symPicture(rows: string[], line?: Axis): SVGElement {
   return s;
 }
 
+let clipId = 0;
+/**
+ * Like symPicture, but one half can fold over the dashed line. `play()` folds it (the folded half turns orange and
+ * see-through, so you can see if it lands on the other half). `reset()` opens it again.
+ */
+export function foldPicture(rows: string[], line: Axis): { svg: SVGElement; play: () => void; reset: () => void } {
+  const U = 26, P = 16;
+  const w = rows[0].length * U, hgt = rows.length * U;
+  const W = w + 2 * P, H = hgt + 2 * P;
+  const vertical = line === 'vertical';
+  const L = vertical ? P + w / 2 : P + hgt / 2;
+  const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'w-full max-w-[180px]', role: 'img', 'aria-label': `A shape with a dashed ${line} line` });
+  const id = `fold-clip-${clipId++}`;
+  const defs = svgEl('defs', {}, s);
+  const mkClip = (suffix: string, far: boolean) => {
+    const cp = svgEl('clipPath', { id: `${id}-${suffix}` }, defs);
+    const start = far ? L : 0, len = far ? (vertical ? W : H) - L : L;
+    svgEl('rect', vertical ? { x: start, y: 0, width: len, height: H } : { x: 0, y: start, width: W, height: len }, cp);
+    return `url(#${id}-${suffix})`;
+  };
+  const drawShape = (parent: Element) => rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (ch === '#') svgEl('rect', { x: P + c * U + 1, y: P + r * U + 1, width: U - 2, height: U - 2, rx: 4 }, parent);
+  }));
+  const base = svgEl('g', { fill: BLUE, 'clip-path': mkClip('near', false) }, s);
+  drawShape(base);
+  const flap = svgEl('g', {}, s);
+  flap.style.transformOrigin = vertical ? `${L}px 0px` : `0px ${L}px`;
+  const flapInner = svgEl('g', { fill: BLUE, 'clip-path': mkClip('far', true) }, flap);
+  drawShape(flapInner);
+  svgEl('line', vertical
+    ? { x1: L, y1: 4, x2: L, y2: H - 4, stroke: ROSE, 'stroke-width': 3, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round' }
+    : { x1: 4, y1: L, x2: W - 4, y2: L, stroke: ROSE, 'stroke-width': 3, 'stroke-dasharray': '6 5', 'stroke-linecap': 'round' }, s);
+  const play = () => {
+    flapInner.setAttribute('fill', AMBER);
+    flapInner.setAttribute('fill-opacity', '0.75');
+    flap.style.transition = 'transform 0.9s ease-in-out';
+    flap.style.transform = vertical ? 'scaleX(-1)' : 'scaleY(-1)';
+  };
+  const reset = () => {
+    flapInner.setAttribute('fill', BLUE);
+    flapInner.removeAttribute('fill-opacity');
+    flap.style.transition = 'none';
+    flap.style.transform = 'none';
+  };
+  return { svg: s, play, reset };
+}
+
 /** A flower of `n` petals. `mark` makes the first petal orange so a turn is easy to follow. The returned group is what turns. */
 export function petalsPicture(n: number, rot: number, mark = false): { svg: SVGElement; spin: SVGElement } {
   const s = svgEl('svg', { viewBox: '0 0 200 200', class: 'w-full max-w-[200px]', role: 'img', 'aria-label': `A flower with ${n} petals` });

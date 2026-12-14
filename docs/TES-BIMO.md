@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mirror & Move (kelas 1, 2, 3): kelas 1 putar bentuk (sama atau beda), kelas 2 garis simetri, bunga berputar, dan cermin, kelas 3 garis simetri dan cermin tegak atau mendatar. Coba Explore dan satu ronde Challenge per kelas; cek kotak cermin (A-F, 1-6) mudah diketuk di HP.
+- [ ] Mirror & Move (kelas 1, 2, 3): kelas 1 putar bentuk (sama atau beda), kelas 2 garis simetri, bunga berputar, dan cermin, kelas 3 garis simetri dan cermin tegak atau mendatar. Baru: di Explore kelas 2 dan 3, pilih garis lalu satu sisi bentuk terlipat (oranye) ke sisi lainnya, ada tombol "Fold it again"; demo soal simetri juga melipat. Coba Explore dan satu ronde Challenge per kelas; cek kotak cermin (A-F, 1-6) mudah diketuk di HP.

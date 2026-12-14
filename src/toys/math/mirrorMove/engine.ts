@@ -6,7 +6,7 @@ import {
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
-import { cellsPicture, mirrorGrid, petalsPicture, pictureFor, symPicture } from './draw';
+import { cellsPicture, foldPicture, mirrorGrid, petalsPicture, pictureFor, symPicture } from './draw';
 
 export type { MirrorQuestion };
 
@@ -70,13 +70,21 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       button('Turn it', () => { turns = (turns + 1) % 4; paint(true); ctx.sfx.tick(); }, CHIP, 'turn-it'), out));
   } else {
     // Fold a shape: is the line a line of symmetry?
-    let shape = 0, line: Axis | null = null;
+    let shape = 0, line: Axis | null = null, foldAgain: (() => void) | null = null;
     const pic = h('div', { class: 'flex justify-center w-full min-h-[120px]' });
     const out = outEl('sym-verdict', 'Pick a line to test. Does the shape match when it is folded?');
     const lineBtns = h('div', { class: 'flex flex-wrap justify-center gap-2' });
     const paintSym = (announce: boolean) => {
       const rows = SYM_SHAPES[shape];
-      pic.replaceChildren(symPicture(rows, line ?? undefined));
+      if (line) {
+        const f = foldPicture(rows, line);
+        pic.replaceChildren(f.svg);
+        foldAgain = () => { f.reset(); void f.svg.getBoundingClientRect(); f.play(); };
+        setTimeout(() => { if (f.svg.isConnected) f.play(); }, 350);
+      } else {
+        pic.replaceChildren(symPicture(rows));
+        foldAgain = null;
+      }
       lineBtns.replaceChildren(
         button('Up and down line', () => { line = 'vertical'; paintSym(true); ctx.sfx.tick(); }, line === 'vertical' ? CHIP_ON : CHIP, 'sym-vertical'),
         button('Across line', () => { line = 'horizontal'; paintSym(true); ctx.sfx.tick(); }, line === 'horizontal' ? CHIP_ON : CHIP, 'sym-horizontal'));
@@ -88,6 +96,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     };
     paintSym(false);
     cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Fold it' }), pic, lineBtns,
+      button('Fold it again', () => { if (foldAgain) { foldAgain(); ctx.sfx.tick(); } }, CHIP, 'sym-fold'),
       button('Next shape', () => { shape = (shape + 1) % SYM_SHAPES.length; line = null; out.textContent = 'Pick a line to test. Does the shape match when it is folded?'; paintSym(false); ctx.sfx.tick(); }, CHIP, 'sym-next'), out));
 
     // Mirror: tap a square and see its reflection.
@@ -146,9 +155,14 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   return { destroy: () => root.remove() };
 }
 
-function renderBody(el: HTMLElement, q: MirrorQuestion): { root: HTMLElement; box: HTMLElement } {
+function renderBody(el: HTMLElement, q: MirrorQuestion, fold?: { play?: () => void }): { root: HTMLElement; box: HTMLElement } {
   const box = h('div', { class: 'w-full min-w-0' });
   const pics = pictureFor(q.view, { a: 'The first shape', b: 'The second shape' });
+  if (fold && q.view.type === 'sym' && q.view.line) {
+    const f = foldPicture(q.view.rows, q.view.line);
+    pics[0] = f.svg;
+    fold.play = f.play;
+  }
   const caps = q.view.type === 'pair' ? ['First', 'Second'] : [];
   const pic = h('div', { class: 'flex items-end justify-center gap-4 w-full', role: 'mirror-picture' },
     ...pics.map((p, i) => h('div', { class: 'flex flex-col items-center flex-1 min-w-0' }, p, caps[i] ? h('div', { class: TITLE, text: caps[i] }) : null)));
@@ -172,12 +186,14 @@ export const mirrorMoveEngine: ToyEngine<MirrorQuestion, string | null> = {
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
   async demonstrate(el, q, ctx) {
-    const { root, box } = renderBody(el, q);
+    const fold: { play?: () => void } = {};
+    const { root, box } = renderBody(el, q, fold);
     const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
     cards.setLocked(true);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
     if (!root.isConnected) return view;
+    fold.play?.();
     cards.highlight(q.target, 'correct');
     ctx.sfx.tick();
     if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
