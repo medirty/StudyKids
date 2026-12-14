@@ -18,5 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-- [x] Graph Builder kelas 1, Explore: kartu baru "Count the pictures" (ketuk "Count 🍎 Apple", angkanya muncul di kotak, lanjut sampai dua jenis terhitung; ada tombol "Next pictures"). Ini mengajarkan soal Challenge "How many ... pictures are there?". Coba Explore kelas 1 dan satu ronde Challenge; cek kartu muat di 360px.
