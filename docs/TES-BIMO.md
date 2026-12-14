@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Treasure Map (mainan baru, kelas 1, 2, 3): Explore: jalan dengan tombol arah, tap benda untuk dengar posisinya dari kamu, baca kartu "Good to know". Challenge: satu ronde per kelas, cek peta dan soalnya jelas (kelas 3 pakai arah mata angin N, E, S, W).
+- [ ] Treasure Map (kelas 1, 2, 3): Explore sekarang satu kartu saja. Kelas 1: tap dua benda, dengar "di atas / di bawah / kiri / kanan / between". Kelas 2 dan 3: jalan dengan tombol, tap benda untuk dengar posisinya dari kamu (kelas 3 pakai N, E, S, W). Challenge: satu ronde per kelas, cek peta dan soalnya jelas.

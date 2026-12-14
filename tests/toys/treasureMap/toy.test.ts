@@ -152,7 +152,7 @@ describe('explore teaches what challenge asks', () => {
   });
 
   it('stops at the edge of the map', () => {
-    const { el, v } = open(1);
+    const { el, v } = open(2);
     for (let i = 0; i < 8; i++) $(el, 'walk-up').click();
     expect($(el, 'walk-verdict').textContent).toContain('edge');
     v.destroy();
@@ -163,7 +163,22 @@ describe('explore teaches what challenge asks', () => {
     const items = all(el, 'find-item');
     expect(items.length).toBeGreaterThan(3);
     items[0].click();
-    expect($(el, 'find-verdict').textContent).toMatch(/from you/);
+    expect($(el, 'walk-verdict').textContent).toMatch(/from you|standing/);
+    v.destroy();
+  });
+
+  it('grade 1 has one card: tap two things to hear above, below, left, right or between', () => {
+    const { el, v } = open(1);
+    expect(all(el, 'walk-up')).toHaveLength(0);
+    const tap = (n: string) => all(el, 'pick-item').find(b => b.getAttribute('aria-label') === n)!.click();
+    tap('cat'); tap('tree');
+    expect($(el, 'pick-verdict').textContent).toBe('The cat is to the right of the tree.');
+    tap('tree'); tap('house');
+    expect($(el, 'pick-verdict').textContent).toContain('The cat is between them');
+    tap('fish'); tap('tree');
+    expect($(el, 'pick-verdict').textContent).toBe('The fish is below the tree.');
+    tap('cat'); tap('boat');
+    expect($(el, 'pick-verdict').textContent).toContain('not in a line');
     v.destroy();
   });
 
