@@ -19,6 +19,7 @@ import { clockEngine } from '../toys/math/clock/engine';
 import { count20Engine } from '../toys/math/count20/engine';
 import { fractionsEngine } from '../toys/math/fractions/engine';
 import { multiplyEngine } from '../toys/math/multiply/engine';
+import { moneyShopEngine } from '../toys/math/moneyShop/engine';
 import { numberLineEngine } from '../toys/math/numberLine/engine';
 import { patternsEngine } from '../toys/math/patterns/engine';
 import { bigMultiplyEngine } from '../toys/math/bigMultiply/engine';
@@ -30,7 +31,7 @@ import { shapesEngine } from '../toys/math/shapes/engine';
 export type AnyToyEntry = ToyEngine<any, any> | Toy<any, any>;
 
 // Toys are listed here explicitly. The order is the order kids see: easiest first (Cambridge progression), left to right, then down.
-export const TOYS: AnyToyEntry[] = [count20Engine, placeValueEngine, numberLineEngine, patternsEngine, fractionsEngine, multiplyEngine, shareGroupEngine, bigMultiplyEngine, shapesEngine, clockEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
+export const TOYS: AnyToyEntry[] = [count20Engine, placeValueEngine, numberLineEngine, moneyShopEngine, patternsEngine, fractionsEngine, multiplyEngine, shareGroupEngine, bigMultiplyEngine, shapesEngine, clockEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
 
 export function toysFor(subject: SubjectId, stage: Stage): AnyToyEntry[] {
   return TOYS.filter(t => t.meta.subject === subject && t.meta.stages.includes(stage));

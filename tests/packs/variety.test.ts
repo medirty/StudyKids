@@ -23,6 +23,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   shapes: q => q.target,
   shareGroup: q => q.answer,
   bigMultiply: q => q.answer,
+  moneyShop: q => q.answer,
 };
 
 const sig = (q: Question) => JSON.stringify({ ...q, id: undefined });

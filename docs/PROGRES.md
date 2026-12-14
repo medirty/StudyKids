@@ -30,7 +30,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
 
 ### T5 rincian (F-1.6)
-Tabel cakupan: 137 kode selesai, 151 belum (dari `docs/curriculum/math-0096.md`).
+Tabel cakupan: 142 kode selesai, 146 belum (dari `docs/curriculum/math-0096.md`).
 
 - [ ] M1 Perluas 7 mainan lama ke kelas baru
   - [x] Perbaikan masukan Bimo putaran 2: Counting Jar kelas 3 pakai pita (band) bukan titik, Place Value tanpa perkalian dan soal 979 diperjelas, Fraction Pizza tampil "same as", Times Tables contoh bagian hilang. Menunggu tes ulang Bimo
@@ -46,11 +46,11 @@ Tabel cakupan: 137 kode selesai, 151 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Step 9 Times Tables kelas 2-4 (7 kode)
   - [x] Perbaiki "→" di penjelasan Times Tables
   - [ ] Bimo coba satu ronde per kelas (daftar dan masukan: `docs/TES-BIMO.md`)
-- [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Money Shop (Number Detective gugur, hanya kelas 4-6)
+- [x] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Money Shop (Number Detective gugur, hanya kelas 4-6). Menunggu dicoba Bimo
   - [x] Patterns & Sequences kelas 1-3 (8 kode 0096 selesai). Menunggu dicoba Bimo
   - [x] Share & Group kelas 2-3 (3 kode 0096 selesai; Explore kelas 3 diperluas: Facts dan Big). Menunggu dicoba Bimo
   - [x] Big Multiply kelas 3 (1 kode 0096 selesai: 3Ni.08; kelas 4-6 menunggu). Menunggu dicoba Bimo
-  - [ ] Money Shop
+  - [x] Money Shop kelas 1-3 (5 kode 0096 selesai: 1Nm.01, 2Nm.01, 2Nm.02, 3Nm.01, 3Nm.02; pilihan Rupiah/Dollar diingat di perangkat). Menunggu dicoba Bimo
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
 - [ ] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
 - [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map

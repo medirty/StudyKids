@@ -1,0 +1,276 @@
+import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
+import type { MoneyQuestion } from '../../../packs/math/moneyShop';
+import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
+import {
+  CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
+} from './money';
+
+export type { MoneyQuestion };
+
+const LEARN: Record<1 | 2 | 3, string[]> = {
+  1: [
+    'Every coin and note has a number printed on it. The number tells you how much it is worth.',
+    'Coins are small and round. Notes are long and flat.',
+    'Tap a coin or note to put it in your tray. Tap it in the tray to take it out.',
+  ],
+  2: [
+    'To count money, start with the biggest coin or note. Add the others one at a time.',
+    'To compare two purses, add up each one. The bigger total has more money.',
+    'To pay an exact price, start with the biggest coin or note that fits. Fill the rest with smaller ones.',
+    'Money is written like this: Rp 5,000 for Rupiah, and $1.25 or 25¢ for Dollar.',
+  ],
+  3: [
+    'To find the total, add the prices. Work in parts, big parts first.',
+    'Change is what is left. Take the price away from the money you gave, or count up from the price.',
+    'Dollar money uses a point. 2 dollars and 50 cents is $2.50. Dollars go before the point, cents go after it.',
+    'Cents have two digits after the point. 5 cents is $0.05, not $0.50.',
+  ],
+};
+
+const MAX_IN_TRAY = 12;
+const EMOJI = ['🧸', '⚽', '📚', '🚗', '🪁', '🧩'];
+const PALETTE = [
+  'bg-amber-200 border-amber-400 text-amber-900', 'bg-slate-200 border-slate-400 text-slate-800',
+  'bg-yellow-200 border-yellow-500 text-yellow-900', 'bg-orange-200 border-orange-400 text-orange-900',
+  'bg-sky-200 border-sky-400 text-sky-900', 'bg-emerald-200 border-emerald-400 text-emerald-900',
+  'bg-rose-200 border-rose-400 text-rose-900', 'bg-violet-200 border-violet-400 text-violet-900',
+  'bg-lime-200 border-lime-500 text-lime-900', 'bg-teal-200 border-teal-500 text-teal-900',
+];
+
+const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+const poolOf = (cur: CurrencyId, stage: Stage) => CURRENCIES[cur].pools[(stage >= 3 ? 3 : stage) as 1 | 2 | 3];
+
+/** One coin (round) or note (long), plain generic design. Tappable when `onClick` is given. */
+function piece(cur: CurrencyId, value: number, role: string, onClick?: () => void): HTMLElement {
+  const denoms = CURRENCIES[cur].denoms;
+  const color = PALETTE[denoms.findIndex(d => d.value === value) % PALETTE.length];
+  const isCoin = kindOf(cur, value) === 'coin';
+  const f = face(cur, value);
+  const shape = isCoin ? 'w-14 h-14 rounded-full' : 'w-24 h-14 rounded-lg';
+  const inner = [
+    f.top ? h('span', { class: 'text-[10px] leading-none opacity-70', text: f.top }) : null,
+    h('span', { class: `${isCoin ? 'text-sm' : 'text-base'} leading-none`, text: f.main }),
+  ];
+  const cls = `inline-flex flex-col items-center justify-center gap-0.5 border-4 font-display font-bold shrink-0 ${shape} ${color}`;
+  const label = `${spokenMoney(cur, value)} ${isCoin ? 'coin' : 'note'}`;
+  if (!onClick) {
+    const s = h('span', { class: cls, role }, ...inner);
+    s.dataset.value = String(value);
+    s.setAttribute('aria-label', label);
+    return s;
+  }
+  const b = h('button', { class: `${cls} toy-btn cursor-pointer`, role }, ...inner);
+  b.type = 'button';
+  b.dataset.value = String(value);
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+const row = (cls: string, ...kids: HTMLElement[]) => h('div', { class: `flex flex-wrap items-center gap-2 ${cls}` }, ...kids);
+
+interface Pad { el: HTMLElement; items(): number[]; clear(): void }
+
+/** A tray and a wallet. Tap a coin or note in the wallet to add it; tap it in the tray to take it out. */
+function payPad(cur: CurrencyId, pool: number[], fmt: (n: number) => string, ctx: ToyContext, onChange: () => void): Pad {
+  let tray: number[] = [];
+  const trayEl = h('div', { class: 'flex flex-wrap items-center justify-center gap-2 min-h-[72px] w-full', role: 'tray' });
+  const totalEl = h('div', { class: 'font-display text-3xl font-bold text-coral', role: 'tray-total' });
+  totalEl.setAttribute('aria-live', 'polite');
+  const paint = () => {
+    trayEl.replaceChildren(...(tray.length === 0
+      ? [h('span', { class: 'text-sm font-bold text-slate-400', text: 'Tap coins and notes below' })]
+      : tray.map((v, i) => piece(cur, v, 'tray-item', () => { tray.splice(i, 1); ctx.sfx.tick(); paint(); onChange(); }))));
+    totalEl.textContent = fmt(sum(tray));
+  };
+  const add = (v: number) => {
+    if (tray.length >= MAX_IN_TRAY) { ctx.sfx.tryAgain(); return; }
+    tray = [...tray, v].sort((a, b) => b - a);
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, spokenMoney(cur, v));
+    paint(); onChange();
+  };
+  const clearBtn = button('🗑️ Clear', () => { tray = []; paint(); onChange(); }, 'bg-white text-slate-600 border-2 border-slate-200 text-base', 'clear');
+  const wallet = h('div', { class: 'flex flex-wrap items-center justify-center gap-2 bg-sky-50 border-4 border-sky-100 rounded-2xl p-3 w-full min-w-0' },
+    ...CURRENCIES[cur].denoms.filter(d => pool.includes(d.value)).map(d => piece(cur, d.value, 'wallet-item', () => add(d.value))));
+  const el = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0' },
+    h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card w-full flex flex-col items-center gap-2' },
+      trayEl, h('div', { class: 'flex items-center gap-3' }, totalEl, clearBtn)),
+    wallet);
+  paint();
+  return { el, items: () => tray, clear: () => { tray = []; paint(); } };
+}
+
+const defaultPrice = (cur: CurrencyId, stage: Stage) => (stage === 2 ? (cur === 'rupiah' ? 2500 : 75) : (cur === 'rupiah' ? 6500 : 350));
+
+/** Explore: tap coins and notes into a tray, and (grades 2-3) pay a price and see the change. */
+function explore(el: HTMLElement, ctx: ToyContext): View {
+  const stage = ctx.stage;
+  let cur = getCurrency();
+  let price = defaultPrice(cur, stage);
+  const shop = stage >= 2;
+  const fmt = (n: number) => money(cur, n, usesDecimal(cur, stage));
+  const body = h('div', { class: 'flex flex-col gap-4 w-full min-w-0' });
+  let pad: Pad;
+  let paintResult = () => {};
+
+  const summary = () => {
+    const paid = sum(pad.items());
+    if (!shop) return `You have ${spokenMoney(cur, paid)}`;
+    if (paid < price) return `The price is ${spokenMoney(cur, price)}. You still need ${spokenMoney(cur, price - paid)}`;
+    return paid === price ? `The price is ${spokenMoney(cur, price)}. You paid exactly. No change` : `The price is ${spokenMoney(cur, price)}. Your change is ${spokenMoney(cur, paid - price)}`;
+  };
+
+  const build = () => {
+    const c = CURRENCIES[cur];
+    const range = c.prices[stage === 2 ? 2 : 3];
+    const result = h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-amber-100 toy-card flex flex-col items-center gap-2 text-center', role: 'result' });
+    result.setAttribute('aria-live', 'polite');
+    paintResult = () => {
+      const paid = sum(pad.items());
+      if (paid < price) result.replaceChildren(h('div', { class: 'font-display text-xl font-bold text-slate-700', text: `You still need ${fmt(price - paid)}` }));
+      else if (paid === price) result.replaceChildren(h('div', { class: 'font-display text-xl font-bold text-emerald-700', text: 'Exactly right! No change.' }));
+      else {
+        const change = paid - price;
+        result.replaceChildren(
+          h('div', { class: 'font-display text-xl font-bold text-emerald-700', text: `Change: ${fmt(paid)} − ${fmt(price)} = ${fmt(change)}` }),
+          row('justify-center', ...fewest(cur, change).map(v => piece(cur, v, 'change-item'))));
+      }
+    };
+    const onChange = () => { if (shop) paintResult(); };
+    pad = payPad(cur, poolOf(cur, stage), fmt, ctx, () => { onChange(); });
+
+    const priceTag = h('div', { class: 'font-display text-3xl font-bold text-ocean', role: 'price' });
+    const emoji = h('div', { class: 'text-5xl leading-none', text: EMOJI[Math.round(price / c.small) % EMOJI.length] });
+    const paintPrice = () => {
+      priceTag.textContent = fmt(price);
+      emoji.textContent = EMOJI[Math.round(price / c.small) % EMOJI.length];
+      paintResult();
+    };
+    const step = (label: string, d: number, role: string) => {
+      const b = button(label, () => {
+        price = Math.min(range.max, Math.max(range.min, price + d));
+        ctx.sfx.tick(); paintPrice();
+        if (ctx.autoRead) say(ctx, `The price is ${spokenMoney(cur, price)}`);
+      }, 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-xl', role);
+      b.setAttribute('aria-label', `${d < 0 ? 'Lower' : 'Raise'} the price by ${fmt(Math.abs(d))}`);
+      return b;
+    };
+    const shopCard = h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex flex-col items-center gap-2' },
+      h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Price' }),
+      row('justify-center', emoji, priceTag),
+      row('justify-center', step('−−', -c.big, 'price-down-big'), step('−', -c.small, 'price-down'), step('+', c.small, 'price-up'), step('++', c.big, 'price-up-big')));
+
+    const speakBtn = button('🔊', () => say(ctx, summary()), 'bg-amber-toy text-white text-2xl', 'speak');
+    speakBtn.setAttribute('aria-label', 'Say the money');
+    body.replaceChildren(...[shop ? shopCard : null, pad.el, shop ? result : null,
+      row('justify-center', speakBtn)].filter((x): x is HTMLElement => x !== null));
+    if (shop) paintPrice();
+  };
+
+  const toggle = h('div', { class: 'flex items-center justify-center gap-2', role: 'currency-toggle' });
+  const paintToggle = () => {
+    toggle.replaceChildren(...CURRENCY_IDS.map(id => {
+      const on = id === cur;
+      const b = button(`${CURRENCIES[id].flag} ${CURRENCIES[id].label}`, () => {
+        if (id === cur) return;
+        cur = id; setCurrency(id); price = defaultPrice(cur, stage);
+        ctx.sfx.tick(); paintToggle(); build();
+      }, `text-base border-4 ${on ? 'bg-white border-ocean text-ocean' : 'bg-white border-slate-200 text-slate-500'}`, 'currency');
+      b.dataset.id = id;
+      b.setAttribute('aria-pressed', String(on));
+      return b;
+    }));
+  };
+
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3]));
+  el.append(root);
+  paintToggle();
+  build();
+  return { destroy: () => root.remove() };
+}
+
+function renderChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): ChallengeView<number | null> {
+  const cur = q.currency;
+  const fmt = (n: number) => money(cur, n, q.decimal);
+  let chosen: number | null = null;
+  let pad: Pad | null = null;
+  const marks: { btn: HTMLElement; value: number }[] = [];
+
+  const paint = () => {
+    for (const m of marks) {
+      const on = m.value === chosen;
+      m.btn.classList.toggle('border-ocean', on);
+      m.btn.classList.toggle('bg-sky-50', on);
+      m.btn.setAttribute('aria-pressed', String(on));
+    }
+  };
+  const choose = (v: number) => { chosen = v; ctx.sfx.tick(); paint(); };
+  const choiceBtn = (inner: HTMLElement | string, value: number, role: string, extra = '') => {
+    const b = h('button', { class: `toy-btn font-display font-bold bg-white rounded-2xl border-4 border-sky-100 min-h-14 px-3 py-2 flex items-center justify-center cursor-pointer ${extra}`, role }, inner);
+    b.type = 'button';
+    b.dataset.value = String(value);
+    b.addEventListener('click', () => choose(value));
+    marks.push({ btn: b, value });
+    return b;
+  };
+  const textOptions = () => h('div', { class: 'grid grid-cols-2 gap-2 w-full max-w-[420px]' },
+    ...q.options.map(v => choiceBtn(fmt(v), v, 'option', 'text-xl')));
+  const shown = (items: number[]) => row('justify-center', ...items.map(v => piece(cur, v, 'shown-item')));
+
+  const parts: HTMLElement[] = [];
+  switch (q.kind) {
+    case 'find':
+      parts.push(h('div', { class: 'grid grid-cols-2 sm:grid-cols-4 gap-2 w-full' },
+        ...q.options.map(v => choiceBtn(piece(cur, v, 'option-piece'), v, 'option', 'min-h-20'))));
+      break;
+    case 'read':
+      parts.push(h('div', { class: 'bg-white rounded-2xl p-3 border-4 border-sky-100 toy-card' }, shown(q.items)), textOptions());
+      break;
+    case 'count':
+      parts.push(h('div', { class: 'bg-white rounded-2xl p-3 border-4 border-sky-100 toy-card w-full' }, shown(q.items)), textOptions());
+      break;
+    case 'compare':
+      parts.push(h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-2 w-full' },
+        ...q.purses.map((items, i) => choiceBtn(
+          h('div', { class: 'flex flex-col items-center gap-2' }, h('span', { class: 'text-sm font-extrabold text-slate-500', text: `Purse ${i === 0 ? 'A' : 'B'}` }), shown(items)),
+          i + 1, 'purse', 'flex-col py-3'))));
+      break;
+    case 'pay':
+      pad = payPad(cur, poolOf(cur, ctx.stage), fmt, ctx, () => {});
+      parts.push(pad.el);
+      break;
+    default:
+      parts.push(textOptions());
+  }
+
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' }, ...parts);
+  el.append(root);
+  paint();
+  return {
+    getAnswer: () => {
+      if (pad) return pad.items().length === 0 ? null : sum(pad.items());
+      return chosen;
+    },
+    reset: () => { chosen = null; pad?.clear(); paint(); },
+    destroy: () => root.remove(),
+  };
+}
+
+export const moneyShopEngine: ToyEngine<MoneyQuestion, number | null> = {
+  meta: {
+    id: 'moneyShop', subject: 'math', strand: 'number', stages: [1, 2, 3], title: 'Money Shop', icon: '🪙',
+    objective: {
+      1: 'Recognise coins and notes and say how much each is worth.',
+      2: 'Count coins and notes, compare amounts, and pay an exact price.',
+      3: 'Add prices, work out change, and write money with a decimal point.',
+    },
+  },
+  explore,
+  renderChallenge,
+  describeAnswer: (q, answer) => {
+    if (answer === null) return 'nothing yet';
+    return q.kind === 'compare' ? `Purse ${answer === 1 ? 'A' : 'B'}` : money(q.currency, answer, q.decimal);
+  },
+};
