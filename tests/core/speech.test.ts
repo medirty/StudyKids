@@ -83,11 +83,11 @@ describe('createSpeech', () => {
     await p2;
   });
 
-  it('reads "Rp" as "rupiah" when there is no read-along', () => {
+  it('reads "Rp 500" as "500 rupiah" (number first) when there is no read-along', () => {
     const synth = fakeSynth();
     const sp = make(synth);
-    sp.speak('It costs Rp 2,500. Rp500 more. Grape is fun.');
-    expect(synth.spoken[0].text).toBe('It costs rupiah 2,500. rupiah 500 more. Grape is fun.');
+    sp.speak('It costs Rp 2,500. Rp500 more. Rp.500, ok. Rp 12,000 and Rp 500, plus Grape.');
+    expect(synth.spoken[0].text).toBe('It costs 2,500 rupiah. 500 rupiah more. 500 rupiah, ok. 12,000 rupiah and 500 rupiah, plus Grape.');
   });
 
   it('does not cancel an idle engine before speaking (iPad Safari drops chained utterances otherwise)', () => {

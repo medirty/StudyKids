@@ -50,7 +50,7 @@ Tabel cakupan: 142 kode selesai, 146 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Patterns & Sequences kelas 1-3 (8 kode 0096 selesai). Menunggu dicoba Bimo
   - [x] Share & Group kelas 2-3 (3 kode 0096 selesai; Explore kelas 3 diperluas: Facts dan Big). Menunggu dicoba Bimo
   - [x] Big Multiply kelas 3 (1 kode 0096 selesai: 3Ni.08; kelas 4-6 menunggu). Menunggu dicoba Bimo
-  - [x] Money Shop kelas 1-3 (5 kode 0096 selesai: 1Nm.01, 2Nm.01, 2Nm.02, 3Nm.01, 3Nm.02; pilihan Rupiah/Dollar diingat di perangkat). Explore diperkaya: penjumlahan di nampan, bandingkan dua dompet, jumlah dua harga, dolar dan sen. Suara membaca "Rp" sebagai "rupiah". Menunggu dicoba Bimo
+  - [x] Money Shop kelas 1-3 (5 kode 0096 selesai: 1Nm.01, 2Nm.01, 2Nm.02, 3Nm.01, 3Nm.02; pilihan Rupiah/Dollar diingat di perangkat). Explore diperkaya: penjumlahan di nampan, bandingkan dua dompet, jumlah dua harga, dolar dan sen. Suara membaca "Rp 500" sebagai "500 rupiah" (angka dulu). Menunggu dicoba Bimo
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
 - [ ] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
 - [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
