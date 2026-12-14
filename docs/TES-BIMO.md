@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Time Trip (mainan baru, kelas 1-3, di bagian Geometry & Measure): coba Explore dan satu ronde Challenge tiap kelas. Kelas 1: hari, bulan, "before/after", "How long does it take?". Kelas 2: urutan satuan waktu, bulan, kalender (tap tanggal, lihat harinya dan "one week later"). Kelas 3: pilih satuan, mulai-lama-selesai (tombol − dan +), jadwal bus (tap Bus 1/2/3). Apakah Explore sudah mengajarkan semua yang ditanya Challenge?
+- [ ] Measure It (mainan baru, kelas 1-3, di bagian Geometry & Measure, ikon 📏): coba Explore dan satu ronde Challenge tiap kelas. Kelas 1: bandingkan (longer, heavier, holds more), teko kosong/setengah/penuh, pilih alat ukur. Kelas 2: penggaris (tombol − dan +, mulai dari 0), baca skala, mass = banyaknya isi, capacity = muatan maksimal dan setengahnya, perkiraan panjang. Kelas 3: baca skala (teko, timbangan, termometer), perkiraan dan satuan terbaik (cm, m, km, g, kg, ml, l), 1 m = 100 cm dst, alat ukur. Apakah Explore sudah mengajarkan semua yang ditanya Challenge?

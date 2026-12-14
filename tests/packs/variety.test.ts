@@ -25,6 +25,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   bigMultiply: q => q.answer,
   moneyShop: q => q.answer,
   timeTrip: q => q.target,
+  measureIt: q => q.target,
 };
 
 const sig = (q: Question) => JSON.stringify({ ...q, id: undefined });

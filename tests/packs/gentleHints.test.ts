@@ -31,6 +31,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   bigMultiply: q => [q.answer + 1, null],
   moneyShop: q => [q.answer + 1, null],
   timeTrip: q => [q.options.find((o: string) => o !== q.target), null],
+  measureIt: q => [q.options.find((o: string) => o !== q.target), null],
 };
 const shownAnswer: Record<string, (a: any) => string> = {
   clock: a => typeof a === 'string' ? a : spokenTime(a, false).phrase,

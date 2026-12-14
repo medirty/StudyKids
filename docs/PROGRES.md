@@ -53,8 +53,8 @@ Tabel cakupan: 149 kode selesai, 139 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Money Shop kelas 1-3 (5 kode 0096 selesai: 1Nm.01, 2Nm.01, 2Nm.02, 3Nm.01, 3Nm.02; pilihan Rupiah/Dollar diingat di perangkat). Explore diperkaya: penjumlahan di nampan, bandingkan dua dompet, jumlah dua harga, dolar dan sen. Suara membaca "Rp 500" sebagai "500 rupiah" (angka dulu). Menunggu dicoba Bimo
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
 - [ ] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
-  - [x] Time Trip kelas 1-3 (7 kode 0096 selesai: 1Gt.01, 1Gt.02, 2Gt.01, 2Gt.03, 3Gt.01, 3Gt.03, 3Gt.04; hari, bulan, satuan waktu, kalender, waktu vs lama, jadwal bus). Menunggu dicoba Bimo
-  - [ ] Measure It kelas 1-3
+  - [x] Time Trip kelas 1-3 (7 kode 0096 selesai: 1Gt.01, 1Gt.02, 2Gt.01, 2Gt.03, 3Gt.01, 3Gt.03, 3Gt.04; hari, bulan, satuan waktu, kalender, waktu vs lama, jadwal bus). Disetujui Bimo
+  - [x] Measure It kelas 1-3 (13 kode 0096 selesai: 1Gg.02, 1Gg.04, 1Gg.05, 1Gg.08, 2Gg.03, 2Gg.04, 2Gg.06, 2Gg.07, 2Gg.12, 3Gg.02, 3Gg.06, 3Gg.07, 3Gg.11; bandingkan, teko, alat ukur, penggaris, skala, satuan dan perkiraan). Menunggu dicoba Bimo
   - [ ] Area & Perimeter kelas 3
 - [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
 - [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup

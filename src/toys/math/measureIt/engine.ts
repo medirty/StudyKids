@@ -1,0 +1,268 @@
+import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
+import type { MeasureQuestion, ScaleView } from '../../../packs/math/measureIt';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
+import {
+  CONVERT, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, TOOLS, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage,
+  type Family,
+} from './words';
+
+export type { MeasureQuestion };
+
+const LEARN: Record<number, string[]> = {
+  1: [
+    'Length tells how long or how tall. We say longer and shorter.',
+    'Mass tells how heavy. We say heavier and lighter.',
+    'Capacity tells how much a container holds. A jug can be empty, half full or full.',
+    'Use a ruler for length, scales for mass and a measuring jug for capacity.',
+  ],
+  2: [
+    'To measure with a ruler, start at 0 and see where the line stops.',
+    'On a scale, find how much one small step is. Then count the steps.',
+    'Mass is how much stuff is inside. A small stone can have more mass than a big balloon.',
+    'Capacity is the most a container can hold. Half full is half of that.',
+  ],
+  3: [
+    '1 m = 100 cm. 1 km = 1000 m. 1 kg = 1000 g. 1 l = 1000 ml.',
+    'Use small units for small things and big units for big things.',
+    'To compare, change both to the same unit first.',
+    'On a scale, find how much one small step is. Then count the steps. A thermometer is a scale for hot and cold.',
+  ],
+};
+
+const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const noArticle = (s: string) => s.replace(/^(a|an) /, '');
+
+const CARD = 'bg-white rounded-3xl p-3 border-4 toy-card flex flex-col gap-2 min-w-0';
+const TITLE = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
+const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-10 text-sm';
+const OUT = 'font-display text-base font-bold text-ocean text-center min-h-8';
+const FILL = { blue: 'bg-sky-400', amber: 'bg-amber-400', rose: 'bg-rose-400' };
+
+/** A row of buttons where one is selected. */
+function chips(labels: string[], role: string, onPick: (i: number) => void): { el: HTMLElement; select(i: number): void } {
+  const btns = labels.map((l, i) => button(l, () => { select(i); onPick(i); }, CHIP, role));
+  const select = (sel: number) => btns.forEach((b, i) => {
+    b.classList.toggle('border-ocean', i === sel);
+    b.classList.toggle('bg-sky-50', i === sel);
+    b.setAttribute('aria-pressed', String(i === sel));
+  });
+  return { el: h('div', { class: 'flex flex-wrap justify-center gap-2' }, ...btns), select };
+}
+
+/** A scale with small ticks and numbers. With `value`, a bar fills from 0 up to it. */
+function scaleEl(s: ScaleView): HTMLElement {
+  const n = Math.round(s.max / s.step);
+  const marks: HTMLElement[] = [];
+  for (let i = 0; i <= n; i++) {
+    const left = `${(i / n) * 100}%`, labelled = i % s.labelEvery === 0;
+    marks.push(h('div', { class: `absolute top-0 w-0.5 -translate-x-1/2 bg-slate-500 ${labelled ? 'h-4' : 'h-2.5'}`, style: { left } }));
+    if (labelled) marks.push(h('div', { class: 'absolute top-4 -translate-x-1/2 text-[10px] font-extrabold text-slate-600', role: 'scale-num', style: { left }, text: String(i * s.step) }));
+  }
+  const fill = s.value === undefined ? null
+    : h('div', { class: `absolute left-0 top-0 h-full rounded-r-lg ${FILL[s.color]}`, role: 'scale-fill', style: { width: `${(s.value / s.max) * 100}%` } });
+  return h('div', { class: 'w-full px-5 min-w-0', role: 'scale' },
+    h('div', { class: 'relative h-8 rounded-lg bg-slate-100 border-2 border-slate-300' }, fill),
+    h('div', { class: 'relative h-9' }, ...marks),
+    h('div', { class: 'text-center text-xs font-extrabold text-slate-400', text: s.unit }));
+}
+
+/** A jug filled to `frac` (0 to 1). */
+function jugEl(frac: number): HTMLElement {
+  return h('div', { class: 'mx-auto w-20 h-24 relative overflow-hidden rounded-b-2xl border-4 border-slate-400 bg-white', role: 'jug' },
+    h('div', { class: 'absolute bottom-0 w-full bg-sky-400', style: { height: `${frac * 100}%` } }));
+}
+
+function explore(el: HTMLElement, ctx: ToyContext): View {
+  const stage = ctx.stage;
+  const cards: (HTMLElement | null)[] = [];
+  const speak = (t: string) => { if (ctx.autoRead) say(ctx, t); };
+  const outEl = (role: string, text = '') => { const o = h('div', { class: OUT, role, text }); o.setAttribute('aria-live', 'polite'); return o; };
+  const adjuster = (role: string, onDown: () => void, onUp: () => void) => h('div', { class: 'flex justify-center gap-3' },
+    button('−', onDown, 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0', `${role}-down`),
+    button('+', onUp, 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0', `${role}-up`));
+
+  // Grades 1-2: compare things, family by family.
+  if (stage <= 2) {
+    let fam: Family = 'length';
+    const bar = h('div', { class: 'h-4 rounded-full bg-ocean transition-all', role: 'ladder-bar', style: { width: '0%' } });
+    const out = outEl('ladder-verdict', 'Tap something!');
+    const itemsBox = h('div', { class: 'w-full' });
+    const paintItems = () => {
+      const list = LADDERS[fam], w = compareWords(fam, stage);
+      const c = chips(list.map(noArticle), 'ladder-chip', i => {
+        bar.style.width = `${((i + 1) / list.length) * 100}%`;
+        const parts: string[] = [];
+        if (i > 0) parts.push(`${cap(list[i])} ${w.nHi} ${list[i - 1]}`);
+        if (i < list.length - 1) parts.push(`${i > 0 ? 'it' : cap(list[i])} ${w.nLo} ${list[i + 1]}`);
+        out.textContent = `${parts.join(' and ')}.`;
+        ctx.sfx.tick(); speak(out.textContent);
+      });
+      itemsBox.replaceChildren(c.el);
+      bar.style.width = '0%'; out.textContent = 'Tap something!';
+    };
+    const famChips = chips(FAMILIES.map(f => FAMILY_NAME[f]), 'fam-chip', i => { fam = FAMILIES[i]; paintItems(); ctx.sfx.tick(); });
+    famChips.select(0); paintItems();
+    cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: stage === 1 ? 'Longer, heavier, holds more' : 'Length, mass and capacity' }),
+      famChips.el, itemsBox, h('div', { class: 'w-full rounded-full bg-slate-100' }, bar), out));
+  }
+
+  // Grade 1: how full is the jug.
+  if (stage === 1) {
+    const box = h('div', { class: 'w-full' });
+    const out = outEl('jug-verdict', 'Tap one!');
+    const levels = [{ f: 0, word: 'empty' }, { f: 0.5, word: 'half full' }, { f: 1, word: 'full' }];
+    const c = chips(levels.map(l => cap(l.word)), 'jug-chip', i => {
+      box.replaceChildren(jugEl(levels[i].f));
+      out.textContent = `The jug is ${levels[i].word}.`;
+      ctx.sfx.tick(); speak(out.textContent);
+    });
+    box.append(jugEl(0.5));
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'How full is the jug?' }), c.el, box, out));
+  }
+
+  // Grades 1 and 3: which tool.
+  if (stage === 1 || stage === 3) {
+    const tools = TOOLS.filter(t => stage >= 3 || t.tool !== 'thermometer');
+    const out = outEl('tool-verdict', 'Tap a tool!');
+    const c = chips(tools.map(t => cap(t.tool)), 'tool-chip', i => {
+      out.textContent = `${tools[i].does} For example: ${tools[i].jobs[0]}.`;
+      ctx.sfx.tick(); speak(out.textContent);
+    });
+    cards.push(h('div', { class: `${CARD} border-rose-100` }, h('div', { class: TITLE, text: 'Which tool?' }), c.el, out));
+  }
+
+  // Grade 2: a ruler. Start at 0 and see where the line stops.
+  if (stage === 2) {
+    let v = 7;
+    const box = h('div', { class: 'w-full' });
+    const out = outEl('ruler-verdict');
+    const paint = () => {
+      box.replaceChildren(scaleEl({ unit: 'cm', max: 12, step: 1, labelEvery: 1, color: 'amber', value: v }));
+      out.textContent = `The line starts at 0 and stops at ${v}. It is ${v} cm long. To draw a ${v} cm line, start at 0 and stop at ${v}.`;
+    };
+    const change = (by: number) => { v = Math.min(12, Math.max(1, v + by)); paint(); ctx.sfx.tick(); speak(out.textContent!); };
+    paint();
+    cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'Ruler: measure and draw' }), box, adjuster('ruler', () => change(-1), () => change(1)), out));
+  }
+
+  // Grades 2-3: read a scale.
+  if (stage >= 2) {
+    const defs = scalesForStage(stage);
+    let d = defs[0], k = 3;
+    const box = h('div', { class: 'w-full' });
+    const out = outEl('scale-verdict');
+    const paint = () => {
+      const v = k * d.step;
+      box.replaceChildren(scaleEl({ unit: d.unit, max: d.max, step: d.step, labelEvery: d.labelEvery, color: d.color, value: v }));
+      out.textContent = `Each small step is ${d.step} ${d.unit}. The bar reaches ${fmtVal(v, d.unit)}.`;
+    };
+    const change = (by: number) => { k = Math.min(d.max / d.step, Math.max(1, k + by)); paint(); ctx.sfx.tick(); speak(out.textContent!); };
+    const c = chips(defs.map(x => x.name), 'scale-chip', i => { d = defs[i]; k = 3; paint(); ctx.sfx.tick(); speak(out.textContent!); });
+    c.select(0); paint();
+    cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'Read a scale' }), c.el, box, adjuster('scale', () => change(-1), () => change(1)), out));
+  }
+
+  // Grade 2: mass is stuff, capacity is the most it can hold.
+  if (stage === 2) {
+    const out = outEl('mass-verdict', 'Tap a pair!');
+    const c = chips(MASS_PAIRS.map(p => `${noArticle(p.light)} or ${noArticle(p.heavy)}`), 'mass-chip', i => {
+      const p = MASS_PAIRS[i];
+      out.textContent = `Mass is how much stuff is inside. ${cap(p.heavy)} has more mass than ${p.light}.`;
+      ctx.sfx.tick(); speak(out.textContent);
+    });
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Mass: how much stuff?' }), c.el, out));
+
+    let size = 400, half = false;
+    const box = h('div', { class: 'w-full' });
+    const out2 = outEl('cap-verdict');
+    const paint = () => {
+      box.replaceChildren(jugEl(half ? 0.5 : 1));
+      out2.textContent = half ? `Half of ${size} is ${size / 2}. Half full is ${size / 2} ml.` : `The jug is full. Its capacity is ${size} ml: the most it can hold.`;
+    };
+    const sizes = [200, 400, 600, 1000];
+    const sizeChips = chips(sizes.map(s => `${s} ml`), 'cap-size', i => { size = sizes[i]; paint(); ctx.sfx.tick(); speak(out2.textContent!); });
+    const stateChips = chips(['Full', 'Half full'], 'cap-state', i => { half = i === 1; paint(); ctx.sfx.tick(); speak(out2.textContent!); });
+    sizeChips.select(1); stateChips.select(0); paint();
+    cards.push(h('div', { class: `${CARD} border-rose-100` }, h('div', { class: TITLE, text: 'Capacity: the most it can hold' }), sizeChips.el, stateChips.el, box, out2));
+  }
+
+  // Grades 2-3: how big is it? Number and unit.
+  if (stage >= 2) {
+    const fams = FAMILIES.filter(f => thingsForStage(stage).some(t => t.fam === f));
+    let fam = fams[0];
+    const box = h('div', { class: 'w-full' });
+    const out = outEl('thing-verdict', 'Tap something!');
+    const paintItems = () => {
+      const items = thingsForStage(stage).filter(t => t.fam === fam);
+      box.replaceChildren(chips(items.map(t => cap(t.q.replace(/^how (long|tall|heavy|far|much) /, ''))), 'thing-chip', i => {
+        const t = items[i];
+        out.textContent = `${cap(t.q)}: about ${fmtVal(t.v, t.u)}. ${UNIT_RULE[fam]}`;
+        ctx.sfx.tick(); speak(out.textContent);
+      }).el);
+      out.textContent = 'Tap something!';
+    };
+    paintItems();
+    cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'How big is it?' }),
+      fams.length > 1 ? chips(fams.map(f => FAMILY_NAME[f]), 'thing-fam', i => { fam = fams[i]; paintItems(); ctx.sfx.tick(); }).el : null, box, out));
+  }
+
+  // Grade 3: how many small units in a big unit.
+  if (stage === 3) {
+    const out = outEl('conv-verdict', 'Tap a unit!');
+    const c = chips(CONVERT.map(x => `1 ${x.big}`), 'conv-chip', i => {
+      const x = CONVERT[i];
+      out.textContent = [1, 2, 3].map(n => `${n} ${x.big} = ${n * x.n} ${x.small}`).join('. ') + '.';
+      ctx.sfx.tick(); speak(out.textContent);
+    });
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Big units and small units' }), c.el, out,
+      h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'To compare, change both to the same unit. 2 m = 200 cm, so 2 m is more than 150 cm.' })));
+  }
+
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage]) : null);
+  el.append(root);
+  return { destroy: () => root.remove() };
+}
+
+function renderBody(el: HTMLElement, q: MeasureQuestion): { root: HTMLElement; box: HTMLElement } {
+  const box = h('div', { class: 'w-full min-w-0' });
+  const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
+    q.scale ? scaleEl(q.scale) : null, q.jug !== undefined ? jugEl(q.jug) : null, box);
+  el.append(root);
+  return { root, box };
+}
+
+function renderChallenge(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  const { root, box } = renderBody(el, q);
+  const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
+  return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
+}
+
+export const measureItEngine: ToyEngine<MeasureQuestion, string | null> = {
+  meta: {
+    id: 'measureIt', subject: 'math', strand: 'geometry', stages: [1, 2, 3], title: 'Measure It', icon: '📏',
+    objective: {
+      1: 'Use the words for length, mass and capacity (longer, heavier, holds more) and pick the tool to measure each.',
+      2: 'Measure and draw lines with a ruler, read a scale, and know that mass is how much stuff and capacity is the most a container holds.',
+      3: 'Estimate and measure in cm, m, km, g, kg, ml and l, choose the best unit and tool, and read scales.',
+    },
+  },
+  explore,
+  renderChallenge,
+  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
+  async demonstrate(el, q, ctx) {
+    const { root, box } = renderBody(el, q);
+    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+    cards.setLocked(true);
+    const view: View = { destroy: () => root.remove() };
+    await sleep(400);
+    if (!root.isConnected) return view;
+    cards.highlight(q.target, 'correct');
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+    await sleep(800);
+    return view;
+  },
+};
