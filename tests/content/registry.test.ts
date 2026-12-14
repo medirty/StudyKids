@@ -18,8 +18,8 @@ describe('subjects/registry', () => {
   it('math toys go from easiest to hardest (Cambridge order), per strand', () => {
     const ids = (strand: string) => toysFor('math', 3).filter(t => t.meta.strand === strand).map(t => t.meta.id);
     expect(ids('number')).toEqual(['count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'multiply', 'shareGroup', 'bigMultiply']);
-    expect(ids('geometry')).toEqual(['shapes', 'clock']);
-    expect(toysFor('math', 1).map(t => t.meta.id)).toEqual(['count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'shapes', 'clock']);
+    expect(ids('geometry')).toEqual(['shapes', 'clock', 'timeTrip']);
+    expect(toysFor('math', 1).map(t => t.meta.id)).toEqual(['count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'shapes', 'clock', 'timeTrip']);
   });
   it('no two toys share an icon', () => {
     const icons = TOYS.map(t => t.meta.icon);

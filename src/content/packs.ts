@@ -18,6 +18,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),
   shareGroup: () => import('../packs/math/shareGroup').then(m => m.shareGroupPack),
   shapes: () => import('../packs/math/shapes').then(m => m.shapesPack),
+  timeTrip: () => import('../packs/math/timeTrip').then(m => m.timeTripPack),
 };
 
 export function loadContentPack(toyId: string): Promise<AnyPack> {

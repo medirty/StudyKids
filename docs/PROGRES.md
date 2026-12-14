@@ -30,7 +30,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
 
 ### T5 rincian (F-1.6)
-Tabel cakupan: 142 kode selesai, 146 belum (dari `docs/curriculum/math-0096.md`).
+Tabel cakupan: 149 kode selesai, 139 belum (dari `docs/curriculum/math-0096.md`).
 
 - [ ] M1 Perluas 7 mainan lama ke kelas baru
   - [x] Perbaikan masukan Bimo putaran 2: Counting Jar kelas 3 pakai pita (band) bukan titik, Place Value tanpa perkalian dan soal 979 diperjelas, Fraction Pizza tampil "same as", Times Tables contoh bagian hilang. Menunggu tes ulang Bimo
@@ -53,6 +53,9 @@ Tabel cakupan: 142 kode selesai, 146 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Money Shop kelas 1-3 (5 kode 0096 selesai: 1Nm.01, 2Nm.01, 2Nm.02, 3Nm.01, 3Nm.02; pilihan Rupiah/Dollar diingat di perangkat). Explore diperkaya: penjumlahan di nampan, bandingkan dua dompet, jumlah dua harga, dolar dan sen. Suara membaca "Rp 500" sebagai "500 rupiah" (angka dulu). Menunggu dicoba Bimo
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
 - [ ] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
+  - [x] Time Trip kelas 1-3 (7 kode 0096 selesai: 1Gt.01, 1Gt.02, 2Gt.01, 2Gt.03, 3Gt.01, 3Gt.03, 3Gt.04; hari, bulan, satuan waktu, kalender, waktu vs lama, jadwal bus). Menunggu dicoba Bimo
+  - [ ] Measure It kelas 1-3
+  - [ ] Area & Perimeter kelas 3
 - [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
 - [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup
 
