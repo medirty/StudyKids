@@ -19,8 +19,10 @@ Kamu menguji mainan StudyKids menggantikan langkah awal Bimo. Baca CLAUDE.md dan
 ## Cara
 - Jalankan `npm run dev` (di latar belakang), buka dengan Playwright. Hentikan hanya server yang kamu mulai.
 - Boleh membaca kode untuk memahami soal, tapi jangan mengubah kode mainan, tes, atau mencentang `[x]`.
-- Tulis temuan ke docs/TES-BIMO.md bagian "Catatan Bimo (masih terbuka)", satu poin per baris dengan awalan "(tester)", sebut mainan dan kelasnya. Jangan hapus atau ubah catatan Bimo. Jangan buat bagian baru.
+- Pisahkan temuan jadi dua jenis:
+  - **Masalah teknis** (error console, scroll horizontal, teks terpotong, target sentuh kecil, ronde macet, jawaban bocor, tombol tidak berfungsi, tes gagal): JANGAN tulis di docs/TES-BIMO.md. Berikan langsung ke agent yang memperbaiki lewat laporan: sebut mainan, kelas, langkah mengulang, dan yang terjadi vs yang seharusnya. Perbaikan rutin untuk agent Sonnet (default); debug sulit atau arsitektur untuk `opus-worker`. Kalau punya alat Agent, serahkan langsung; kalau tidak, taruh di bagian "Untuk agent perbaikan" pada laporan.
+  - **Masalah isi yang perlu penilaian Bimo** (Explore belum mengajarkan jenis soal Challenge, Explore kelas sama dengan kelas lain): tulis ke docs/TES-BIMO.md bagian "Catatan Bimo (masih terbuka)", satu poin per baris dengan awalan "(tester)", sebut mainan dan kelasnya. Jangan hapus atau ubah catatan Bimo. Jangan buat bagian baru.
 - Yang tidak bisa dinilai mesin (rasa enak dimainkan, kejelasan untuk anak, HP dan iPad sungguhan): tulis "menunggu Bimo".
 
 ## Laporan (maksimal 8 baris)
-Per mainan dan kelas: lulus atau gagal untuk lima butir di atas, dan temuan penting. Tutup dengan "Bimo yang menyetujui."
+Per mainan dan kelas: lulus atau gagal untuk lima butir di atas, dan temuan penting. Kalau ada masalah teknis, tambahkan bagian "Untuk agent perbaikan" (di luar batas 8 baris) berisi daftar masalah teknis tadi. Tutup dengan "Bimo yang menyetujui."
