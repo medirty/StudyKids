@@ -10,6 +10,34 @@ export const LADDERS: Record<Family, string[]> = {
   capacity: ['a spoon', 'a cup', 'a bottle', 'a bucket', 'a bath', 'a swimming pool'],
 };
 
+/** A picture for each thing, so children can see it. */
+export const EMOJI: Record<string, string> = {
+  'an ant': '🐜', 'a pencil': '✏️', 'a book': '📖', 'a bed': '🛏️', 'a bus': '🚌', 'a football pitch': '🏟️',
+  'a feather': '🪶', 'an apple': '🍎', 'a dog': '🐕', 'a car': '🚗', 'an elephant': '🐘',
+  'a spoon': '🥄', 'a cup': '☕', 'a bottle': '🍼', 'a bucket': '🪣', 'a bath': '🛁', 'a swimming pool': '🏊',
+  'a big balloon': '🎈', 'a small stone': '🪨', 'a bag of feathers': '🪶', 'a bag of sand': '🏖️',
+  'a big sponge': '🧽', 'a small rock': '🪨', 'a fluffy pillow': '🛌', 'a brick': '🧱',
+};
+export const TOOL_EMOJI: Record<string, string> = { ruler: '📏', scales: '⚖️', 'measuring jug': '🫗', thermometer: '🌡️' };
+
+/** Grade 2 names the family and what it means. */
+export const DEFINE: Record<Family, string> = {
+  length: 'Length is how long or how tall something is.',
+  mass: 'Mass is how much stuff is inside something.',
+  capacity: 'Capacity is the most a container can hold.',
+};
+
+/** What the letters mean. */
+export const UNIT_NAME: Record<Unit, { name: string; example: string }> = {
+  cm: { name: 'centimetre', example: 'A paper clip is about 3 cm long.' },
+  m: { name: 'metre', example: 'A door is about 2 m tall.' },
+  km: { name: 'kilometre', example: 'You can walk about 5 km in one hour.' },
+  g: { name: 'gram', example: 'A coin is about 5 g.' },
+  kg: { name: 'kilogram', example: 'A bag of sugar is 1 kg.' },
+  ml: { name: 'millilitre', example: 'A teaspoon holds about 5 ml.' },
+  l: { name: 'litre', example: 'A bottle of milk holds about 1 l.' },
+};
+
 /** The words for comparing. Grade 1 uses everyday words; grade 2 uses "mass" and "capacity". */
 export interface CompareWords { qHi: string; qLo: string; nHi: string; nLo: string }
 export function compareWords(f: Family, stage: number): CompareWords {
@@ -48,29 +76,29 @@ export const UNIT_RULE: Record<Family, string> = {
   capacity: 'Use ml for small amounts and l for big amounts.',
 };
 /** How things are in real life, so children can guess the number and the unit. */
-export interface Thing { fam: Family; q: string; v: number; u: Unit }
+export interface Thing { fam: Family; q: string; v: number; u: Unit; e: string }
 export const THINGS: Thing[] = [
-  { fam: 'length', q: 'how long a paper clip is', v: 3, u: 'cm' },
-  { fam: 'length', q: 'how long a pencil is', v: 15, u: 'cm' },
-  { fam: 'length', q: 'how long a book is', v: 25, u: 'cm' },
-  { fam: 'length', q: 'how tall a door is', v: 2, u: 'm' },
-  { fam: 'length', q: 'how long a classroom is', v: 8, u: 'm' },
-  { fam: 'length', q: 'how long a swimming pool is', v: 25, u: 'm' },
-  { fam: 'length', q: 'how far you walk in one hour', v: 5, u: 'km' },
-  { fam: 'length', q: 'how far a car drives in one hour', v: 80, u: 'km' },
-  { fam: 'mass', q: 'how heavy a coin is', v: 5, u: 'g' },
-  { fam: 'mass', q: 'how heavy a slice of bread is', v: 30, u: 'g' },
-  { fam: 'mass', q: 'how heavy an apple is', v: 100, u: 'g' },
-  { fam: 'mass', q: 'how heavy a bag of sugar is', v: 1, u: 'kg' },
-  { fam: 'mass', q: 'how heavy a cat is', v: 4, u: 'kg' },
-  { fam: 'mass', q: 'how heavy a bag of rice is', v: 5, u: 'kg' },
-  { fam: 'mass', q: 'how heavy a big dog is', v: 30, u: 'kg' },
-  { fam: 'capacity', q: 'how much a teaspoon holds', v: 5, u: 'ml' },
-  { fam: 'capacity', q: 'how much a cup holds', v: 250, u: 'ml' },
-  { fam: 'capacity', q: 'how much a bottle of milk holds', v: 1, u: 'l' },
-  { fam: 'capacity', q: 'how much a bucket holds', v: 10, u: 'l' },
-  { fam: 'capacity', q: 'how much a fish tank holds', v: 50, u: 'l' },
-  { fam: 'capacity', q: 'how much a bath holds', v: 100, u: 'l' },
+  { fam: 'length', q: 'how long a paper clip is', v: 3, u: 'cm', e: '📎' },
+  { fam: 'length', q: 'how long a pencil is', v: 15, u: 'cm', e: '✏️' },
+  { fam: 'length', q: 'how long a book is', v: 25, u: 'cm', e: '📖' },
+  { fam: 'length', q: 'how tall a door is', v: 2, u: 'm', e: '🚪' },
+  { fam: 'length', q: 'how long a classroom is', v: 8, u: 'm', e: '🏫' },
+  { fam: 'length', q: 'how long a swimming pool is', v: 25, u: 'm', e: '🏊' },
+  { fam: 'length', q: 'how far you walk in one hour', v: 5, u: 'km', e: '🚶' },
+  { fam: 'length', q: 'how far a car drives in one hour', v: 80, u: 'km', e: '🚗' },
+  { fam: 'mass', q: 'how heavy a coin is', v: 5, u: 'g', e: '🪙' },
+  { fam: 'mass', q: 'how heavy a slice of bread is', v: 30, u: 'g', e: '🍞' },
+  { fam: 'mass', q: 'how heavy an apple is', v: 100, u: 'g', e: '🍎' },
+  { fam: 'mass', q: 'how heavy a bag of sugar is', v: 1, u: 'kg', e: '🍬' },
+  { fam: 'mass', q: 'how heavy a cat is', v: 4, u: 'kg', e: '🐈' },
+  { fam: 'mass', q: 'how heavy a bag of rice is', v: 5, u: 'kg', e: '🍚' },
+  { fam: 'mass', q: 'how heavy a big dog is', v: 30, u: 'kg', e: '🐕' },
+  { fam: 'capacity', q: 'how much a teaspoon holds', v: 5, u: 'ml', e: '🥄' },
+  { fam: 'capacity', q: 'how much a cup holds', v: 250, u: 'ml', e: '☕' },
+  { fam: 'capacity', q: 'how much a bottle of milk holds', v: 1, u: 'l', e: '🥛' },
+  { fam: 'capacity', q: 'how much a bucket holds', v: 10, u: 'l', e: '🪣' },
+  { fam: 'capacity', q: 'how much a fish tank holds', v: 50, u: 'l', e: '🐟' },
+  { fam: 'capacity', q: 'how much a bath holds', v: 100, u: 'l', e: '🛁' },
 ];
 /** Which units a grade knows. Grade 2: only cm and m. */
 export const unitsForStage = (f: Family, stage: number): Unit[] => (stage >= 3 ? FAMILY_UNITS[f] : FAMILY_UNITS[f].filter(u => u === 'cm' || u === 'm'));

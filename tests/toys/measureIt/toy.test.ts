@@ -147,9 +147,12 @@ describe('explore teaches what challenge asks', () => {
     $(el, 'ruler-up').click();
     expect($(el, 'ruler-verdict').textContent).toContain('8 cm long');
     expect($(el, 'scale-verdict').textContent).toBe('Each small step is 10 ml. The bar reaches 30 ml.');
-    all(el, 'scale-chip')[1].click();
-    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 2 cm. The bar reaches 6 cm.');
+    expect(all(el, 'scale-chip')).toHaveLength(0); // the ruler card already covers the ruler
+    expect($(el, 'ladder-verdict').textContent).toContain('Mass is how much stuff is inside');
+    all(el, 'unit-chip')[2].click();
+    expect($(el, 'unit-verdict').textContent).toContain('ml means millilitres');
     all(el, 'mass-chip')[0].click();
+    expect($(el, 'mass-pics').textContent).toContain('more mass');
     expect($(el, 'mass-verdict').textContent).toContain('has more mass than a big balloon');
     expect($(el, 'cap-verdict').textContent).toContain('capacity is 400 ml');
     all(el, 'cap-state')[1].click();

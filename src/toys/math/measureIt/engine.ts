@@ -4,8 +4,8 @@ import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import {
-  CONVERT, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, TOOLS, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage,
-  type Family,
+  CONVERT, DEFINE, EMOJI, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage,
+  type Family, type Unit,
 } from './words';
 
 export type { MeasureQuestion };
@@ -90,14 +90,20 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const bar = h('div', { class: 'h-4 rounded-full bg-ocean transition-all', role: 'ladder-bar', style: { width: '0%' } });
     const out = outEl('ladder-verdict', 'Tap something!');
     const itemsBox = h('div', { class: 'w-full' });
+    const pics = h('div', { class: 'flex items-end justify-center gap-2 min-h-14', role: 'ladder-pics' });
     const paintItems = () => {
       const list = LADDERS[fam], w = compareWords(fam, stage);
+      const paintPics = (sel: number) => pics.replaceChildren(...list.map((it, i) => h('span', {
+        class: `leading-none rounded-xl p-1 ${i === sel ? 'bg-sky-100 ring-2 ring-ocean' : ''}`, style: { fontSize: `${1.2 + i * 0.35}rem` }, text: EMOJI[it],
+      })));
+      paintPics(-1);
       const c = chips(list.map(noArticle), 'ladder-chip', i => {
+        paintPics(i);
         bar.style.width = `${((i + 1) / list.length) * 100}%`;
         const parts: string[] = [];
         if (i > 0) parts.push(`${cap(list[i])} ${w.nHi} ${list[i - 1]}`);
         if (i < list.length - 1) parts.push(`${i > 0 ? 'it' : cap(list[i])} ${w.nLo} ${list[i + 1]}`);
-        out.textContent = `${parts.join(' and ')}.`;
+        out.textContent = `${parts.join(' and ')}.${stage === 2 ? ` ${DEFINE[fam]}` : ''}`;
         ctx.sfx.tick(); speak(out.textContent);
       });
       itemsBox.replaceChildren(c.el);
@@ -106,7 +112,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const famChips = chips(FAMILIES.map(f => FAMILY_NAME[f]), 'fam-chip', i => { fam = FAMILIES[i]; paintItems(); ctx.sfx.tick(); });
     famChips.select(0); paintItems();
     cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: stage === 1 ? 'Longer, heavier, holds more' : 'Length, mass and capacity' }),
-      famChips.el, itemsBox, h('div', { class: 'w-full rounded-full bg-slate-100' }, bar), out));
+      famChips.el, itemsBox, pics, h('div', { class: 'w-full rounded-full bg-slate-100' }, bar), out));
   }
 
   // Grade 1: how full is the jug.
@@ -127,11 +133,13 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   if (stage === 1 || stage === 3) {
     const tools = TOOLS.filter(t => stage >= 3 || t.tool !== 'thermometer');
     const out = outEl('tool-verdict', 'Tap a tool!');
+    const big = h('div', { class: 'text-5xl text-center leading-none', role: 'tool-pic', text: '🔧' });
     const c = chips(tools.map(t => cap(t.tool)), 'tool-chip', i => {
+      big.textContent = TOOL_EMOJI[tools[i].tool];
       out.textContent = `${tools[i].does} For example: ${tools[i].jobs[0]}.`;
       ctx.sfx.tick(); speak(out.textContent);
     });
-    cards.push(h('div', { class: `${CARD} border-rose-100` }, h('div', { class: TITLE, text: 'Which tool?' }), c.el, out));
+    cards.push(h('div', { class: `${CARD} border-rose-100` }, h('div', { class: TITLE, text: 'Which tool?' }), c.el, big, out));
   }
 
   // Grade 2: a ruler. Start at 0 and see where the line stops.
@@ -150,7 +158,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   // Grades 2-3: read a scale.
   if (stage >= 2) {
-    const defs = scalesForStage(stage);
+    // Grade 2: the ruler already has its own card, so this one reads the jug.
+    const defs = scalesForStage(stage).filter(x => stage >= 3 || x.id !== 'ruler');
     let d = defs[0], k = 3;
     const box = h('div', { class: 'w-full' });
     const out = outEl('scale-verdict');
@@ -159,28 +168,33 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       box.replaceChildren(scaleEl({ unit: d.unit, max: d.max, step: d.step, labelEvery: d.labelEvery, color: d.color, value: v }));
       out.textContent = `Each small step is ${d.step} ${d.unit}. The bar reaches ${fmtVal(v, d.unit)}.`;
     };
-    const change = (by: number) => { k = Math.min(d.max / d.step, Math.max(1, k + by)); paint(); ctx.sfx.tick(); speak(out.textContent!); };
-    const c = chips(defs.map(x => x.name), 'scale-chip', i => { d = defs[i]; k = 3; paint(); ctx.sfx.tick(); speak(out.textContent!); });
+    const spokenAnswer = () => `The bar reaches ${fmtVal(k * d.step, d.unit)}.`;
+    const change = (by: number) => { k = Math.min(d.max / d.step, Math.max(1, k + by)); paint(); ctx.sfx.tick(); speak(spokenAnswer()); };
+    const c = chips(defs.map(x => x.name), 'scale-chip', i => { d = defs[i]; k = 3; paint(); ctx.sfx.tick(); speak(spokenAnswer()); });
     c.select(0); paint();
-    cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'Read a scale' }), c.el, box, adjuster('scale', () => change(-1), () => change(1)), out));
+    cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: stage === 2 ? 'Read the jug scale' : 'Read a scale' }), defs.length > 1 ? c.el : null, box, adjuster('scale', () => change(-1), () => change(1)), out));
   }
 
   // Grade 2: mass is stuff, capacity is the most it can hold.
   if (stage === 2) {
     const out = outEl('mass-verdict', 'Tap a pair!');
+    const seesaw = h('div', { class: 'flex justify-center gap-10 min-h-24 items-start', role: 'mass-pics' });
+    const side = (emoji: string, label: string, low: boolean) => h('div', { class: `flex flex-col items-center transition-all ${low ? 'mt-8' : ''}` },
+      h('span', { class: 'text-4xl leading-none', text: emoji }), h('span', { class: 'text-xs font-extrabold text-slate-500', text: label }));
     const c = chips(MASS_PAIRS.map(p => `${noArticle(p.light)} or ${noArticle(p.heavy)}`), 'mass-chip', i => {
       const p = MASS_PAIRS[i];
+      seesaw.replaceChildren(side(EMOJI[p.light], 'less mass', false), side(EMOJI[p.heavy], 'more mass', true));
       out.textContent = `Mass is how much stuff is inside. ${cap(p.heavy)} has more mass than ${p.light}.`;
       ctx.sfx.tick(); speak(out.textContent);
     });
-    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Mass: how much stuff?' }), c.el, out));
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Mass: how much stuff?' }), c.el, seesaw, out));
 
     let size = 400, half = false;
     const box = h('div', { class: 'w-full' });
     const out2 = outEl('cap-verdict');
     const paint = () => {
       box.replaceChildren(jugEl(half ? 0.5 : 1));
-      out2.textContent = half ? `Half of ${size} is ${size / 2}. Half full is ${size / 2} ml.` : `The jug is full. Its capacity is ${size} ml: the most it can hold.`;
+      out2.textContent = half ? `Half of ${size} is ${size / 2}. Half full is ${size / 2} ml.` : `The jug is full. Its capacity is ${size} ml: the most it can hold. ml means millilitres.`;
     };
     const sizes = [200, 400, 600, 1000];
     const sizeChips = chips(sizes.map(s => `${s} ml`), 'cap-size', i => { size = sizes[i]; paint(); ctx.sfx.tick(); speak(out2.textContent!); });
@@ -195,18 +209,32 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     let fam = fams[0];
     const box = h('div', { class: 'w-full' });
     const out = outEl('thing-verdict', 'Tap something!');
+    const pic = h('div', { class: 'text-5xl text-center leading-none', role: 'thing-pic', text: '🤔' });
     const paintItems = () => {
       const items = thingsForStage(stage).filter(t => t.fam === fam);
       box.replaceChildren(chips(items.map(t => cap(t.q.replace(/^how (long|tall|heavy|far|much) /, ''))), 'thing-chip', i => {
         const t = items[i];
+        pic.textContent = t.e;
         out.textContent = `${cap(t.q)}: about ${fmtVal(t.v, t.u)}. ${UNIT_RULE[fam]}`;
         ctx.sfx.tick(); speak(out.textContent);
       }).el);
-      out.textContent = 'Tap something!';
+      pic.textContent = '🤔'; out.textContent = 'Tap something!';
     };
     paintItems();
     cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'How big is it?' }),
-      fams.length > 1 ? chips(fams.map(f => FAMILY_NAME[f]), 'thing-fam', i => { fam = fams[i]; paintItems(); ctx.sfx.tick(); }).el : null, box, out));
+      fams.length > 1 ? chips(fams.map(f => FAMILY_NAME[f]), 'thing-fam', i => { fam = fams[i]; paintItems(); ctx.sfx.tick(); }).el : null, box, pic, out));
+  }
+
+  // Grades 2-3: what the letters mean.
+  if (stage >= 2) {
+    const units: Unit[] = stage >= 3 ? ['cm', 'm', 'km', 'g', 'kg', 'ml', 'l'] : ['cm', 'm', 'ml'];
+    const out = outEl('unit-verdict', 'Tap a letter!');
+    const c = chips(units, 'unit-chip', i => {
+      const u = UNIT_NAME[units[i]];
+      out.textContent = `${units[i]} means ${u.name}s. ${u.example}`;
+      ctx.sfx.tick(); speak(out.textContent);
+    });
+    cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'What do the letters mean?' }), c.el, out));
   }
 
   // Grade 3: how many small units in a big unit.
