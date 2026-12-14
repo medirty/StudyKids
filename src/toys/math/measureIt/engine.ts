@@ -4,7 +4,7 @@ import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import {
-  CONVERT, DEFINE, EMOJI, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage,
+  CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, LADDERS, MASS_PAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage,
   type Family, type Unit,
 } from './words';
 
@@ -87,11 +87,15 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   // Grades 1-2: compare things, family by family.
   if (stage <= 2) {
     let fam: Family = 'length';
+    const intro = outEl('ladder-intro', 'First pick: length, mass or capacity?');
     const bar = h('div', { class: 'h-4 rounded-full bg-ocean transition-all', role: 'ladder-bar', style: { width: '0%' } });
-    const out = outEl('ladder-verdict', 'Tap something!');
+    const out = outEl('ladder-verdict');
     const itemsBox = h('div', { class: 'w-full' });
     const pics = h('div', { class: 'flex items-end justify-center gap-2 min-h-14', role: 'ladder-pics' });
     const paintItems = () => {
+      intro.textContent = stage === 1 ? DEFINE1[fam] : DEFINE[fam];
+      pics.replaceChildren();
+      out.textContent = 'Now tap something!';
       const list = LADDERS[fam], w = compareWords(fam, stage);
       const paintPics = (sel: number) => pics.replaceChildren(...list.map((it, i) => h('span', {
         class: `leading-none rounded-xl p-1 ${i === sel ? 'bg-sky-100 ring-2 ring-ocean' : ''}`, style: { fontSize: `${1.2 + i * 0.35}rem` }, text: EMOJI[it],
@@ -107,12 +111,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
         ctx.sfx.tick(); speak(out.textContent);
       });
       itemsBox.replaceChildren(c.el);
-      bar.style.width = '0%'; out.textContent = 'Tap something!';
+      bar.style.width = '0%';
     };
-    const famChips = chips(FAMILIES.map(f => FAMILY_NAME[f]), 'fam-chip', i => { fam = FAMILIES[i]; paintItems(); ctx.sfx.tick(); });
-    famChips.select(0); paintItems();
+    const famChips = chips(FAMILIES.map(f => FAMILY_NAME[f]), 'fam-chip', i => { fam = FAMILIES[i]; paintItems(); ctx.sfx.tick(); speak(intro.textContent!); });
     cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: stage === 1 ? 'Longer, heavier, holds more' : 'Length, mass and capacity' }),
-      famChips.el, itemsBox, pics, h('div', { class: 'w-full rounded-full bg-slate-100' }, bar), out));
+      famChips.el, intro, itemsBox, pics, h('div', { class: 'w-full rounded-full bg-slate-100' }, bar), out));
   }
 
   // Grade 1: how full is the jug.
@@ -207,10 +210,12 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   if (stage >= 2) {
     const fams = FAMILIES.filter(f => thingsForStage(stage).some(t => t.fam === f));
     let fam = fams[0];
+    const intro = outEl('thing-intro', fams.length > 1 ? 'First pick: length, mass or capacity?' : '');
     const box = h('div', { class: 'w-full' });
-    const out = outEl('thing-verdict', 'Tap something!');
+    const out = outEl('thing-verdict');
     const pic = h('div', { class: 'text-5xl text-center leading-none', role: 'thing-pic', text: '🤔' });
     const paintItems = () => {
+      intro.textContent = `${DEFINE[fam]} ${UNIT_RULE[fam]}`;
       const items = thingsForStage(stage).filter(t => t.fam === fam);
       box.replaceChildren(chips(items.map(t => cap(t.q.replace(/^how (long|tall|heavy|far|much) /, ''))), 'thing-chip', i => {
         const t = items[i];
@@ -218,11 +223,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
         out.textContent = `${cap(t.q)}: about ${fmtVal(t.v, t.u)}. ${UNIT_RULE[fam]}`;
         ctx.sfx.tick(); speak(out.textContent);
       }).el);
-      pic.textContent = '🤔'; out.textContent = 'Tap something!';
+      pic.textContent = '🤔'; out.textContent = 'Now tap something!';
     };
-    paintItems();
+    if (fams.length === 1) paintItems();
     cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'How big is it?' }),
-      fams.length > 1 ? chips(fams.map(f => FAMILY_NAME[f]), 'thing-fam', i => { fam = fams[i]; paintItems(); ctx.sfx.tick(); }).el : null, box, pic, out));
+      fams.length > 1 ? chips(fams.map(f => FAMILY_NAME[f]), 'thing-fam', i => { fam = fams[i]; paintItems(); ctx.sfx.tick(); speak(intro.textContent!); }).el : null, intro, box, pic, out));
   }
 
   // Grades 2-3: what the letters mean.

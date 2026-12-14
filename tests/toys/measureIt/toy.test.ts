@@ -121,6 +121,10 @@ describe('explore teaches what challenge asks', () => {
 
   it('grade 1: longer, heavier and holds more words, a jug, and the tools', () => {
     const { el, v } = open(1);
+    expect(all(el, 'ladder-chip')).toHaveLength(0); // pick the topic first
+    expect($(el, 'ladder-intro').textContent).toContain('First pick');
+    all(el, 'fam-chip')[0].click();
+    expect($(el, 'ladder-intro').textContent).toContain('Length tells how long');
     all(el, 'ladder-chip')[2].click();
     expect($(el, 'ladder-verdict').textContent).toBe('A book is longer than a pencil and it is shorter than a bed.');
     all(el, 'fam-chip')[1].click();
@@ -141,6 +145,7 @@ describe('explore teaches what challenge asks', () => {
   it('grade 2: ruler, scale, mass, capacity and a sensible size', () => {
     const { el, v } = open(2);
     all(el, 'fam-chip')[1].click();
+    expect($(el, 'ladder-intro').textContent).toContain('Mass is how much stuff');
     all(el, 'ladder-chip')[3].click();
     expect($(el, 'ladder-verdict').textContent).toContain('has more mass than');
     expect($(el, 'ruler-verdict').textContent).toContain('stops at 7');
@@ -167,7 +172,9 @@ describe('explore teaches what challenge asks', () => {
     const { el, v } = open(3);
     all(el, 'scale-chip')[2].click();
     expect($(el, 'scale-verdict').textContent).toBe('Each small step is 2 °C. The bar reaches 6°C.');
+    expect(all(el, 'thing-chip')).toHaveLength(0);
     all(el, 'thing-fam')[1].click();
+    expect($(el, 'thing-intro').textContent).toContain('Mass is how much stuff');
     all(el, 'thing-chip')[0].click();
     expect($(el, 'thing-verdict').textContent).toContain('Use g for light things');
     all(el, 'conv-chip')[2].click();

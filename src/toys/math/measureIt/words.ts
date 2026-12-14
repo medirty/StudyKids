@@ -27,6 +27,13 @@ export const DEFINE: Record<Family, string> = {
   capacity: 'Capacity is the most a container can hold.',
 };
 
+/** Grade 1 says the same thing with everyday words. */
+export const DEFINE1: Record<Family, string> = {
+  length: 'Length tells how long or how tall something is. We say longer and shorter.',
+  mass: 'Mass tells how heavy something is. We say heavier and lighter.',
+  capacity: 'Capacity tells how much a container holds. We say holds more and holds less.',
+};
+
 /** What the letters mean. */
 export const UNIT_NAME: Record<Unit, { name: string; example: string }> = {
   cm: { name: 'centimetre', example: 'A paper clip is about 3 cm long.' },
