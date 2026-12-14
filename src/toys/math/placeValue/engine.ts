@@ -55,9 +55,9 @@ const areaClass = (skin: Skin, cols: number) =>
 const GRID_COLS: Record<number, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
 
 const legendFor = (stage: Stage): string => ({
-  1: 'A rod is 10, a cube is 1. Tap + to add blocks.',
-  2: 'A rod is 10, a cube is 1. Tap + to add blocks.',
-  3: 'A flat is 100, a rod is 10, a cube is 1. Tap + to add blocks.',
+  1: 'A rod is 10, a cube is 1. Make numbers up to 20. Tap 📌 to keep a number and compare.',
+  2: 'A rod is 10, a cube is 1. Make 2-digit numbers. Tap 📌 to keep a number and compare.',
+  3: 'A flat is 100, a rod is 10, a cube is 1. Read the lines under the blocks. Tap 📌 to compare.',
   4: 'A big block is 1000, a flat is 100, a rod is 10, a cube is 1. Tap + to add blocks.',
   5: 'A flat is 1, a rod is 0.1, a cube is 0.01. Tap + to add blocks.',
   6: 'A flat is 1, a rod is 0.1, a cube is 0.01, a dot is 0.001. Tap + to add blocks.',
@@ -86,6 +86,51 @@ const LEARN: Partial<Record<Stage, string[]>> = {
   ],
 };
 
+const ORD_WORDS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+  'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const roundTo = (v: number, unit: number) => Math.floor(v / unit + 0.5) * unit; // halfway rounds up
+
+/** What the child can read under the blocks, different for each grade and matching what Challenge asks. */
+function infoLines(stage: Stage, v: number): string[] {
+  if (v === 0) return [];
+  if (stage === 1) {
+    return v >= 11 && v <= 19 ? [`${v} is 1 ten and ${plural(v - 10, 'one', 'ones')}.`] : v === 10 ? ['10 is 1 ten and 0 ones.'] : v === 20 ? ['20 is 2 tens.'] : [];
+  }
+  const t = Math.floor(v / 10) % 10, o = v % 10;
+  if (stage === 2) {
+    const lines = [`${v}: the ${Math.floor(v / 10)} is worth ${Math.floor(v / 10) * 10}${o ? ` and the ${o} is worth ${o}` : ''}.`];
+    if (Math.floor(v / 10) > 0) lines.push(`Swap 1 ten for 10 ones: ${v} = ${plural(Math.floor(v / 10) - 1, 'ten', 'tens')} and ${o + 10} ones.`);
+    lines.push(`To the nearest 10: ${roundTo(v, 10)}.`);
+    return lines;
+  }
+  const h = Math.floor(v / 100), tens = Math.floor(v / 10);
+  const parts = [h && `the ${h} is worth ${h * 100}`, t && `the ${t} is worth ${t * 10}`, o && `the ${o} is worth ${o}`].filter(Boolean).join(', ');
+  const lines = [`${v}: ${parts}.`];
+  if (h > 0) lines.push(`Swap 1 hundred for 10 tens: ${v} = ${plural(h - 1, 'hundred', 'hundreds')}, ${t + 10} tens and ${plural(o, 'one', 'ones')}.`);
+  lines.push(`Count the tens: ${v} = ${plural(tens, 'ten', 'tens')} and ${plural(o, 'one', 'ones')}.`);
+  lines.push(`To the nearest 10: ${roundTo(v, 10)}. To the nearest 100: ${roundTo(v, 100)}.`);
+  return lines;
+}
+
+/** A row of places to tap, for ordinal numbers. */
+function ordinalStrip(count: number, ctx: ToyContext): HTMLElement {
+  const out = h('div', { class: 'text-center text-sm font-bold text-slate-600 min-h-5', role: 'pv-ordinal-text', text: 'Tap a place in the line.' });
+  const btns = Array.from({ length: count }, (_, i) => {
+    const n = i + 1;
+    return button(ordinal(n), () => {
+      out.textContent = `${ordinal(n)} is "${ORD_WORDS[i]}". ${n - 1 === 0 ? 'Nobody is in front.' : `${plural(n - 1, 'child is', 'children are')} in front.`}`;
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, ORD_WORDS[i]);
+    }, 'bg-white border-2 border-slate-300 text-slate-700 text-xs min-h-9 min-w-0 !px-0', 'pv-ordinal');
+  });
+  return h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 p-2 flex flex-col gap-2' },
+    h('div', { class: 'font-display text-sm font-bold text-slate-500 text-center', text: 'Places in a line' }),
+    h('div', { class: 'grid grid-cols-5 min-[420px]:grid-cols-10 gap-1' }, ...btns),
+    out);
+}
+
 interface Board {
   root: HTMLElement;
   get(): PlaceValueAnswer;
@@ -94,7 +139,7 @@ interface Board {
 }
 
 /** One column of blocks per place. With onChange the +/- buttons are shown; onChange fires only for the child's taps. */
-function createBoard(cols: Col[], dp: number, onChange: (() => void) | null): Board {
+function createBoard(cols: Col[], dp: number, onChange: (() => void) | null, maxValue?: number): Board {
   const state: PlaceValueAnswer = {};
   for (const c of cols) state[c] = 0;
   const areas = {} as Record<Col, HTMLElement>;
@@ -108,8 +153,13 @@ function createBoard(cols: Col[], dp: number, onChange: (() => void) | null): Bo
     digits[col].textContent = String(n);
     areas[col].setAttribute('aria-label', countText(col, n));
     if (onChange) {
-      pluses[col].disabled = n >= 9;
       minuses[col].disabled = n <= 0;
+      const total = valueOf(state, cols, dp);
+      for (const c of cols) {
+        if (!pluses[c]) continue; // still being built
+        const next = total + valueOf({ [c]: 1 }, cols, dp);
+        pluses[c].disabled = (state[c] ?? 0) >= 9 || (maxValue !== undefined && next > maxValue);
+      }
     }
   };
   const setCol = (col: Col, n: number) => { state[col] = Math.max(0, Math.min(9, n)); paint(col); };
@@ -150,25 +200,43 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   valueEl.setAttribute('aria-live', 'polite');
   const wordsEl = h('div', { class: 'font-display text-lg font-bold text-slate-600 text-center min-h-7', role: 'pv-words', text: 'zero' });
   const words = () => wordsFor(valueOf(board.get(), cols, dp), dp);
+  const infoEl = h('div', { class: 'flex flex-col gap-0.5 text-center text-sm font-bold text-slate-500 min-h-5', role: 'pv-info' });
+  const keptEl = h('div', { class: 'text-center font-display text-lg font-bold text-ocean min-h-7', role: 'pv-kept' });
+  const kept: number[] = [];
+  const showKept = () => {
+    const sorted = [...kept].sort((a, b) => a - b);
+    keptEl.textContent = sorted.length < 2 ? (sorted.length ? `Kept: ${sorted[0]}` : '')
+      : sorted.map((n, i) => (i === 0 ? String(n) : `${sorted[i - 1] === n ? ' = ' : ' < '}${n}`)).join('');
+  };
   const refresh = () => {
-    valueEl.textContent = showNumber(valueOf(board.get(), cols, dp), dp);
+    const v = valueOf(board.get(), cols, dp);
+    valueEl.textContent = showNumber(v, dp);
     wordsEl.textContent = words();
+    infoEl.replaceChildren(...(dp === 0 && ctx.stage <= 3 ? infoLines(ctx.stage, v) : []).map(t => h('p', { text: t })));
   };
   const board = createBoard(cols, dp, () => {
     refresh();
     ctx.sfx.tick();
     if (ctx.autoRead) say(ctx, words());
-  });
+  }, ctx.stage === 1 ? 20 : undefined);
+  const keepBtn = ctx.stage <= 3 ? button('📌 Keep this number', () => {
+    kept.push(valueOf(board.get(), cols, dp));
+    if (kept.length > 4) kept.shift();
+    showKept(); ctx.sfx.tick();
+  }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'pv-keep') : null;
   const speakBtn = button('🔊', () => say(ctx, words()), 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the number');
-  const clearBtn = button('🧺 Start again', () => { board.clear(); refresh(); ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
+  const clearBtn = button('🧺 Start again', () => { board.clear(); kept.length = 0; showKept(); refresh(); ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
 
   const root = h('div', { class: 'flex flex-col gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex items-center justify-center gap-4' }, valueEl, speakBtn),
     wordsEl,
     board.root,
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: legendFor(ctx.stage) }),
-    h('div', { class: 'flex justify-center' }, clearBtn),
+    infoEl,
+    h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(keepBtn ? [keepBtn] : []), clearBtn),
+    keptEl,
+    ctx.stage === 1 ? ordinalStrip(10, ctx) : ctx.stage === 2 ? ordinalStrip(20, ctx) : null,
     LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]!) : null);
   el.append(root);
   return { destroy: () => root.remove() };

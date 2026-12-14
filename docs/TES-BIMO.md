@@ -15,7 +15,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
 - PENTING, semua mainan: Explore tiap kelas tidak boleh sama dengan kelas lain pada mainan yang sama.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- (tester) Place Value Blocks kelas 4, 5, 6: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan. Kelas 1 dan 2 juga memakai blok yang sama (Tens/Ones), hanya teks kartu yang beda.
+- (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 - (tester) Number Line Hops kelas 1-6: Explore tiap kelas hanya garis dan tombol lompat dengan skala berbeda, tanpa kartu penjelasan. Challenge menanyakan complement, double, skip, link, swap, estimasi (≈) dan negatif (kelas 4-6); belum ada yang diajarkan. Tampilan antar kelas hampir sama.
 - (tester) Times Tables kelas 2, 3, 4: widget Explore sama persis (stepper baris/kolom + titik); hanya kartu teks yang beda. Soal swap, split, chain (a × b × c), dan hitung maju (kelas 3-4) hanya diajarkan lewat teks, tidak ada yang bisa dicoba. Kelas 3 dan 4 hampir sama.
 - (tester) Shape Spotter kelas 2-6: Explore sama (14 bentuk ketuk); hanya teks fakta bertambah sampai kelas 3, kelas 3, 4, 5, 6 identik. Challenge kelas 4-6 menanyakan jaring (net) kubus/piramida, sudut piramida dibalik, jaring jadi bentuk apa; belum diajarkan. Kelas 2 juga menanyakan bagian lingkaran (garis tepi/jari-jari); cek apakah Explore menunjukkan.
@@ -25,3 +25,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+- [ ] Place Value Blocks kelas 1, 2, 3: Explore sekarang beda tiap kelas. Kelas 1: angka sampai 20, baris "14 is 1 ten and 4 ones", 10 tempat urutan (1st-10th). Kelas 2: nilai digit, tukar 1 puluhan jadi 10 satuan, pembulatan ke 10, 20 tempat urutan. Kelas 3: nilai digit, tukar 1 ratusan jadi 10 puluhan, hitung puluhan, pembulatan ke 10 dan 100. Semua kelas: tombol "📌 Keep this number" untuk membandingkan dan mengurutkan angka (9 < 19). Coba Explore dan satu ronde Challenge di tiap kelas.
