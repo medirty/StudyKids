@@ -10,27 +10,12 @@ Cara pakai:
 
 Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang tersisa hanya yang masih terbuka. Perbaikan Claude ditulis sekali di "Menunggu dicoba", dan dihapus setelah Bimo OK.
 
-## Fase 1 / T5 / M1: mainan lama yang diperluas
-
-Catatan: cakupan kini kelas 1-3. Kelas 4-6 ditunda dan disembunyikan, tidak perlu dicoba.
-
-| Selesai | Mainan | Kelas yang dicoba | Masukan |
-|---|---|---|---|
-| [x] | Tick-Tock Time | 2 dan 4 | |
-| [x] | Counting Jar | 1, 2, 3 | |
-| [x] | Number Line Hops | 1 sampai 3 (kelas 4-6 ditunda) | |
-| [x] | Shape Spotter | 1 sampai 3 (kelas 4-6 ditunda) | |
-| [x] | Place Value Blocks | 1 sampai 3 (kelas 4-6 ditunda) | |
-| [x] | Fraction Pizza | 1 sampai 3 (kelas 4-6 ditunda) | |
-| [x] | Times Tables | 2, 3 (kelas 4 ditunda) | |
-
-Persetujuan akhir M1: [x] OK bagus, lanjut
-
-### Catatan Bimo (masih terbuka)
+## Catatan Bimo (masih terbuka)
 
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- patterns & sequences di kelas 3, apa harus pakai dots? agak susah ketika belajar menggunakan gadget tapi pakai dots, menurutku ganti dots dengan yang lebih jelas, ingat dan gunakan buat semua mainan dan mapel
 
-### Perbaikan Claude, menunggu dicoba Bimo
+## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Patterns & Sequences (mainan baru M2), kelas 1, 2, 3: coba Explore dulu, lalu satu ronde Challenge. Cek: Explore mengajarkan semua jenis soal Challenge (ganjil/genap, pola gambar, pola angka, soal "■ + 7 = 19", titik yang bertambah).
