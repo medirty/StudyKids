@@ -39,7 +39,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
         attrs: { 'aria-disabled': 'true', 'data-grade': String(g) },
       }, ...inner, h('span', { class: 'font-display font-semibold text-sm', text: '🔒 Soon' }));
     }
-    grid.append(h('div', { class: 'relative basis-[calc(50%-0.5rem)] md:basis-[calc(33.333%-0.7rem)]' }, card, open && speakButton(`Grade ${g}`, props.speech, 'absolute top-2 right-2 !w-12 !h-12')));
+    grid.append(h('div', { class: 'relative basis-full max-w-xs sm:max-w-none sm:basis-[calc(33.333%-0.7rem)]' }, card, open && speakButton(`Grade ${g}`, props.speech, 'absolute top-2 right-2 !w-12 !h-12')));
   }
   const wrap = h('section', { class: 'flex flex-col items-center gap-5 w-full' },
     h('h1', { class: 'font-display font-bold text-3xl sm:text-4xl text-slate-700 text-center', text: 'Choose your grade' }),
