@@ -25,7 +25,7 @@ describe('grades', () => {
   });
   it('defaults per grade', () => {
     for (const g of [1, 2] as const) expect(gradeDefaults(g)).toEqual({ autoRead: true, defaultMode: 'explore' });
-    for (const g of [3, 4, 5, 6] as const) expect(gradeDefaults(g)).toEqual({ autoRead: false, defaultMode: 'challenge' });
+    for (const g of [3, 4, 5, 6] as const) expect(gradeDefaults(g)).toEqual({ autoRead: false, defaultMode: 'explore' });
   });
   it('autoRead defaults when unset', () => {
     const s = mem();

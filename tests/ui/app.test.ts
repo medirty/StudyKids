@@ -125,14 +125,14 @@ describe('app shell', () => {
     expect(qa('[data-role="grade-card"]').length).toBe(6);
   });
 
-  it('toys open in Explore for Grade 1 and Challenge for Grade 3', () => {
+  it('toys always open in Explore, for Grade 1 and Grade 3', () => {
     goto('#/k/1/math');
     boot();
     qa('[data-role="toy-card"]')[0].click();
     expect(location.hash).toBe('#/k/1/math/fake/explore');
     goto('#/k/3/math');
     qa('[data-role="toy-card"]')[0].click();
-    expect(location.hash).toBe('#/k/3/math/fake/challenge');
+    expect(location.hash).toBe('#/k/3/math/fake/explore');
   });
 
   it('a toy not in the grade redirects to that grade toy list', () => {

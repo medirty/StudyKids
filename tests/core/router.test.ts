@@ -30,7 +30,7 @@ describe('router', () => {
   });
   it('bad or missing mode becomes the grade default', () => {
     expect(parseHash('#/k/1/math/clock/dance')).toEqual({ name: 'toy', grade: 1, subject: 'math', toy: 'clock', mode: 'explore' });
-    expect(parseHash('#/k/4/math/clock/x')).toEqual({ name: 'toy', grade: 4, subject: 'math', toy: 'clock', mode: 'challenge' });
+    expect(parseHash('#/k/4/math/clock/x')).toEqual({ name: 'toy', grade: 4, subject: 'math', toy: 'clock', mode: 'explore' });
     expect(parseHash('#/k/2/math/clock')).toEqual({ name: 'toy', grade: 2, subject: 'math', toy: 'clock', mode: 'explore' });
   });
   it('never throws on bad encoding / nullish', () => {

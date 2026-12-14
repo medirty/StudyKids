@@ -11,7 +11,7 @@ export function isGrade(v: unknown): v is Stage {
 }
 
 export function gradeDefaults(g: Stage): { autoRead: boolean; defaultMode: Mode } {
-  return g <= 2 ? { autoRead: true, defaultMode: 'explore' } : { autoRead: false, defaultMode: 'challenge' };
+  return { autoRead: g <= 2, defaultMode: 'explore' };
 }
 
 function defaultStorage(): Storage | null {
