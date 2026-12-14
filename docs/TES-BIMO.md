@@ -15,8 +15,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
 - PENTING, semua mainan: Explore tiap kelas tidak boleh sama dengan kelas lain pada mainan yang sama.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- (tester) Graph Builder kelas 1, 2, 3: UI 360/768/1280, satu ronde Challenge, dan console BELUM dicek mesin karena alat browser Playwright ditolak izin di sesi ini. Menunggu Bimo (atau jalankan ulang /tes dengan izin browser).
-- (tester) Chance Spinner kelas 2 dan 3: UI 360/768/1280, satu ronde Challenge, tanggapan benar/salah, dan console BELUM dicek mesin karena alat browser Playwright ditolak izin di sesi ini (hanya baca kode). Menunggu Bimo (atau jalankan ulang /tes dengan izin browser).
 
 
 ## Perbaikan Claude, menunggu dicoba Bimo
