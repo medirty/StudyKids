@@ -2,6 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { placeValueEngine } from '../../src/toys/math/placeValue/engine';
 import { fractionsEngine } from '../../src/toys/math/fractions/engine';
 import { multiplyEngine } from '../../src/toys/math/multiply/engine';
+import { numberLineEngine } from '../../src/toys/math/numberLine/engine';
+import { TRICKS, trickAnswer } from '../../src/toys/math/numberLine/tricks';
+import { lineHi, lineScale, round } from '../../src/toys/math/numberLine/scale';
 import { count20Engine } from '../../src/toys/math/count20/engine';
 import type { Stage, ToyContext, ToyEngine } from '../../src/core/types';
 
@@ -142,6 +145,49 @@ describe('Place Value Blocks Explore differs for grades 1-3', () => {
     tap(el, '[data-role="pv-plus"][data-col="o"]', 9); tap(el, '[data-role="pv-keep"]');
     tap(el, '[data-role="pv-plus"][data-col="t"]'); tap(el, '[data-role="pv-keep"]');
     expect(el.querySelector('[data-role="pv-kept"]')!.textContent).toBe('9 < 19');
+    v.destroy();
+  });
+});
+
+describe('Number Line Hops Explore has frog tricks that differ per grade', () => {
+  const labels = (g: Stage) => TRICKS[g].map(t => t.label);
+
+  it('every trick fits on its line and lands on a tick', () => {
+    for (const g of [1, 2, 3, 4, 5, 6] as Stage[]) {
+      for (const t of TRICKS[g]) {
+        const sc = lineScale(t);
+        const ans = trickAnswer(t);
+        for (const n of [t.a, ans]) {
+          expect(n, `${g} ${t.label}`).toBeGreaterThanOrEqual(sc.lo);
+          expect(n, `${g} ${t.label}`).toBeLessThanOrEqual(lineHi(sc));
+          expect(Number.isInteger(round((n - sc.lo) / sc.tick)), `${g} ${t.label} on tick`).toBe(true);
+        }
+        expect(Number.isInteger(round(t.b / (t.unit ?? t.tick))), `${g} ${t.label} hops`).toBe(true);
+      }
+    }
+  });
+
+  it('no two grades share the same set of tricks', () => {
+    const sets = [1, 2, 3, 4, 5, 6].map(g => labels(g as Stage).join('|'));
+    expect(new Set(sets).size).toBe(6);
+  });
+
+  it('tapping a trick shows its sum and note', () => {
+    const { el, v } = open(numberLineEngine, 4);
+    (el.querySelector('[data-trick="Cross zero"]') as HTMLElement).click();
+    expect(el.querySelector('[data-role="trick-sum"]')!.textContent).toBe('−20 + 50 = 30');
+    expect(el.querySelector('[data-role="trick-note"]')!.textContent).toContain('below zero');
+    (el.querySelector('[data-trick="Round first"]') as HTMLElement).click();
+    expect(el.querySelector('[data-role="trick-sum"]')!.textContent).toBe('296 + 512 ≈ 300 + 500 ≈ 800');
+    v.destroy();
+  });
+
+  it('grade 1 teaches double and make 10, grade 3 teaches swap', () => {
+    expect(labels(1)).toEqual(expect.arrayContaining(['Double', 'Make 10']));
+    expect(labels(3)).toContain('Swap it');
+    const { el, v } = open(numberLineEngine, 3);
+    (el.querySelector('[data-trick="Swap it"]') as HTMLElement).click();
+    expect(el.querySelector('[data-role="trick-sum"]')!.textContent).toBe('3 + 245 = 248');
     v.destroy();
   });
 });

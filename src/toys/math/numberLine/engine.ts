@@ -2,6 +2,7 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { NumberLineQuestion } from '../../../packs/math/numberLine';
 import { button, h } from '../../../ui/dom';
 import { EXPLORE_SCALE, TICKS, fmt, hopPath, lineHi, lineScale, round, spokenNum, type LineScale } from './scale';
+import { TRICKS, trickAnswer, trickSum, type Trick } from './tricks';
 
 export type { NumberLineQuestion };
 
@@ -92,15 +93,43 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     ctx.sfx.tick();
     if (ctx.autoRead) say(ctx, line.position());
   };
+  // Frog tricks: worked examples that match the questions in Challenge for this grade.
+  const trickBox = h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex flex-col gap-2 min-h-16', role: 'trick-demo' },
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap a trick to watch the frog.' }));
+  let run = 0;
+  const showTrick = async (t: Trick) => {
+    const mine = ++run;
+    const tl = createLine(t.a, lineScale(t));
+    trickBox.replaceChildren(
+      h('div', { class: 'font-display text-xl font-bold text-coral text-center', role: 'trick-sum', text: trickSum(t) }),
+      tl.root,
+      h('p', { class: 'text-sm font-bold text-slate-700 text-center', role: 'trick-note', text: t.note }));
+    ctx.sfx.tick();
+    for (const n of hopPath({ ...t, op: t.op })) {
+      await sleep(DEMO_STEP_MS);
+      if (mine !== run || !trickBox.isConnected) return;
+      tl.setPosition(n);
+      ctx.sfx.tick();
+    }
+    if (ctx.autoRead && mine === run) say(ctx, trickAnswer(t));
+  };
+  const trickBtns = TRICKS[ctx.stage].map(t => {
+    const b = button(t.label, () => { void showTrick(t); }, 'bg-white border-2 border-slate-300 text-slate-700 text-sm min-h-11', 'trick');
+    b.dataset.trick = t.label;
+    return b;
+  });
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' }, countEl, speakBtn),
     line.root,
     hopButtons(scale.unit, hop),
-    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap a button to make the frog hop!' }));
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap a button to make the frog hop!' }),
+    h('h3', { class: 'font-display text-base font-bold text-slate-600 text-center', text: '🐸 Frog tricks' }),
+    h('div', { class: 'grid grid-cols-2 min-[420px]:grid-cols-3 gap-2' }, ...trickBtns),
+    trickBox);
   el.append(root);
   // With auto-read on, the starting number is spoken too.
   if (ctx.autoRead) say(ctx, 0);
-  return { destroy: () => root.remove() };
+  return { destroy: () => { run++; root.remove(); } };
 }
 
 function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
