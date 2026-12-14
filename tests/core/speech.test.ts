@@ -96,6 +96,19 @@ describe('createSpeech', () => {
     expect(synth.spoken[0].text).toBe('Spin it! It blank land on red.');
   });
 
+  it('read-along also says "blank" and maps word positions back to the shown text', () => {
+    const synth = fakeSynth();
+    const seen: number[] = [];
+    const text = 'Spin it! It ____ land on red.';
+    make(synth).speak(text, { onWord: i => seen.push(i) });
+    const u = synth.spoken[0];
+    expect(u.text).toBe('Spin it! It blank land on red.');
+    const at = (word: string) => u.text.indexOf(word);
+    u.onboundary?.({ name: 'word', charIndex: at('blank') } as SpeechSynthesisEvent);
+    u.onboundary?.({ name: 'word', charIndex: at('land') } as SpeechSynthesisEvent);
+    expect(seen).toEqual([text.indexOf('____'), text.indexOf('land')]);
+  });
+
   it('does not cancel an idle engine before speaking (iPad Safari drops chained utterances otherwise)', () => {
     const synth = fakeSynth();
     make(synth).speak('a');

@@ -15,6 +15,29 @@ export function pickVoice<T extends VoiceLike>(voices: T[]): T | null {
   );
 }
 
+/** Replaces each "____" with "blank" and maps a position in the spoken text back to the shown text. */
+function blankify(text: string): { text: string; toShown: (i: number) => number } {
+  const runs: { s: number; e: number; o: number; oe: number }[] = [];
+  let shift = 0;
+  const out = text.replace(/_{2,}/g, (m, at: number) => {
+    runs.push({ s: at + shift, e: at + shift + 5, o: at, oe: at + m.length });
+    shift += 5 - m.length;
+    return 'blank';
+  });
+  return {
+    text: out,
+    toShown(i) {
+      let d = 0;
+      for (const r of runs) {
+        if (i >= r.e) d = r.oe - r.e;
+        else if (i >= r.s) return r.o;
+        else break;
+      }
+      return i + d;
+    },
+  };
+}
+
 export function createSpeech(
   synth: SpeechSynthesis | undefined = (globalThis as { speechSynthesis?: SpeechSynthesis }).speechSynthesis,
 ): Speech {
@@ -48,9 +71,10 @@ export function createSpeech(
           // drop the next utterance, which breaks chained speech (e.g. paragraph-by-paragraph read-along).
           if (synth.speaking || synth.pending) synth.cancel();
           // "Rp 500" is read letter by letter; say "500 rupiah" (number first). Skipped for read-along: it needs original charIndex.
-          // "____" (blank in a sentence) is read "underscore"; say "blank".
-          const spoken = opts?.onWord
-            ? text
+          // "____" (blank in a sentence) is read "underscore"; say "blank". Read-along maps the positions back (see blankify).
+          const blanks = opts?.onWord ? blankify(text) : null;
+          const spoken = blanks
+            ? blanks.text
             : text.replace(/\bRp\.?\s?(\d+(?:[,.]\d{3})*)/g, '$1 rupiah').replace(/_{2,}/g, 'blank');
           const u = new SpeechSynthesisUtterance(spoken);
           const voice = pickVoice(synth.getVoices());
@@ -63,7 +87,7 @@ export function createSpeech(
           if (opts?.onWord) {
             const onWord = opts.onWord;
             u.onboundary = (e) => {
-              if (e.name === 'word' && !done) onWord(e.charIndex);
+              if (e.name === 'word' && !done) onWord(blanks ? blanks.toShown(e.charIndex) : e.charIndex);
             };
           }
           synth.speak(u);
