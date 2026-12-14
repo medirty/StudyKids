@@ -61,6 +61,7 @@ function describeGraph(cats: Cat[], stage: Stage): string {
   if (stage >= 2) {
     const twins = cats.filter(c => cats.filter(d => d.n === c.n).length > 1 && c.n > 0);
     if (twins.length >= 2 && hi !== lo) parts.push(`${joinNames(twins.map(c => c.label))} are the same.`);
+    else if (hi !== lo) parts.push('Tap to make two kinds have the same number.');
   }
   return parts.join(' ');
 }

@@ -48,7 +48,10 @@ export function createSpeech(
           // drop the next utterance, which breaks chained speech (e.g. paragraph-by-paragraph read-along).
           if (synth.speaking || synth.pending) synth.cancel();
           // "Rp 500" is read letter by letter; say "500 rupiah" (number first). Skipped for read-along: it needs original charIndex.
-          const spoken = opts?.onWord ? text : text.replace(/\bRp\.?\s?(\d+(?:[,.]\d{3})*)/g, '$1 rupiah');
+          // "____" (blank in a sentence) is read "underscore"; say "blank".
+          const spoken = opts?.onWord
+            ? text
+            : text.replace(/\bRp\.?\s?(\d+(?:[,.]\d{3})*)/g, '$1 rupiah').replace(/_{2,}/g, 'blank');
           const u = new SpeechSynthesisUtterance(spoken);
           const voice = pickVoice(synth.getVoices());
           if (voice) u.voice = voice as SpeechSynthesisVoice;

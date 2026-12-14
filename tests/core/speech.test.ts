@@ -90,6 +90,12 @@ describe('createSpeech', () => {
     expect(synth.spoken[0].text).toBe('It costs 2,500 rupiah. 500 rupiah more. 500 rupiah, ok. 12,000 rupiah and 500 rupiah, plus Grape.');
   });
 
+  it('reads "____" as "blank", not "underscore"', () => {
+    const synth = fakeSynth();
+    make(synth).speak('Spin it! It ____ land on red.');
+    expect(synth.spoken[0].text).toBe('Spin it! It blank land on red.');
+  });
+
   it('does not cancel an idle engine before speaking (iPad Safari drops chained utterances otherwise)', () => {
     const synth = fakeSynth();
     make(synth).speak('a');

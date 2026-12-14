@@ -163,7 +163,7 @@ describe('Explore', () => {
     expect($(g3.el, 'spinner-verdict').textContent).toContain('It will land on Red.');
     expect($(g3.el, 'spinner-verdict').textContent).toContain('It will not land on Blue.');
     $(g3.el, 'spin-ten').click();
-    expect($(g3.el, 'spin-verdict').textContent).toContain('10 spins altogether');
+    expect($(g3.el, 'spin-verdict').textContent).toContain('= 10 spins altogether');
     expect(all(g3.el, 'die-roll')).toHaveLength(1);
     expect(all(g2.el, 'die-roll')).toHaveLength(0);
     expect(all(g3.el, 'pattern-regular')).toHaveLength(0);
@@ -175,7 +175,7 @@ describe('Explore', () => {
   it('grade 3 die card says will, will not and might', () => {
     const { el, v } = open(3);
     const facts = $(el, 'die-facts').textContent ?? '';
-    for (const w of ['will roll', 'will not roll', 'might roll']) expect(facts).toContain(w);
+    for (const w of ['will roll', 'will not roll', 'might roll', 'even number']) expect(facts).toContain(w);
     $(el, 'die-roll').click();
     expect($(el, 'die-verdict').textContent).toContain('You rolled');
     v.destroy();

@@ -73,7 +73,7 @@ function describeSpins(results: SpinColour[], stage: Stage): string {
     if (stage === 3) parts.push(`${joinNames(low)} came up the least.`);
     parts.push(`${joinNames(top)} came up ${hi - lo} more than ${joinNames(low)}.`);
   }
-  if (stage === 3) parts.push(`${results.length} spins altogether.`);
+  if (stage === 3) parts.push(`${colours.map(n).join(' + ')} = ${results.length} spins altogether.`);
   return parts.join(' ');
 }
 
@@ -147,7 +147,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const dieBox = h('div', { class: 'w-full' }, diePicture());
     const dOut = outEl('die-verdict', 'Roll the die. What could you roll?');
     const facts = h('div', { class: 'text-sm font-bold text-slate-600 text-center flex flex-col gap-1', role: 'die-facts' },
-      h('div', { text: 'You will roll a number from 1 to 6.' }), h('div', { text: 'You will not roll a 7.' }), h('div', { text: 'You might roll a 4.' }));
+      h('div', { text: 'You will roll a number from 1 to 6.' }), h('div', { text: 'You will not roll a 7.' }), h('div', { text: 'You might roll a 4.' }), h('div', { text: 'You might roll an even number: 2, 4 or 6.' }));
     cards.push(h('div', { class: `${CARD} border-amber-100` }, h('div', { class: TITLE, text: 'Roll the die' }), dieBox, facts,
       button('Roll', () => {
         const n = 1 + Math.floor(Math.random() * 6);
