@@ -20,6 +20,7 @@ import { count20Engine } from '../toys/math/count20/engine';
 import { fractionsEngine } from '../toys/math/fractions/engine';
 import { multiplyEngine } from '../toys/math/multiply/engine';
 import { numberLineEngine } from '../toys/math/numberLine/engine';
+import { patternsEngine } from '../toys/math/patterns/engine';
 import { placeValueEngine } from '../toys/math/placeValue/engine';
 import { shapesEngine } from '../toys/math/shapes/engine';
 
@@ -27,7 +28,7 @@ import { shapesEngine } from '../toys/math/shapes/engine';
 export type AnyToyEntry = ToyEngine<any, any> | Toy<any, any>;
 
 // Toys are listed here explicitly.
-export const TOYS: AnyToyEntry[] = [clockEngine, count20Engine, fractionsEngine, multiplyEngine, numberLineEngine, placeValueEngine, shapesEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
+export const TOYS: AnyToyEntry[] = [clockEngine, count20Engine, fractionsEngine, multiplyEngine, numberLineEngine, patternsEngine, placeValueEngine, shapesEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy];
 
 export function toysFor(subject: SubjectId, stage: Stage): AnyToyEntry[] {
   return TOYS.filter(t => t.meta.subject === subject && t.meta.stages.includes(stage));

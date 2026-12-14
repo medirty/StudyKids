@@ -19,6 +19,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   fractions: q => q.kind === 'quiz' ? [q.options.find((o: string) => o !== q.target), null] : [q.num === 1 ? 2 : 1],
   multiply: q => [q.answer + 1, null],
   numberLine: q => [q.answer + 1, q.answer + 2],
+  patterns: q => [q.options.find((o: string) => o !== q.target), null],
   placeValue: q => {
     if (q.kind === 'quiz') return [q.options.find((o: string) => o !== q.target), null];
     const cols = q.cols ?? ['h', 't', 'o'], d: Record<string, number> = digitsOf(q.target, cols, q.dp ?? 0) as Record<string, number>;

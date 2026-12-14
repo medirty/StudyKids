@@ -12,6 +12,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),
   multiply: () => import('../packs/math/multiply').then(m => m.multiplyPack),
   numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
+  patterns: () => import('../packs/math/patterns').then(m => m.patternsPack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),
   shapes: () => import('../packs/math/shapes').then(m => m.shapesPack),
 };

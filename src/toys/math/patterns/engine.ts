@@ -1,0 +1,248 @@
+import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
+import type { PatternQuestion } from '../../../packs/math/patterns';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
+
+export type { PatternQuestion };
+
+const LEARN: Record<number, string[]> = {
+  1: [
+    'Odd or even? Make pairs. If one is left over, the number is odd. If every one has a partner, it is even.',
+    'Odd and even numbers take turns. Every other number is even.',
+    'A pattern repeats. Find the part that repeats, then say what comes next.',
+  ],
+  2: [
+    'Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9.',
+    'A number pattern jumps by the same amount each time. Add the jump to find the next number.',
+    'Counting back works the same way: take the jump away.',
+    'The rule tells the jump, like "add 5" or "take away 2".',
+  ],
+  3: [
+    'Even numbers end in 0, 2, 4, 6 or 8, even when they are big. Only look at the last digit.',
+    'A rule can go up or down: 3, 7, 11 adds 4. 20, 17, 14 takes away 3.',
+    'Growing dots: if each pattern adds 2 dots, add 2 to the last pattern to get the next one.',
+    'A picture can stand for an unknown number: ■ + 7 = 19. Undo the adding: 19 − 7 = 12, so ■ is 12.',
+  ],
+};
+
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+
+const NUMBERS_SHOWN: Record<number, number> = { 1: 20, 2: 30, 3: 40 };
+const PICTURE_UNITS: Record<number, string[]> = { 1: ['AB', 'AAB', 'ABC'], 2: ['AB', 'AAB', 'ABC', 'ABB', 'AABB'] };
+const PICTURE_EMOJI: Record<string, string> = { A: '🍎', B: '🍌', C: '🍇' };
+const SEQ_STEPS: Record<number, number[]> = { 2: [2, 5, 10], 3: [2, 3, 4, 5, 6, 7, 8, 9, 10] };
+const SEQ_TERMS = 6;
+const SEQ_START_MAX = 100;
+const GROW_STEPS = [1, 2, 3, 4];
+
+const CARD = 'bg-white rounded-3xl p-3 border-4 toy-card flex flex-col gap-2 min-w-0';
+const TITLE = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
+const SOFT = 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0';
+
+function stripTile(text: string, role: string): HTMLElement {
+  const unknownTile = text === '?';
+  const isDots = text.startsWith('●');
+  return h('div', {
+    class: `rounded-2xl border-4 ${unknownTile ? 'border-dashed border-amber-toy bg-amber-50 text-amber-900' : 'border-slate-200 bg-white'} ` +
+      `min-h-14 min-w-14 px-2 py-1 flex items-center justify-center text-center font-display font-bold ${isDots ? 'text-sm break-all max-w-24 leading-tight' : 'text-3xl'}`,
+    role, text,
+  });
+}
+
+function stripRow(items: string[], role: string, rowRole?: string): HTMLElement {
+  return h('div', { class: 'flex flex-wrap justify-center items-center gap-2', role: rowRole },
+    ...items.map(t => stripTile(t, role)));
+}
+
+/** A − value + control: the buttons carry the roles `${role}-down` and `${role}-up`. */
+function adjuster(label: string, role: string, valueText: () => string, onDown: () => void, onUp: () => void): { el: HTMLElement; paint(): void } {
+  const value = h('span', { class: 'font-display text-2xl font-bold text-slate-800 min-w-14 text-center', role: `${role}-value` });
+  const down = button('−', onDown, SOFT, `${role}-down`);
+  const up = button('+', onUp, SOFT, `${role}-up`);
+  down.setAttribute('aria-label', `Less ${label}`);
+  up.setAttribute('aria-label', `More ${label}`);
+  return {
+    el: h('div', { class: 'flex flex-col items-center gap-1 min-w-0' },
+      h('span', { class: TITLE, text: label }), h('div', { class: 'flex items-center gap-1' }, down, value, up)),
+    paint: () => { value.textContent = valueText(); },
+  };
+}
+
+function explore(el: HTMLElement, ctx: ToyContext): View {
+  const stage = ctx.stage;
+
+  // Odd and even: tap a number to see its pairs, or light every other number.
+  let selected: number | null = null;
+  let lit: 'even' | 'odd' | null = null;
+  const total = NUMBERS_SHOWN[stage] ?? 20;
+  const verdictEl = h('div', { class: 'font-display text-xl font-bold text-coral min-h-8', role: 'verdict', text: 'Tap a number!' });
+  verdictEl.setAttribute('aria-live', 'polite');
+  const pairsEl = h('div', { class: 'flex flex-wrap justify-center gap-2 min-h-8', role: 'pairs' });
+  const tiles = Array.from({ length: total }, (_, i) => {
+    const n = i + 1;
+    const t = h('button', {
+      class: 'toy-btn rounded-xl border-4 border-slate-200 bg-white font-display text-lg font-bold text-slate-700 min-h-12 min-w-12 cursor-pointer select-none',
+      role: 'num', text: String(n), attrs: { type: 'button', 'data-lit': 'false' },
+    });
+    t.addEventListener('click', () => pickNumber(n));
+    return t;
+  });
+  const paintTiles = () => {
+    tiles.forEach((t, i) => {
+      const n = i + 1;
+      const on = lit !== null && (lit === 'even') === (n % 2 === 0);
+      t.dataset.lit = String(on);
+      t.classList.toggle('bg-amber-100', on);
+      t.classList.toggle('border-amber-toy', on);
+      t.classList.toggle('border-ocean', n === selected && !on);
+      t.classList.toggle('border-slate-200', !on && n !== selected);
+    });
+  };
+  const pickNumber = (n: number) => {
+    selected = n;
+    const odd = n % 2 === 1;
+    verdictEl.textContent = odd ? `${n} is odd: one is left over.` : `${n} is even: every one has a partner.`;
+    pairsEl.replaceChildren(...Array.from({ length: Math.ceil(n / 2) }, (_, p) => {
+      const single = odd && p === Math.ceil(n / 2) - 1;
+      return h('span', { class: `inline-flex gap-1 rounded-full px-1 ${single ? 'bg-rose-100' : 'bg-sky-100'}` },
+        h('span', { class: 'block w-4 h-4 rounded-full bg-ocean', role: 'pair-dot' }),
+        single ? null : h('span', { class: 'block w-4 h-4 rounded-full bg-ocean', role: 'pair-dot' }));
+    }));
+    ctx.sfx.tick();
+    paintTiles();
+    if (ctx.autoRead) say(ctx, verdictEl.textContent!);
+  };
+  const light = (which: 'even' | 'odd') => {
+    lit = lit === which ? null : which;
+    ctx.sfx.tick();
+    paintTiles();
+    if (ctx.autoRead && lit) say(ctx, `${lit === 'even' ? 'Even' : 'Odd'} numbers.`);
+  };
+  const parityCard = h('div', { class: `${CARD} border-sky-100` },
+    h('div', { class: TITLE, text: 'Odd and even' }),
+    h('div', { class: 'grid grid-cols-5 sm:grid-cols-10 gap-2' }, ...tiles),
+    h('div', { class: 'flex gap-2 justify-center' },
+      button('Show even', () => light('even'), 'bg-white border-2 border-slate-300 text-slate-700', 'show-even'),
+      button('Show odd', () => light('odd'), 'bg-white border-2 border-slate-300 text-slate-700', 'show-odd')),
+    verdictEl, pairsEl);
+
+  const cards: (HTMLElement | null)[] = [parityCard];
+
+  // Picture patterns (grades 1-2): pick a unit and see it repeat.
+  const units = PICTURE_UNITS[stage];
+  if (units) {
+    let unit = units[0];
+    const stripBox = h('div', { class: 'min-w-0' });
+    const unitBtns = units.map(u => button(u, () => { unit = u; paintUnit(); ctx.sfx.tick(); if (ctx.autoRead) say(ctx, 'Look. This part repeats.'); },
+      'bg-white border-2 border-slate-300 text-slate-700', 'unit'));
+    const paintUnit = () => {
+      const cells = [...unit].map(c => PICTURE_EMOJI[c]);
+      const shown = Array.from({ length: Math.min(cells.length * 3, 9) }, (_, i) => cells[i % cells.length]);
+      stripBox.replaceChildren(stripRow(shown, 'picture-item', 'picture-strip'),
+        h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: `This part repeats: ${cells.join(' ')}` }));
+      unitBtns.forEach((b, i) => { b.classList.toggle('border-ocean', units[i] === unit); b.classList.toggle('bg-sky-50', units[i] === unit); });
+    };
+    cards.push(h('div', { class: `${CARD} border-emerald-100` },
+      h('div', { class: TITLE, text: 'Picture patterns' }),
+      h('div', { class: 'flex flex-wrap gap-2 justify-center' }, ...unitBtns), stripBox));
+    paintUnit();
+  }
+
+  // Number patterns (grades 2-3): start, jump and direction.
+  const steps = SEQ_STEPS[stage];
+  if (steps) {
+    let start = 0, stepIdx = 0, down = false;
+    const termsEl = h('div', { class: 'font-display text-2xl font-bold text-slate-800 text-center break-words', role: 'seq-terms' });
+    const ruleEl = h('div', { class: 'font-display text-xl font-bold text-ocean text-center', role: 'seq-rule' });
+    ruleEl.setAttribute('aria-live', 'polite');
+    const startAdj = adjuster('Start', 'start', () => String(start), () => change(() => { start = Math.max(down ? 5 * steps[stepIdx] : 0, start - 1); }), () => change(() => { start = Math.min(SEQ_START_MAX, start + 1); }));
+    const stepAdj = adjuster('Jump', 'step', () => String(steps[stepIdx]), () => change(() => { stepIdx = Math.max(0, stepIdx - 1); }), () => change(() => { stepIdx = Math.min(steps.length - 1, stepIdx + 1); }));
+    const dirBtn = stage >= 3 ? button('⬆️ Going up', () => change(() => { down = !down; }), 'bg-white border-2 border-slate-300 text-slate-700', 'direction') : null;
+    const paintSeq = () => {
+      const step = steps[stepIdx];
+      if (down) start = Math.max(start, 5 * step);
+      const d = down ? -step : step;
+      const terms = Array.from({ length: SEQ_TERMS }, (_, i) => start + i * d);
+      termsEl.textContent = terms.join(', ');
+      ruleEl.textContent = `Rule: ${down ? 'take away' : 'add'} ${step}`;
+      startAdj.paint(); stepAdj.paint();
+      if (dirBtn) dirBtn.textContent = down ? '⬇️ Going down' : '⬆️ Going up';
+      return terms;
+    };
+    const change = (fn: () => void) => {
+      fn();
+      const terms = paintSeq();
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, `${terms.join(', ')}. ${ruleEl.textContent}`);
+    };
+    cards.push(h('div', { class: `${CARD} border-amber-100` },
+      h('div', { class: TITLE, text: 'Number patterns' }),
+      h('div', { class: 'flex flex-wrap justify-center gap-4' }, startAdj.el, stepAdj.el), dirBtn, termsEl, ruleEl));
+    paintSeq();
+  }
+
+  // Growing dots (grade 3): each pattern adds the same number of dots.
+  if (stage >= 3) {
+    let idx = 1;
+    const stripBox = h('div', { class: 'min-w-0' });
+    const adj = adjuster('Dots added', 'dots-step', () => String(GROW_STEPS[idx]),
+      () => { idx = Math.max(0, idx - 1); paintGrow(); ctx.sfx.tick(); }, () => { idx = Math.min(GROW_STEPS.length - 1, idx + 1); paintGrow(); ctx.sfx.tick(); });
+    const paintGrow = () => {
+      const step = GROW_STEPS[idx];
+      const counts = [0, 1, 2, 3].map(i => 2 + i * step);
+      stripBox.replaceChildren(stripRow(counts.map(c => '●'.repeat(c)), 'grow-item', 'grow-strip'),
+        h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: `${counts.join(', ')} dots. Each pattern adds ${step}.` }));
+      adj.paint();
+    };
+    cards.push(h('div', { class: `${CARD} border-rose-100` },
+      h('div', { class: TITLE, text: 'Growing dots' }), h('div', { class: 'flex justify-center' }, adj.el), stripBox));
+    paintGrow();
+  }
+
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage]) : null);
+  el.append(root);
+  return { destroy: () => root.remove() };
+}
+
+function renderBody(el: HTMLElement, q: PatternQuestion): { root: HTMLElement; box: HTMLElement } {
+  const box = h('div', { class: 'w-full min-w-0' });
+  const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
+    q.strip ? stripRow(q.strip, 'strip-item', 'strip') : null, box);
+  el.append(root);
+  return { root, box };
+}
+
+function renderChallenge(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  const { root, box } = renderBody(el, q);
+  const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
+  return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
+}
+
+export const patternsEngine: ToyEngine<PatternQuestion, string | null> = {
+  meta: {
+    id: 'patterns', subject: 'math', strand: 'number', stages: [1, 2, 3], title: 'Patterns & Sequences', icon: '🔢',
+    objective: {
+      1: 'Tell odd from even numbers by making pairs, and say what comes next in a repeating picture pattern.',
+      2: 'Know odd and even numbers, and extend and describe number patterns that count on or back in 2s, 5s and 10s.',
+      3: 'Sort even and odd numbers, use a picture for an unknown number, and find the rule of a pattern that grows or shrinks by the same amount.',
+    },
+  },
+  explore,
+  renderChallenge,
+  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
+  async demonstrate(el, q, ctx) {
+    const { root, box } = renderBody(el, q);
+    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+    cards.setLocked(true);
+    const view: View = { destroy: () => root.remove() };
+    await sleep(400);
+    if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
+    cards.highlight(q.target, 'correct');
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+    await sleep(800);
+    return view;
+  },
+};

@@ -33,4 +33,4 @@ Persetujuan akhir M1: [x] OK bagus, lanjut
 
 ### Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] Patterns & Sequences (mainan baru M2), kelas 1, 2, 3: coba Explore dulu, lalu satu ronde Challenge. Cek: Explore mengajarkan semua jenis soal Challenge (ganjil/genap, pola gambar, pola angka, soal "■ + 7 = 19", titik yang bertambah).

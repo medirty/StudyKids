@@ -46,7 +46,11 @@ Tabel cakupan: 125 kode selesai, 163 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Step 9 Times Tables kelas 2-4 (7 kode)
   - [x] Perbaiki "→" di penjelasan Times Tables
   - [ ] Bimo coba satu ronde per kelas (daftar dan masukan: `docs/TES-BIMO.md`)
-- [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Number Detective, Money Shop
+- [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Money Shop (Number Detective gugur, hanya kelas 4-6)
+  - [x] Patterns & Sequences kelas 1-3 (8 kode 0096 selesai). Menunggu dicoba Bimo
+  - [ ] Share & Group
+  - [ ] Big Multiply
+  - [ ] Money Shop
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
 - [ ] M4 Ukur dan waktu: Time Trip, Measure It, Area & Perimeter
 - [ ] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
