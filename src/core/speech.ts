@@ -47,7 +47,9 @@ export function createSpeech(
           // Cancel only a busy engine: cancelling an idle one right before speak() makes iPad Safari
           // drop the next utterance, which breaks chained speech (e.g. paragraph-by-paragraph read-along).
           if (synth.speaking || synth.pending) synth.cancel();
-          const u = new SpeechSynthesisUtterance(text);
+          // "Rp" is read letter by letter; say "rupiah". Skipped for read-along: it needs original charIndex.
+          const spoken = opts?.onWord ? text : text.replace(/\bRp\s?/g, 'rupiah ');
+          const u = new SpeechSynthesisUtterance(spoken);
           const voice = pickVoice(synth.getVoices());
           if (voice) u.voice = voice as SpeechSynthesisVoice;
           u.lang = voice?.lang ?? 'en-GB';
