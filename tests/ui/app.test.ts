@@ -76,12 +76,11 @@ describe('app shell', () => {
     expect(q('[data-role="stage-toggle"]')).toBeNull();
   });
 
-  it('open grade cards have a 🔊 that says "Grade N"', () => {
+  it('grade cards have no 🔊 button and tapping one is silent', () => {
     boot();
-    const sp = qa('[data-role="grade-card"]')[2].parentElement!.querySelector<HTMLButtonElement>('[data-role="speak"]')!;
-    sp.click();
-    expect(speech.calls).toEqual(['Grade 3']);
-    expect(qa('[data-role="grade-card"]')[1].parentElement!.querySelector('[data-role="speak"]')).toBeNull();
+    expect(qa('[data-role="grade-card"] [data-role="speak"], [data-role="grade-card"] + [data-role="speak"]').length).toBe(0);
+    expect(q('main [data-role="speak"]')).toBeNull();
+    expect(speech.calls).toEqual([]);
   });
 
   it('relaunch with an open remembered grade opens its subject map', () => {

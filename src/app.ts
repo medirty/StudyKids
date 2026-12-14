@@ -108,7 +108,7 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
     switch (route.name) {
       case 'grades':
         current = renderGradeMenu(main, {
-          openGrades: GRADES.filter(isOpen), speech,
+          openGrades: GRADES.filter(isOpen),
           onPick(g) {
             setLastGrade(g);
             go({ name: 'subjects', grade: g });

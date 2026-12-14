@@ -1,12 +1,10 @@
-import type { Speech, Stage, View } from '../../core/types';
+import type { Stage, View } from '../../core/types';
 import { VISIBLE_GRADES } from '../../core/grades';
 import { h } from '../dom';
-import { speakButton } from '../speakButton';
 
 export interface GradeMenuProps {
   openGrades: Stage[];
   onPick(grade: Stage): void;
-  speech: Speech;
 }
 
 // One friendly colour per grade (white text on each stays readable at large sizes).
@@ -25,7 +23,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
     let card: HTMLElement;
     if (open) {
       card = h('a', {
-        class: 'toy-btn toy-card rounded-3xl px-3 pb-5 pt-12 flex flex-col items-center justify-center gap-2 text-white min-h-44 h-full no-underline cursor-pointer',
+        class: 'toy-btn toy-card rounded-3xl px-3 pb-5 pt-5 flex flex-col items-center justify-center gap-2 text-white min-h-44 h-full no-underline cursor-pointer',
         style: { backgroundColor: color },
         role: 'grade-card',
         attrs: { href: `#/k/${g}`, 'data-grade': String(g) },
@@ -33,13 +31,13 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
       card.addEventListener('click', e => { e.preventDefault(); props.onPick(g); });
     } else {
       card = h('div', {
-        class: 'rounded-3xl px-3 pb-5 pt-12 flex flex-col items-center justify-center gap-2 text-slate-500 min-h-44 h-full opacity-60 border-4 border-dashed',
+        class: 'rounded-3xl px-3 pb-5 pt-5 flex flex-col items-center justify-center gap-2 text-slate-500 min-h-44 h-full opacity-60 border-4 border-dashed',
         style: { borderColor: color, backgroundColor: '#F5EFE0' },
         role: 'grade-card',
         attrs: { 'aria-disabled': 'true', 'data-grade': String(g) },
       }, ...inner, h('span', { class: 'font-display font-semibold text-sm', text: '🔒 Soon' }));
     }
-    grid.append(h('div', { class: 'relative basis-full max-w-xs sm:max-w-none sm:basis-[calc(33.333%-0.7rem)]' }, card, open && speakButton(`Grade ${g}`, props.speech, 'absolute top-2 right-2 !w-12 !h-12')));
+    grid.append(h('div', { class: 'basis-full max-w-xs sm:max-w-none sm:basis-[calc(33.333%-0.7rem)]' }, card));
   }
   const wrap = h('section', { class: 'flex flex-col items-center gap-5 w-full' },
     h('h1', { class: 'font-display font-bold text-3xl sm:text-4xl text-slate-700 text-center', text: 'Choose your grade' }),

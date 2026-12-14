@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [ ] Pemilih kelas (halaman depan): tulisan "Grade N" kini sama besar di HP (360px), iPad, dan laptop. Cek di HP: ukuran tulisan sama dengan di layar besar, tidak terpotong.
+- [ ] Pemilih kelas (halaman depan): ikon speaker dan suara dihapus dari kartu Grade. Cek di HP dan laptop: kartu hanya tulisan "Grade N", ketuk langsung masuk tanpa suara.
