@@ -14,7 +14,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Share & Group, aku gak ngeliat bedanya bagian explore buat kelas 2 dan kelas 3. yang bedain cuma pertanyaan yang ada di challenge. memang seperti itu by design? atau gimana?
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Share & Group (mainan baru M2), kelas 2 dan 3: coba Explore dulu (pilih Sharing atau Grouping, ubah Groups dan In each), lalu satu ronde Challenge. Cek: Explore mengajarkan semua jenis soal Challenge (bagi rata, bagi per kelompok, keluarga fakta "4 × 6 = 24, jadi 24 ÷ 6", dan bagi sampai 100 untuk kelas 3).
+- [ ] Share & Group, kelas 3: Explore sekarang punya tiga tombol di atas (Share, Facts, Big). Coba "Facts" (ubah Rows dan In each, tekan "Undo it with ÷") dan "Big" (ubah Divide by dan Answer, lihat balok puluhan dan satuan). Kelas 2 tetap seperti semula. Cek: sekarang Explore kelas 3 beda dari kelas 2 dan mengajarkan semua jenis soal Challenge.

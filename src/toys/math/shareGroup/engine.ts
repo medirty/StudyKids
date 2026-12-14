@@ -93,11 +93,102 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'grid grid-cols-2 gap-2' }, stepper('groups', 'Groups'), stepper('each', 'In each')));
   const card = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-emerald-100 toy-card text-center flex flex-col items-center gap-2' },
     h('div', { class: 'flex items-center justify-center gap-4' }, equation, speakBtn), sentence, family);
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, controls, boxes, card,
+  const basic = h('div', { class: 'flex flex-col gap-4 w-full min-w-0' }, controls, boxes, card);
+  const host = h('div', { class: 'w-full min-w-0' }, basic);
+  let tabs: HTMLElement | null = null;
+  if (ctx.stage === 3) {
+    const panels: Record<string, () => HTMLElement> = { basic: () => basic, family: () => familyPanel(ctx), big: () => bigPanel(ctx) };
+    const modeBtns: Record<string, HTMLButtonElement> = {};
+    const show = (m: string) => {
+      host.replaceChildren(panels[m]());
+      for (const k of Object.keys(modeBtns)) modeBtns[k].classList.toggle('ring-4', k === m);
+    };
+    const tab = (m: string, label: string) => {
+      modeBtns[m] = button(label, () => { ctx.sfx.tick(); show(m); }, 'bg-amber-toy text-white text-base ring-amber-300 !px-2', `mode-${m}`);
+      return modeBtns[m];
+    };
+    tabs = h('div', { class: 'grid grid-cols-3 gap-2' }, tab('basic', '🤝 Share'), tab('family', '👪 Facts'), tab('big', '💯 Big'));
+    modeBtns.basic.classList.add('ring-4');
+  }
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, tabs, host,
     LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
   el.append(root);
   update();
   return { destroy: () => root.remove() };
+}
+
+/** Small − value + stepper for the grade 3 panels. */
+function miniStepper(label: string, role: string, get: () => number, set: (n: number) => void, min: number, max: () => number): { el: HTMLElement; paint: () => void } {
+  const value = h('span', { class: 'font-display text-3xl font-bold text-slate-800 min-w-9 text-center', role: `${role}-value` });
+  const style = 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0';
+  const step = (d: number) => () => { set(Math.min(max(), Math.max(min, get() + d))); };
+  const down = button('−', step(-1), style, `${role}-down`);
+  const up = button('+', step(1), style, `${role}-up`);
+  down.setAttribute('aria-label', `Fewer ${label}`);
+  up.setAttribute('aria-label', `More ${label}`);
+  return {
+    paint: () => { value.textContent = String(get()); },
+    el: h('div', { class: 'flex flex-col items-center gap-1 min-w-0' },
+      h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: label }),
+      h('div', { class: 'flex items-center gap-1' }, down, value, up)),
+  };
+}
+
+/** Grade 3 Explore: one multiplication fact gives four facts (3Ni.05). */
+function familyPanel(ctx: ToyContext): HTMLElement {
+  let a = 4, b = 6;
+  const array = h('div', { class: 'grid gap-1 w-full max-w-[420px] mx-auto bg-sky-50 border-4 border-sky-200 rounded-2xl p-2' });
+  const mul = h('div', { class: 'font-display text-3xl font-bold text-coral leading-snug', role: 'fam-mul' });
+  const div = h('div', { class: 'font-display text-3xl font-bold text-ocean leading-snug', role: 'fam-div' });
+  const hint = h('div', { class: 'text-sm font-bold text-slate-500', text: 'Press the button: division undoes multiplication.' });
+  let shown = false;
+  const paint = () => {
+    const t = a * b;
+    array.style.gridTemplateColumns = `repeat(${b}, minmax(0, 1fr))`;
+    array.replaceChildren(...Array.from({ length: t }, () => h('span', { class: 'block aspect-square rounded-md bg-ocean', role: 'fam-block' })));
+    mul.replaceChildren(h('div', { text: `${a} × ${b} = ${t}` }), h('div', { text: `${b} × ${a} = ${t}` }));
+    div.replaceChildren(...(shown ? [h('div', { text: `${t} ÷ ${b} = ${a}` }), h('div', { text: `${t} ÷ ${a} = ${b}` })] : []));
+    hint.style.display = shown ? 'none' : '';
+    sa.paint(); sb.paint();
+  };
+  const sa = miniStepper('Rows', 'fam-a', () => a, n => { a = n; ctx.sfx.tick(); paint(); }, 2, () => 10);
+  const sb = miniStepper('In each row', 'fam-b', () => b, n => { b = n; ctx.sfx.tick(); paint(); }, 2, () => 10);
+  const undo = button('↩️ Undo it with ÷', () => { shown = true; ctx.sfx.tick(); paint(); }, 'bg-amber-toy text-white text-lg ring-amber-300', 'fam-undo');
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0' },
+    h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card grid grid-cols-2 gap-2' }, sa.el, sb.el),
+    array,
+    h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-emerald-100 toy-card text-center flex flex-col items-center gap-2' }, mul, undo, hint, div));
+  paint();
+  return root;
+}
+
+/** Grade 3 Explore: divide up to 100 by 2 to 5, splitting into tens and ones (3Ni.09). */
+function bigPanel(ctx: ToyContext): HTMLElement {
+  let d = 4, q = 21;
+  const maxQ = () => Math.floor(100 / d);
+  const eq = h('div', { class: 'font-display text-4xl sm:text-5xl font-bold text-coral leading-tight', role: 'big-equation' });
+  const split = h('div', { class: 'font-display text-xl font-bold text-ocean leading-snug', role: 'big-split' });
+  const rods = h('div', { class: 'flex flex-wrap items-end gap-2 bg-sky-50 border-4 border-sky-200 rounded-2xl p-3 min-h-16' });
+  const paint = () => {
+    const total = d * q, tens = Math.floor(q / 10), ones = q % 10;
+    eq.textContent = `${total} ÷ ${d} = ${q}`;
+    const lines = tens > 0
+      ? [`${d * tens * 10} ÷ ${d} = ${tens * 10}`, ...(ones > 0 ? [`${d * ones} ÷ ${d} = ${ones}`] : []), `${tens * 10} + ${ones} = ${q}`]
+      : [`${total} ÷ ${d} = ${q}`];
+    split.replaceChildren(...lines.map(t => h('div', { text: t })));
+    rods.replaceChildren(
+      ...Array.from({ length: Math.floor(total / 10) }, () => h('span', { class: 'block w-4 h-14 rounded-md bg-ocean', role: 'ten-rod' })),
+      ...Array.from({ length: total % 10 }, () => h('span', { class: 'block w-4 h-4 rounded-md bg-coral', role: 'one-block' })));
+    sd.paint(); sq.paint();
+  };
+  const sd = miniStepper('Divide by', 'big-d', () => d, n => { d = n; q = Math.min(q, maxQ()); ctx.sfx.tick(); paint(); }, 2, () => 5);
+  const sq = miniStepper('Answer', 'big-q', () => q, n => { q = n; ctx.sfx.tick(); paint(); }, 5, maxQ);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0' },
+    h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card grid grid-cols-2 gap-2' }, sd.el, sq.el),
+    rods,
+    h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-emerald-100 toy-card text-center flex flex-col items-center gap-2' }, eq, split));
+  paint();
+  return root;
 }
 
 function renderChallenge(el: HTMLElement, _q: ShareGroupQuestion, ctx: ToyContext): ChallengeView<number | null> {

@@ -71,6 +71,46 @@ describe('explore', () => {
     v.destroy();
     expect(el.children).toHaveLength(0);
   });
+  it('grade 2 has no mode tabs; grade 3 has three modes', () => {
+    const el2 = document.createElement('div'); shareGroupToy.explore(el2, mkCtx(2));
+    expect(all(el2, 'mode-family')).toHaveLength(0);
+    const el3 = document.createElement('div'); shareGroupToy.explore(el3, mkCtx(3));
+    expect(all(el3, 'mode-basic')).toHaveLength(1);
+    expect(all(el3, 'mode-family')).toHaveLength(1);
+    expect(all(el3, 'mode-big')).toHaveLength(1);
+  });
+  it('grade 3 fact family: one multiplication fact shows all four facts, division after the button', () => {
+    const el = document.createElement('div'); shareGroupToy.explore(el, mkCtx(3));
+    $(el, 'mode-family').click();
+    expect(all(el, 'fam-block')).toHaveLength(24);
+    expect($(el, 'fam-mul').textContent).toContain('4 × 6 = 24');
+    expect($(el, 'fam-mul').textContent).toContain('6 × 4 = 24');
+    expect($(el, 'fam-div').textContent).toBe('');
+    $(el, 'fam-undo').click();
+    expect($(el, 'fam-div').textContent).toContain('24 ÷ 6 = 4');
+    expect($(el, 'fam-div').textContent).toContain('24 ÷ 4 = 6');
+    $(el, 'fam-a-up').click();
+    expect($(el, 'fam-mul').textContent).toContain('5 × 6 = 30');
+  });
+  it('grade 3 big numbers: totals up to 100, split into tens and ones', () => {
+    const el = document.createElement('div'); shareGroupToy.explore(el, mkCtx(3));
+    $(el, 'mode-big').click();
+    expect($(el, 'big-equation').textContent).toBe('84 ÷ 4 = 21');
+    expect($(el, 'big-split').textContent).toContain('80 ÷ 4 = 20');
+    expect($(el, 'big-split').textContent).toContain('4 ÷ 4 = 1');
+    expect(all(el, 'ten-rod')).toHaveLength(8);
+    expect(all(el, 'one-block')).toHaveLength(4);
+    $(el, 'big-d-up').click();
+    expect($(el, 'big-equation').textContent).toBe('100 ÷ 5 = 20');
+  });
+  it('big numbers never go above 100', () => {
+    const el = document.createElement('div'); shareGroupToy.explore(el, mkCtx(3));
+    $(el, 'mode-big').click();
+    for (let i = 0; i < 4; i++) $(el, 'big-d-up').click();
+    for (let i = 0; i < 30; i++) $(el, 'big-q-up').click();
+    const m = $(el, 'big-equation').textContent!.match(/^(\d+) ÷/)!;
+    expect(Number(m[1])).toBeLessThanOrEqual(100);
+  });
   it('teaches the ideas of Challenge at each grade', () => {
     const el2 = document.createElement('div'); shareGroupToy.explore(el2, mkCtx(2));
     expect($(el2, 'learn').textContent).toMatch(/Sharing/);

@@ -48,7 +48,7 @@ Tabel cakupan: 128 kode selesai, 160 belum (dari `docs/curriculum/math-0096.md`)
   - [ ] Bimo coba satu ronde per kelas (daftar dan masukan: `docs/TES-BIMO.md`)
 - [ ] M2 Bilangan: Patterns & Sequences, Share & Group, Big Multiply, Money Shop (Number Detective gugur, hanya kelas 4-6)
   - [x] Patterns & Sequences kelas 1-3 (8 kode 0096 selesai). Menunggu dicoba Bimo
-  - [x] Share & Group kelas 2-3 (3 kode 0096 selesai). Menunggu dicoba Bimo
+  - [x] Share & Group kelas 2-3 (3 kode 0096 selesai; Explore kelas 3 diperluas: Facts dan Big). Menunggu dicoba Bimo
   - [ ] Big Multiply
   - [ ] Money Shop
 - [ ] M3 Pecahan dan lanjutan: Fraction-Decimal-%, Recipe Mixer, Operation Order
