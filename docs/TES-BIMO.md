@@ -25,4 +25,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [x] Fraction Pizza kelas 4, 5, 6: Explore sekarang beda tiap kelas dan punya kartu "Good to know" sesuai soal Challenge. Kelas 4: unit fraction, berbagi (3 ÷ 4), pecahan senilai, tambah/kurang. Kelas 5 dan 6: tombol "Add a second pizza" untuk pecahan lebih dari 1 (campuran dan tidak wajar), kelas 5 juga ÷ sebagai pecahan, kelas 6 bentuk paling sederhana, ×/÷ bilangan. Coba satu ronde Explore dan Challenge di tiap kelas.
