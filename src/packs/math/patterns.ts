@@ -161,10 +161,10 @@ const spatial: Maker = rng => {
   const counts = [0, 1, 2].map(i => start + i * step);
   const answer = counts[2] + step;
   return {
-    kind: 'spatial', prompt: 'How many dots will pattern 4 have?', strip: [...counts.map(c => '●'.repeat(c)), '?'],
+    kind: 'spatial', prompt: 'How many blocks will pattern 4 have?', strip: [...counts.map(c => '●'.repeat(c)), '?'],
     target: String(answer), options: numberOptions(rng, answer, [answer + 1, answer - 1, answer - step, counts[2] + 1]),
-    tip: 'Count how many dots each pattern adds.',
-    note: `Each pattern adds ${step} dot${step > 1 ? 's' : ''}: ${counts[2]} + ${step} = ${answer}.`,
+    tip: 'Count how many blocks each pattern adds.',
+    note: `Each pattern adds ${step} block${step > 1 ? 's' : ''}: ${counts[2]} + ${step} = ${answer}.`,
   };
 };
 

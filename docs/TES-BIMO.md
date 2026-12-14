@@ -14,8 +14,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 - PENTING, semua mainan dan semua kelas: Explore harus mengajarkan apa yang ditanyakan Challenge, dan membantu anak benar-benar paham. Kalau ada soal Challenge yang belum diajarkan di Explore, tulis mainan dan kelasnya di sini.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- patterns & sequences di kelas 3, apa harus pakai dots? agak susah ketika belajar menggunakan gadget tapi pakai dots, menurutku ganti dots dengan yang lebih jelas, ingat dan gunakan buat semua mainan dan mapel
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Patterns & Sequences (mainan baru M2), kelas 1, 2, 3: coba Explore dulu, lalu satu ronde Challenge. Cek: Explore mengajarkan semua jenis soal Challenge (ganjil/genap, pola gambar, pola angka, soal "■ + 7 = 19", titik yang bertambah).
+- [ ] Patterns & Sequences kelas 3, soal "growing" (Explore "Growing blocks" dan Challenge): titik teks ●●● diganti kotak biru besar, 5 per baris, supaya mudah dihitung di HP. Teksnya sekarang "blocks", bukan "dots". Aturan ini juga dipakai untuk mainan dan mapel berikutnya.

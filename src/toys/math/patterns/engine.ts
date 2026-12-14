@@ -21,7 +21,7 @@ const LEARN: Record<number, string[]> = {
   3: [
     'Even numbers end in 0, 2, 4, 6 or 8, even when they are big. Only look at the last digit.',
     'A rule can go up or down: 3, 7, 11 adds 4. 20, 17, 14 takes away 3.',
-    'Growing dots: if each pattern adds 2 dots, add 2 to the last pattern to get the next one.',
+    'Growing blocks: if each pattern adds 2 blocks, add 2 to the last pattern to get the next one.',
     'A picture can stand for an unknown number: ■ + 7 = 19. Undo the adding: 19 − 7 = 12, so ■ is 12.',
   ],
 };
@@ -43,12 +43,16 @@ const SOFT = 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0';
 
 function stripTile(text: string, role: string): HTMLElement {
   const unknownTile = text === '?';
-  const isDots = text.startsWith('●');
-  return h('div', {
-    class: `rounded-2xl border-4 ${unknownTile ? 'border-dashed border-amber-toy bg-amber-50 text-amber-900' : 'border-slate-200 bg-white'} ` +
-      `min-h-14 min-w-14 px-2 py-1 flex items-center justify-center text-center font-display font-bold ${isDots ? 'text-sm break-all max-w-24 leading-tight' : 'text-3xl'}`,
-    role, text,
-  });
+  const cls = `rounded-2xl border-4 ${unknownTile ? 'border-dashed border-amber-toy bg-amber-50 text-amber-900' : 'border-slate-200 bg-white'} ` +
+    'min-h-14 min-w-14 px-2 py-1 flex items-center justify-center text-center font-display font-bold';
+  if (text.startsWith('●')) {
+    // Growing pattern: big round blocks, 5 per row, easy to count on a small screen.
+    const n = [...text].length;
+    const grid = h('div', { class: 'grid grid-cols-5 gap-1', attrs: { 'aria-label': `${n} blocks` } },
+      ...Array.from({ length: n }, () => h('span', { class: 'block w-5 h-5 rounded-md bg-ocean', role: 'grow-block' })));
+    return h('div', { class: cls, role }, grid);
+  }
+  return h('div', { class: `${cls} text-3xl`, role, text });
 }
 
 function stripRow(items: string[], role: string, rowRole?: string): HTMLElement {
@@ -183,21 +187,21 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     paintSeq();
   }
 
-  // Growing dots (grade 3): each pattern adds the same number of dots.
+  // Growing blocks (grade 3): each pattern adds the same number of blocks.
   if (stage >= 3) {
     let idx = 1;
     const stripBox = h('div', { class: 'min-w-0' });
-    const adj = adjuster('Dots added', 'dots-step', () => String(GROW_STEPS[idx]),
+    const adj = adjuster('Blocks added', 'dots-step', () => String(GROW_STEPS[idx]),
       () => { idx = Math.max(0, idx - 1); paintGrow(); ctx.sfx.tick(); }, () => { idx = Math.min(GROW_STEPS.length - 1, idx + 1); paintGrow(); ctx.sfx.tick(); });
     const paintGrow = () => {
       const step = GROW_STEPS[idx];
       const counts = [0, 1, 2, 3].map(i => 2 + i * step);
       stripBox.replaceChildren(stripRow(counts.map(c => '●'.repeat(c)), 'grow-item', 'grow-strip'),
-        h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: `${counts.join(', ')} dots. Each pattern adds ${step}.` }));
+        h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: `${counts.join(', ')} blocks. Each pattern adds ${step}.` }));
       adj.paint();
     };
     cards.push(h('div', { class: `${CARD} border-rose-100` },
-      h('div', { class: TITLE, text: 'Growing dots' }), h('div', { class: 'flex justify-center' }, adj.el), stripBox));
+      h('div', { class: TITLE, text: 'Growing blocks' }), h('div', { class: 'flex justify-center' }, adj.el), stripBox));
     paintGrow();
   }
 
