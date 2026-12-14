@@ -1,0 +1,193 @@
+import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
+import {
+  MAX_COUNT, SETS_PAIRS, SORT_COLOURS, SORT_ITEMS, THEMES, stylesFor,
+  type Cat, type ChartStyle, type GraphQuestion, type SetsStyle,
+} from '../../../packs/math/graphBuilder';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
+import { chartPicture, pictureFor, rawPicture, setsPicture, type SetRegion } from './draw';
+
+export type { GraphQuestion };
+
+const LEARN: Record<Stage, string[]> = {
+  1: [
+    'A graph shows how many of each kind. Count the boxes or pictures to read it.',
+    'The longest column has the most. The shortest column has the least.',
+    'Sorting things into boxes by colour or kind makes them easy to count.',
+  ],
+  2: [
+    'A graph, a pictogram and a table can show the same numbers in different ways.',
+    'To find how many more, find both numbers and see how much bigger the first one is.',
+    'Add every number to find how many altogether. Two kinds can have the same number.',
+    'Sort and count loose pictures first. Then write the counts in a table.',
+  ],
+  3: [
+    'A tally mark is one line. Four lines and a line across make a group of five.',
+    'On a bar chart, follow the end of the bar down to the numbers to read it.',
+    'In a Venn or Carroll diagram, the middle is the ones who are in both groups.',
+    'The difference between the most and the least tells you how spread out the numbers are.',
+  ],
+} as Record<Stage, string[]>;
+
+const STYLE_NAMES: Record<ChartStyle, string> = { blocks: 'Block graph', picto: 'Pictogram', table: 'Table', tally: 'Tally chart', bars: 'Bar chart' };
+
+const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+const CARD = 'bg-white rounded-3xl p-3 border-4 toy-card flex flex-col gap-2 min-w-0 items-center';
+const TITLE = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
+const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-10 text-sm';
+const CHIP_ON = 'bg-sky-100 border-2 border-sky-400 text-sky-900 !px-3 !min-h-10 text-sm';
+const OUT = 'font-display text-base font-bold text-ocean text-center min-h-8';
+const CAP = 10;
+
+const joinNames = (names: string[]) => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+/** The sentences Explore says about a graph. They match what the Challenge questions ask. */
+function describeGraph(cats: Cat[], stage: Stage): string {
+  const all = cats.reduce((s, c) => s + c.n, 0);
+  if (all === 0) return 'Tap a picture to add a vote. The graph grows.';
+  const hi = Math.max(...cats.map(c => c.n)), lo = Math.min(...cats.map(c => c.n));
+  const top = cats.filter(c => c.n === hi).map(c => c.label), low = cats.filter(c => c.n === lo).map(c => c.label);
+  const parts: string[] = [];
+  parts.push(hi === lo ? 'They all have the same number.' : `The most is ${joinNames(top)} with ${hi}. The least is ${joinNames(low)} with ${lo}.`);
+  if (stage >= 2) {
+    if (hi !== lo) parts.push(`${joinNames(top)} has ${hi - lo} more than ${joinNames(low)}.`);
+    parts.push(`Altogether there are ${all}.`);
+  }
+  if (stage >= 2) {
+    const twins = cats.filter(c => cats.filter(d => d.n === c.n).length > 1 && c.n > 0);
+    if (twins.length >= 2 && hi !== lo) parts.push(`${joinNames(twins.map(c => c.label))} are the same.`);
+  }
+  return parts.join(' ');
+}
+
+function explore(el: HTMLElement, ctx: ToyContext): View {
+  const speak = (t: string) => { if (ctx.autoRead) say(ctx, t); };
+  const outEl = (role: string, text = '') => { const o = h('div', { class: OUT, role, text }); o.setAttribute('aria-live', 'polite'); return o; };
+  const cards: HTMLElement[] = [];
+  const max = MAX_COUNT[ctx.stage] ?? 8;
+
+  // Card 1: collect votes, then see them as a graph.
+  let themeIx = 0, style: ChartStyle = stylesFor(ctx.stage)[0];
+  const start = (): number[] => THEMES[themeIx].cats.map((_, i) => [3, 1, 4, 2][i] ?? 2).slice(0, ctx.stage === 1 ? 3 : 4);
+  let votes: number[] = [];
+  const reset = (to: number[]) => { votes = to.flatMap((n, i) => Array<number>(n).fill(i)); };
+  reset(start());
+  const catsNow = (): Cat[] => { const t = THEMES[themeIx].cats.slice(0, ctx.stage === 1 ? 3 : 4); return t.map((c, i) => ({ ...c, n: votes.filter(v => v === i).length })); };
+
+  const pile = h('div', { class: 'w-full', attrs: { 'aria-label': 'The votes so far' } });
+  const chart = h('div', { class: 'w-full' });
+  const themeChips = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+  const styleChips = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+  const voteBtns = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+  const out = outEl('graph-verdict');
+  const paint = (announce: boolean) => {
+    const cats = catsNow();
+    pile.replaceChildren(votes.length ? rawPicture(votes.map(v => cats[v].emoji)) : h('div', { class: 'text-sm font-bold text-slate-400 text-center', text: 'No votes yet.' }));
+    chart.replaceChildren(chartPicture(style, cats, max));
+    themeChips.replaceChildren(...THEMES.map((t, i) => button(t.title, () => { themeIx = i; reset(start()); paint(true); ctx.sfx.tick(); }, i === themeIx ? CHIP_ON : CHIP, `theme-${i}`)));
+    styleChips.replaceChildren(...stylesFor(ctx.stage).map(s => button(STYLE_NAMES[s], () => { style = s; paint(false); ctx.sfx.tick(); }, s === style ? CHIP_ON : CHIP, `style-${s}`)));
+    voteBtns.replaceChildren(...cats.map((c, i) => button(`${c.emoji} ${c.label}`, () => {
+      if (c.n >= max) { out.textContent = `That is the most the graph can hold: ${max}. Try another one.`; return; }
+      votes.push(i); paint(true); ctx.sfx.tick();
+    }, CHIP, `vote-${i}`)));
+    out.textContent = describeGraph(cats, ctx.stage);
+    if (announce) speak(out.textContent);
+  };
+  paint(false);
+  cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'Make a graph' }), themeChips,
+    h('div', { class: 'text-sm font-bold text-slate-500', text: 'Tap to add a vote' }), voteBtns, pile, styleChips, chart,
+    button('Start again', () => { votes = []; paint(true); ctx.sfx.tick(); }, CHIP, 'graph-clear'), out));
+
+  // Card 2 (grades 1 and 2): sort things into boxes.
+  if (ctx.stage <= 2) {
+    let ix = 0;
+    const item = h('div', { class: 'text-6xl leading-none text-center' });
+    const boxes = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+    const sOut = outEl('sort-verdict');
+    let options: string[] = [];
+    const paintSort = (msg: string) => {
+      const it = SORT_ITEMS[ix];
+      item.textContent = it.emoji;
+      const other = SORT_COLOURS.filter(c => c !== it.colour)[ix % 3];
+      options = ix % 2 ? [`${other} things`, `${it.colour} things`] : [`${it.colour} things`, `${other} things`];
+      boxes.replaceChildren(...options.map(o => button(o, () => {
+        const right = o === `${it.colour} things`;
+        sOut.textContent = right ? `Yes! The ${it.name} is ${it.colour.toLowerCase()}, so it goes in the ${it.colour.toLowerCase()} box.` : `Look at the colour of the ${it.name}. Which box has that colour?`;
+        speak(sOut.textContent); ctx.sfx.tick();
+      }, CHIP, `box-${o}`)));
+      sOut.textContent = msg;
+    };
+    paintSort('Which box does it go in? Sorting makes things easy to count.');
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Sort it' }), item, boxes,
+      button('Next one', () => { ix = (ix + 1) % SORT_ITEMS.length; paintSort('Which box does it go in? Sorting makes things easy to count.'); ctx.sfx.tick(); }, CHIP, 'sort-next'), sOut));
+  }
+
+  // Card 3 (grade 3): two groups that overlap.
+  if (ctx.stage === 3) {
+    let pairIx = 0, setsStyle: SetsStyle = 'venn', region: SetRegion | null = null;
+    const DATA = [{ onlyA: 4, both: 3, onlyB: 5, neither: 2 }, { onlyA: 2, both: 4, onlyB: 3, neither: 5 }, { onlyA: 6, both: 2, onlyB: 1, neither: 4 }];
+    const dia = h('div', { class: 'w-full flex justify-center' });
+    const kinds = h('div', { class: 'flex flex-wrap justify-center gap-2' });
+    const vOut = outEl('sets-verdict', 'Tap a number. It tells you how many children are in that part.');
+    const say3 = (r: SetRegion) => {
+      const p = SETS_PAIRS[pairIx], d = DATA[pairIx];
+      return r === 'both' ? `${d.both} children ${p.verb} both ${p.a} and ${p.b}. They are in the middle, in both groups.`
+        : r === 'onlyA' ? `${d.onlyA} children ${p.verb} only ${p.a}. With the ${d.both} in both, ${d.onlyA + d.both} ${p.verb} ${p.a}.`
+        : r === 'onlyB' ? `${d.onlyB} children ${p.verb} only ${p.b}. With the ${d.both} in both, ${d.onlyB + d.both} ${p.verb} ${p.b}.`
+        : `${d.neither} children are in neither group.`;
+    };
+    const paintSets = () => {
+      dia.replaceChildren(setsPicture(setsStyle, { a: SETS_PAIRS[pairIx].a, b: SETS_PAIRS[pairIx].b, ...DATA[pairIx] }, r => { region = r; paintSets(); vOut.textContent = say3(r); speak(vOut.textContent); ctx.sfx.tick(); }, region));
+      kinds.replaceChildren(
+        button('Venn diagram', () => { setsStyle = 'venn'; paintSets(); ctx.sfx.tick(); }, setsStyle === 'venn' ? CHIP_ON : CHIP, 'sets-venn-btn'),
+        button('Carroll diagram', () => { setsStyle = 'carroll'; paintSets(); ctx.sfx.tick(); }, setsStyle === 'carroll' ? CHIP_ON : CHIP, 'sets-carroll-btn'),
+        button('Next groups', () => { pairIx = (pairIx + 1) % SETS_PAIRS.length; region = null; paintSets(); vOut.textContent = 'Tap a number. It tells you how many children are in that part.'; ctx.sfx.tick(); }, CHIP, 'sets-next'));
+    };
+    paintSets();
+    cards.push(h('div', { class: `${CARD} border-rose-100` }, h('div', { class: TITLE, text: 'Two groups' }), kinds, dia, vOut));
+  }
+
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, learnCard(LEARN[ctx.stage] ?? LEARN[2]));
+  el.append(root);
+  return { destroy: () => root.remove() };
+}
+
+function renderBody(el: HTMLElement, q: GraphQuestion, stage: Stage): { root: HTMLElement; box: HTMLElement } {
+  const box = h('div', { class: 'w-full min-w-0' });
+  const pic = h('div', { class: 'w-full flex justify-center', role: 'graph-picture' }, pictureFor(q.view, MAX_COUNT[stage] ?? 8));
+  const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, pic, box);
+  el.append(root);
+  return { root, box };
+}
+
+function renderChallenge(el: HTMLElement, q: GraphQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  const { root, box } = renderBody(el, q, ctx.stage);
+  const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
+  return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
+}
+
+export const graphBuilderEngine: ToyEngine<GraphQuestion, string | null> = {
+  meta: {
+    id: 'graphBuilder', subject: 'math', strand: 'statistics', stages: [1, 2, 3], title: 'Graph Builder', icon: '📊',
+    objective: 'Sort and count things, show them in graphs, tables, tally charts and Venn diagrams, and answer questions about the data.',
+  },
+  explore,
+  renderChallenge,
+  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
+  async demonstrate(el, q, ctx) {
+    const { root, box } = renderBody(el, q, ctx.stage);
+    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+    cards.setLocked(true);
+    const view: View = { destroy: () => root.remove() };
+    await sleep(400);
+    if (!root.isConnected) return view;
+    cards.highlight(q.target, 'correct');
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+    await sleep(800);
+    return view;
+  },
+};

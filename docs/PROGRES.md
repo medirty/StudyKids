@@ -59,9 +59,12 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
 - [x] M5 Geometri: Angles & Turns, Mirror & Move, Treasure Map
   - [x] Angles & Turns kelas 2-3 (2 kode 0096 selesai: 2Gg.11, 3Gg.10; putaran ¼ ½ penuh, searah/berlawanan jarum jam, sudut vs sudut siku-siku). Disetujui Bimo
   - [x] Treasure Map kelas 1-3 (3 kode 0096 selesai: 1Gp.01, 2Gp.01, 3Gp.01; kata posisi, langkah di peta, arah mata angin; Explore: jalan di peta dan tap benda). Menunggu dicoba Bimo
-  - [x] Mirror & Move kelas 1-3 (6 kode 0096 selesai: 1Gg.07, 2Gg.09, 2Gg.10, 2Gp.02, 3Gg.09, 3Gp.02; bentuk diputar, garis simetri, ulangan dalam satu putaran, bayangan di cermin). Menunggu dicoba Bimo
+  - [x] Mirror & Move kelas 1-3 (6 kode 0096 selesai: 1Gg.07, 2Gg.09, 2Gg.10, 2Gp.02, 3Gg.09, 3Gp.02; bentuk diputar, garis simetri, ulangan dalam satu putaran, bayangan di cermin). Disetujui Bimo
   - Catatan: M3 hanya berisi kelas 4-6 (ditunda), jadi dilewati untuk kelas 1-3
 - [ ] M6 Data: Graph Builder, Chance Spinner, lalu cek semua kode tertutup
+  - [x] Graph Builder kelas 1-3 (9 kode 0096 selesai: 1Ss.01-03, 2Ss.01-03, 3Ss.01-03; grafik kotak, gambar, tabel, tally, batang, Venn dan Carroll). Menunggu dicoba Bimo
+  - [ ] Chance Spinner kelas 2-3 (2Sp.01, 2Sp.02, 3Sp.01, 3Sp.02)
+  - [ ] Cek semua kode kelas 1-3 tertutup
 
 ## Fase 2 sampai 6
 Belum dimulai. Rincian muncul di sini saat fasenya dimulai.

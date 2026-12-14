@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mirror & Move (kelas 1, 2, 3): kelas 1 putar bentuk (sama atau beda), kelas 2 garis simetri, bunga berputar, dan cermin, kelas 3 garis simetri dan cermin tegak atau mendatar. Baru: di Explore kelas 2 dan 3, pilih garis lalu satu sisi bentuk terlipat (oranye) ke sisi lainnya, ada tombol "Fold it again"; demo soal simetri juga melipat. Coba Explore dan satu ronde Challenge per kelas; cek kotak cermin (A-F, 1-6) mudah diketuk di HP.
+- [ ] Graph Builder (kelas 1, 2, 3), mainan baru: kelas 1 grafik kotak, gambar, tabel, hitung gambar, pilih kotak warna; kelas 2 ditambah selisih, jumlah, sama banyak, cocokkan tabel; kelas 3 ditambah tally, grafik batang, rentang, diagram Venn dan Carroll. Di Explore: ketuk gambar untuk menambah suara dan lihat grafiknya berubah (ada tombol "Start again"). Coba Explore dan satu ronde Challenge per kelas; cek grafik muat di layar 360px dan tombol mudah diketuk di HP.

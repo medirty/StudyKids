@@ -13,6 +13,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   clock: () => import('../packs/math/clock').then(m => m.clockPack),
   count20: () => import('../packs/math/count20').then(m => m.count20Pack),
   fractions: () => import('../packs/math/fractions').then(m => m.fractionsPack),
+  graphBuilder: () => import('../packs/math/graphBuilder').then(m => m.graphBuilderPack),
   measureIt: () => import('../packs/math/measureIt').then(m => m.measureItPack),
   mirrorMove: () => import('../packs/math/mirrorMove').then(m => m.mirrorMovePack),
   moneyShop: () => import('../packs/math/moneyShop').then(m => m.moneyShopPack),
