@@ -18,10 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [x] Pemilih kelas (halaman depan): hanya Grade 1, 2, 3 yang tampil (kelas 4-6 disembunyikan), tulisan "Kelas N" dihapus karena aplikasi full English. Pilih satu kelas, muat ulang halaman: harus langsung masuk ke kelas itu. Coba di HP (360px) dan iPad.
-- [x] Times Tables kelas 3: Explore punya tombol Swap dan Split (titik dibagi dua warna). Kelas 2 tetap tanpa tombol itu. (Kelas 4 menambah "× 3rd number".)
-- [x] Shape Spotter kelas 2: ketuk lingkaran, ada tombol Centre dan Boundary; ketuk bentuk 3D, ada jumlah wajah, sisi, sudut. Kelas 3 menambah teks regular atau irregular pada bentuk datar.
-- [x] Tick-Tock Time kelas 2: tanpa zona past/to, jarum panjang melompat per 5 menit dan ada teks "Long hand on 3: 3 × 5 = 15". Kelas 3: ada zona past/to dan teks "15 minutes past 3 · 45 minutes to 4".
-- [x] Treasure Map kelas 2: kartu "Write a move" (Across/Down lalu Go!). Kelas 3: kompas dan teks "Your path: 2 east, 1 south".
-- [x] Mirror & Move kelas 2 dan 3: kelas 3 punya bentuk lipat lebih banyak, teks "Both lines: ..." dan penjelasan "same row / same column" pada cermin. Kelas 2 tetap ada kartu bunga.
-- [ ] Pemilih kelas di layar kecil (HP, di bawah 640px): tiga kartu disusun dari atas ke bawah (satu kolom), rapi dan di tengah. Di iPad dan laptop tetap tiga kartu berjajar.
+- [ ] Pemilih kelas (halaman depan): tulisan "Grade N" kini sama besar di HP (360px), iPad, dan laptop. Cek di HP: ukuran tulisan sama dengan di layar besar, tidak terpotong.

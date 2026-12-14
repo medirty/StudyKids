@@ -20,7 +20,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
     const open = props.openGrades.includes(g);
     const color = GRADE_COLORS[g];
     const inner = [
-      h('span', { class: 'font-display font-bold text-3xl sm:text-5xl leading-none whitespace-nowrap', text: `Grade ${g}` }),
+      h('span', { class: 'font-display font-bold text-5xl leading-none whitespace-nowrap', text: `Grade ${g}` }),
     ];
     let card: HTMLElement;
     if (open) {
