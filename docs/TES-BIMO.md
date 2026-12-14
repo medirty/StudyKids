@@ -24,4 +24,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [ ] Counting Jar kelas 1: Explore sekarang punya dua latihan di bawah papan apel. "👀 Quick look": titik muncul 1,5 detik lalu hilang, lalu muncul "There were 7. A row of 5 and 2 more." (sama dengan soal "How many dots did you see?"). "🫙 About how many apples?": geser untuk mengisi toples apel, tertulis "About 15 apples" (sama dengan soal "About how many apples are in the jar?"). Coba Explore dan satu ronde Challenge kelas 1.
+- [x] Counting Jar kelas 1: Explore sekarang punya dua latihan di bawah papan apel. "👀 Quick look": titik muncul 1,5 detik lalu hilang, lalu muncul "There were 7. A row of 5 and 2 more." (sama dengan soal "How many dots did you see?"). "🫙 About how many apples?": geser untuk mengisi toples apel, tertulis "About 15 apples" (sama dengan soal "About how many apples are in the jar?"). Coba Explore dan satu ronde Challenge kelas 1.
