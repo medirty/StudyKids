@@ -26,6 +26,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   moneyShop: q => q.answer,
   timeTrip: q => q.target,
   measureIt: q => q.target,
+  treasureMap: q => q.target,
   areaPerimeter: q => q.target,
 };
 

@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Area & Perimeter (mainan baru, kelas 3 saja): Explore: ubah lebar dan tinggi, pindah antara Perimeter dan Area, tombol "Make it a square", lalu warnai kotak di grid. Challenge: satu ronde, cek gambar grid dan soalnya jelas.
+- [ ] Treasure Map (mainan baru, kelas 1, 2, 3): Explore: jalan dengan tombol arah, tap benda untuk dengar posisinya dari kamu, baca kartu "Good to know". Challenge: satu ronde per kelas, cek peta dan soalnya jelas (kelas 3 pakai arah mata angin N, E, S, W).

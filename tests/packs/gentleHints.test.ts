@@ -32,6 +32,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   moneyShop: q => [q.answer + 1, null],
   timeTrip: q => [q.options.find((o: string) => o !== q.target), null],
   areaPerimeter: q => [q.options.find((o: string) => o !== q.target), null],
+  treasureMap: q => [q.options.find((o: string) => o !== q.target), null],
   measureIt: q => [q.options.find((o: string) => o !== q.target), null],
 };
 const shownAnswer: Record<string, (a: any) => string> = {
