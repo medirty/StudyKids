@@ -115,16 +115,28 @@ test('round to results: Grade 1 count20 challenge', async ({ page }) => {
 test.describe('grade menu', () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  test('360px: two columns, no horizontal scroll, closed grades are locked', async ({ page }) => {
+  test('360px: only grades 1-3, equal cards, no horizontal scroll', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('[data-role="grade-card"]');
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(3);
     expect(await overflow(page)).toBeLessThanOrEqual(360);
-    const boxes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), right: r.right }; }));
-    expect(new Set(boxes.map((b) => b.x)).size).toBe(2);
+    const boxes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), right: r.right }; }));
+    expect(new Set(boxes.map((b) => b.w)).size).toBe(1);
     for (const b of boxes) expect(b.right).toBeLessThanOrEqual(360);
-    await expect(page.locator('[data-role="grade-card"][data-grade="2"]')).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('[data-role="grade-card"][data-grade="2"]')).toContainText('🔒 Soon');
+    await expect(page.locator('[data-role="grade-card"][data-grade="4"]')).toHaveCount(0);
+  });
+
+  test('picking a grade shows it, and a reload remembers it', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-role="grade-card"][data-grade="2"]').click();
+    await expect(page).toHaveURL(/#\/k\/2$/);
+    await page.goto('/');
+    await expect(page).toHaveURL(/#\/k\/2$/);
+  });
+
+  test('a hidden grade link goes back to the grade menu', async ({ page }) => {
+    await page.goto('/#/k/5/math');
+    await expect(page.locator('[data-role="grade-card"]')).toHaveCount(3);
   });
 
   test('header toggle is reachable at 360px without scrolling sideways', async ({ page }) => {

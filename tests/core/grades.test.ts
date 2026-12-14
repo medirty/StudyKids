@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { GRADES, isGrade, gradeDefaults, getAutoRead, setAutoRead, getLastGrade, setLastGrade, clearLegacyStorage } from '../../src/core/grades';
+import { GRADES, VISIBLE_GRADES, isGrade, gradeDefaults, getAutoRead, setAutoRead, getLastGrade, setLastGrade, clearLegacyStorage } from '../../src/core/grades';
 
 function mem(init: Record<string, string> = {}): Storage {
   const m = new Map(Object.entries(init));
@@ -20,6 +20,7 @@ const throwing = (): Storage => {
 describe('grades', () => {
   it('lists grades 1-6 and validates', () => {
     expect(GRADES).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(VISIBLE_GRADES).toEqual([1, 2, 3]);
     for (const g of GRADES) expect(isGrade(g)).toBe(true);
     for (const v of [0, 7, '1', 1.5, null, undefined, NaN]) expect(isGrade(v)).toBe(false);
   });

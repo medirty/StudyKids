@@ -1,6 +1,6 @@
 import type { Rng, Sfx, Stage, Speech, Toy, ToyContext, View } from './core/types';
 import { parseHash, toHash, type Route } from './core/router';
-import { GRADES, clearLegacyStorage, gradeDefaults, getAutoRead, getLastGrade, setAutoRead, setLastGrade } from './core/grades';
+import { GRADES, VISIBLE_GRADES, clearLegacyStorage, gradeDefaults, getAutoRead, getLastGrade, setAutoRead, setLastGrade } from './core/grades';
 import { createSpeech } from './core/speech';
 import { createSfx } from './core/sfx';
 import { celebrate as defaultCelebrate } from './core/celebrate';
@@ -30,7 +30,7 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
 
   const main = h('main', { class: 'w-full max-w-3xl mx-auto px-4 pb-10 flex flex-col gap-5' });
   clearLegacyStorage();
-  const isOpen = (g: Stage) => toys.some(t => t.meta.stages.includes(g));
+  const isOpen = (g: Stage) => VISIBLE_GRADES.includes(g) && toys.some(t => t.meta.stages.includes(g));
 
   const header = h('header', { class: 'w-full max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2' });
   const actions = h('div', { class: 'flex items-center gap-2' });

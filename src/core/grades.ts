@@ -2,6 +2,10 @@ import type { Mode, Stage } from './types';
 
 export const GRADES: readonly Stage[] = [1, 2, 3, 4, 5, 6];
 
+// The one setting that decides which grades families can pick (F-1.14).
+// Grades 4-6 stay built; add 4, 5, 6 here to show them again.
+export const VISIBLE_GRADES: readonly Stage[] = [1, 2, 3];
+
 const LAST_GRADE_KEY = 'studykids.lastGrade';
 const AUTO_READ_KEY = 'studykids.autoRead';
 const LEGACY_KEYS = ['studykids.lastProfile', 'studykids.profileCustom'];

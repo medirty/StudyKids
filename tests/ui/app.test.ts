@@ -48,12 +48,12 @@ afterEach(() => {
 });
 
 describe('app shell', () => {
-  it('first launch shows 6 grade cards; only grades with toys open', () => {
+  it('first launch shows 3 grade cards (grades 4-6 hidden); only grades with toys open', () => {
     boot();
     const cards = qa('[data-role="grade-card"]');
-    expect(cards.length).toBe(6);
+    expect(cards.length).toBe(3);
     expect(cards[0].textContent).toContain('Grade 1');
-    expect(cards[0].textContent).toContain('Kelas 1');
+    expect(cards[0].textContent).not.toContain('Kelas');
     for (const c of cards) {
       const open = c.dataset.grade === '1' || c.dataset.grade === '3';
       expect(c.getAttribute('aria-disabled')).toBe(open ? null : 'true');
@@ -62,7 +62,7 @@ describe('app shell', () => {
     const before = location.hash;
     cards[1].click();
     expect(location.hash).toBe(before);
-    expect(qa('[data-role="grade-card"]').length).toBe(6);
+    expect(qa('[data-role="grade-card"]').length).toBe(3);
     expect(q('[data-role="autoread-toggle"]')).toBeNull();
     expect(q('[data-role="home-grades"]')).toBeNull();
   });
@@ -95,7 +95,7 @@ describe('app shell', () => {
   it('a remembered grade without toys falls back to the grade menu', () => {
     localStorage.setItem('studykids.lastGrade', '4');
     boot();
-    expect(qa('[data-role="grade-card"]').length).toBe(6);
+    expect(qa('[data-role="grade-card"]').length).toBe(3);
   });
 
   it('🏠 Grades returns to the menu', () => {
@@ -104,7 +104,7 @@ describe('app shell', () => {
     boot();
     q<HTMLButtonElement>('[data-role="home-grades"]')!.click();
     expect(location.hash).toBe('#/');
-    expect(qa('[data-role="grade-card"]').length).toBe(6);
+    expect(qa('[data-role="grade-card"]').length).toBe(3);
   });
 
   it('old storage keys and #/p/ links are dropped', () => {
@@ -112,7 +112,7 @@ describe('app shell', () => {
     localStorage.setItem('studykids.profileCustom', '{}');
     goto('#/p/adik/1/math');
     boot();
-    expect(qa('[data-role="grade-card"]').length).toBe(6);
+    expect(qa('[data-role="grade-card"]').length).toBe(3);
     expect(location.hash).toBe('#/');
     expect(localStorage.getItem('studykids.lastProfile')).toBeNull();
     expect(localStorage.getItem('studykids.profileCustom')).toBeNull();
@@ -122,7 +122,7 @@ describe('app shell', () => {
     goto('#/k/5/math');
     boot();
     expect(location.hash).toBe('#/');
-    expect(qa('[data-role="grade-card"]').length).toBe(6);
+    expect(qa('[data-role="grade-card"]').length).toBe(3);
   });
 
   it('toys always open in Explore, for Grade 1 and Grade 3', () => {

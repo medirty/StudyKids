@@ -8,7 +8,7 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 
 | Fase | Isi | Selesai |
 |---|---|---|
-| 1 | Math kelas 1-3 | 8 dari 15 fitur (F-1.6 selesai) |
+| 1 | Math kelas 1-3 | 10 dari 15 fitur (F-1.9 dan F-1.14 selesai) |
 | 2 | Global Perspectives + Art & Design | 0 dari 6 |
 | 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
@@ -23,7 +23,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T3 Soal bervariasi dengan seed (F-1.7)
 - [x] T4 Penjelasan lembut saat salah (F-1.8)
 - [x] T5 Gelombang mainan Math (F-1.6), rincian di bawah
-- [ ] T6 Pemilih kelas (F-1.9)
+- [x] T6 Pemilih kelas (F-1.9, F-1.14)
 - [ ] T7 Poles tampilan ringan (F-1.10)
 - [ ] T8 Responsif 360px sampai laptop (F-1.11, F-1.12, F-1.13)
 - [ ] T9 Rapikan klaim offline PWA

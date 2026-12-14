@@ -1,5 +1,5 @@
 import type { Speech, Stage, View } from '../../core/types';
-import { GRADES } from '../../core/grades';
+import { VISIBLE_GRADES } from '../../core/grades';
 import { h } from '../dom';
 import { speakButton } from '../speakButton';
 
@@ -15,13 +15,12 @@ const GRADE_COLORS: Record<Stage, string> = {
 };
 
 export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
-  const grid = h('div', { class: 'grid grid-cols-2 md:grid-cols-3 gap-4 w-full' });
-  for (const g of GRADES) {
+  const grid = h('div', { class: 'flex flex-wrap justify-center gap-4 w-full' });
+  for (const g of VISIBLE_GRADES) {
     const open = props.openGrades.includes(g);
     const color = GRADE_COLORS[g];
     const inner = [
       h('span', { class: 'font-display font-bold text-3xl sm:text-5xl leading-none whitespace-nowrap', text: `Grade ${g}` }),
-      h('span', { class: 'font-sans font-semibold text-base sm:text-lg opacity-90', text: `Kelas ${g}` }),
     ];
     let card: HTMLElement;
     if (open) {
@@ -40,7 +39,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
         attrs: { 'aria-disabled': 'true', 'data-grade': String(g) },
       }, ...inner, h('span', { class: 'font-display font-semibold text-sm', text: '🔒 Soon' }));
     }
-    grid.append(h('div', { class: 'relative' }, card, open && speakButton(`Grade ${g}`, props.speech, 'absolute top-2 right-2 !w-12 !h-12')));
+    grid.append(h('div', { class: 'relative basis-[calc(50%-0.5rem)] md:basis-[calc(33.333%-0.7rem)]' }, card, open && speakButton(`Grade ${g}`, props.speech, 'absolute top-2 right-2 !w-12 !h-12')));
   }
   const wrap = h('section', { class: 'flex flex-col items-center gap-5 w-full' },
     h('h1', { class: 'font-display font-bold text-3xl sm:text-4xl text-slate-700 text-center', text: 'Choose your grade' }),
