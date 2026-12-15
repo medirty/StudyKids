@@ -233,6 +233,9 @@ function generateFind(count: number, rng: Rng): FindQuestion[] {
 
 const isQuiz = (q: ShapeQuestion): q is QuizQuestion => q.kind === 'quiz';
 
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const sampleShapeQuestions = (stage: Stage, count = 4): ShapeQuestion[] => shapesPack.generateQuestions(stage, count, Math.random);
+
 export const shapesPack: ContentPack<ShapeQuestion, string | null> = {
   generateQuestions(stage, count, rng) {
     const makers = QUIZ[stage];
