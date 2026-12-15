@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] F-1.15 tahap 2, Fraction Pizza kelas 1, 2, 3: di Explore kartu "Good to know" kini punya tombol "Show me". Tekan beberapa kali: pizza diwarnai irisan demi irisan sambil dibacakan, atau soal pilihan dengan petunjuk, jawaban yang menyala, lalu alasannya. Baca kartunya (contoh, "Careful") dan lihat apakah cukup untuk menjawab Challenge. Lalu salah jawab di Challenge dan lihat demonya (animasi dan suara).
+- [x] F-1.15 tahap 2, Fraction Pizza kelas 1, 2, 3: di Explore kartu "Good to know" kini punya tombol "Show me". Tekan beberapa kali: pizza diwarnai irisan demi irisan sambil dibacakan, atau soal pilihan dengan petunjuk, jawaban yang menyala, lalu alasannya. Baca kartunya (contoh, "Careful") dan lihat apakah cukup untuk menjawab Challenge. Lalu salah jawab di Challenge dan lihat demonya (animasi dan suara).
