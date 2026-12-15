@@ -12,22 +12,24 @@ export type { MeasureQuestion };
 
 const LEARN: Record<number, string[]> = {
   1: [
-    'Length tells how long or how tall. We say longer and shorter.',
-    'Mass tells how heavy. We say heavier and lighter.',
-    'Capacity tells how much a container holds. A jug can be empty, half full or full.',
-    'Use a ruler for length, scales for mass and a measuring jug for capacity.',
+    'Length is how long or tall. The pencil is longer than the rubber.',
+    'Mass is how heavy. A book is heavier than a feather.',
+    'Capacity is how much a container holds: empty, half full or full.',
+    'Use a ruler for length, scales for mass, a jug for capacity.',
+    'Careful: big does not always mean heavy. A big balloon is lighter than a small stone.',
   ],
   2: [
-    'To measure with a ruler, start at 0 and see where the line stops.',
-    'On a scale, find how much one small step is. Then count the steps.',
-    'Mass is how much stuff is inside. A small stone can have more mass than a big balloon.',
-    'Capacity is the most a container can hold. Half full is half of that.',
+    'Start at 0 on the ruler. See where the line stops.',
+    'Example: a pencil from 0 to 12 is 12 centimetres.',
+    'On a scale, find one small step. Count the steps. Steps of 2, three steps is 6.',
+    'Half of a 10 litre bucket is 5 litres.',
   ],
   3: [
     '1 metre = 100 centimetres. 1 kilometre = 1000 metres. 1 kilogram = 1000 grams. 1 litre = 1000 millilitres.',
-    'Use small units for small things and big units for big things.',
-    'To compare, change both to the same unit first.',
-    'On a scale, find how much one small step is. Then count the steps. A thermometer is a scale for hot and cold.',
+    'Small units for small things. Big units for big things.',
+    'Compare in the same unit. 2 metres is 200 centimetres. 200 > 150, so 2 metres is longer.',
+    'A thermometer is a scale for hot and cold.',
+    'Careful: read the unit. 500 grams is not 500 kilograms.',
   ],
 };
 

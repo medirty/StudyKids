@@ -1,10 +1,9 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { MoneyQuestion } from '../../../packs/math/moneyShop';
+import { sampleMoneyQuestion, type MoneyQuestion } from '../../../packs/math/moneyShop';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
 import { dropIn, highlight, pop } from '../../../ui/motion';
-import { speedButton } from '../../../ui/speedButton';
 import {
   CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
 } from './money';
@@ -13,21 +12,22 @@ export type { MoneyQuestion };
 
 const LEARN: Record<1 | 2 | 3, string[]> = {
   1: [
-    'Every coin and note has a number printed on it. The number tells you how much it is worth.',
-    'Coins are small and round. Notes are long and flat.',
-    'Tap a coin or note to put it in your tray. Tap it in the tray to take it out.',
+    'The number on a coin or note tells how much it is worth.',
+    'Coins are round. Notes are long. A coin with 5 is worth 5.',
+    'Try it: tap a coin to put it in your tray.',
   ],
   2: [
-    'To count money, start with the biggest coin or note. Add the others one at a time.',
-    'To compare two purses, add up each one. The bigger total has more money.',
-    'To pay an exact price, start with the biggest coin or note that fits. Fill the rest with smaller ones.',
-    'Money is written like this: Rp 5,000 for Rupiah, and $1.25 or 25¢ for Dollar.',
+    'Read the number. Start counting with the biggest coin or note.',
+    'Example: 10, 5 and 2. 10 + 5 = 15. 15 + 2 = 17.',
+    'The purse with the bigger total has more money.',
+    'To pay, use big coins first. Fill the rest with small ones.',
+    'Rp 5,000 is Rupiah. $1.25 or 25¢ is Dollar.',
   ],
   3: [
-    'To find the total, add the prices. Work in parts, big parts first.',
-    'Change is what is left. Take the price away from the money you gave, or count up from the price.',
-    'Dollar money uses a point. 2 dollars and 50 cents is $2.50. Dollars go before the point, cents go after it.',
-    'Cents have two digits after the point. 5 cents is $0.05, not $0.50.',
+    'Add the prices. Big parts first. 35 + 12: 35 + 10 = 45, then 45 + 2 = 47.',
+    'Change: count up from the price. Price 38, you give 50. 38 to 40 is 2. 40 to 50 is 10. Change is 12.',
+    'Dollars go before the point, cents after. 2 dollars 50 cents is $2.50.',
+    'Careful: 5 cents is $0.05, not $0.50.',
   ],
 };
 
@@ -182,18 +182,13 @@ function showMeCard(getCur: () => CurrencyId, stage: Stage, ctx: ToyContext): HT
   const stageBox = h('div', { class: 'w-full min-w-0', role: 'showme-stage' });
   let view: View | null = null;
   let run = 0;
+  // Each press shows the next kind of question that the Challenge asks at this grade.
+  const kinds: MoneyQuestion['kind'][] = stage === 1 ? ['read', 'find'] : stage === 2 ? ['count', 'compare', 'pay', 'find'] : ['total', 'change', 'notation', 'count', 'pay'];
+  let turn = 0;
   const sample = (): MoneyQuestion => {
     const currency = getCur();
-    const pool = poolOf(currency, stage);
-    const pick = (n: number) => Array.from({ length: n }, () => pool[rand(pool.length)]).sort((a, b) => b - a);
-    const base = { id: 'showme', prompt: '', spoken: '', tip: '', currency, decimal: usesDecimal(currency, stage), items: [] as number[], purses: [] as number[][], options: [] as number[] };
-    if (stage === 1) { const items = pick(3); return { ...base, kind: 'count', items, answer: sum(items) } as MoneyQuestion; }
-    if (stage === 2) {
-      let a = pick(3), b = pick(3);
-      while (sum(a) === sum(b)) b = pick(3);
-      return { ...base, kind: 'compare', purses: [a, b], answer: sum(a) > sum(b) ? 1 : 2 } as MoneyQuestion;
-    }
-    return { ...base, kind: 'total', answer: sum(pick(3)) } as MoneyQuestion;
+    const usable = kinds.filter(k => k !== 'notation' || currency === 'dollar');
+    return sampleMoneyQuestion(usable[turn++ % usable.length], currency, stage);
   };
   const play = () => {
     ctx.sfx.tick();
@@ -205,10 +200,9 @@ function showMeCard(getCur: () => CurrencyId, stage: Stage, ctx: ToyContext): HT
     });
   };
   return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch the money add up' }),
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
     h('div', { class: 'flex flex-wrap justify-center gap-2' },
-      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-      speedButton()),
+      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme')),
     stageBox);
 }
 
@@ -382,8 +376,8 @@ function renderChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Ch
   };
 }
 
-const DEMO_STEP_MS = 900; // shortened by the shared Faster switch (scaled)
-const SPEECH_WAIT_MS = 4000; // never hang on a speech engine that does not report the end
+const DEMO_STEP_MS = 550; // quick pace via scaled()
+const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const GLOW = 'ring-4 ring-emerald-400 scale-110';
 
@@ -407,8 +401,8 @@ async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): 
   };
   const beat = async () => { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); };
   /** Add coins and notes one at a time with a running total. */
-  const dropAll = async (items: number[], into: HTMLElement, role: string, total?: HTMLElement) => {
-    let running = 0;
+  const dropAll = async (items: number[], into: HTMLElement, role: string, total?: HTMLElement, from = 0) => {
+    let running = from;
     for (const v of items) {
       if (!await beat()) return false;
       running += v;
@@ -477,11 +471,49 @@ async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): 
       speak(`That makes ${spokenMoney(cur, q.answer)}`);
       break;
     }
-    default: {
-      // total, change, notation: build the answer with coins and notes, then say it.
-      if (!await dropAll(fewest(cur, q.answer), stageRow, 'demo-item', totalEl)) return view;
-      result.textContent = `The answer is ${fmt(q.answer)}.`;
-      speak(`The answer is ${spokenMoney(cur, q.answer)}`);
+    case 'total': {
+      const [x, y] = q.parts;
+      stageRow.replaceChildren(h('div', { class: 'font-display text-2xl font-bold text-ocean text-center', text: `${fmt(x)} + ${fmt(y)}` }));
+      const first = row('justify-center'), second = row('justify-center');
+      box.insertBefore(first, totalEl); box.insertBefore(second, totalEl);
+      speak(`${spokenMoney(cur, x)} plus ${spokenMoney(cur, y)}`);
+      if (!await dropAll(fewest(cur, x), first, 'demo-item', totalEl)) return view;
+      if (!await dropAll(fewest(cur, y), second, 'demo-item', totalEl, x)) return view;
+      result.textContent = `${fmt(x)} + ${fmt(y)} = ${fmt(q.answer)}`;
+      speak(`Altogether ${spokenMoney(cur, q.answer)}`);
+      break;
+    }
+    case 'change': {
+      const [price, paid] = q.parts;
+      stageRow.replaceChildren(h('div', { class: 'font-display text-xl font-bold text-ocean text-center', text: `Price ${fmt(price)}. You gave ${fmt(paid)}.` }));
+      totalEl.textContent = fmt(price);
+      const coins = row('justify-center');
+      box.insertBefore(coins, totalEl);
+      speak(`Start at ${spokenMoney(cur, price)}. Count up to ${spokenMoney(cur, paid)}`);
+      if (!await dropAll(fewest(cur, q.answer), coins, 'demo-item', totalEl, price)) return view;
+      result.textContent = `${fmt(paid)} − ${fmt(price)} = ${fmt(q.answer)}. That is your change.`;
+      speak(`Your change is ${spokenMoney(cur, q.answer)}`);
+      break;
+    }
+    case 'notation': {
+      const [dollars, cents] = q.parts;
+      totalEl.remove();
+      const part = (n: number, unit: string) => h('div', { class: 'flex flex-col items-center rounded-2xl border-4 border-sky-100 px-4 py-2' },
+        h('span', { class: 'font-display text-3xl font-bold text-ocean', text: String(n) }),
+        h('span', { class: 'text-sm font-extrabold text-slate-500', text: unit }));
+      const dot = h('span', { class: 'font-display text-5xl font-bold text-coral', text: '.' });
+      const dollarBox = part(dollars, dollars === 1 ? 'dollar' : 'dollars'), centBox = part(cents, 'cents');
+      centBox.style.opacity = '0';
+      stageRow.replaceChildren(dollarBox, dot, centBox);
+      dropIn(dollarBox);
+      speak(`${dollars} ${dollars === 1 ? 'dollar' : 'dollars'}, and ${cents} cents`);
+      if (!await beat()) return view;
+      dropIn(centBox); pop(dot);
+      ctx.sfx.tick();
+      if (!await beat()) return view;
+      result.textContent = `Dollars go before the point, cents after it: ${fmt(q.answer)}`;
+      speak(`Write it as ${spokenMoney(cur, q.answer)}`);
+      break;
     }
   }
   return view;

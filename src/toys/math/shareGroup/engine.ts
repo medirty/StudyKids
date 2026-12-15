@@ -7,14 +7,18 @@ export type { ShareGroupQuestion };
 
 const LEARN: Record<number, string[]> = {
   2: [
-    'Sharing: split a pile into equal groups. 12 shared between 3 gives 4 in each group.',
-    'Grouping: put a pile into groups of one size, then count the groups. 12 in groups of 4 makes 3 groups.',
-    'Both ways use the same sign: 12 ÷ 3 = 4 and 12 ÷ 4 = 3.',
+    'Sharing: split a pile into equal groups. 12 shared by 3 is 4 each.',
+    'Grouping: groups of 4 from 12 make 3 groups.',
+    'Example: 10 stickers for 2 friends. Give one each, again and again. 5 each.',
+    'Both use ÷: 12 ÷ 3 = 4 and 12 ÷ 4 = 3.',
+    'Careful: groups must be equal.',
   ],
   3: [
-    'Sharing gives the size of each group. Grouping gives the number of groups. Both are division.',
-    'Multiplication and division are partners. 4 × 6 = 24, so 24 ÷ 6 = 4 and 24 ÷ 4 = 6.',
-    'To divide a bigger number, ask: what times the divider makes it? For 84 ÷ 4, split 84 into 80 and 4. 80 ÷ 4 = 20 and 4 ÷ 4 = 1, so 21.',
+    'Sharing gives the size of each group. Grouping gives how many groups.',
+    'Partners: 4 × 6 = 24, so 24 ÷ 6 = 4 and 24 ÷ 4 = 6.',
+    'Example: 20 ÷ 5. What times 5 makes 20? 4. So 20 ÷ 5 = 4.',
+    'Bigger: 84 ÷ 4. 80 ÷ 4 = 20. 4 ÷ 4 = 1. So 21.',
+    'Check with ×: 21 × 4 = 84.',
   ],
 };
 

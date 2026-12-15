@@ -4,32 +4,37 @@ import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { dropIn, highlight, pop } from '../../../ui/motion';
-import { speedButton } from '../../../ui/speedButton';
 import { learnCard } from '../learnCard';
 
 export type { Count20Question };
 
 const FRAME_SIZE = 10;
-const DEMO_STEP_MS = 550; // shortened by the shared Faster switch (scaled)
+const DEMO_STEP_MS = 550; // quick pace via scaled()
 const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
 const FLASH_MS = 1500;
 
 const LEARN: Record<1 | 2 | 3, string[]> = {
   1: [
-    'Count each apple once: 1, 2, 3. The last number you say is how many.',
-    'Numbers have words too. 14 is fourteen, and 0 means none at all.',
-    'Try to see small groups without counting. A row of 5 and 3 more is 8.',
-    'To guess a full jar, count a small group like 5. See how many groups fit, then say "about".',
+    'Touch each apple once and say one number. The last number is how many.',
+    'Example: 6 apples. Say 1, 2, 3, 4, 5, 6. There are 6.',
+    '14 is fourteen. 0 means none.',
+    'Careful: do not count an apple twice or skip one.',
+    'Groups are faster. 5 and 3 more: 5, 6, 7, 8.',
+    'Full jar? Count a group of 5, then say "about".',
   ],
   2: [
-    'Count in tens. Each full row has 10 apples, so 4 rows is 40.',
-    'Numbers have words too. 47 is forty-seven.',
-    'Spot two small groups and add them, like 3 and 2 is 5.',
-    'Each band in the jar is 10. Count the bands and say "about". 4 bands is about 40.',
+    'Count in tens. One row is 10. 4 rows: 10, 20, 30, 40.',
+    'Example: 4 rows and 3 more. 10, 20, 30, 40, then 41, 42, 43.',
+    '47 is forty-seven. Tens first, then ones.',
+    'Careful: 4 tens is 40, not 4.',
+    'Each band in the jar is 10. 4 bands is about 40.',
   ],
   3: [
-    'A number is made of hundreds, tens and ones. 345 is 3 hundreds, 4 tens and 5 ones.',
-    'Each band in the big jar is one small jar of 100. Count the bands and say "about". 4 bands is about 400.',
+    '345 is 3 hundreds, 4 tens and 5 ones. Read from the left.',
+    'Example: 507 is 5 hundreds, 0 tens, 7 ones. The 0 keeps the 5 in the hundreds place.',
+    'Careful: 507 is not 57.',
+    'Each band in the big jar is 100. 4 bands is about 400.',
+    'Try it: tap the blocks and watch the number change.',
   ],
 };
 
@@ -278,22 +283,22 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   // Each press shows the next kind of question that the Challenge asks at this grade.
-  const kinds: Count20Question['kind'][] = ctx.stage === 3 ? ['build', 'estimate'] : ['make', 'flash', 'estimate'];
+  const kinds: (Count20Question['kind'] | 'places')[] = ctx.stage === 3 ? ['places', 'build', 'estimate'] : ['make', 'flash', 'estimate'];
   let turn = 0;
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    void demonstrate(stageBox, sampleCount20Question(kinds[turn++ % kinds.length], ctx.stage), ctx).then(v => {
+    const kind = kinds[turn++ % kinds.length];
+    void (kind === 'places' ? demoPlaces(stageBox, ctx) : demonstrate(stageBox, sampleCount20Question(kind, ctx.stage), ctx)).then(v => {
       if (mine !== run) v.destroy(); else view = v;
     });
   };
   return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
     h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
     h('div', { class: 'flex flex-wrap justify-center gap-2' },
-      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-      speedButton()),
+      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme')),
     stageBox);
 }
 
@@ -515,6 +520,52 @@ function narrator(ctx: ToyContext, alive: () => boolean) {
 }
 
 const hundreds = (t: number) => { const a = Math.floor(t / 100), b = Math.floor(t / 10) % 10, c = t % 10; return `${a} hundred${a === 1 ? '' : 's'} + ${b} ten${b === 1 ? '' : 's'} + ${c} one${c === 1 ? '' : 's'} = ${t}`; };
+
+/** Grade 3 lesson (not a Challenge question): how to tell the hundreds, tens and ones apart in a number, place by place. */
+async function demoPlaces(el: HTMLElement, ctx: ToyContext): Promise<View> {
+  const n = pickPlacesNumber();
+  const digits = [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
+  const names = ['hundreds', 'tens', 'ones'];
+  const values = [digits[0] * 100, digits[1] * 10, digits[2]];
+  const tones = ['bg-sky-100 border-sky-300 text-sky-900', 'bg-amber-100 border-amber-300 text-amber-900', 'bg-emerald-100 border-emerald-300 text-emerald-900'];
+  const cols = digits.map((d, i) => h('div', { class: `flex flex-col items-center gap-1 rounded-2xl border-4 px-4 py-2 min-w-20 opacity-40 ${tones[i]}`, role: 'place-col' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider', text: names[i] }),
+    h('span', { class: 'font-display font-extrabold text-5xl', text: String(d) }),
+    h('span', { class: 'font-display font-bold text-lg min-h-7', role: 'place-value', text: '' })));
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full min-h-7', role: 'demo-result', text: `Look at ${n}. Each digit has its own place.` });
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+    h('div', { class: 'flex justify-center gap-2' }, ...cols), note);
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  const nar = narrator(ctx, () => root.isConnected);
+  nar.speak(note.textContent ?? '');
+  for (let i = 0; i < 3; i++) {
+    if (!await nar.beat()) return view;
+    const col = cols[i];
+    col.classList.remove('opacity-40');
+    pop(col);
+    ctx.sfx.tick();
+    const value = col.querySelector('[data-role="place-value"]');
+    if (value) value.textContent = `= ${values[i]}`;
+    note.textContent = digits[i] === 0
+      ? `The ${i === 0 ? 'first' : i === 1 ? 'middle' : 'last'} digit is ${names[i]}. It is 0, so there are no ${names[i]}.`
+      : `The ${i === 0 ? 'first' : i === 1 ? 'middle' : 'last'} digit is ${names[i]}. ${digits[i]} ${names[i]} is ${values[i]}.`;
+    nar.speak(note.textContent);
+  }
+  if (!await nar.beat()) return view;
+  note.textContent = `${values.filter((_, i) => digits[i] > 0 || i === 2).join(' + ')} = ${n}`;
+  highlight(note);
+  nar.speak(note.textContent.replace(/\+/g, 'and').replace('=', 'makes'));
+  await nar.beat();
+  return view;
+}
+
+/** A 3-digit number for the places lesson. Every third one has a 0 so children see what a 0 place means. */
+let placesTurn = 0;
+function pickPlacesNumber(): number {
+  const h1 = 1 + Math.floor(Math.random() * 9), o = 1 + Math.floor(Math.random() * 9), t = 1 + Math.floor(Math.random() * 9);
+  return placesTurn++ % 3 === 2 ? h1 * 100 + o : h1 * 100 + t * 10 + o;
+}
 
 /** Wrong answer: show the right answer happening, with words. Apples drop in one by one while the number is said. */
 async function demonstrate(el: HTMLElement, q: Count20Question, ctx: ToyContext): Promise<View> {

@@ -10,16 +10,17 @@ export type { MultiplyQuestion };
 
 const LEARN: Record<number, string[]> = {
   2: [
-    'Rows of dots show groups. 3 rows of 5 dots is 3 × 5 = 15.',
-    'Repeated adding: 5 + 5 + 5 = 15. It is the same as 3 × 5.',
-    'Count in steps of 2, 5 or 10 to find the answer fast.',
+    'Multiplying is adding the same number again and again.',
+    'Example: 3 rows of 5 dots. 5 + 5 + 5 = 15. So 3 × 5 = 15.',
+    'Count in 2s, 5s or 10s. 4 × 5 is 5, 10, 15, 20.',
+    'Careful: 3 × 5 is 3 groups of 5, not 5 groups of 3.',
+    'Try it: change the rows and dots and watch the number grow.',
   ],
   3: [
-    'Swap the numbers and the answer stays the same: 3 × 4 = 4 × 3. Turn the dots on their side to see it.',
-    'Split a number to make it easier: 4 × 7 = 4 × 5 + 4 × 2 = 20 + 8 = 28.',
-    'Missing part: 5 × 10 = 5 × 6 + 5 × ? Split 10 into 6 and 4 (6 + 4 = 10), so the ? is 4: 30 + 20 = 50.',
-    'Count on in 2s, 5s and 10s, even past 100: 245, 250, 255, 260.',
-    'Learn the tables 1 to 10, and use the dot array to check an answer.',
+    'Swap the numbers: 3 × 4 = 4 × 3. Turn the dots on their side to see it.',
+    'Split a number. 4 × 7: 7 is 5 and 2. 4 × 5 = 20. 4 × 2 = 8. 20 + 8 = 28.',
+    'Missing part: 5 × 10 = 5 × 6 + 5 × ? 6 + 4 = 10, so ? is 4.',
+    'Count on past 100: 245, 250, 255, 260.',
   ],
   4: [
     'Swap the numbers: 3 × 4 = 4 × 3. Split a number: 4 × 7 = 4 × 5 + 4 × 2.',

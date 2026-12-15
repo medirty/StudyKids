@@ -2,7 +2,6 @@ import type { Mode, Question, Rng, Stage, Toy, ToyContext, View, ChallengeView }
 import { createRound, type Round } from '../../core/round';
 import { button, h } from '../dom';
 import { readAloud } from '../readAloud';
-import { speedButton } from '../speedButton';
 import { renderResults } from './results';
 
 export interface ToyScreenProps {
@@ -136,7 +135,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
           check.remove();
           const demonstrate = toy.demonstrate;
           // Next stays locked until the explanation (speech, then demo) is finished, so the child sees all of it.
-          // "Faster" shortens it. Safety: any failure unlocks Next.
+          // Safety: any failure unlocks Next.
           let advanced = false;
           const next = button('➡️ Next', () => { if (advanced || next.disabled) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4 disabled:opacity-40', 'next');
           next.disabled = true;
@@ -163,7 +162,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
           } else {
             void explained.catch(() => {}).finally(unlock);
           }
-          actions.append(h('div', { class: 'flex flex-col gap-2 w-full' }, h('div', { class: 'flex justify-center' }, speedButton()), next));
+          actions.append(h('div', { class: 'flex flex-col gap-2 w-full' }, next));
         }
       }
     }

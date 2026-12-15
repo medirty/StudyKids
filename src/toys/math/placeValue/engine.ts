@@ -79,24 +79,25 @@ const legendFor = (stage: Stage): string => ({
 
 const LEARN: Partial<Record<Stage, string[]>> = {
   1: [
-    'Teen numbers: 14 is 1 ten and 4 ones.',
-    'Compare with < > =. The sign opens to the bigger number: 12 > 8, 8 < 12, 9 = 9.',
-    'To put numbers in order, start from the smallest: 5, 9, 14.',
-    'Ordinal numbers give the place in a line: 1st first, 2nd second, 3rd third, 4th fourth, up to 10th tenth.',
+    'A teen number is 1 ten and some ones. 14 is 1 ten and 4 ones.',
+    'The sign opens to the bigger number: 12 > 8, 8 < 12, 9 = 9.',
+    'Put numbers in order from the smallest: 5, 9, 14.',
+    '1st, 2nd, 3rd show the place in a line, up to 10th.',
+    'Careful: 3rd place means 2 people are ahead of you.',
   ],
   2: [
-    'The value of a digit depends on its place. In 47, the 4 is worth 40 and the 7 is worth 7.',
-    'Swap 1 ten for 10 ones: 47 = 4 tens and 7 ones = 3 tens and 17 ones.',
-    'Compare with < > =. Look at the tens first. Then look at the ones.',
-    'To round to the nearest 10: 34 goes down to 30. 36 goes up to 40. Halfway (35) goes up.',
-    'Ordinals go on past ten: 11th eleventh, 12th twelfth, up to 20th twentieth.',
+    'A digit is worth its place. In 47, the 4 is 40 and the 7 is 7.',
+    'Swap 1 ten for 10 ones. 47 is 3 tens and 17 ones.',
+    'Compare tens first, then ones. 52 > 47 because 5 tens is more than 4 tens.',
+    'Round to 10: 34 goes down to 30. 36 goes up to 40. 35 goes up.',
+    'Ordinals go on: 11th, 12th, up to 20th.',
   ],
   3: [
-    'The value of a digit depends on its place. In 358, the 3 is worth 300, the 5 is worth 50 and the 8 is worth 8.',
-    'Swap 1 hundred for 10 tens: 585 = 5 hundreds, 8 tens and 5 ones = 4 hundreds, 18 tens and 5 ones.',
-    'Count the tens: 970 is 97 tens, because every hundred is 10 tens (9 hundreds = 90 tens, and 7 tens more makes 97). So 979 = 97 tens and 9 ones.',
-    'Compare with < > =. Look at the hundreds first, then the tens, then the ones.',
-    'Rounding: 347 to the nearest 10 is 350. To the nearest 100 it is 300. Halfway rounds up.',
+    'In 358, the 3 is 300, the 5 is 50 and the 8 is 8.',
+    'Swap 1 hundred for 10 tens. 585 is 4 hundreds, 18 tens and 5 ones.',
+    'Count tens: 9 hundreds is 90 tens. 90 + 7 is 97 tens.',
+    'Compare hundreds first, then tens, then ones. 412 > 398.',
+    'Round: look at the digit to the right. 347 is 350 to the nearest 10 and 300 to the nearest 100. Halfway goes up.',
   ],
 };
 

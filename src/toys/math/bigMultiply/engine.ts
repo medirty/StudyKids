@@ -6,10 +6,10 @@ import { learnCard } from '../learnCard';
 export type { BigMultiplyQuestion };
 
 const LEARN = [
-  'Big numbers are easier in parts. Split 23 into 2 tens (20) and 3 ones (3).',
-  'Multiply each part: 20 × 4 = 80 and 3 × 4 = 12.',
-  'Then add the parts: 80 + 12 = 92. So 23 × 4 = 92.',
-  'Ones part tricky, like 9 × 4? Add it up: 9 + 9 + 9 + 9 = 36.',
+  'Split big numbers. 23 is 20 and 3.',
+  'Multiply each part: 20 × 4 = 80. 3 × 4 = 12.',
+  'Add: 80 + 12 = 92. So 23 × 4 = 92.',
+  'Tricky ones: 9 × 4 is 9 + 9 + 9 + 9 = 36.',
 ];
 
 const MAX_DIGITS = 3;

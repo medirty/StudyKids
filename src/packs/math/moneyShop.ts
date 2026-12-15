@@ -20,19 +20,20 @@ export type MoneyQuestion = Question & {
   decimal: boolean;
   items: number[];              // read, count: the coins and notes shown
   purses: number[][];           // compare: two purses
+  parts: number[];              // total: the two prices. change: [price, paid]. notation: [dollars, cents]
   options: number[];            // choices (compare and pay have none)
   answer: number;
   tip: string;
 };
 
 type Maker = (rng: Rng, cur: CurrencyId, stage: Stage) => Omit<MoneyQuestion, 'id' | 'currency' | 'decimal'>;
-type Fields = Partial<Pick<MoneyQuestion, 'items' | 'purses' | 'options'>>;
+type Fields = Partial<Pick<MoneyQuestion, 'items' | 'purses' | 'options' | 'parts'>>;
 
 const THINGS = ['a toy car', 'a ball', 'a book', 'a teddy bear', 'a kite', 'a puzzle', 'a lunch box'];
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const base = (kind: MoneyQuestion['kind'], answer: number, prompt: string, spoken: string, tip: string, f: Fields = {}) =>
-  ({ kind, answer, prompt, spoken, tip, items: [], purses: [], options: [], ...f });
+  ({ kind, answer, prompt, spoken, tip, items: [], purses: [], options: [], parts: [], ...f });
 
 /** Four choices: the answer, the given wrong choices, then near numbers; shuffled. */
 function choices(rng: Rng, answer: number, step: number, wrongs: number[] = []): number[] {
@@ -120,7 +121,7 @@ const total: Maker = (rng, cur, stage) => {
     `${cap(t1)} costs ${money(cur, x, dec)} and ${t2} costs ${money(cur, y, dec)}. How much altogether?`,
     `${cap(t1)} costs ${spokenMoney(cur, x)} and ${t2} costs ${spokenMoney(cur, y)}. How much altogether?`,
     'Add the two prices. Work in parts, big parts first.',
-    { options: choices(rng, answer, c.small * 2, [Math.abs(x - y), answer + c.big]) });
+    { parts: [x, y], options: choices(rng, answer, c.small * 2, [Math.abs(x - y), answer + c.big]) });
 };
 
 const change: Maker = (rng, cur, stage) => {
@@ -134,7 +135,7 @@ const change: Maker = (rng, cur, stage) => {
     `You buy ${thing} for ${money(cur, price, dec)}. You give ${money(cur, paid, dec)}. How much change do you get?`,
     `You buy ${thing} for ${spokenMoney(cur, price)}. You give ${spokenMoney(cur, paid)}. How much change do you get?`,
     'Change is what is left. Count up from the price to the money you gave.',
-    { options: choices(rng, answer, c.small * 2, [paid + price, price]) });
+    { parts: [price, paid], options: choices(rng, answer, c.small * 2, [paid + price, price]) });
 };
 
 const notation: Maker = (rng, cur) => {
@@ -143,7 +144,7 @@ const notation: Maker = (rng, cur) => {
   const flipped = Number(String(cents).padStart(2, '0').split('').reverse().join(''));
   const text = `${dollars} ${dollars === 1 ? 'dollar' : 'dollars'} and ${cents} cents. How do you write it with a decimal point?`;
   return base('notation', answer, text, text, 'Dollars go before the point. Cents go after it.',
-    { options: choices(rng, answer, 100, [answer * 100, dollars * 100 + flipped, cents * 100 + dollars]) });
+    { parts: [dollars, cents], options: choices(rng, answer, 100, [answer * 100, dollars * 100 + flipped, cents * 100 + dollars]) });
 };
 
 const MAKERS: Record<Stage, (cur: CurrencyId) => Maker[]> = {
@@ -152,6 +153,14 @@ const MAKERS: Record<Stage, (cur: CurrencyId) => Maker[]> = {
   3: cur => [total, total, change, change, pay, count, ...(cur === 'dollar' ? [notation, notation] : [])],
   4: () => [], 5: () => [], 6: () => [],
 };
+
+const BY_KIND: Record<MoneyQuestion['kind'], Maker> = { find, read, count, compare, pay, total, change, notation };
+
+/** One fresh question of a given kind, for the Explore "Show me" demo (not scored, not seeded). */
+export function sampleMoneyQuestion(kind: MoneyQuestion['kind'], cur: CurrencyId, stage: Stage): MoneyQuestion {
+  const m = BY_KIND[kind](Math.random, cur, stage);
+  return { id: 'showme', ...m, currency: cur, decimal: usesDecimal(cur, stage) };
+}
 
 function generateQuestions(stage: Stage, n: number, rng: Rng): MoneyQuestion[] {
   const cur = getCurrency();
@@ -181,8 +190,8 @@ function how(q: MoneyQuestion): string {
       return `Purse A is ${m(a)}. Purse B is ${m(b)}. So the answer is purse ${q.answer === 1 ? 'A' : 'B'}.`;
     }
     case 'pay': return `One way: ${fewest(q.currency, q.answer).map(m).join(' + ')} = ${m(q.answer)}.`;
-    case 'total': return `Add the prices to get ${m(q.answer)}.`;
-    case 'change': return `Take the price away from the money you gave. The change is ${m(q.answer)}.`;
+    case 'total': return `Add the prices: ${q.parts.map(m).join(' + ')} = ${m(q.answer)}.`;
+    case 'change': return `Take the price away from the money you gave: ${m(q.parts[1])} − ${m(q.parts[0])} = ${m(q.answer)}.`;
     case 'notation': return `The dollars go before the point, the cents after it: ${m(q.answer)}.`;
   }
 }

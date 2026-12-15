@@ -9,24 +9,24 @@ export type { TimeQuestion };
 
 const LEARN: Record<number, string[]> = {
   1: [
-    'We say before and after for things in order. We eat breakfast before lunch, and we go to bed after dinner.',
-    'The days go Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. Then Monday starts again.',
-    'The months go from January to December. Then January starts again.',
-    'Seconds are quick. Minutes take longer. Hours take longer still, then days and weeks.',
+    'Before and after show order. We eat breakfast before lunch.',
+    'Days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. Then Monday again.',
+    'Example: the day after Tuesday is Wednesday. The day before is Monday.',
+    'Months go January to December. Then January again.',
+    'Clapping takes seconds. Brushing teeth takes minutes.',
   ],
   2: [
-    'From shortest to longest: second, minute, hour, day, week, month, year.',
-    '60 seconds make a minute. 60 minutes make an hour. 24 hours make a day. 7 days make a week. 12 months make a year.',
-    'On a calendar, each row is one week. One week later is the date just below.',
-    'To find the day of a date, go up to the top of its column.',
-    'The months go in order. May is between April and June.',
+    'Shortest to longest: second, minute, hour, day, week, month, year.',
+    '60 seconds = 1 minute. 60 minutes = 1 hour. 24 hours = 1 day. 7 days = 1 week. 12 months = 1 year.',
+    'On a calendar, each row is a week. The date below is 1 week later. If the 5th is Monday, the 12th is Monday.',
+    'To find the day, go up to the top of the column.',
   ],
   3: [
-    'Pick the unit that fits: seconds for quick things, then minutes, hours and days.',
-    'Half an hour is 30 minutes. A quarter of an hour is 15 minutes. Each hour is 60 minutes.',
-    'A time of day tells when, like 3:30. A length of time tells how long, like 45 minutes.',
-    'To find the end time, start at the start time and count on the length of time.',
-    'In a timetable, find the stop in the first column, then look along the row to the bus. The trip time is how long it takes to count on from one time to the other.',
+    'Pick the unit that fits: seconds, minutes, hours or days.',
+    'Half an hour is 30 minutes. A quarter hour is 15 minutes.',
+    'A time of day says when: 3:30. A length of time says how long: 45 minutes.',
+    'Example: a film starts at 2:00 and lasts 90 minutes. 60 minutes is 3:00. 30 more is 3:30.',
+    'Timetable: find the stop in the first column. Look along the row. Count on to find the trip time.',
   ],
 };
 

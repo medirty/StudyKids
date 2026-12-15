@@ -11,16 +11,16 @@ export type { ChanceQuestion };
 
 const LEARN: Record<number, string[]> = {
   2: [
-    'A spinner stops on one colour each time. It can only land on the colours that are on the wheel.',
-    'Spin many times, then count each colour. The colour you count the most came up the most.',
-    'A regular pattern repeats the same way again and again. You can tell what comes next.',
-    'A random pattern has no rule. You cannot tell what comes next. Spinner results are random.',
+    'A spinner lands on one colour each time. Only colours on the wheel can come up.',
+    'Spin many times. Count each colour. The biggest count came up the most.',
+    'Example: 10 spins. Red 6, blue 4. Red came up the most.',
+    'A regular pattern repeats, so you know what is next. A random pattern has no rule.',
   ],
   3: [
-    'Will means it is sure to happen. Will not means it cannot happen. Might means it could happen, but it is not sure.',
-    'If every part of the wheel is one colour, the spinner will land on it. If the colour is not on the wheel, it will not.',
-    'Spin many times, then count each colour. Find the most, the least, and how many more.',
-    'Add up the counts of all the colours to find how many spins there were altogether.',
+    'Will is sure. Will not is impossible. Might could happen, but is not sure.',
+    'Example: a red and blue wheel. Green will not happen. Red might happen.',
+    'Spin many times. Find the most, the least and how many more.',
+    'Altogether: 6 + 4 + 2 = 12 spins.',
   ],
 };
 

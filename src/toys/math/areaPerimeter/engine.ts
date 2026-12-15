@@ -7,11 +7,11 @@ import { learnCard } from '../learnCard';
 export type { AreaQuestion };
 
 const LEARN = [
-  'Perimeter is the distance around the edge of a shape. Area is the space inside it.',
-  'To find the area, count the squares inside. To find the perimeter, count the sides of the squares around the edge.',
-  'A rectangle has 2 long sides and 2 short sides. Add all four sides to find the perimeter.',
-  'A square has 4 sides that are all the same.',
-  '3 by 4 means 3 squares across and 4 squares down. To draw it on a grid, colour 3 squares across and 4 rows down.',
+  'Perimeter is the distance around the edge. Area is the space inside.',
+  'Area: count the squares inside. Perimeter: add all the sides.',
+  'Example: a rectangle 4 long and 2 wide. 4 + 2 + 4 + 2 = 12. Perimeter 12. Area 8 squares.',
+  '3 by 4 is 3 squares across and 4 rows down.',
+  'Careful: perimeter is a length. Area is a number of squares.',
 ];
 
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };

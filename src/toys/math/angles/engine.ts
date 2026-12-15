@@ -9,18 +9,16 @@ export type { AngleQuestion };
 
 const LEARN: Partial<Record<Stage, string[]>> = {
   2: [
-    'A turn is how far something spins around. A whole turn goes all the way round and ends where it began.',
-    'A half turn is half of the way round. A quarter turn is a quarter of the way round.',
-    '2 quarter turns make a half turn. 4 quarter turns make a whole turn. 2 half turns make a whole turn.',
-    'Clockwise is the way the hands of a clock go. Anticlockwise is the other way.',
-    'Start by facing up. A quarter turn clockwise makes you face right. A half turn makes you face down.',
+    'A whole turn goes all the way round. A half turn is half the way. A quarter turn is a quarter.',
+    '2 quarter turns = 1 half turn. 4 quarter turns = 1 whole turn.',
+    'Clockwise goes the way clock hands go. Anticlockwise goes the other way.',
+    'Example: face up. A quarter turn clockwise: face right. Another: face down. That is a half turn.',
   ],
   3: [
-    'A right angle is a square corner, like the corner of a book or a door. It is the same as a quarter turn.',
-    'An angle smaller than a right angle is narrower than a square corner.',
-    'An angle bigger than a right angle is wider than a square corner.',
-    'To compare, imagine fitting the corner of a piece of paper into the angle.',
-    'A quarter turn is a right angle. A half turn is 2 right angles. A whole turn is 4 right angles.',
+    'A right angle is a square corner, like a book. It is a quarter turn.',
+    'Smaller than a right angle is narrower. Bigger is wider.',
+    'Fit a paper corner in the angle. It fits exactly if it is a right angle.',
+    'A half turn is 2 right angles. A whole turn is 4.',
   ],
 };
 

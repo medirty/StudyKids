@@ -81,7 +81,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
 - F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus): konten dan mainan kelas 4-6 tetap di kode, hanya tidak tampil di pemilih kelas, supaya bisa dibuka lagi kalau permintaan tinggi
-- F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, gambar, dengan suara) di Explore, Challenge (saat jawaban salah), dan kartu "Good to know", untuk semua mapel, kelas, dan mainan. Bentuknya sederhana tapi menjelaskan isi yang mau disampaikan, tidak harus benda bergerak. Explore membantu anak memahami pelajaran dan menjelaskan "Good to know", bukan membocorkan isi Challenge. Fase 1 hanya Math kelas 1-3, mapel lain ikut fasenya. Disetujui Bimo
+- F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, gambar, dengan suara) di Explore, Challenge (saat jawaban salah), dan kartu "Good to know", untuk semua mapel, kelas, dan mainan. Bentuknya sederhana tapi menjelaskan isi yang mau disampaikan, tidak harus benda bergerak. Explore membantu anak memahami pelajaran dan menjelaskan "Good to know", bukan membocorkan isi Challenge. Fase 1 hanya Math kelas 1-3, mapel lain ikut fasenya. Good to know visual dulu: sedikit tulisan, inti disampaikan lewat animasi, suara, cerita, atau infographic supaya anak melihat, bukan membaca banyak. Disetujui Bimo
 
 **Fase 2: Global Perspectives dan Art & Design (demo lengkap)**
 - F-2.1 Global Perspectives kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas

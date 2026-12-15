@@ -12,23 +12,22 @@ export type { GraphQuestion };
 
 const LEARN: Record<Stage, string[]> = {
   1: [
-    'A graph shows how many of each kind. Count the boxes or pictures to read it.',
-    'The longest column has the most. The shortest column has the least.',
-    'Sorting things into boxes by colour or kind makes them easy to count.',
-    'To count loose pictures, count one kind at a time. Touch each picture once.',
+    'A graph shows how many of each kind. The longest column has the most.',
+    'Example: 5 red boxes and 3 blue boxes. Red has the most. Blue has the least.',
+    'Sort things by colour or kind. Then count each group once.',
   ],
   2: [
-    'A graph, a pictogram and a table can show the same numbers in different ways.',
-    'To find how many more, find both numbers and see how much bigger the first one is.',
-    'Add every number to find how many altogether. Two kinds can have the same number.',
-    'Sort and count loose pictures first. Then write the counts in a table.',
+    'A graph, a pictogram and a table can show the same numbers.',
+    'How many more? 7 and 4. Count on from 4 to 7. That is 3 more.',
+    'Altogether: 7 + 4 + 2 = 13.',
+    'Careful: read the numbers, not just how tall the columns look.',
   ],
   3: [
-    'A tally mark is one line. Four lines and a line across make a group of five.',
-    'On a bar chart, follow the end of the bar down to the numbers to read it.',
-    'In a Venn or Carroll diagram, the middle is the ones who are in both groups.',
-    'The difference between the most and the least tells you how spread out the numbers are.',
-    'To make a table from loose pictures, count each kind and write its number. Then check the total.',
+    'Tally: four lines and one across make 5.',
+    'Example: one group of 5 and 3 lines. 5 + 3 = 8.',
+    'Bar chart: follow the end of the bar down to the number.',
+    'Venn or Carroll diagram: the middle is in both groups.',
+    'The difference is the most take away the least. 12 − 4 = 8.',
   ],
 } as Record<Stage, string[]>;
 

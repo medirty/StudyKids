@@ -8,22 +8,19 @@ export type { MapQuestion };
 
 const LEARN: Partial<Record<Stage, string[]>> = {
   1: [
-    'Above means higher up. Below means lower down.',
-    'Left and right are the sides. To the left of means on the left side. To the right of means on the right side.',
-    'Between means in the middle of two things.',
-    'To describe where something is, say which thing it is above, below, or beside.',
+    'Above is higher up. Below is lower down.',
+    'Left and right are the two sides. Between is in the middle of two things.',
+    'Example: the cat is between the dog and the bird. The dog is left of the cat. The bird is right.',
   ],
   2: [
-    'A move tells you which way to go and how many squares. 2 right means go 2 squares to the right.',
-    'To go from one place to another, count the squares across first. Then count the squares up or down.',
-    'Move one square at a time and count each step. The square you stop on is where you land.',
-    'Above, below, left and right still help you say where things are.',
+    'A move says which way and how many squares. 2 right is 2 squares to the right.',
+    'Count the squares across first. Then up or down.',
+    'Example: 3 right and 1 up. Move 3 squares across. Then 1 up. That is where you land.',
   ],
   3: [
-    'A compass has four points. North is at the top of the map. South is at the bottom.',
-    'East is on the right of the map. West is on the left.',
-    'North and south are opposite. East and west are opposite.',
-    'Moves can use compass words. 2 east means go 2 squares to the right. 1 south means go 1 square down.',
+    'North is the top of the map. South is the bottom. East is right. West is left.',
+    'Opposites: 2 east then 2 west brings you back.',
+    'Example: 3 east and 2 south. Go 3 squares right. Then 2 squares down.',
   ],
 };
 

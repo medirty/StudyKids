@@ -12,22 +12,24 @@ export type { MirrorQuestion };
 
 const LEARN: Record<Stage, string[]> = {
   1: [
-    'Turning a shape round does not change it. It is still the same shape.',
-    'A shape can point up, down, left or right and still be the same shape.',
-    'To check, turn the first shape round in your mind. Does it fit the second one?',
+    'Turning a shape does not change it. A turned arrow is still an arrow.',
+    'Example: an L turned on its side is still an L.',
+    'To check, turn the first shape in your mind. Does it fit the second?',
   ],
   2: [
     'A line of symmetry is a fold line. Both halves match exactly, like a butterfly.',
-    'A vertical line goes up and down. A horizontal line goes across. A shape can have both, one, or none.',
-    'A mirror makes a reflection. It is the same distance from the mirror, on the other side.',
-    'Turn a shape a whole turn. How many times it looks the same is how many times it repeats.',
+    'A line can go up and down or across. A shape can have both, one or none.',
+    'Example: a heart has one line, up and down. Fold it and the halves match.',
+    'A mirror makes a reflection on the other side, the same distance away.',
+    'Turn a flower all the way round. Count how many times it looks the same.',
   ],
   3: [
     'A line of symmetry is a fold line. Both halves match exactly.',
-    'A vertical line goes up and down. A horizontal line goes across. A shape can have both, one, or none.',
+    'A line can go up and down or across. A shape can have both, one or none.',
     'A reflection is the same distance from the mirror as the dot, on the other side.',
-    'A mirror that goes up and down moves the dot across, and it stays in the same row.',
-    'A mirror that goes across moves the dot up or down, and it stays in the same column.',
+    'Up and down mirror: the dot stays in its row. 2 squares left lands 2 squares right.',
+    'Across mirror: the dot stays in its column.',
+    'Careful: the distance to the mirror must be the same.',
   ],
 } as Record<Stage, string[]>;
 
