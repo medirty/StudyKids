@@ -23,7 +23,7 @@ const properFracs = (dens: number[]): Frac[] => dens.flatMap(d => Array.from({ l
 
 // ---- spoken text: "3/4" -> "three quarters", symbols -> words ----
 const sayFrac = (n: number, d: number) => (DENOMINATORS.includes(d) && n <= 10 ? fractionWords(n, d) : `${n} over ${d}`);
-function spokenize(text: string): string {
+export function spokenize(text: string): string {
   return text
     .replace(/\?\/(\d+)/g, 'something over $1')
     .replace(/(\d+) (\d+)\/(\d+)/g, (_m, w: string, n: string, d: string) => `${w} and ${sayFrac(+n, +d)}`)
@@ -340,6 +340,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): FractionQuest
   }
   return out;
 }
+
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const sampleFractionQuestions = (stage: Stage, count = 4): FractionQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const fractionsPack: ContentPack<FractionQuestion, FractionResponse> = {
   generateQuestions,

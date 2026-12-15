@@ -1,5 +1,7 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { isQuiz, type FractionQuestion, type FractionResponse, type PizzaQuestion, type QuizQuestion } from '../../../packs/math/fractions';
+import { isQuiz, sampleFractionQuestions, spokenize, type FractionQuestion, type FractionResponse, type PizzaQuestion, type QuizQuestion } from '../../../packs/math/fractions';
+import { scaled } from '../../../core/demoSpeed';
+import { highlight } from '../../../ui/motion';
 import { button, h } from '../../../ui/dom';
 import { DENOMINATORS, fractionWords } from './words';
 import { learnCard } from '../learnCard';
@@ -7,7 +9,8 @@ import { learnCard } from '../learnCard';
 export { fractionWords };
 export type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion };
 
-const DEMO_STEP_MS = 500;
+const DEMO_STEP_MS = 900; // quick pace via scaled()
+const SPEECH_WAIT_MS = 3500; // never hang on a speech engine that does not report the end
 
 // Explore only offers the cuts that Challenge asks about at that grade.
 const DENS_FOR: Record<number, number[]> = { 1: [2], 2: [2, 4], 3: DENOMINATORS, 4: DENOMINATORS, 5: DENOMINATORS, 6: DENOMINATORS };
@@ -17,14 +20,14 @@ const LEARN: Record<number, string[]> = {
     'Cut a pizza into 2 equal parts. Each part is a half: 1/2.',
     'Example: half of 8 is 4. Share 8 into 2 groups. 4 and 4.',
     'Careful: parts that are not the same size are not halves.',
-    'Try it: cut the pizza and colour one part.',
+    'Try it: cut the pizza and colour one part. Then tap Show me.',
   ],
   2: [
     'Cut into 4 equal parts. Each part is a quarter: 1/4. Two quarters make a half.',
     'Example: a quarter of 8 is 2. Three quarters of 8 is 2 + 2 + 2 = 6.',
     'Same amount: 1/2 = 2/4. 2/2 is 1 whole.',
     'In order: 1/4, then 1/2, then 3/4, then 1 whole.',
-    'Try it: cut into 4, colour 2 slices, and compare with a half.',
+    'Try it: cut into 4, colour 2 slices, and compare with a half. Then tap Show me.',
   ],
   3: [
     'The bottom number is how many equal parts make the whole. The top number is how many parts we take.',
@@ -33,6 +36,7 @@ const LEARN: Record<number, string[]> = {
     'Same amount: 1/2 = 2/4 = 5/10.',
     'Careful: a bigger bottom number means smaller parts. 1/8 is smaller than 1/4.',
     'Same bottom number: add the tops only. 2/5 + 1/5 = 3/5.',
+    'Try it: colour slices and read the fraction. Then tap Show me.',
   ],
   4: [
     'More parts means smaller parts. Cut into 8 and each slice is smaller than when you cut into 4.',
@@ -235,7 +239,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     wordsEl,
     extraEl,
     h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(addBtn ? [addBtn] : []), clearBtn),
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage], ctx.stage <= 3 ? showMeCard(ctx) : undefined) : null);
   el.append(root);
   build(den);
   return { destroy: () => root.remove() };
@@ -308,17 +312,37 @@ function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Challeng
   };
 }
 
+/** Speech is awaited so the next step never cuts the current words off. */
+function narrator(ctx: ToyContext, alive: () => boolean) {
+  let talking: Promise<unknown> = Promise.resolve();
+  return {
+    speak(text: string) {
+      if (!ctx.autoRead) return;
+      talking = Promise.race([ctx.speech.speak(spokenize(text)).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+    },
+    async beat() { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); },
+  };
+}
+
+/** Quiz demo: a soft nudge, the right card lights up, then the answer and why. */
 async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Promise<View> {
   const { grid, byText } = choiceGrid(q, null);
-  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' }, grid);
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: q.note });
+  note.style.visibility = 'hidden';
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' }, grid, note);
   el.append(root);
   const view: View = { destroy: () => root.remove() };
-  await sleep(DEMO_STEP_MS);
-  if (!root.isConnected) return view;
+  const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
+  nar.speak(q.tip);
+  if (!await nar.beat()) return view;
   setHighlight(byText.get(q.target)!, true);
   ctx.sfx.tick();
-  if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
-  await sleep(DEMO_STEP_MS * 3);
+  nar.speak(`The answer is ${q.target}.`);
+  if (!await nar.beat()) return view;
+  note.style.visibility = 'visible';
+  highlight(note);
+  nar.speak(q.note);
+  await nar.beat();
   return view;
 }
 
@@ -340,24 +364,61 @@ export const fractionsEngine: ToyEngine<FractionQuestion, FractionResponse> = {
     if (isQuiz(q)) return typeof answer === 'string' ? answer : 'nothing yet';
     return `${answer} out of ${q.den} slices coloured`;
   },
-  demonstrate: (el, q, ctx) => (isQuiz(q) ? demonstrateQuiz(el, q, ctx) : demonstratePizza(el, q, ctx)),
+  demonstrate,
 };
+
+function demonstrate(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): Promise<View> {
+  return isQuiz(q) ? demonstrateQuiz(el, q, ctx) : demonstratePizza(el, q, ctx);
+}
 
 async function demonstratePizza(el: HTMLElement, q: PizzaQuestion, ctx: ToyContext): Promise<View> {
   const countEl = h('div', { class: 'font-display text-4xl font-bold text-coral leading-none', role: 'count', text: `0/${q.den}` });
   const pizza = createPizza(q.den, null);
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700', role: 'demo-result', text: `${q.num}/${q.den} means ${q.num} of ${q.den} equal parts.` });
+  note.style.visibility = 'hidden';
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     pizza.root,
-    h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl));
+    h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), note);
   el.append(root);
   const view: View = { destroy: () => root.remove() };
+  const nar = narrator(ctx, () => root.isConnected);
+  nar.speak(`The pizza has ${q.den} equal parts.`);
   for (let i = 0; i < q.num; i++) {
-    await sleep(DEMO_STEP_MS);
-    if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
+    if (!await nar.beat()) return view;
     pizza.setSlice(i, true);
     countEl.textContent = `${i + 1}/${q.den}`;
     ctx.sfx.tick();
-    if (ctx.autoRead) say(ctx, fractionWords(i + 1, q.den)); // "one quarter", "two quarters", ...
+    nar.speak(fractionWords(i + 1, q.den)); // "one quarter", "two quarters", ...
   }
+  if (!await nar.beat()) return view;
+  note.style.visibility = 'visible';
+  highlight(note);
+  nar.speak(note.textContent!);
+  await nar.beat();
   return view;
+}
+
+/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = sampleFractionQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = sampleFractionQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void demonstrate(stageBox, q, ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
 }
