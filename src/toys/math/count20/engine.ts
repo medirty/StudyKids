@@ -242,7 +242,11 @@ function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  if (ctx.stage === 3) return exploreJar(el, ctx);
+  if (ctx.stage === 3) {
+    const jarView = exploreJar(el, ctx);
+    const buildView = exploreBuild(el, ctx);
+    return { destroy: () => { jarView.destroy(); buildView.destroy(); } };
+  }
   const big = ctx.stage === 2;
   const countEl = bigNumber('text-7xl sm:text-8xl');
   countEl.setAttribute('aria-live', 'polite');
@@ -277,6 +281,80 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 type Q<K extends Count20Question['kind']> = Extract<Count20Question, { kind: K }>;
+
+const PLACES = [
+  { name: 'Hundreds', icon: '🫙', value: 100 },
+  { name: 'Tens', icon: '🟧', value: 10 },
+  { name: 'Ones', icon: '🍎', value: 1 },
+] as const;
+
+interface Builder { root: HTMLElement; value(): number; set(hundreds: number, tens: number, ones: number): void; setPlace(place: number, n: number): void }
+
+/** Grade 3 builder: three columns (hundreds, tens, ones) with - and + buttons. onChange fires only for taps made by the child. */
+function createBuilder(onChange: (value: number) => void, interactive: boolean): Builder {
+  const digits = [0, 0, 0];
+  const value = () => digits[0] * 100 + digits[1] * 10 + digits[2];
+  const parts = PLACES.map((p, i) => {
+    const num = h('div', { class: 'font-display font-bold text-coral text-4xl leading-none', role: 'digit', text: '0' });
+    num.dataset.place = p.name.toLowerCase();
+    const icons = h('div', { class: 'text-xl leading-6 break-all text-center min-h-6' });
+    const paint = () => { num.textContent = String(digits[i]); icons.textContent = p.icon.repeat(digits[i]); };
+    const step = (d: number) => {
+      const n = digits[i] + d;
+      if (n < 0 || n > 9) return;
+      digits[i] = n; paint(); onChange(value());
+    };
+    const minus = button('−', () => step(-1), 'bg-white border-2 border-slate-300 text-slate-600 text-2xl !min-h-12 !min-w-12 !px-2', 'minus');
+    const plus = button('+', () => step(1), 'bg-amber-100 border-2 border-amber-200 text-amber-900 text-2xl !min-h-12 !min-w-12 !px-2', 'plus');
+    minus.dataset.place = plus.dataset.place = p.name.toLowerCase();
+    minus.setAttribute('aria-label', `One less ${p.name.toLowerCase()}`);
+    plus.setAttribute('aria-label', `One more ${p.name.toLowerCase()}`);
+    if (!interactive) { minus.disabled = plus.disabled = true; minus.tabIndex = plus.tabIndex = -1; }
+    const col = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 p-2 flex flex-col items-center gap-2 min-w-0' },
+      h('p', { class: 'text-sm font-bold text-slate-500', text: `${p.name} (${p.value})` }), num, icons,
+      h('div', { class: 'flex gap-2' }, minus, plus));
+    return { col, paint };
+  });
+  const root = h('div', { class: 'grid grid-cols-3 gap-2 w-full min-w-0', role: 'builder' }, ...parts.map(x => x.col));
+  const setPlace = (place: number, n: number) => { digits[place] = n; parts[place].paint(); };
+  return { root, value, setPlace, set(a, b, c) { setPlace(0, a); setPlace(1, b); setPlace(2, c); } };
+}
+
+/** Grade 3 Explore card: build a number from hundreds, tens and ones. */
+function exploreBuild(el: HTMLElement, ctx: ToyContext): View {
+  const countEl = bigNumber('text-6xl');
+  countEl.setAttribute('aria-live', 'polite');
+  const sumEl = h('p', { class: 'text-center text-sm font-bold text-slate-600', role: 'sum', text: 'Tap + to add a jar of 100, a band of 10 or an apple.' });
+  const builder = createBuilder(n => {
+    countEl.textContent = String(n);
+    const [a, b, c] = [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
+    sumEl.textContent = `${a} hundred${a === 1 ? '' : 's'} + ${b} ten${b === 1 ? '' : 's'} + ${c} one${c === 1 ? '' : 's'} = ${n}`;
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, String(n));
+  }, true);
+  const root = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+    h('h3', { class: 'text-center font-display font-bold text-slate-700', text: '🧱 Build a number' }),
+    h('div', { class: 'flex justify-center' }, countEl), builder.root, sumEl);
+  el.append(root);
+  return { destroy: () => root.remove() };
+}
+
+function renderBuild(el: HTMLElement, q: Q<'build'>, ctx: ToyContext, interactive: boolean): ChallengeView<number> {
+  const countEl = bigNumber('text-5xl');
+  const builder = createBuilder(n => { countEl.textContent = String(n); ctx.sfx.tick(); }, interactive);
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+    h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), builder.root);
+  el.append(root);
+  if (!interactive) {
+    builder.set(Math.floor(q.target / 100), Math.floor(q.target / 10) % 10, q.target % 10);
+    countEl.textContent = String(q.target);
+  }
+  return {
+    getAnswer: () => builder.value(),
+    reset: () => { builder.set(0, 0, 0); countEl.textContent = '0'; },
+    destroy: () => root.remove(),
+  };
+}
 
 function renderMake(el: HTMLElement, q: Q<'make'>, ctx: ToyContext): ChallengeView<number> {
   const countEl = bigNumber('text-5xl');
@@ -341,6 +419,7 @@ function renderEstimate(el: HTMLElement, q: Q<'estimate'>, ctx: ToyContext, inte
 function renderChallenge(el: HTMLElement, q: Count20Question, ctx: ToyContext): ChallengeView<number> {
   if (q.kind === 'flash') return renderFlash(el, q, ctx, true);
   if (q.kind === 'estimate') return renderEstimate(el, q, ctx, true);
+  if (q.kind === 'build') return renderBuild(el, q, ctx, true);
   return renderMake(el, q, ctx);
 }
 
@@ -350,7 +429,7 @@ export const count20Engine: ToyEngine<Count20Question, number> = {
     objective: {
       1: 'Count, recognise and estimate up to 20.',
       2: 'Count and estimate up to 100, and recognise small groups without counting.',
-      3: 'Estimate amounts up to 1000 using a jar of 100 to help.',
+      3: 'Build numbers up to 1000 from hundreds, tens and ones, and estimate amounts using a jar of 100.',
     },
   },
   explore,
@@ -365,6 +444,11 @@ export const count20Engine: ToyEngine<Count20Question, number> = {
     if (q.kind === 'estimate') {
       const v = renderEstimate(el, q, ctx, false);
       if (ctx.autoRead) say(ctx, `About ${q.answer}!`);
+      return v;
+    }
+    if (q.kind === 'build') {
+      const v = renderBuild(el, q, ctx, false);
+      if (ctx.autoRead) say(ctx, `${q.target}!`);
       return v;
     }
     const countEl = bigNumber('text-5xl');

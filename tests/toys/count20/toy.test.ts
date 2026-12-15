@@ -89,9 +89,17 @@ describe('generateQuestions', () => {
       }
     }
   });
-  it('grade 3: only estimates to 1000 with four options 100 apart; the right one is nearest', () => {
+  it('grade 3: half Build it (101-999), half estimates to 1000 with four options 100 apart; the right one is nearest', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      for (const x of gen(3, 10, seed)) {
+      const qs = gen(3, 10, seed);
+      expect(kindsOf(qs).filter(x => x === 'build').length).toBe(5);
+      for (const x of qs) {
+        if (x.kind === 'build') {
+          expect(x.target).toBeGreaterThanOrEqual(101);
+          expect(x.target).toBeLessThanOrEqual(999);
+          expect(x.prompt).toBe(`Show me ${x.target}`);
+          continue;
+        }
         expect(x.kind).toBe('estimate');
         if (x.kind !== 'estimate') continue;
         expect(x.target).toBeGreaterThanOrEqual(120);
@@ -529,5 +537,58 @@ describe('grade 1: quick look and guess the jar in Explore', () => {
     expect(el2.querySelectorAll('[data-role="dots"] > div').length).toBe(20);
     v2.destroy();
     expect(el2.children.length).toBe(0);
+  });
+});
+
+describe('grade 3: build a number', () => {
+  const bq: Count20Question = { id: 'b', kind: 'build', prompt: 'Show me 342', target: 342 };
+  const tap = (el: HTMLElement, role: 'plus' | 'minus', place: string, times = 1) => {
+    for (let i = 0; i < times; i++) (el.querySelector(`[data-role="${role}"][data-place="${place}"]`) as HTMLElement).click();
+  };
+  it('challenge: hundreds, tens and ones make the answer; reset clears', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.renderChallenge(el, bq, mkCtx(false, 3));
+    expect(v.getAnswer()).toBe(0);
+    tap(el, 'plus', 'hundreds', 3); tap(el, 'plus', 'tens', 4); tap(el, 'plus', 'ones', 2);
+    expect(v.getAnswer()).toBe(342);
+    expect(big(el)).toBe('342');
+    tap(el, 'minus', 'tens');
+    expect(v.getAnswer()).toBe(332);
+    tap(el, 'minus', 'ones', 5); // never below zero
+    expect(v.getAnswer()).toBe(330);
+    v.reset();
+    expect(v.getAnswer()).toBe(0);
+    v.destroy();
+    expect(el.children.length).toBe(0);
+  });
+  it('a column stops at 9', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.renderChallenge(el, bq, mkCtx(false, 3));
+    tap(el, 'plus', 'ones', 12);
+    expect(v.getAnswer()).toBe(9);
+    v.destroy();
+  });
+  it('check, describe and explain', () => {
+    expect(count20Toy.check(bq, 342)).toEqual({ correct: true });
+    expect(count20Toy.check(bq, 332).hint).toContain('Try more');
+    expect(count20Toy.check(bq, 352).hint).toContain('Try less');
+    expect(count20Toy.describeAnswer(bq, 332)).toBe('You chose 332');
+    expect(count20Toy.explain(bq, 332).how).toBe('342 is 3 hundreds, 4 tens and 2 ones. Set each column to its digit.');
+  });
+  it('demonstrate shows the target digits, locked', async () => {
+    const el = document.createElement('div');
+    const v = await count20Toy.demonstrate!(el, bq, mkCtx(false, 3));
+    expect(big(el)).toBe('342');
+    expect([...el.querySelectorAll('[data-role="digit"]')].map(d => d.textContent)).toEqual(['3', '4', '2']);
+    expect(el.querySelector<HTMLButtonElement>('[data-role="plus"]')!.disabled).toBe(true);
+    v.destroy();
+  });
+  it('explore has a Build a number card that shows the sum', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.explore(el, mkCtx(false, 3));
+    tap(el, 'plus', 'hundreds', 2); tap(el, 'plus', 'tens', 1); tap(el, 'plus', 'ones');
+    expect(el.querySelector('[data-role="sum"]')!.textContent).toBe('2 hundreds + 1 ten + 1 one = 211');
+    v.destroy();
+    expect(el.children.length).toBe(0);
   });
 });

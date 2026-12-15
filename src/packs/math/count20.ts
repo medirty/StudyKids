@@ -4,13 +4,14 @@ import { mixKinds } from '../../core/mix';
 
 /**
  * make: put that many apples on the board. flash: dots show for a moment, pick how many.
- * estimate: look at a jar and pick the nearest option (`answer`). Every answer is a number.
+ * build (grade 3): set hundreds, tens and ones to make the number. estimate: look at a jar and pick the nearest option (`answer`). Every answer is a number.
  * `cells` are the dot spots of a flash in a 5-column grid.
  */
 export type Count20Question = Question & (
   | { kind: 'make'; target: number; words: boolean }
   | { kind: 'flash'; target: number; options: number[]; cells: number[] }
   | { kind: 'estimate'; target: number; options: number[]; answer: number; unit?: number }
+  | { kind: 'build'; target: number }
 );
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
@@ -69,15 +70,21 @@ function makeQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Quest
   return { id, kind: 'make', prompt: `Show me ${asWords ? numberWords(target) : target}`, target, words: asWords };
 }
 
+function buildQ(rng: Rng, id: string, seen: string[]): Count20Question {
+  const target = drawFresh(seen, () => randInt(rng, 101, 999), t => `b${t}`);
+  return { id, kind: 'build', prompt: `Show me ${target}`, target };
+}
+
 function generateQuestions(stage: Stage, count: number, rng: Rng): Count20Question[] {
   const kinds = stage === 1 ? mixKinds(rng, count, { make: 6, flash: 2, estimate: 2 })
     : stage === 2 ? mixKinds(rng, count, { make: 5, flash: 2, estimate: 3 })
-    : mixKinds(rng, count, { estimate: 1 });
+    : mixKinds(rng, count, { build: 1, estimate: 1 });
   const seen: string[] = [];
   return kinds.map((kind, i) => {
     const id = `q${i + 1}`;
     if (kind === 'flash') return flashQ(stage, rng, id, seen);
     if (kind === 'estimate') return estimateQ(stage, rng, id, seen);
+    if (kind === 'build') return buildQ(rng, id, seen);
     return makeQ(stage, rng, id, seen);
   });
 }
@@ -92,6 +99,9 @@ export const count20Pack: ContentPack<Count20Question, number> = {
     if (q.kind === 'estimate') {
       return { correct: false, hint: answer < 0 ? 'Pick an answer first, then check!' : `You chose ${answer}. Look at the jar again. Are there more or fewer than that?` };
     }
+    if (q.kind === 'build') {
+      return { correct: false, hint: `That makes ${answer}. Try ${answer < q.target ? 'more' : 'less'}. Check the hundreds, the tens and the ones.` };
+    }
     return { correct: false, hint: `That's ${answer}. Try ${answer < q.target ? 'more' : 'fewer'} apples. Count again!` };
   },
   explain(q, answer) {
@@ -105,6 +115,12 @@ export const count20Pack: ContentPack<Count20Question, number> = {
         how: q.unit === 100 || q.target > 100 ? 'Each band is 100. Count the bands, and the nearest option is the answer. 2 bands is about 200.'
           : q.unit === 10 ? 'Each band is 10. Count the bands, and the nearest option is the answer. 4 bands is about 40.'
           : 'Count a small group, then see how many groups fit in the jar.',
+      };
+    }
+    if (q.kind === 'build') {
+      return {
+        why: `You made ${answer}. We needed ${t}.`,
+        how: `${t} is ${Math.floor(t / 100)} hundred${Math.floor(t / 100) === 1 ? '' : 's'}, ${Math.floor(t / 10) % 10} ten${Math.floor(t / 10) % 10 === 1 ? '' : 's'} and ${t % 10} one${t % 10 === 1 ? '' : 's'}. Set each column to its digit.`,
       };
     }
     if (t === 0) return { why: `You put ${answer}. Zero means none at all.`, how: 'Leave every spot empty. Zero means none!' };
