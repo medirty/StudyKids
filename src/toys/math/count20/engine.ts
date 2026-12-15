@@ -1,13 +1,37 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { numberWords, type Count20Question } from '../../../packs/math/count20';
+import { numberWords, sampleCount20Question, type Count20Question } from '../../../packs/math/count20';
+import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { dropIn, highlight, pop } from '../../../ui/motion';
+import { speedButton } from '../../../ui/speedButton';
+import { learnCard } from '../learnCard';
 
 export type { Count20Question };
 
 const FRAME_SIZE = 10;
-const DEMO_STEP_MS = 400;
+const DEMO_STEP_MS = 550; // shortened by the shared Faster switch (scaled)
+const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
 const FLASH_MS = 1500;
+
+const LEARN: Record<1 | 2 | 3, string[]> = {
+  1: [
+    'Count each apple once: 1, 2, 3. The last number you say is how many.',
+    'Numbers have words too. 14 is fourteen, and 0 means none at all.',
+    'Try to see small groups without counting. A row of 5 and 3 more is 8.',
+    'To guess a full jar, count a small group like 5. See how many groups fit, then say "about".',
+  ],
+  2: [
+    'Count in tens. Each full row has 10 apples, so 4 rows is 40.',
+    'Numbers have words too. 47 is forty-seven.',
+    'Spot two small groups and add them, like 3 and 2 is 5.',
+    'Each band in the jar is 10. Count the bands and say "about". 4 bands is about 40.',
+  ],
+  3: [
+    'A number is made of hundreds, tens and ones. 345 is 3 hundreds, 4 tens and 5 ones.',
+    'Each band in the big jar is one small jar of 100. Count the bands and say "about". 4 bands is about 400.',
+  ],
+};
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const plural = (n: number) => `${n} apple${n === 1 ? '' : 's'}`;
@@ -19,6 +43,7 @@ interface Board {
   clear(): void;
   setCell(i: number, on: boolean): void;
   setRow(r: number, on: boolean): void;
+  cellEl(i: number): HTMLElement;
 }
 
 /**
@@ -81,6 +106,7 @@ function createBoard(onToggle: (count: number) => void, interactive: boolean, bi
     clear() { for (let i = 0; i < total; i++) setCell(i, false); },
     setCell,
     setRow,
+    cellEl: i => nodes[i],
   };
 }
 
@@ -178,6 +204,14 @@ function exploreJar(el: HTMLElement, ctx: ToyContext, unit = 100): View {
 
 const LOOK_SEQUENCE = [3, 5, 7, 4, 8, 6, 9, 2, 10];
 
+/** What to say after a flash of n dots. Scattered dots (grade 2): two groups. Ten-frame (grade 1): a row of 5. */
+function lookTip(n: number, scattered: boolean): string {
+  const a = Math.ceil(n / 2);
+  return scattered
+    ? n <= 3 ? `There were ${n}. A small group: you can see it in one look.` : `There were ${n}. Spot two groups, like ${a} and ${n - a}, and add them.`
+    : n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. Spot the group in one look.`;
+}
+
 /** Quick look card: dots show for a moment, then the child hears how many and a way to see it fast.
  *  Grade 1 shows ten-frame order (2 rows). Grade 2 shows scattered dots (4 rows), like the Challenge. */
 function quickLookCard(ctx: ToyContext, scattered: boolean): { card: HTMLElement; destroy: () => void } {
@@ -201,10 +235,7 @@ function quickLookCard(ctx: ToyContext, scattered: boolean): { card: HTMLElement
     timer = setTimeout(() => {
       box.dataset.hidden = 'true';
       box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '🙈 The dots are hiding!' }));
-      const a = Math.ceil(n / 2);
-      const text = scattered
-        ? n <= 3 ? `There were ${n}. A small group: you can see it in one look.` : `There were ${n}. Spot two groups, like ${a} and ${n - a}, and add them.`
-        : n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. Spot the group in one look.`;
+      const text = lookTip(n, scattered);
       answer.textContent = text;
       if (ctx.autoRead) say(ctx, text);
     }, FLASH_MS);
@@ -241,7 +272,40 @@ function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
   return { destroy: () => { look.destroy(); root.remove(); } };
 }
 
+/** Explore "Show me": plays the same animation as the Challenge reveal, on a fresh sample. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  // Each press shows the next kind of question that the Challenge asks at this grade.
+  const kinds: Count20Question['kind'][] = ctx.stage === 3 ? ['build', 'estimate'] : ['make', 'flash', 'estimate'];
+  let turn = 0;
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    void demonstrate(stageBox, sampleCount20Question(kinds[turn++ % kinds.length], ctx.stage), ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    h('div', { class: 'flex flex-wrap justify-center gap-2' },
+      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+      speedButton()),
+    stageBox);
+}
+
+/** Explore: the hands-on part, then "Good to know" with the animated lesson inside it. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  const body = exploreBody(el, ctx);
+  const learn = h('div', { class: 'w-full max-w-[640px] mx-auto' }, learnCard(LEARN[(ctx.stage >= 3 ? 3 : ctx.stage) as 1 | 2 | 3], showMeCard(ctx)));
+  el.append(learn);
+  return { destroy: () => { body.destroy(); learn.remove(); } };
+}
+
+function exploreBody(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 3) {
     const jarView = exploreJar(el, ctx);
     const buildView = exploreBuild(el, ctx);
@@ -435,40 +499,70 @@ export const count20Engine: ToyEngine<Count20Question, number> = {
   explore,
   renderChallenge,
   describeAnswer: (q, answer) => answer < 0 ? 'You have not chosen yet' : q.kind === 'make' ? plural(answer) : `You chose ${answer}`,
-  async demonstrate(el, q, ctx) {
-    if (q.kind === 'flash') {
-      const v = renderFlash(el, q, ctx, false);
-      if (ctx.autoRead) say(ctx, `There were ${q.target}!`);
-      return v;
-    }
-    if (q.kind === 'estimate') {
-      const v = renderEstimate(el, q, ctx, false);
-      if (ctx.autoRead) say(ctx, `About ${q.answer}!`);
-      return v;
-    }
-    if (q.kind === 'build') {
-      const v = renderBuild(el, q, ctx, false);
-      if (ctx.autoRead) say(ctx, `${q.target}!`);
-      return v;
-    }
-    const countEl = bigNumber('text-5xl');
-    const board = createBoard(() => {}, false, q.target > 20);
-    const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
-      h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), board.root);
-    el.append(root);
-    const view: View = { destroy: () => root.remove() };
-    const step = async (fill: () => void, n: number) => {
-      await sleep(DEMO_STEP_MS);
-      if (!root.isConnected) return false; // removed (self or any ancestor) mid-way: stop cleanly
-      fill();
-      countEl.textContent = String(n);
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, String(n));
-      return true;
-    };
-    const tens = q.target > 20 ? Math.floor(q.target / 10) : 0; // whole rows first, counting in tens
-    for (let r = 0; r < tens; r++) if (!await step(() => board.setRow(r, true), (r + 1) * 10)) return view;
-    for (let i = tens * 10; i < q.target; i++) if (!await step(() => board.setCell(i, true), i + 1)) return view;
-    return view;
-  },
+  demonstrate,
 };
+
+/** Speech is awaited so the next step never cuts the current words off. */
+function narrator(ctx: ToyContext, alive: () => boolean) {
+  let talking: Promise<unknown> = Promise.resolve();
+  return {
+    speak(text: string) {
+      if (!ctx.autoRead) return;
+      talking = Promise.race([ctx.speech.speak(text).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+    },
+    async beat() { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); },
+  };
+}
+
+const hundreds = (t: number) => { const a = Math.floor(t / 100), b = Math.floor(t / 10) % 10, c = t % 10; return `${a} hundred${a === 1 ? '' : 's'} + ${b} ten${b === 1 ? '' : 's'} + ${c} one${c === 1 ? '' : 's'} = ${t}`; };
+
+/** Wrong answer: show the right answer happening, with words. Apples drop in one by one while the number is said. */
+async function demonstrate(el: HTMLElement, q: Count20Question, ctx: ToyContext): Promise<View> {
+  const caption = (text: string) => h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text });
+  if (q.kind !== 'make') {
+    const v = q.kind === 'flash' ? renderFlash(el, q, ctx, false) : q.kind === 'estimate' ? renderEstimate(el, q, ctx, false) : renderBuild(el, q, ctx, false);
+    const unit = q.kind === 'estimate' ? q.unit ?? (ctx.stage === 3 ? 100 : ctx.stage === 2 ? 10 : 0) : 0;
+    const text = q.kind === 'flash' ? lookTip(q.target, ctx.stage !== 1)
+      : q.kind === 'estimate' ? (unit ? `Count the bands: ${q.answer / unit} of ${unit}. So about ${q.answer}.` : `Count a small group, then see how many groups fit. About ${q.answer}.`)
+      : hundreds(q.target);
+    const note = caption(text);
+    el.append(note);
+    const view: View = { destroy: () => { v.destroy(); note.remove(); } };
+    const nar = narrator(ctx, () => note.isConnected);
+    if (!await nar.beat()) return view;
+    nar.speak(q.kind === 'build' ? `${q.target}. ${hundreds(q.target).split(' = ')[0].replace(/\+/g, 'and')}` : text);
+    ctx.sfx.tick();
+    pop(note);
+    await nar.beat();
+    return view;
+  }
+  const countEl = bigNumber('text-5xl');
+  const board = createBoard(() => {}, false, q.target > 20);
+  const note = caption(q.target === 0 ? 'Zero means none at all.' : '');
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+    h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), board.root, note);
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
+  const step = async (fill: () => void, n: number, grow: HTMLElement) => {
+    if (!await nar.beat()) return false;
+    fill();
+    dropIn(grow);
+    countEl.textContent = String(n);
+    pop(countEl);
+    ctx.sfx.tick();
+    nar.speak(String(n));
+    return true;
+  };
+  if (q.target === 0) { nar.speak('Zero. None at all.'); await nar.beat(); return view; }
+  const tens = q.target > 20 ? Math.floor(q.target / 10) : 0; // whole rows first, counting in tens
+  if (tens) { note.textContent = 'Count in tens: one full row is 10.'; nar.speak(note.textContent); }
+  for (let r = 0; r < tens; r++) if (!await step(() => board.setRow(r, true), (r + 1) * 10, board.cellEl(r * FRAME_SIZE).parentElement ?? root)) return view;
+  if (tens && q.target % 10) { note.textContent = `Now ${q.target % 10} more, one at a time.`; nar.speak(note.textContent); }
+  for (let i = tens * 10; i < q.target; i++) if (!await step(() => board.setCell(i, true), i + 1, board.cellEl(i))) return view;
+  note.textContent = `${numberWords(q.target)}: ${q.target} apples.`;
+  highlight(countEl);
+  nar.speak(note.textContent);
+  await nar.beat();
+  return view;
+}

@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 1 (Money Shop) disetujui Bimo. Berikutnya: perluas F-1.15 ke mainan Math lain, lalu T10 (/gate 1). Belum ada yang menunggu dicoba.**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2 (Counting Jar, mainan pertama di urutan daftar) menunggu dicoba Bimo. Berikutnya: mainan berikutnya di urutan (Place Value Blocks), lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] F-1.15 tahap 2, Counting Jar kelas 1, 2, 3: di Explore ada kartu "Good to know" dengan tombol "Show me" dan "Faster". Tekan Show me beberapa kali (kelas 1-2: apel, titik, toples; kelas 3: build dan toples), cek suara dan animasi. Lalu salah jawab di Challenge dan lihat penjelasannya; Next terkunci sampai selesai.
