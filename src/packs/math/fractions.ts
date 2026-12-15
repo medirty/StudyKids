@@ -1,6 +1,7 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 import { DENOMINATORS, fractionWords } from '../../toys/math/fractions/words';
+import { isQuiz, spokenize } from '../../toys/math/fractions/shared';
 
 /** Colour n slices of a pizza that is cut into `den` equal parts. */
 export type PizzaQuestion = Question & { kind?: 'pizza'; num: number; den: number; target: number };
@@ -9,7 +10,7 @@ export type QuizQuestion = Question & { kind: 'quiz'; target: string; options: s
 export type FractionQuestion = PizzaQuestion | QuizQuestion;
 export type FractionResponse = number | string | null;
 
-export const isQuiz = (q: FractionQuestion): q is QuizQuestion => q.kind === 'quiz';
+export { isQuiz, spokenize };
 
 // ---- fraction helpers ----
 type Frac = readonly [number, number];
@@ -20,17 +21,6 @@ const reduced = ([n, d]: Frac): Frac => { const g = gcd(n, d); return [n / g, d 
 const sameValue = (a: Frac, b: Frac) => a[0] * b[1] === a[1] * b[0];
 const mixed = (w: number, r: number, d: number) => `${w} ${r}/${d}`;
 const properFracs = (dens: number[]): Frac[] => dens.flatMap(d => Array.from({ length: d - 1 }, (_, i) => [i + 1, d] as Frac));
-
-// ---- spoken text: "3/4" -> "three quarters", symbols -> words ----
-const sayFrac = (n: number, d: number) => (DENOMINATORS.includes(d) && n <= 10 ? fractionWords(n, d) : `${n} over ${d}`);
-export function spokenize(text: string): string {
-  return text
-    .replace(/\?\/(\d+)/g, 'something over $1')
-    .replace(/(\d+) (\d+)\/(\d+)/g, (_m, w: string, n: string, d: string) => `${w} and ${sayFrac(+n, +d)}`)
-    .replace(/(\d+)\/(\d+)/g, (_m, n: string, d: string) => sayFrac(+n, +d))
-    .replace(/ − /g, ' minus ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' times ')
-    .replace(/ ÷ /g, ' divided by ').replace(/ = /g, ' equals ');
-}
 
 // ---- quiz builders ----
 type Maker = (rng: Rng) => Omit<QuizQuestion, 'id'>;

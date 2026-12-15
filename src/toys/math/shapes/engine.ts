@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { sampleShapeQuestions, shapesPack, type FindQuestion, type QuizQuestion, type ShapeQuestion } from '../../../packs/math/shapes';
+import type { shapesPack, FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
+import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
@@ -270,7 +271,7 @@ async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext
   setHighlight(tile, true);
   setPulsing(tile, true);
   ctx.sfx.tick();
-  const note = shapesPack.explain(q, q.target).how;
+  const note = packOf<typeof shapesPack>(ctx).explain(q, q.target).how;
   root.append(h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: note }));
   if (ctx.autoRead) await Promise.race([ctx.speech.speak(`${q.prompt} This one: ${q.target}. ${note}`).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
   await sleep(DEMO_STEP_MS * 3);
@@ -283,13 +284,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleShapeQuestions(ctx.stage);
+  let samples = packOf<typeof shapesPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleShapeQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof shapesPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void shapesEngine.demonstrate!(stageBox, q, ctx).then(v => {

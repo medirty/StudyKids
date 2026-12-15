@@ -1,6 +1,7 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 import { mixKinds } from '../../core/mix';
+import { numberWords } from '../../toys/math/count20/shared';
 
 /**
  * make: put that many apples on the board. flash: dots show for a moment, pick how many.
@@ -14,16 +15,7 @@ export type Count20Question = Question & (
   | { kind: 'build'; target: number }
 );
 
-const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
-  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-
-/** 0-100 in words: 14 -> "fourteen", 47 -> "forty-seven". */
-export function numberWords(n: number): string {
-  if (n < 20) return ONES[n];
-  if (n === 100) return 'one hundred';
-  return TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : '');
-}
+export { numberWords };
 
 export function correctCount(q: Count20Question): number {
   return q.kind === 'estimate' ? q.answer : q.target;
@@ -98,8 +90,10 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): Count20Questi
   });
 }
 
-export const count20Pack: ContentPack<Count20Question, number> = {
+/** sampleOne: one question of a kind, for the Explore "Show me" demo (the engine reads it from ctx.pack). */
+export const count20Pack: ContentPack<Count20Question, number> & { sampleOne: typeof sampleCount20Question } = {
   generateQuestions,
+  sampleOne: sampleCount20Question,
   check(q, answer) {
     if (answer === correctCount(q)) return { correct: true };
     if (q.kind === 'flash') {

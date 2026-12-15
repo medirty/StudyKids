@@ -1,5 +1,7 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { isQuiz, sampleFractionQuestions, spokenize, type FractionQuestion, type FractionResponse, type PizzaQuestion, type QuizQuestion } from '../../../packs/math/fractions';
+import type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion, fractionsPack } from '../../../packs/math/fractions';
+import { packOf } from '../../../core/contentPack';
+import { isQuiz, spokenize } from './shared';
 import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
 import { button, h } from '../../../ui/dom';
@@ -404,13 +406,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleFractionQuestions(ctx.stage);
+  let samples = packOf<typeof fractionsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleFractionQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof fractionsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

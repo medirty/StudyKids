@@ -1,10 +1,10 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
+import {
+  CHANCE_WORDS, COLOUR_DOT, COLOUR_HEX, RANDOM_ROWS, REGULAR_ROWS, SEQ_PICTURES, SPIN_COLOURS, chanceWord, isRegular, type SpinColour,
+} from '../../toys/math/chanceSpinner/shared';
 
-export type SpinColour = 'Red' | 'Blue' | 'Green' | 'Yellow';
-export const SPIN_COLOURS: SpinColour[] = ['Red', 'Blue', 'Green', 'Yellow'];
-export const COLOUR_HEX: Record<SpinColour, string> = { Red: '#EF4444', Blue: '#3B82F6', Green: '#22C55E', Yellow: '#FACC15' };
-export const COLOUR_DOT: Record<SpinColour, string> = { Red: '🔴', Blue: '🔵', Green: '🟢', Yellow: '🟡' };
+export { CHANCE_WORDS, COLOUR_DOT, COLOUR_HEX, RANDOM_ROWS, REGULAR_ROWS, SEQ_PICTURES, SPIN_COLOURS, chanceWord, isRegular, type SpinColour };
 
 export type ChanceKind = 'regular' | 'can' | 'outcomes' | 'most' | 'least' | 'count' | 'diff' | 'total' | 'chance' | 'die';
 /**
@@ -21,32 +21,6 @@ export type ChanceView =
 export type ChanceQuestion = Question & { kind: ChanceKind; target: string; options: string[]; tip: string; note: string; view: ChanceView };
 
 type Maker = (rng: Rng, stage: Stage) => Omit<ChanceQuestion, 'id'>;
-
-// ---------- shared pieces (the Explore side uses them too) ----------
-
-export const CHANCE_WORDS = ['will', 'will not', 'might'];
-
-/** What a spinner does for one colour: it will land on it, will not, or might. */
-export const chanceWord = (sectors: SpinColour[], c: SpinColour): 'will' | 'will not' | 'might' => {
-  const n = sectors.filter(s => s === c).length;
-  return n === 0 ? 'will not' : n === sectors.length ? 'will' : 'might';
-};
-
-/** True when the row repeats with a short rule (it is "regular"). */
-export const isRegular = (items: string[]): boolean => [1, 2, 3, 4].some(p => items.every((x, i) => i < p || x === items[i - p]));
-
-export const SEQ_PICTURES = ['🔴', '🔵', '🟢', '🟡', '⭐', '🌙'];
-
-export const REGULAR_ROWS: string[][] = [
-  ['🔴', '🔵', '🔴', '🔵', '🔴', '🔵', '🔴', '🔵'],
-  ['⭐', '⭐', '🌙', '⭐', '⭐', '🌙', '⭐', '⭐', '🌙'],
-  ['🟢', '🟡', '🔴', '🟢', '🟡', '🔴', '🟢', '🟡', '🔴'],
-];
-export const RANDOM_ROWS: string[][] = [
-  ['🔴', '🔵', '🔵', '🔴', '🔴', '🔴', '🔵', '🔴'],
-  ['⭐', '🌙', '🌙', '🌙', '⭐', '🌙', '⭐', '⭐'],
-  ['🟢', '🔴', '🟡', '🟡', '🟢', '🔴', '🔴', '🟢'],
-];
 
 const numberOptions = (rng: Rng, target: number): string[] => {
   const near = shuffle(rng, [-3, -2, -1, 1, 2, 3].map(d => target + d).filter(v => v >= 0));

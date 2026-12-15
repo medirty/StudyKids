@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { samplePatternQuestions, type PatternQuestion } from '../../../packs/math/patterns';
+import type { PatternQuestion, patternsPack } from '../../../packs/math/patterns';
+import { packOf } from '../../../core/contentPack';
 import { scaled } from '../../../core/demoSpeed';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
@@ -331,13 +332,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = samplePatternQuestions(ctx.stage);
+  let samples = packOf<typeof patternsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = samplePatternQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof patternsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

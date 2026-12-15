@@ -1,4 +1,5 @@
-import { GRID, type Axis, type Cell, type MirrorView } from '../../../packs/math/mirrorMove';
+import type { MirrorView } from '../../../packs/math/mirrorMove';
+import { GRID, type Axis, type Cell } from './shared';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag: string, attrs: Record<string, string | number>, parent?: Element): SVGElement => {

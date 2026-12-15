@@ -1,5 +1,6 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
-import { sampleMoneyQuestion, type MoneyQuestion } from '../../../packs/math/moneyShop';
+import type { MoneyQuestion, moneyShopPack } from '../../../packs/math/moneyShop';
+import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
@@ -188,7 +189,7 @@ function showMeCard(getCur: () => CurrencyId, stage: Stage, ctx: ToyContext): HT
   const sample = (): MoneyQuestion => {
     const currency = getCur();
     const usable = kinds.filter(k => k !== 'notation' || currency === 'dollar');
-    return sampleMoneyQuestion(usable[turn++ % usable.length], currency, stage);
+    return packOf<typeof moneyShopPack>(ctx).sampleOne(usable[turn++ % usable.length], currency, stage);
   };
   const play = () => {
     ctx.sfx.tick();

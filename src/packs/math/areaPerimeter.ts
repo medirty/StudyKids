@@ -1,5 +1,6 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
+import { perimeterOf, rectCells } from '../../toys/math/areaPerimeter/shared';
 
 export type AreaKind = 'word' | 'areaGrid' | 'perimGrid' | 'perimSides' | 'whichArea' | 'whichPerim';
 /** A grid picture: `cells` are the shaded squares as "row,col". */
@@ -9,21 +10,7 @@ export type AreaQuestion = Question & { kind: AreaKind; target: string; options:
 
 type Maker = (rng: Rng) => Omit<AreaQuestion, 'id'>;
 
-export const rectCells = (w: number, h: number): string[] => {
-  const out: string[] = [];
-  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) out.push(`${r},${c}`);
-  return out;
-};
-/** Unit sides on the edge of a shape made of grid squares. */
-export function perimeterOf(cells: string[]): number {
-  const set = new Set(cells);
-  let n = 0;
-  for (const k of cells) {
-    const [r, c] = k.split(',').map(Number);
-    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (!set.has(`${r + dr},${c + dc}`)) n++;
-  }
-  return n;
-}
+export { perimeterOf, rectCells };
 
 const numOptions = (rng: Rng, answer: number, wrong: number[]): string[] =>
   shuffle(rng, [answer, ...shuffle(rng, [...new Set(wrong)].filter(w => w !== answer && w > 0)).slice(0, 3)].map(String));

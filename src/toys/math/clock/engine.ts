@@ -1,5 +1,7 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { clockPack, correctRead24, sampleClockQuestions, type ClockAnswer, type ClockQuestion } from '../../../packs/math/clock';
+import type { clockPack, ClockAnswer, ClockQuestion } from '../../../packs/math/clock';
+import { packOf } from '../../../core/contentPack';
+import { correctRead24 } from './shared';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
@@ -203,19 +205,19 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleClockQuestions(ctx.stage);
+  let samples = packOf<typeof clockPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleClockQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof clockPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void clockEngine.demonstrate!(stageBox, q, ctx).then(v => {
       if (mine !== run) { v.destroy(); return; }
       view = v;
-      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: clockPack.explain(q, q.target).how }));
+      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: packOf<typeof clockPack>(ctx).explain(q, q.target).how }));
     });
   };
   return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },

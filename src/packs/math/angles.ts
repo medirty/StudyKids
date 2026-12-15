@@ -1,5 +1,6 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
+import { DIRS } from '../../toys/math/angles/shared';
 
 export type AngleKind = 'turnSize' | 'turnWay' | 'turnPoint' | 'turnCount' | 'compare' | 'rightThing';
 /**
@@ -12,7 +13,7 @@ export type AngleQuestion = Question & { kind: AngleKind; target: string; option
 
 type Maker = (rng: Rng) => Omit<AngleQuestion, 'id'>;
 
-export const DIRS = ['up', 'right', 'down', 'left'] as const;
+export { DIRS };
 /** The way an arrow points after a turn (start and delta are multiples of 90). */
 export const pointsAfter = (start: number, delta: number): string => DIRS[(((start + delta) % 360) + 360) % 360 / 90];
 

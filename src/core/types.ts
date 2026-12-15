@@ -8,7 +8,10 @@ export interface CheckResult { correct: boolean; hint?: string }
 export interface Explanation { why: string; how: string }
 export interface Speech { speak(text: string, opts?: { onWord?: (charIndex: number) => void }): Promise<void>; stop(): void; available: boolean }
 export interface Sfx { tick(major?: boolean): void; success(): void; tryAgain(): void }
-export interface ToyContext { stage: Stage; autoRead: boolean; speech: Speech; sfx: Sfx; celebrate(): void }
+// pack: the toy's loaded content pack, added by composeToy. Engines use it (via packOf) for Explore and Show me,
+// so they never import content themselves.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface ToyContext { stage: Stage; autoRead: boolean; speech: Speech; sfx: Sfx; celebrate(): void; pack?: ContentPack<any, any> }
 export interface View { destroy(): void }
 export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void; /** Optional: false while nothing is chosen yet, so Check does not count an attempt. */ hasAnswer?(): boolean }
 // objective may differ per grade: { 1: '...', 4: '...' }

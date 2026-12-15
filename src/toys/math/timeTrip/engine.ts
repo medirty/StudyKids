@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { sampleTimeQuestions, timeTripPack, type CalendarData, type TimeQuestion } from '../../../packs/math/timeTrip';
+import type { timeTripPack, CalendarData, TimeQuestion } from '../../../packs/math/timeTrip';
+import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
@@ -234,19 +235,19 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleTimeQuestions(ctx.stage);
+  let samples = packOf<typeof timeTripPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleTimeQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof timeTripPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void timeTripEngine.demonstrate!(stageBox, q, ctx).then(async v => {
       if (mine !== run) { v.destroy(); return; }
       view = v;
-      const how = timeTripPack.explain(q, q.target).how;
+      const how = packOf<typeof timeTripPack>(ctx).explain(q, q.target).how;
       stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
       if (ctx.autoRead) say(ctx, how);
     });

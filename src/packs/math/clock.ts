@@ -1,6 +1,7 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 import { mixKinds } from '../../core/mix';
+import { correctRead24 } from '../../toys/math/clock/shared';
 import { digital24, digitalTime, hour24, hourMinute, sameTime, spokenDigital, spokenTime } from '../../toys/math/clock/time';
 
 export type ClockFormat = 'words' | 'digital12' | 'digital24';
@@ -14,9 +15,7 @@ export type ClockAnswer = number | string;
 const STAGE3_MINUTES = [0, 0, 15, 15, 15, 30, 30, 30, 45, 45, 45, 5, 10, 20, 25, 35, 40, 50, 55];
 const FIVES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
-export function correctRead24(q: Extract<ClockQuestion, { kind: 'read24' }>): string {
-  return digital24(hour24(q.target, q.pm), q.target % 60);
-}
+export { correctRead24 };
 
 function phraseOf(total: number): string {
   return spokenTime(total, false).phrase;

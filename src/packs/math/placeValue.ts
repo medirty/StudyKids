@@ -5,6 +5,7 @@ import {
   type Col, type PlaceValueAnswer,
 } from '../../toys/math/placeValue/columns';
 import { bigNumberToWords, numberToWords } from '../../toys/math/placeValue/words';
+import { isQuiz } from '../../toys/math/placeValue/shared';
 
 /** Build a number from blocks. Without cols/dp it is the grade 3 question (hundreds, tens, ones). */
 export type BuildQuestion = Question & { kind?: 'build'; target: number; cols?: Col[]; dp?: number };
@@ -13,7 +14,7 @@ export type QuizQuestion = Question & { kind: 'quiz'; target: string; options: s
 export type PlaceValueQuestion = BuildQuestion | QuizQuestion;
 export type PlaceValueResponse = PlaceValueAnswer | string | null;
 
-export const isQuiz = (q: PlaceValueQuestion): q is QuizQuestion => q.kind === 'quiz';
+export { isQuiz };
 
 // ---- numbers are kept in thousandths so decimals stay exact ----
 const K = 1000;

@@ -1,5 +1,7 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
-import { isQuiz, samplePlaceValueQuestions, type BuildQuestion, type PlaceValueQuestion, type PlaceValueResponse, type QuizQuestion } from '../../../packs/math/placeValue';
+import type { BuildQuestion, PlaceValueQuestion, PlaceValueResponse, QuizQuestion, placeValuePack } from '../../../packs/math/placeValue';
+import { packOf } from '../../../core/contentPack';
+import { isQuiz } from './shared';
 import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { dropIn, highlight, pop } from '../../../ui/motion';
@@ -214,13 +216,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = samplePlaceValueQuestions(ctx.stage);
+  let samples = packOf<typeof placeValuePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = samplePlaceValueQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof placeValuePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

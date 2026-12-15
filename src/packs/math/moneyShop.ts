@@ -202,8 +202,10 @@ function hintFor(q: MoneyQuestion, answer: number | null): string {
   return answer > q.answer ? 'That is too much. Tap one in the tray to take it out.' : 'That is not enough yet. Add more coins or notes.';
 }
 
-export const moneyShopPack: ContentPack<MoneyQuestion, number | null> = {
+/** sampleOne: one question of a kind, for the Explore "Show me" demo (the engine reads it from ctx.pack). */
+export const moneyShopPack: ContentPack<MoneyQuestion, number | null> & { sampleOne: typeof sampleMoneyQuestion } = {
   generateQuestions,
+  sampleOne: sampleMoneyQuestion,
   check(q, answer) {
     if (answer === q.answer) return { correct: true };
     return { correct: false, hint: hintFor(q, answer) };

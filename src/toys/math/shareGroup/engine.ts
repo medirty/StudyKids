@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { sampleShareGroupQuestions, shareGroupPack, type ShareGroupQuestion } from '../../../packs/math/shareGroup';
+import type { shareGroupPack, ShareGroupQuestion } from '../../../packs/math/shareGroup';
+import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
@@ -272,7 +273,7 @@ async function demonstrate(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyConte
   const { total, parts, answer } = q;
   const finish = async () => {
     if (!await nar.beat()) return;
-    const how = shareGroupPack.explain(q, answer).how;
+    const how = packOf<typeof shareGroupPack>(ctx).explain(q, answer).how;
     reveal(how);
     nar.speak(how);
     await nar.beat();
@@ -336,13 +337,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleShareGroupQuestions(ctx.stage);
+  let samples = packOf<typeof shareGroupPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleShareGroupQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof shareGroupPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

@@ -1,5 +1,7 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
-import { THINGS, fmtMove, sampleMapQuestions, treasureMapPack, waysFor, type MapItem, type MapQuestion, type MapView } from '../../../packs/math/treasureMap';
+import type { treasureMapPack, MapItem, MapQuestion, MapView } from '../../../packs/math/treasureMap';
+import { packOf } from '../../../core/contentPack';
+import { THINGS, fmtMove, waysFor } from './shared';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
@@ -190,19 +192,19 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleMapQuestions(ctx.stage);
+  let samples = packOf<typeof treasureMapPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleMapQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof treasureMapPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void treasureMapEngine.demonstrate!(stageBox, q, ctx).then(v => {
       if (mine !== run) { v.destroy(); return; }
       view = v;
-      const how = treasureMapPack.explain(q, q.target).how;
+      const how = packOf<typeof treasureMapPack>(ctx).explain(q, q.target).how;
       stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
       if (ctx.autoRead) say(ctx, how);
     });

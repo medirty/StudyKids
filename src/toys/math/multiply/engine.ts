@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { sampleMultiplyQuestions, type MultiplyQuestion } from '../../../packs/math/multiply';
+import type { MultiplyQuestion, multiplyPack } from '../../../packs/math/multiply';
+import { packOf } from '../../../core/contentPack';
 import { isArray } from './kinds';
 import { button, h } from '../../../ui/dom';
 import { skipCount } from './skipCount';
@@ -316,13 +317,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleMultiplyQuestions(ctx.stage);
+  let samples = packOf<typeof multiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleMultiplyQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof multiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

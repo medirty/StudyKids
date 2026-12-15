@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { bigMultiplyPack, sampleBigMultiplyQuestions, type BigMultiplyQuestion } from '../../../packs/math/bigMultiply';
+import type { bigMultiplyPack, BigMultiplyQuestion } from '../../../packs/math/bigMultiply';
+import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
@@ -189,7 +190,7 @@ async function demonstrate(el: HTMLElement, q: BigMultiplyQuestion, ctx: ToyCont
   ctx.sfx.tick();
   nar.speak(status.textContent);
   if (!await nar.beat()) return view;
-  const how = bigMultiplyPack.explain(q, q.answer).how;
+  const how = packOf<typeof bigMultiplyPack>(ctx).explain(q, q.answer).how;
   reveal(how);
   nar.speak(how);
   await nar.beat();
@@ -202,13 +203,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleBigMultiplyQuestions(ctx.stage);
+  let samples = packOf<typeof bigMultiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleBigMultiplyQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof bigMultiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

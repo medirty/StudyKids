@@ -1,5 +1,6 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
-import { numberLinePack, sampleNumberLineQuestions, type NumberLineQuestion } from '../../../packs/math/numberLine';
+import type { numberLinePack, NumberLineQuestion } from '../../../packs/math/numberLine';
+import { packOf } from '../../../core/contentPack';
 import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { highlight, pop } from '../../../ui/motion';
@@ -66,7 +67,7 @@ function narrator(ctx: ToyContext, alive: () => boolean) {
 async function demonstrate(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): Promise<View> {
   const line = createLine(q.a, lineScale(q));
   const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
-  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: numberLinePack.explain(q, q.answer).how });
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: packOf<typeof numberLinePack>(ctx).explain(q, q.answer).how });
   note.style.visibility = 'hidden';
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), line.root, note);
@@ -96,13 +97,13 @@ function showMeCard(ctx: ToyContext): HTMLElement {
   let view: View | null = null;
   let run = 0;
   let turn = 0;
-  let samples = sampleNumberLineQuestions(ctx.stage);
+  let samples = packOf<typeof numberLinePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
   const play = () => {
     ctx.sfx.tick();
     const mine = ++run;
     view?.destroy(); view = null;
     stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = sampleNumberLineQuestions(ctx.stage);
+    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof numberLinePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
     const q = samples[turn++ % samples.length];
     stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
     void demonstrate(stageBox, q, ctx).then(v => {

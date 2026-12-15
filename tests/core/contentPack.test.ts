@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { composeToy } from '../../src/core/contentPack';
+import { readdirSync, readFileSync } from 'node:fs';
+import { composeToy, packOf } from '../../src/core/contentPack';
 import { createRound } from '../../src/core/round';
 import { mulberry32 } from '../../src/core/rng';
 import { isPlayable, loadContentPack, resolveToy } from '../../src/content/packs';
 import { TOYS } from '../../src/content/registry';
 import { count20Toy } from '../../src/toys/math/count20';
-import type { ContentPack, Question, ToyEngine } from '../../src/core/types';
+import type { ContentPack, Question, ToyContext, ToyEngine } from '../../src/core/types';
 
 type Q = Question & { target: number };
 
@@ -55,5 +56,27 @@ describe('content pack contract', () => {
 
   it('loadContentPack rejects an unknown toy', async () => {
     await expect(loadContentPack('nope')).rejects.toThrow('nope');
+  });
+
+  it('the composed toy hands its pack to the engine, and autoRead stays live', () => {
+    const seen: ToyContext[] = [];
+    const spy: ToyEngine<Q, number> = { ...engine, explore: (_el, ctx) => { seen.push(ctx); return { destroy() {} }; } };
+    let read = false;
+    const ctx = { stage: 1, get autoRead() { return read; }, speech: { speak: async () => {}, stop() {}, available: true }, sfx: { tick() {}, success() {}, tryAgain() {} }, celebrate() {} } as ToyContext;
+    composeToy(spy, pack).explore(document.createElement('div'), ctx);
+    expect(packOf(seen[0])).toBe(pack);
+    read = true;
+    expect(seen[0].autoRead).toBe(true);
+    expect(() => packOf(ctx)).toThrow('No content pack');
+  });
+
+  it('math engines never import values from a content pack (types only)', () => {
+    const files = readdirSync('src/toys/math', { recursive: true, encoding: 'utf-8' }).filter(f => f.endsWith('.ts') && !f.endsWith('index.ts'));
+    expect(files.length).toBeGreaterThan(19);
+    for (const f of files) {
+      const src = readFileSync(`src/toys/math/${f}`, 'utf-8');
+      const imports = src.match(/^import[^;]*from '[^']*packs\/[^']*';/gm) ?? [];
+      for (const line of imports) expect(line, f).toMatch(/^import type /);
+    }
   });
 });

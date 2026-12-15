@@ -1,5 +1,6 @@
 import { h } from '../../../ui/dom';
-import { COLOUR_DOT, COLOUR_HEX, type ChanceView, type SpinColour } from '../../../packs/math/chanceSpinner';
+import type { ChanceView } from '../../../packs/math/chanceSpinner';
+import { COLOUR_DOT, COLOUR_HEX, type SpinColour } from './shared';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag: string, attrs: Record<string, string | number>, parent?: Element): SVGElement => {

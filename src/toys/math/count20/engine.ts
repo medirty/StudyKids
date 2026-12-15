@@ -1,5 +1,7 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { numberWords, sampleCount20Question, type Count20Question } from '../../../packs/math/count20';
+import type { Count20Question, count20Pack } from '../../../packs/math/count20';
+import { packOf } from '../../../core/contentPack';
+import { numberWords } from './shared';
 import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
@@ -291,7 +293,7 @@ function showMeCard(ctx: ToyContext): HTMLElement {
     view?.destroy(); view = null;
     stageBox.replaceChildren();
     const kind = kinds[turn++ % kinds.length];
-    void (kind === 'places' ? demoPlaces(stageBox, ctx) : demonstrate(stageBox, sampleCount20Question(kind, ctx.stage), ctx)).then(v => {
+    void (kind === 'places' ? demoPlaces(stageBox, ctx) : demonstrate(stageBox, packOf<typeof count20Pack>(ctx).sampleOne(kind, ctx.stage), ctx)).then(v => {
       if (mine !== run) v.destroy(); else view = v;
     });
   };
