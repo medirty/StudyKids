@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Chance Spinner kelas 2-3 menunggu dicoba. Berikutnya: T10 (/gate 1).**
+**Posisi sekarang: Fase 1, semua fitur selesai (F-1.15 dicentang). Berikutnya: T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Chance Spinner, kelas 2, 3: Explore, di kartu Good to know ketuk ▶️ Show me. Soal dan pemutar ditampilkan, jawaban menyala dengan suara, lalu cara menjawabnya muncul dan dibacakan. Ketuk lagi untuk soal lain.

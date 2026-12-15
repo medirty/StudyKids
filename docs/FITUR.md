@@ -20,7 +20,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
 - [x] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
 - [x] F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus), bisa dibuka lagi kalau permintaan tinggi
-- [ ] F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, atau gambar, dengan suara) di Explore, saat jawaban salah di Challenge, dan kartu "Good to know". Explore membantu anak paham dan menjelaskan "Good to know", tidak membocorkan Challenge. Berlaku di semua mapel dan kelas; Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Good to know visual dulu: sedikit tulisan, inti disampaikan lewat animasi, suara, cerita, atau infographic supaya anak melihat, bukan membaca banyak. Disetujui Bimo
+- [x] F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, atau gambar, dengan suara) di Explore, saat jawaban salah di Challenge, dan kartu "Good to know". Explore membantu anak paham dan menjelaskan "Good to know", tidak membocorkan Challenge. Berlaku di semua mapel dan kelas; Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Good to know visual dulu: sedikit tulisan, inti disampaikan lewat animasi, suara, cerita, atau infographic supaya anak melihat, bukan membaca banyak. Disetujui Bimo
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
