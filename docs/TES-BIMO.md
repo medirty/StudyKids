@@ -21,6 +21,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 - (tester) Money Shop kelas 1: "Show me" hanya menunjukkan menghitung tiga koin, padahal Challenge kelas 1 hanya menanyakan "tap koin/uang kertas X" dan "berapa nilai koin ini". Cara membaca angka pada koin hanya ada di gambar "Good to know". Perlu penilaian Bimo.
-
 ## Perbaikan Claude, menunggu dicoba Bimo
 - [ ] Money Shop kelas 1, 2, 3 (F-1.15 tahap 1): (a) Explore kelas 1, kartu "Good to know" punya gambar koin dan uang kertas. (b) Challenge, jawab salah dua kali: animasi koin jatuh satu per satu dengan total berjalan. (c) BARU: di Explore semua kelas, tepat di bawah pilihan Rupiah/Dollar, ada kartu "Watch the money add up" dengan tombol "▶️ Show me" yang memutar animasi yang sama. Ini jawaban catatan "belum melihat animasi". Cek di HP dan iPad.
+- [ ] Money Shop kelas 1, 2, 3: animasi "Show me" dan demo jawaban salah sekarang lebih lambat (0,9 detik per koin) dan menunggu suara selesai sebelum koin berikutnya, jadi suara tidak terputus. Coba dengan suara otomatis menyala.

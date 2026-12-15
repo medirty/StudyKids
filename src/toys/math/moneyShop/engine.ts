@@ -375,7 +375,8 @@ function renderChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Ch
   };
 }
 
-const DEMO_STEP_MS = 500;
+const DEMO_STEP_MS = 900;
+const SPEECH_WAIT_MS = 4000; // never hang on a speech engine that does not report the end
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const GLOW = 'ring-4 ring-emerald-400 scale-110 kit-pop';
 
@@ -391,8 +392,13 @@ async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): 
   el.append(box);
   const view: View = { destroy: () => box.remove() };
   const alive = () => box.isConnected; // removed (self or any ancestor) mid-way: stop cleanly
-  const speak = (t: string) => { if (ctx.autoRead) say(ctx, t); };
-  const beat = async () => { await sleep(DEMO_STEP_MS); return alive(); };
+  // Speech is awaited so the next step never cuts the current words off.
+  let talking: Promise<unknown> = Promise.resolve();
+  const speak = (t: string) => {
+    if (!ctx.autoRead) return;
+    talking = Promise.race([ctx.speech.speak(t).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+  };
+  const beat = async () => { await Promise.all([sleep(DEMO_STEP_MS), talking]); return alive(); };
   /** Add coins and notes one at a time with a running total. */
   const dropAll = async (items: number[], into: HTMLElement, role: string, total?: HTMLElement) => {
     let running = 0;
