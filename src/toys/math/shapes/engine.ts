@@ -98,6 +98,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   countEl.setAttribute('aria-live', 'polite');
   const speakBtn = button('🔊', () => { if (current) say(ctx, spokenFor(current, ctx.stage)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
   speakBtn.setAttribute('aria-label', 'Say it');
+  speakBtn.disabled = true;
   const info = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center gap-3 min-w-0 sticky top-2 z-10' },
     h('div', { class: 'flex-1 min-w-0 flex flex-col gap-1' }, nameEl, factEl, countEl), speakBtn);
 
@@ -135,6 +136,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     timers.cancelAll();
     if (current) { setSelected(tilesById.get(current)!, false); clearSides(tilesById.get(current)!); }
     current = id;
+    speakBtn.disabled = false;
     const tile = tilesById.get(id)!;
     setSelected(tile, true);
     nameEl.textContent = cap(SHAPES[id].name);

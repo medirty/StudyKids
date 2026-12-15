@@ -157,7 +157,7 @@ function exploreJar(el: HTMLElement, ctx: ToyContext, unit = 100): View {
       h('div', { class: 'text-3xl leading-tight break-words', text: small === 0 ? '—' : (g2 ? '🟧' : '🫙').repeat(small) }),
       h('p', { class: 'text-sm font-bold text-slate-600', text: small === 0 ? `Less than one ${what}.` : `About ${small} ${what}${small === 1 ? '' : 's'} of ${unit}. So about ${small * unit}.` }));
   };
-  const slider = h('input', { attrs: { type: 'range', min: '0', max: g2 ? '100' : '1000', step: g2 ? '1' : '10', value: '0', 'aria-label': 'How many in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
+  const slider = h('input', { attrs: { type: 'range', min: '0', max: g2 ? '100' : '1000', step: g2 ? '1' : '10', value: '0', 'aria-label': 'How many in the jar' }, class: 'w-full accent-coral h-12', role: 'slider' });
   slider.addEventListener('input', () => { show(Number(slider.value)); ctx.sfx.tick(); });
   // Grade 2 says the same estimate the screen shows and the Challenge asks for (bands, nearest ten), not the raw number.
   const spoken = () => {
@@ -241,7 +241,7 @@ function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
     const near = Math.round(n / 5) * 5;
     jarsEl.textContent = near === 0 ? 'Almost empty!' : `About ${near} apples. You do not need to count each one.`;
   };
-  const slider = h('input', { attrs: { type: 'range', min: '0', max: '20', step: '1', value: '0', 'aria-label': 'How many apples in the jar' }, class: 'w-full accent-coral h-10', role: 'slider' });
+  const slider = h('input', { attrs: { type: 'range', min: '0', max: '20', step: '1', value: '0', 'aria-label': 'How many apples in the jar' }, class: 'w-full accent-coral h-12', role: 'slider' });
   slider.addEventListener('input', () => { show(Number(slider.value)); ctx.sfx.tick(); });
   show(0);
   const jarCard = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col gap-3' },

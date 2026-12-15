@@ -18,7 +18,7 @@ function ordinal(n: number): string {
 
 const CARD = 'bg-white rounded-3xl p-3 border-4 toy-card flex flex-col gap-2 min-w-0';
 const TITLE = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
-const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-10 text-sm';
+const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-12 text-sm';
 const OUT = 'font-display text-lg font-bold text-ocean text-center min-h-8';
 
 /** A row of buttons where one is selected. */
@@ -37,7 +37,7 @@ function calendarGrid(cal: CalendarData, onPick?: (date: number) => void): HTMLE
   for (let i = 0; i < cal.startCol; i++) cells.push(h('div', {}));
   for (let d = 1; d <= cal.days; d++) {
     const c = h('button', {
-      class: 'toy-btn rounded-lg border-2 border-slate-200 bg-white font-display text-sm font-bold text-slate-700 min-h-9 min-w-0 select-none',
+      class: 'toy-btn rounded-lg border-2 border-slate-200 bg-white font-display text-sm font-bold text-slate-700 min-h-12 min-w-0 select-none',
       role: 'cal-day', text: String(d), attrs: { type: 'button', 'data-date': String(d) },
     });
     if (onPick) c.addEventListener('click', () => onPick(d)); else c.disabled = true;

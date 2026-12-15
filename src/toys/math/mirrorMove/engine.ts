@@ -13,8 +13,8 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 
 const CARD = 'bg-white rounded-3xl p-3 border-4 toy-card flex flex-col gap-2 min-w-0 items-center';
 const TITLE = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
-const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-10 text-sm';
-const CHIP_ON = 'bg-sky-100 border-2 border-sky-400 text-sky-900 !px-3 !min-h-10 text-sm';
+const CHIP = 'bg-white border-2 border-slate-300 text-slate-700 !px-3 !min-h-12 text-sm';
+const CHIP_ON = 'bg-sky-100 border-2 border-sky-400 text-sky-900 !px-3 !min-h-12 text-sm';
 const OUT = 'font-display text-base font-bold text-ocean text-center min-h-8';
 const AXIS_WORD: Record<Axis, string> = { vertical: 'up and down', horizontal: 'across' };
 
