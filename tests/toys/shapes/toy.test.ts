@@ -375,7 +375,7 @@ describe('grades 2-6 quiz questions', () => {
     const view = await p;
     const lit = [...el.querySelectorAll<HTMLElement>('[data-role="choice"][data-highlight="true"]')];
     expect(lit.map(c => c.textContent)).toEqual([x.target]);
-    expect(ctx.spoken).toEqual([`This one: ${x.target}.`]);
+    expect(ctx.spoken).toEqual([`${x.prompt} This one: ${x.target}. ${x.note}`]);
     view.destroy();
     el.remove();
     vi.useRealTimers();

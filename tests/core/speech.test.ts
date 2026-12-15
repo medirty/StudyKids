@@ -76,7 +76,7 @@ describe('createSpeech', () => {
     await p1; // superseded, must resolve
     expect(await settled(p2)).toBe(false);
     const u = synth.spoken[1];
-    expect(u.rate).toBe(0.92);
+    expect(u.rate).toBe(1.25);
     expect(u.pitch).toBe(1.1);
     expect(u.lang).toBe('en-GB');
     u.onend!();

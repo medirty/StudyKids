@@ -8,8 +8,8 @@ Pakai Sonnet. Kamu menulis sebagai guru SD berpengalaman yang mengajar mapel itu
 
 Daftar "Salah kaprah umum" di bawah baru lengkap untuk Math. Mapel lain: tulis daftar salah kaprah mapel itu lebih dulu dari soal Challenge-nya, jangan mengarang.
 
-## Visual dulu, tulisan sedikit (keputusan Bimo, 2026-12-15)
-Anak lebih cepat paham dari yang dilihat. Kartu Good to know tidak boleh penuh tulisan: tulis seperlunya (ide utama, satu contoh, satu trik) dan serahkan penjelasan ke "Show me" (animasi, suara, cerita, atau infographic). Kalau satu baris bisa diganti gambar atau animasi, ganti. Kartu baru dan kartu yang ditulis ulang mengikuti ini; batas 4-7 baris di bawah adalah batas atas, bukan target.
+## Tulisan sederhana: tips dan trik memahami (keputusan Bimo, 2026-12-15)
+Keputusan 2026-12-15 pagi (visual dulu, cerita, tokoh) diganti. Kartu Good to know cukup tulisan sederhana berisi tips dan trik untuk memahami soal. Tidak wajib ada cerita, tokoh, animasi, atau infographic. Tetap singkat dan jelas; batas 4-7 baris adalah batas atas, bukan target. Penjelasan di Challenge saat salah tidak ada; ringkasan di akhir ronde yang menjelaskan.
 
 ## Bentuk kartu
 Kartu adalah `string[]` di konstanta `LEARN` tiap mesin (`src/toys/math/<mainan>/engine.ts`), dirender oleh `learnCard`. Tiap string satu paragraf. Isi 4-7 baris, urutan tetap:

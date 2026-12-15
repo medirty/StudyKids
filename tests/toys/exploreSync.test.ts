@@ -27,13 +27,14 @@ const learn = (el: HTMLElement) => el.querySelector('[data-role="learn"]')?.text
 
 describe('Explore teaches what Challenge asks (grades 1-3)', () => {
   it('Place Value Blocks has a "Good to know" card that mentions comparing, per grade', () => {
+    const word: Record<number, string> = { 1: 'bigger number', 2: 'Compare', 3: 'Compare' };
     for (const g of [1, 2, 3] as Stage[]) {
       const { el, v } = open(placeValueEngine, g);
-      expect(learn(el), `grade ${g}`).toContain('Compare');
+      expect(learn(el), `grade ${g}`).toContain(word[g]);
       v.destroy();
     }
     const { el, v } = open(placeValueEngine, 2);
-    expect(learn(el)).toContain('round');
+    expect(learn(el).toLowerCase()).toContain('round');
     v.destroy();
     const g3 = open(placeValueEngine, 3);
     expect(learn(g3.el)).toContain('hundreds');

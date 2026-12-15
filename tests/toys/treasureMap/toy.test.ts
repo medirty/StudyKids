@@ -187,7 +187,7 @@ describe('explore teaches what challenge asks', () => {
     for (const g of [1, 2, 3] as Stage[]) {
       const { el, v } = open(g);
       const text = $(el, 'learn').textContent!;
-      for (const w of words[g]) expect(text, `grade ${g}`).toContain(w);
+      for (const w of words[g]) expect(text.toLowerCase(), `grade ${g}`).toContain(w.toLowerCase());
       v.destroy();
     }
   });

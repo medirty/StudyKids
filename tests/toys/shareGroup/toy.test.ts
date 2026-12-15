@@ -115,7 +115,7 @@ describe('explore', () => {
     const el2 = document.createElement('div'); shareGroupToy.explore(el2, mkCtx(2));
     expect($(el2, 'learn').textContent).toMatch(/Sharing/);
     const el3 = document.createElement('div'); shareGroupToy.explore(el3, mkCtx(3));
-    expect($(el3, 'learn').textContent).toMatch(/partners/);
+    expect($(el3, 'learn').textContent).toMatch(/partners/i);
     expect($(el3, 'learn').textContent).toMatch(/84 ÷ 4/);
   });
 });

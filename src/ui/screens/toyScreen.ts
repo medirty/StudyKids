@@ -18,7 +18,6 @@ export interface ToyScreenProps {
 const ROUND_SIZE = 10;
 const RETRY_LOCK_MS = 400;
 const ADVANCE_MS = 1200;
-const EXPLAIN_MAX_MS = 15000;
 
 export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   const { toy, ctx } = props;
@@ -118,50 +117,13 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
           if (ctx.autoRead) void ctx.speech.speak(hint).catch(() => {});
           later(() => { busy = false; check.disabled = false; }, RETRY_LOCK_MS);
         } else {
+          // Bimo 2026-12-15: no explanation here; the results screen explains the same thing at the end.
           ctx.sfx.tryAgain();
-          const ex = toy.explain(q, answer);
-          feedback.append(h('div', { class: 'bg-sky-100 text-sky-900 rounded-2xl p-4 flex flex-col gap-1', role: 'reveal' },
-            h('p', { class: 'font-display font-bold text-xl', text: "Let's look together" }),
-            h('p', { text: ex.how })));
-          // R13c: with autoRead the explanation is spoken first; the demo (which speaks too) waits for it,
-          // so its first say() does not cancel the explanation. Next/leave in between cancels the demo.
-          // Safety cap in case a speech engine never reports the end of the utterance.
-          const explained = ctx.autoRead
-            ? Promise.race([
-              ctx.speech.speak(`Let's look together. ${ex.how}`).catch(() => {}),
-              new Promise<void>(r => later(r, EXPLAIN_MAX_MS)),
-            ])
-            : Promise.resolve();
+          feedback.append(h('div', { class: 'bg-sky-100 text-sky-900 rounded-2xl p-4 font-display font-bold text-xl text-center', role: 'reveal', text: "Good try! Let's go on." }));
+          if (ctx.autoRead) void ctx.speech.speak("Good try! Let's go on.").catch(() => {});
           check.remove();
-          const demonstrate = toy.demonstrate;
-          // Next stays locked until the explanation (speech, then demo) is finished, so the child sees all of it.
-          // Safety: any failure unlocks Next.
           let advanced = false;
-          const next = button('➡️ Next', () => { if (advanced || next.disabled) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4 disabled:opacity-40', 'next');
-          next.disabled = true;
-          const unlock = () => { if (myToken === questionToken && !destroyed) next.disabled = false; };
-          if (demonstrate) {
-            view.destroy();
-            bodyViews = bodyViews.filter(v => v !== view);
-            stageBox.replaceChildren();
-            // The demo is the point of the reveal: make sure it is on screen, above the pinned bar (jsdom has no scrollIntoView).
-            const reveal = () => {
-              if (typeof stageBox.scrollIntoView !== 'function') return;
-              const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-              stageBox.style.scrollMarginBottom = `${bar.offsetHeight + 12}px`;
-              stageBox.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-            };
-            reveal();
-            const stale = () => destroyed || myToken !== questionToken;
-            void explained.then(() => {
-              if (stale()) return;
-              return demonstrate.call(toy, stageBox, q, ctx).then(v => {
-                if (stale()) v.destroy(); else { bodyViews.push(v); reveal(); }
-              });
-            }).catch(() => {}).finally(unlock);
-          } else {
-            void explained.catch(() => {}).finally(unlock);
-          }
+          const next = button('➡️ Next', () => { if (advanced) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4', 'next');
           actions.append(h('div', { class: 'flex flex-col gap-2 w-full' }, next));
         }
       }

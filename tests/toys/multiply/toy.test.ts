@@ -273,9 +273,10 @@ describe('demonstrate', () => {
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
     expect(dots(el)).toBe(12);
-    expect(ctx.spoken.slice(0, 4)).toEqual(['3', '6', '9', '12']);
+    expect(ctx.spoken.slice(0, 5)).toEqual(['4 rows of 3. Let us count.', '3', '6', '9', '12']);
     expect(ctx.spoken[ctx.spoken.length - 1]).toBe('4 times 3 is 12');
     expect(text(el, 'equation')).toBe('4 × 3 = 12');
+    await vi.advanceTimersByTimeAsync(4000); // the speech safety timeout fires after the last line
     expect(vi.getTimerCount()).toBe(0);
     v.destroy();
     el.remove();
@@ -345,14 +346,20 @@ describe('questions without an array', () => {
     expect(el.querySelector('[data-role="dots-toggle"]')).toBeNull();
     v.destroy();
   });
-  it('demonstrate shows the note but does not speak it (the app already does)', async () => {
+  it('demonstrate shows the tip, then the note, and speaks both', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
     const ctx = mkCtx(true);
-    const v = await multiplyToy.demonstrate!(el, split, ctx);
-    expect(text(el, 'equation')).toBe(split.note);
-    expect(ctx.spoken).toEqual([]);
+    const p = multiplyToy.demonstrate!(el, split, ctx);
+    await vi.advanceTimersByTimeAsync(5000);
+    const v = await p;
+    const said = (t: string) => t.replace(/×/g, ' times ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ');
+    expect(text(el, 'equation')).toBe(split.tip);
+    expect(text(el, 'demo-result')).toBe(split.note);
+    expect(ctx.spoken).toEqual([said(split.tip!), said(split.note!)]);
     v.destroy();
     el.remove();
+    vi.useRealTimers();
   });
 });

@@ -229,7 +229,7 @@ describe('demonstrate', () => {
     await vi.advanceTimersByTimeAsync(2000);
     const v = await p;
     expect(filled(el)).toBe(3);
-    expect(ctx.spoken).toEqual(['1', '2', '3']);
+    expect(ctx.spoken).toEqual(['1', '2', '3', 'three: 3 apples.']);
     v.destroy();
     el.remove();
     vi.useRealTimers();
@@ -342,13 +342,16 @@ describe('challenge: flash', () => {
   it('demonstrate shows the dots with the right choice marked, nothing hides', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
+    document.body.append(el);
     const ctx = mkCtx(true);
-    const v = await count20Toy.demonstrate!(el, fq, ctx);
-    await vi.advanceTimersByTimeAsync(5000);
+    const p = count20Toy.demonstrate!(el, fq, ctx);
+    await vi.advanceTimersByTimeAsync(20000);
+    const v = await p;
     expect(el.querySelectorAll('[data-on="true"]').length).toBe(3);
     expect(el.querySelector('[data-id="3"]')!.getAttribute('data-highlight')).toBe('correct');
-    expect(ctx.spoken).toEqual(['There were 3!']);
+    expect(ctx.spoken).toEqual(['There were 3. Spot the group in one look.']);
     v.destroy();
+    el.remove();
     vi.useRealTimers();
   });
 });
@@ -376,10 +379,17 @@ describe('challenge: estimate', () => {
     v.destroy();
   });
   it('demonstrate marks the nearest option', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
-    const v = await count20Toy.demonstrate!(el, eq(430, 400, [200, 400, 600, 800]), mkCtx(false, 3));
+    document.body.append(el);
+    const p = count20Toy.demonstrate!(el, eq(430, 400, [200, 400, 600, 800]), mkCtx(false, 3));
+    await vi.advanceTimersByTimeAsync(5000);
+    const v = await p;
     expect(el.querySelector('[data-id="400"]')!.getAttribute('data-highlight')).toBe('correct');
+    expect(el.querySelector('[data-role="demo-result"]')!.textContent).toBe('Count the bands: 4 of 100. So about 400.');
     v.destroy();
+    el.remove();
+    vi.useRealTimers();
   });
 });
 
@@ -434,7 +444,7 @@ describe('grade 2: hundred board', () => {
     const p = count20Toy.demonstrate!(el, mq(23), ctx);
     await vi.advanceTimersByTimeAsync(10000);
     const v = await p;
-    expect(ctx.spoken).toEqual(['10', '20', '21', '22', '23']);
+    expect(ctx.spoken).toEqual(['Count in tens: one full row is 10.', '10', '20', 'Now 3 more, one at a time.', '21', '22', '23', 'twenty-three: 23 apples.']);
     expect(filled(el)).toBe(23);
     v.destroy();
     el.remove();

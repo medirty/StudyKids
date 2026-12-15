@@ -274,7 +274,6 @@ describe('visual explanations (F-1.15)', () => {
       document.body.append(el);
       const v = moneyShopToy.explore(el, ctx(stage));
       expect($(el, 'learn').contains($(el, 'showme-card')), `grade ${stage}`).toBe(true);
-      expect($(el, 'showme-card').querySelector('[data-role="speed"]')).not.toBeNull();
       v.destroy();
       el.remove();
     }
@@ -292,7 +291,7 @@ describe('visual explanations (F-1.15)', () => {
         $(el, 'showme').click();
         await vi.advanceTimersByTimeAsync(10000);
         expect($(el, 'showme-stage').querySelector('[data-role="demo-result"]'), `${stage} ${cur}`).not.toBeNull();
-        expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-item"]').length).toBeGreaterThan(0);
+        expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-item"], [data-role="demo-option"]').length + ($(el, 'showme-stage').querySelector('[data-role="demo-result"]')?.textContent ? 1 : 0)).toBeGreaterThan(0);
         $(el, 'showme').click(); // replay replaces, never stacks
         await vi.advanceTimersByTimeAsync(10000);
         expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-result"]')).toHaveLength(1);
@@ -301,6 +300,25 @@ describe('visual explanations (F-1.15)', () => {
         el.remove();
         vi.useRealTimers();
       }
+    }
+  });
+
+  it('Show me walks through every kind of question the Challenge asks, each with a result line', async () => {
+    const plays: Record<number, number> = { 1: 2, 2: 4, 3: 5 };
+    for (const stage of [1, 2, 3] as Stage[]) {
+      setCurrency('dollar');
+      vi.useFakeTimers();
+      const el = document.createElement('div');
+      document.body.append(el);
+      const v = moneyShopToy.explore(el, ctx(stage));
+      for (let i = 0; i < plays[stage]; i++) {
+        $(el, 'showme').click();
+        await vi.advanceTimersByTimeAsync(20000);
+        expect($(el, 'showme-stage').querySelector('[data-role="demo-result"]')?.textContent, `grade ${stage} play ${i}`).toBeTruthy();
+      }
+      v.destroy();
+      el.remove();
+      vi.useRealTimers();
     }
   });
 

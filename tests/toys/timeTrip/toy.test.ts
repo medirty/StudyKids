@@ -142,7 +142,7 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'month-verdict').textContent).toBe('November, December, January');
     all(el, 'long-chip')[0].click();
     expect($(el, 'long-verdict').textContent).toContain('seconds');
-    expect($(el, 'learn').textContent).toContain('before and after');
+    expect($(el, 'learn').textContent!.toLowerCase()).toContain('before and after');
     v.destroy();
   });
 

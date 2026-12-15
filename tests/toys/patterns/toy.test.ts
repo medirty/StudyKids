@@ -179,7 +179,7 @@ describe('explore', () => {
     g2.v.destroy();
     const g3 = open(3);
     expect($(g3.el, 'grow-strip')).toBeTruthy();
-    expect($(g3.el, 'learn').textContent).toContain('unknown');
+    expect($(g3.el, 'learn').textContent).toContain('A picture can hide a number');
     g3.v.destroy();
   });
 
@@ -260,6 +260,7 @@ describe('demonstrate', () => {
       expect(lit).toHaveLength(1);
       expect(lit[0].textContent).toContain(q.target);
       expect(ctx.spoken.length > 0).toBe(autoRead);
+      await vi.advanceTimersByTimeAsync(3000); // the speech safety timeout fires after the last line
       expect(vi.getTimerCount()).toBe(0);
       v.destroy();
       el.remove();

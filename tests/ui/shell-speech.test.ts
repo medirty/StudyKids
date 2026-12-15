@@ -79,78 +79,39 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('reveal + demonstrate (R13)', () => {
-  it('Grade 3 reveal: demo runs but nothing is spoken at all', async () => {
+describe('reveal after the second wrong answer', () => {
+  it('Grade 3 reveal: a short message and Next, nothing is spoken and no demo runs', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
     reveal();
     await flush();
-    expect(demoCalls.length).toBe(1);
-    expect(demoCalls[0].autoRead).toBe(false);
+    expect(q('[data-role="reveal"]')!.textContent).toBe("Good try! Let's go on.");
+    expect(demoCalls.length).toBe(0);
     expect(speech.speak).not.toHaveBeenCalled();
   });
 
-  it('Grade 1 reveal: the explanation is spoken in full before the demo starts', async () => {
+  it('Grade 1 reveal: the short message is spoken, no demo, Next works at once', async () => {
     goto('#/k/1/math/fake/challenge');
     boot();
-    holdPrefix = "Let's look together";
+    calls.length = 0;
     reveal();
     await flush();
-    expect(calls.some(c => c.startsWith("Let's look together"))).toBe(true);
-    expect(demoCalls.length).toBe(0); // still speaking the explanation
-    release!();
-    await flush();
-    expect(demoCalls.length).toBe(1);
-    expect(demoCalls[0].autoRead).toBe(true);
-    expect(calls.indexOf('demo speaks')).toBeGreaterThan(calls.findIndex(c => c.startsWith("Let's look together")));
-  });
-
-  it('Grade 1 reveal: Next stays locked until the explanation and demo are finished', async () => {
-    goto('#/k/1/math/fake/challenge');
-    boot();
-    holdPrefix = "Let's look together";
-    reveal();
+    expect(calls).toContain("Good try! Let's go on.");
+    expect(demoCalls.length).toBe(0);
     const next = q<HTMLButtonElement>('[data-role="next"]')!;
-    expect(next.disabled).toBe(true);
-    next.click();
-    expect(q('[data-role="progress"]')!.textContent).toBe('Question 1 of 10');
-    release!();
-    await flush();
-    expect(demoCalls.length).toBe(1);
     expect(next.disabled).toBe(false);
     next.click();
     expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
   });
 
-  it('every reveal offers a Faster switch', () => {
-    goto('#/k/3/math/fake/challenge');
-    boot();
-    reveal();
-    const b = q<HTMLButtonElement>('[data-role="speed"]')!;
-    expect(b.getAttribute('aria-pressed')).toBe('false');
-    b.click();
-    expect(b.getAttribute('aria-pressed')).toBe('true');
-    b.click(); // leave the shared switch off for other tests
-  });
-
-  it('Grade 1 reveal: leaving before the explanation ends cancels the demo start', async () => {
+  it('Grade 1 reveal: a failing speech does not block Next', async () => {
     goto('#/k/1/math/fake/challenge');
-    boot();
-    holdPrefix = "Let's look together";
-    reveal();
-    goto('#/k/1');
-    release!();
-    await flush();
-    expect(demoCalls.length).toBe(0);
-  });
-
-  it('Grade 1 reveal: a failing explanation speech still starts the demo', async () => {
-    goto('#/k/1/math/fake/challenge');
-    speech.speak = vi.fn((t: string) => { calls.push(t); return t.startsWith("Let's look") ? Promise.reject(new Error('x')) : Promise.resolve(); });
+    speech.speak = vi.fn((t: string) => { calls.push(t); return Promise.reject(new Error('x')); });
     boot();
     reveal();
     await flush();
-    expect(demoCalls.length).toBe(1);
+    q<HTMLButtonElement>('[data-role="next"]')!.click();
+    expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
   });
 });
 
@@ -161,53 +122,27 @@ async function finishRoundWithOneMistake() {
   for (let i = 2; i <= 10; i++) { answer(i); vi.advanceTimersByTime(1200); }
 }
 
-describe('reveal scrolls the demo into view', () => {
-  it.each([[false, 'smooth'], [true, 'auto']] as const)('reduced motion %s uses behavior %s', async (reduced, behavior) => {
-    const scroll = vi.fn();
-    const proto = HTMLElement.prototype as unknown as { scrollIntoView?: unknown };
-    proto.scrollIntoView = scroll;
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced && query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} }));
-    try {
-      goto('#/k/3/math/fake/challenge');
-      boot();
-      reveal();
-      await flush();
-      expect(demoCalls.length).toBe(1);
-      expect(scroll).toHaveBeenCalledWith({ block: 'nearest', behavior });
-    } finally {
-      delete proto.scrollIntoView;
-      vi.unstubAllGlobals();
-    }
-  });
-});
-
 describe('toggle drives speech rules', () => {
   const toggle = () => q<HTMLButtonElement>('[data-role="autoread-toggle"]')!;
 
-  it('Grade 3 with the toggle on: explanation is spoken before the demo, demo speaks', async () => {
+  it('Grade 3 with the toggle on: the reveal message is spoken', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
     toggle().click();
-    holdPrefix = "Let's look together";
+    calls.length = 0;
     reveal();
     await flush();
-    expect(demoCalls.length).toBe(0);
-    release!();
-    await flush();
-    expect(demoCalls.length).toBe(1);
-    expect(demoCalls[0].autoRead).toBe(true);
-    expect(calls).toContain('demo speaks');
+    expect(calls).toContain("Good try! Let's go on.");
   });
 
-  it('Grade 1 with the toggle off: reveal is silent and the demo does not speak', async () => {
+  it('Grade 1 with the toggle off: the reveal is silent', async () => {
     goto('#/k/1/math/fake/challenge');
     boot();
     toggle().click();
     calls.length = 0;
     reveal();
     await flush();
-    expect(demoCalls.length).toBe(1);
-    expect(demoCalls[0].autoRead).toBe(false);
+    expect(q('[data-role="reveal"]')).not.toBeNull();
     expect(calls).toEqual([]);
   });
 });

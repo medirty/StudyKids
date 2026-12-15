@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fractionsToy, fractionWords, type FractionQuestion, type PizzaQuestion, type QuizQuestion } from '../../../src/toys/math/fractions';
 import { toysFor } from '../../../src/content/registry';
+import { spokenize } from '../../../src/packs/math/fractions';
 import { mulberry32 } from '../../../src/core/rng';
 import type { Stage, ToyContext } from '../../../src/core/types';
 
@@ -151,7 +152,8 @@ describe('demonstrate', () => {
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
     expect(coloured(el)).toBe(3);
-    expect(ctx.spoken).toEqual(['one quarter', 'two quarters', 'three quarters']);
+    expect(ctx.spoken.slice(0, 4)).toEqual(['The pizza has 4 equal parts.', 'one quarter', 'two quarters', 'three quarters']);
+    expect(ctx.spoken).toHaveLength(5);
     v.destroy();
     el.remove();
     vi.useRealTimers();
@@ -205,7 +207,9 @@ describe('demonstrate speech for one part', () => {
     const p = fractionsToy.demonstrate!(el, q(1, 2), ctx);
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
-    expect(ctx.spoken).toEqual(['one half']);
+    expect(ctx.spoken.slice(0, 2)).toEqual(['The pizza has 2 equal parts.', 'one half']);
+    expect(ctx.spoken.filter(t => t === 'one half')).toHaveLength(1);
+    expect(ctx.spoken).toHaveLength(3);
     v.destroy();
     el.remove();
     vi.useRealTimers();
@@ -296,7 +300,9 @@ describe('quiz questions (grades 1-6)', () => {
     const v = await p;
     const lit = el.querySelector<HTMLElement>('[data-highlight="true"]')!;
     expect(lit.textContent).toBe(quizQ.target);
-    expect(ctx.spoken).toEqual([`This one: ${quizQ.target}.`]);
+    expect(ctx.spoken.slice(0, 2)).toEqual([spokenize(quizQ.tip), spokenize(`The answer is ${quizQ.target}.`)]);
+    expect(ctx.spoken[2]).toBe(spokenize(quizQ.note));
+    expect(ctx.spoken).toHaveLength(3);
     v.destroy();
     el.remove();
     vi.useRealTimers();

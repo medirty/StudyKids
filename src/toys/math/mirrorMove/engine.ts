@@ -24,11 +24,10 @@ const LEARN: Record<Stage, string[]> = {
     'Turn a flower all the way round. Count how many times it looks the same.',
   ],
   3: [
-    'A line of symmetry is a fold line. Both halves match exactly.',
-    'A line can go up and down or across. A shape can have both, one or none.',
+    'A mirror line can be vertical (up and down) or horizontal (across).',
+    'Vertical mirror: the dot stays in its row. 2 squares left lands 2 squares right.',
+    'Horizontal mirror: the dot stays in its column. 1 square above lands 1 square below.',
     'A reflection is the same distance from the mirror as the dot, on the other side.',
-    'Up and down mirror: the dot stays in its row. 2 squares left lands 2 squares right.',
-    'Across mirror: the dot stays in its column.',
     'Careful: the distance to the mirror must be the same.',
   ],
 } as Record<Stage, string[]>;

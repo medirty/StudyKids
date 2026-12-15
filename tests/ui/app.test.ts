@@ -298,13 +298,12 @@ describe('challenge flow', () => {
     expect(btn.disabled).toBe(false);
   });
 
-  it('second wrong answer reveals the explanation and offers Next', async () => {
+  it('second wrong answer shows a short message and offers Next', async () => {
     startG3();
     answer(99);
     vi.advanceTimersByTime(400);
     answer(98);
-    expect(root.textContent).toContain("Let's look together");
-    expect(root.textContent).toContain('H');
+    expect(root.textContent).toContain("Good try! Let's go on.");
     await flush();
     q<HTMLButtonElement>('[data-role="next"]')!.click();
     expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
@@ -372,7 +371,7 @@ describe('challenge flow', () => {
     expect(speech.calls).toContain('Count again');
     vi.advanceTimersByTime(400);
     answer(98);
-    expect(speech.calls.some(c => c.startsWith("Let's look together"))).toBe(true);
+    expect(speech.calls).toContain("Good try! Let's go on.");
     await flush();
     q<HTMLButtonElement>('[data-role="next"]')!.click();
     answer(2);
@@ -389,26 +388,5 @@ describe('challenge flow', () => {
     next.click();
     next.click();
     expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
-  });
-
-  it('late demonstrate view is destroyed when the question has moved on', async () => {
-    vi.useRealTimers();
-    let resolveDemo!: (v: View) => void;
-    const destroy = vi.fn();
-    const demoToy = { ...fakeToy, demonstrate: () => new Promise<View>(r => { resolveDemo = r; }) };
-    app = startApp(root, { speech, sfx, celebrate, rng: () => 0.5, toys: [demoToy] });
-    goto('#/k/3/math/fake/challenge');
-    answer(99);
-    await new Promise(r => setTimeout(r, 450));
-    answer(98);
-    await Promise.resolve(); // demonstrate starts after the (here: absent) explanation speech settles
-    await Promise.resolve();
-    expect(resolveDemo).toBeTypeOf('function');
-    // leaving mid-demo (here: back to the grade menu) destroys the late demo view
-    goto('#/k/3');
-    resolveDemo({ destroy });
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(destroy).toHaveBeenCalledTimes(1);
   });
 });

@@ -178,7 +178,7 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'cap-verdict').textContent).toBe('Half of 400 is 200. Half full is 200 ml (millilitres).');
     all(el, 'thing-chip')[1].click();
     expect($(el, 'thing-verdict').textContent).toContain('about 15 cm');
-    expect($(el, 'learn').textContent).toContain('start at 0');
+    expect($(el, 'learn').textContent!.toLowerCase()).toContain('start at 0');
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m', 'cm']);
     expect($(el, 'stair-link').textContent).toBe('↓ 1 m = 100 cm');
     all(el, 'stair-step')[1].click();

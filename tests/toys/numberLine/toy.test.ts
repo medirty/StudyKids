@@ -148,7 +148,7 @@ describe('demonstrate', () => {
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
     expect(pos(el)).toBe('10');
-    expect(ctx.spoken).toEqual(['7', '8', '9', '10']);
+    expect(ctx.spoken).toEqual(['Start at 7.', '8', '9', '10', 'You land on 10.']);
     v.destroy();
     el.remove();
     vi.useRealTimers();
@@ -339,7 +339,7 @@ describe('the line on other grades', () => {
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
     expect(pos(el)).toBe('−20');
-    expect(ctx.spoken).toEqual(['10', '0', 'negative 10', 'negative 20']);
+    expect(ctx.spoken).toEqual(['Start at 10.', '0', 'negative 10', 'negative 20', 'You land on negative 20.']);
     v.destroy();
     el.remove();
     vi.useRealTimers();

@@ -144,7 +144,7 @@ describe('demonstrate', () => {
     expect(blocks(el, 'h')).toBe(2);
     expect(blocks(el, 't')).toBe(0);
     expect(blocks(el, 'o')).toBe(3);
-    expect(ctx.spoken).toEqual(['one hundred', 'two hundred', 'two hundred and one', 'two hundred and two', 'two hundred and three']);
+    expect(ctx.spoken).toEqual(['1 hundred. one hundred.', 'two hundred', '1 one. two hundred and one.', 'two hundred and two', 'two hundred and three', '203 = 2 hundreds, 0 tens and 3 ones.']);
     v.destroy();
     el.remove();
     vi.useRealTimers();
@@ -302,7 +302,7 @@ describe('quiz questions', () => {
     const v = await p;
     const lit = el.querySelector<HTMLElement>('[data-highlight="true"]')!;
     expect(lit.textContent).toBe(quizQ.target);
-    expect(ctx.spoken).toEqual([`This one: ${quizQ.target}.`]);
+    expect(ctx.spoken).toEqual([`This one: ${quizQ.target}.`, quizQ.note]);
     v.destroy(); el.remove(); vi.useRealTimers();
   });
 });
