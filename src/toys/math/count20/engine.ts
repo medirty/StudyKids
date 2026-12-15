@@ -64,7 +64,7 @@ function createBoard(onToggle: (count: number) => void, interactive: boolean, bi
       const full = state.slice(f * FRAME_SIZE, (f + 1) * FRAME_SIZE).every(Boolean);
       setRow(f, !full);
       onToggle(count());
-    }, 'bg-amber-100 text-amber-900 border-2 border-amber-200 text-xs !min-h-0 !min-w-0 !px-1.5 !py-1', 'fill-row');
+    }, 'bg-amber-100 text-amber-900 border-2 border-amber-200 text-sm !min-h-12 !min-w-12 !px-2 !py-1', 'fill-row');
     rowBtn.dataset.row = String(f);
     rowBtn.setAttribute('aria-label', `Fill or clear row ${f + 1}`);
     if (!interactive) { rowBtn.disabled = true; rowBtn.tabIndex = -1; }
@@ -170,7 +170,7 @@ function exploreJar(el: HTMLElement, ctx: ToyContext, unit = 100): View {
       h('div', { class: 'col-span-2 min-w-0' }, holder)),
     slider, jarsEl,
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: g2
-      ? 'Slide to fill your jar. Each band is 10. Count the bands: 4 bands is about 40! Quick look: spot small groups, like 3 and 2, and add them.'
+      ? 'Slide to fill your jar. Each band is 10. Count the bands: 4 bands is about 40!'
       : 'Slide to fill your jar. Each band is one small jar of 100. Count the bands: 4 bands is about 400!' }));
   el.append(root);
   return { destroy: () => root.remove() };
@@ -178,9 +178,9 @@ function exploreJar(el: HTMLElement, ctx: ToyContext, unit = 100): View {
 
 const LOOK_SEQUENCE = [3, 5, 7, 4, 8, 6, 9, 2, 10];
 
-/** Grade 1 only: practise what the Challenge asks. Quick look (flash dots) and guess the jar (about 5, 10, 15, 20). */
-function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
-  // Quick look: dots show in ten-frame order for a moment, then the child hears how many and a way to see it fast.
+/** Quick look card: dots show for a moment, then the child hears how many and a way to see it fast.
+ *  Grade 1 shows ten-frame order (2 rows). Grade 2 shows scattered dots (4 rows), like the Challenge. */
+function quickLookCard(ctx: ToyContext, scattered: boolean): { card: HTMLElement; destroy: () => void } {
   const box = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 min-h-24 p-3 flex items-center justify-center w-full', role: 'look-box' });
   box.dataset.hidden = 'true';
   box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '👀 Tap Quick look!' }));
@@ -191,20 +191,32 @@ function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
   const look = () => {
     clearTimeout(timer);
     const n = LOOK_SEQUENCE[turn++ % LOOK_SEQUENCE.length];
+    const cells = scattered
+      ? Array.from({ length: 20 }, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, n)
+      : Array.from({ length: n }, (_, i) => i);
     box.dataset.hidden = 'false';
-    box.replaceChildren(dotGrid(Array.from({ length: n }, (_, i) => i), 2));
+    box.replaceChildren(dotGrid(cells, scattered ? 4 : 2));
     answer.textContent = '';
     timer = setTimeout(() => {
       box.dataset.hidden = 'true';
       box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '🙈 The dots are hiding!' }));
-      const text = n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. Spot the group in one look.`;
+      const text = scattered
+        ? `There were ${n}. Spot small groups, like 3 and 2, and add them.`
+        : n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. Spot the group in one look.`;
       answer.textContent = text;
       if (ctx.autoRead) say(ctx, text);
     }, FLASH_MS);
   };
   const lookBtn = button('👀 Quick look', look, 'bg-sky-500 text-white', 'quick-look');
-  const lookCard = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col items-center gap-3' },
+  const card = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col items-center gap-3' },
     h('h3', { class: 'font-display font-bold text-slate-700', text: '👀 How many dots did you see?' }), box, answer, lookBtn);
+  return { card, destroy: () => clearTimeout(timer) };
+}
+
+/** Grade 1 only: practise what the Challenge asks. Quick look (flash dots) and guess the jar (about 5, 10, 15, 20). */
+function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
+  const look = quickLookCard(ctx, false);
+  const lookCard = look.card;
 
   // Guess the jar: slide to fill an apple jar. Count a small group, then guess about 5, 10, 15 or 20.
   const holder = h('div', { class: 'w-full max-w-[420px] mx-auto min-w-0' });
@@ -224,7 +236,7 @@ function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, lookCard, jarCard);
   el.append(root);
-  return { destroy: () => { clearTimeout(timer); root.remove(); } };
+  return { destroy: () => { look.destroy(); root.remove(); } };
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
@@ -251,8 +263,10 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     numberCard, board.root, hint, h('div', { class: 'flex justify-center' }, clearBtn));
   el.append(root);
   if (big) {
+    const look = quickLookCard(ctx, true);
+    el.append(h('div', { class: 'w-full max-w-[640px] mx-auto' }, look.card));
     const jarView = exploreJar(el, ctx, 10);
-    return { destroy: () => { root.remove(); jarView.destroy(); } };
+    return { destroy: () => { root.remove(); look.card.parentElement?.remove(); look.destroy(); jarView.destroy(); } };
   }
   const extras = exploreGrade1Extras(el, ctx);
   return { destroy: () => { root.remove(); extras.destroy(); } };

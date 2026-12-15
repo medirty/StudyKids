@@ -502,12 +502,16 @@ describe('grade 1: quick look and guess the jar in Explore', () => {
     v.destroy();
     expect(el.children.length).toBe(0);
   });
-  it('grades 2 and 3 do not get the grade 1 extras', () => {
-    for (const s of [2, 3] as const) {
-      const el = document.createElement('div');
-      const v = count20Toy.explore(el, mkCtx(false, s));
-      expect(el.querySelector('[data-role="quick-look"]')).toBeNull();
-      v.destroy();
-    }
+  it('grade 3 does not get Quick look; grade 2 gets scattered dots like its Challenge', () => {
+    const el3 = document.createElement('div');
+    const v3 = count20Toy.explore(el3, mkCtx(false, 3));
+    expect(el3.querySelector('[data-role="quick-look"]')).toBeNull();
+    v3.destroy();
+    const el2 = document.createElement('div');
+    const v2 = count20Toy.explore(el2, mkCtx(false, 2));
+    (el2.querySelector('[data-role="quick-look"]') as HTMLButtonElement).click();
+    expect(el2.querySelectorAll('[data-role="dots"] > div').length).toBe(20);
+    v2.destroy();
+    expect(el2.children.length).toBe(0);
   });
 });
