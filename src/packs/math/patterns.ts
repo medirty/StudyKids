@@ -3,7 +3,11 @@ import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 
 export type PatternKind = 'picture' | 'parity' | 'whichParity' | 'everyOther' | 'next' | 'missing' | 'rule' | 'unknown' | 'spatial';
 /** Every question is a short list of choices. `tip` is a soft nudge (no numbers), `note` the explanation. `strip` is a row of tiles, the last one is "?". */
-export type PatternQuestion = Question & { kind: PatternKind; target: string; options: string[]; tip: string; note: string; strip?: string[] };
+export type PatternQuestion = Question & {
+  kind: PatternKind; target: string; options: string[]; tip: string; note: string; strip?: string[];
+  /** For the animated demo only: the number in an odd/even question, or the terms of a number pattern (`hole` is the index hidden as "?", `jump` the size of each step). */
+  num?: number; seq?: number[]; hole?: number; jump?: number; down?: boolean;
+};
 
 type Maker = (rng: Rng) => Omit<PatternQuestion, 'id'>;
 
@@ -40,7 +44,7 @@ const parity = (max: number, min = 1): Maker => rng => {
   const n = randInt(rng, min, max);
   const answer = n % 2 === 0 ? 'even' : 'odd';
   return {
-    kind: 'parity', prompt: `Is ${n} odd or even?`, target: answer, options: shuffle(rng, ['odd', 'even']),
+    kind: 'parity', num: n, prompt: `Is ${n} odd or even?`, target: answer, options: shuffle(rng, ['odd', 'even']),
     tip: 'Look at the last digit. Even numbers share into two equal groups.',
     note: answer === 'even' ? `${n} makes pairs with none left over, so it is even. It ends in an even digit.` : `${n} always has one left over when you make pairs, so it is odd.`,
   };
@@ -58,7 +62,7 @@ const whichParity = (max: number, min = 1): Maker => rng => {
     pool.add(n);
   }
   return {
-    kind: 'whichParity', prompt: `Which number is ${even ? 'even' : 'odd'}?`, target: String(answer),
+    kind: 'whichParity', num: answer, prompt: `Which number is ${even ? 'even' : 'odd'}?`, target: String(answer),
     options: shuffle(rng, [...pool].map(String)),
     tip: even ? 'Even numbers end in an even digit and make pairs.' : 'Odd numbers always have one left over when you make pairs.',
     note: `${answer} is ${even ? 'even: it makes pairs with none left over' : 'odd: there is one left over when you make pairs'}.`,
@@ -72,7 +76,7 @@ const everyOther: Maker = rng => {
   const shown = [start, start + 2, start + 4];
   const next = start + 6;
   return {
-    kind: 'everyOther', prompt: `${even ? 'Even' : 'Odd'} numbers: ${shown.join(', ')}, ?`, target: String(next),
+    kind: 'everyOther', seq: [...shown, next], hole: 3, jump: 2, prompt: `${even ? 'Even' : 'Odd'} numbers: ${shown.join(', ')}, ?`, target: String(next),
     options: numberOptions(rng, next, [next - 1, next + 1, next - 2, next + 2]),
     tip: 'Every other number counts. Skip the number in between.',
     note: `${even ? 'Even' : 'Odd'} numbers go up by two each time: ${shown[2]} + 2 = ${next}.`,
@@ -100,7 +104,7 @@ const next = (steps: number[], startMax: number): Maker => rng => {
   const d = s.down ? -s.step : s.step;
   const answer = s.terms[3] + d;
   return {
-    kind: 'next', prompt: `What comes next? ${s.terms.join(', ')}, ?`, target: String(answer),
+    kind: 'next', seq: [...s.terms, answer], hole: 4, jump: s.step, down: s.down, prompt: `What comes next? ${s.terms.join(', ')}, ?`, target: String(answer),
     options: numberOptions(rng, answer, [answer + 1, answer - 1, answer - d, answer + 2, answer - 2]),
     tip: 'Find the jump between two numbers next to each other.',
     note: jumpNote(s, s.terms[3], answer),
@@ -113,7 +117,7 @@ const missing = (steps: number[], startMax: number): Maker => rng => {
   const answer = s.terms[hole];
   const shown = s.terms.map((t, i) => (i === hole ? '?' : String(t)));
   return {
-    kind: 'missing', prompt: `What is missing? ${shown.join(', ')}`, spoken: `What is missing? ${shown.join(', ').replace('?', 'blank')}`,
+    kind: 'missing', seq: s.terms, hole, jump: s.step, down: s.down, prompt: `What is missing? ${shown.join(', ')}`, spoken: `What is missing? ${shown.join(', ').replace('?', 'blank')}`,
     target: String(answer),
     options: numberOptions(rng, answer, [answer + 1, answer - 1, answer + s.step, answer - s.step, answer + 2]),
     tip: 'Find the jump between two numbers you can see.',
@@ -127,7 +131,7 @@ const rule = (steps: number[], startMax: number): Maker => rng => {
   const sameWay = s.down ? 'take away' : 'add';
   const otherWay = s.down ? 'add' : 'take away';
   return {
-    kind: 'rule', prompt: `What is the rule? ${s.terms.join(', ')}`, target: answer,
+    kind: 'rule', seq: s.terms, jump: s.step, down: s.down, prompt: `What is the rule? ${s.terms.join(', ')}`, target: answer,
     options: options(rng, answer, [`${otherWay} ${s.step}`, `${sameWay} ${s.step + 1}`, `${sameWay} ${s.step > 2 ? s.step - 1 : s.step + 2}`]),
     tip: 'Look at the jump between two numbers next to each other.',
     note: `${jumpNote(s, s.terms[0], s.terms[1])} The rule is: ${answer}.`,
@@ -189,6 +193,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): PatternQuesti
   }
   return out;
 }
+
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const samplePatternQuestions = (stage: Stage, count = 4): PatternQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const patternsPack: ContentPack<PatternQuestion, string | null> = {
   generateQuestions,

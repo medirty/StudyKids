@@ -1,7 +1,9 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { PatternQuestion } from '../../../packs/math/patterns';
+import { samplePatternQuestions, type PatternQuestion } from '../../../packs/math/patterns';
+import { scaled } from '../../../core/demoSpeed';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
+import { highlight, pop } from '../../../ui/motion';
 import { learnCard } from '../learnCard';
 
 export type { PatternQuestion };
@@ -9,25 +11,51 @@ export type { PatternQuestion };
 const LEARN: Record<number, string[]> = {
   1: [
     'Odd or even? Make pairs. If one is left over, the number is odd. If every one has a partner, it is even.',
-    'Odd and even numbers take turns. Every other number is even.',
-    'A pattern repeats. Find the part that repeats, then say what comes next.',
+    'Example: 7 shoes make 3 pairs and 1 is left over. So 7 is odd. 8 shoes make 4 pairs. So 8 is even.',
+    'Odd and even numbers take turns. 1 is odd, 2 is even, 3 is odd, 4 is even. Even numbers are every other number.',
+    'A pattern repeats. Find the part that repeats, then say what comes next. Example: 🍎 🍌 🍎 🍌 🍎 ? The part that repeats is 🍎 🍌. Next is 🍌.',
+    'Why is 7 odd? Because one shoe has no partner.',
+    'Careful: Mia made 3 pairs from 6 shoes. She said 6 is odd. Is every step right? Which step is not? The last one. Fix it: nothing is left over, so 6 is even.',
+    'Try it: tap a number and watch the pairs. Then tap Show me.',
   ],
   2: [
-    'Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9.',
-    'A number pattern jumps by the same amount each time. Add the jump to find the next number.',
-    'Counting back works the same way: take the jump away.',
-    'The rule tells the jump, like "add 5" or "take away 2".',
+    'Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9. So 46 is even and 73 is odd.',
+    'A number pattern jumps by the same amount each time. The rule tells the jump, like "add 5" or "take away 2".',
+    'Example: 20, 30, 40, ? Step 1: 30 − 20 = 10, so the rule is add 10. Step 2: 40 + 10 = 50. Next is 50.',
+    'Counting back works the same way. 20, 18, 16, ? The rule is take away 2. Next is 14. A missing number works too: 10, ?, 30, 40. The jump is 10, so the gap is 20.',
+    'Why do we look at two numbers next to each other? Because the jump is the step between neighbours.',
+    'Careful: Sam looked at 15 and 20 and said "add 10". Is every step right? Which step is not? 15 + 10 is 25, not 20. Fix it: 20 − 15 = 5, so the rule is add 5.',
+    'Try it: change the start and the jump, then watch the numbers. Then tap Show me.',
   ],
   3: [
-    'Even numbers end in 0, 2, 4, 6 or 8, even when they are big. Only look at the last digit.',
-    'A rule can go up or down: 3, 7, 11 adds 4. 20, 17, 14 takes away 3.',
-    'Growing blocks: if each pattern adds 2 blocks, add 2 to the last pattern to get the next one.',
-    'A picture can stand for an unknown number: ■ + 7 = 19. Undo the adding: 19 − 7 = 12, so ■ is 12.',
+    'Even numbers end in 0, 2, 4, 6 or 8. Only the last digit counts. 348 is even and 573 is odd.',
+    'A rule can go up or down. 3, 7, 11 adds 4 each time. 20, 17, 14 takes away 3. Missing number: 30, 42, ?, 66. The jump is 12, so the gap is 54.',
+    'Growing blocks: each pattern adds the same number of blocks. Example: 3, 5, 7 blocks. Each adds 2, so the next has 9.',
+    'A picture can stand for a number we do not know. Example: ⭐ + 7 = 19. Undo the adding: 19 − 7 = 12. So ⭐ is 12. Check: 12 + 7 = 19. Yes.',
+    'Why do we undo the adding? Because taking away puts us back at the start.',
+    'Careful: Ben saw ⭐ + 8 = 20. He said ⭐ is 28. Is every step right? Which step is not? He added 8. Fix it: undo the adding. 20 − 8 = 12.',
+    'Try it: change the start and the jump, then watch the numbers. Then tap Show me.',
   ],
 };
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+
+const DEMO_STEP_MS = 450; // quick pace via scaled()
+const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
+const spoken = (text: string) => text.replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ');
+
+/** Speech is awaited so the next step never cuts the current words off. */
+function narrator(ctx: ToyContext, alive: () => boolean) {
+  let talking: Promise<unknown> = Promise.resolve();
+  return {
+    speak(text: string) {
+      if (!ctx.autoRead) return;
+      talking = Promise.race([ctx.speech.speak(spoken(text)).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+    },
+    async beat() { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); },
+  };
+}
 
 const NUMBERS_SHOWN: Record<number, number> = { 1: 20, 2: 30, 3: 40 };
 const PICTURE_UNITS: Record<number, string[]> = { 1: ['AB', 'AAB', 'ABC'], 2: ['AB', 'AAB', 'ABC', 'ABB', 'AABB'] };
@@ -205,7 +233,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     paintGrow();
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage]) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage], showMeCard(ctx)) : null);
   el.append(root);
   return { destroy: () => root.remove() };
 }
@@ -216,6 +244,112 @@ function renderBody(el: HTMLElement, q: PatternQuestion): { root: HTMLElement; b
     q.strip ? stripRow(q.strip, 'strip-item', 'strip') : null, box);
   el.append(root);
   return { root, box };
+}
+
+interface Step { run(): void; say?: string }
+
+/** What the demo builds for each kind of question: pairs for odd/even, tiles that light up in turn, or terms with the jump between them. `fill` shows the answer in the "?" tile. */
+function demoSteps(root: HTMLElement, box: HTMLElement, q: PatternQuestion): { steps: Step[]; fill?: () => void } {
+  const reveal = (e: HTMLElement) => { e.style.visibility = 'visible'; pop(e); };
+  if (q.num !== undefined) {
+    const n = q.num;
+    const pairs = Array.from({ length: Math.ceil(n / 2) }, (_, p) => {
+      const single = n % 2 === 1 && p === Math.ceil(n / 2) - 1;
+      const e = h('span', { class: `inline-flex gap-1 rounded-full px-1 ${single ? 'bg-rose-100' : 'bg-sky-100'}`, role: 'demo-pair' },
+        h('span', { class: 'block w-4 h-4 rounded-full bg-ocean' }),
+        single ? null : h('span', { class: 'block w-4 h-4 rounded-full bg-ocean' }));
+      e.style.visibility = 'hidden';
+      return e;
+    });
+    root.insertBefore(h('div', { class: 'flex flex-wrap justify-center gap-2', role: 'demo-pairs' }, ...pairs), box);
+    return { steps: pairs.map((e, i) => ({ run: () => reveal(e), say: i === 0 ? 'Make pairs.' : undefined })) };
+  }
+  if (q.seq) {
+    const sign = q.down ? '−' : '+';
+    const row = h('div', { class: 'flex flex-wrap justify-center items-center gap-1', role: 'demo-terms' });
+    const steps: Step[] = [];
+    let holeTile: HTMLElement | null = null;
+    q.seq.forEach((t, i) => {
+      const isHole = i === q.hole;
+      const tile = stripTile(isHole ? '?' : String(t), 'demo-term');
+      tile.style.visibility = 'hidden';
+      if (isHole) holeTile = tile;
+      const badge = i > 0 ? h('span', { class: 'font-display text-sm font-bold text-ocean', role: 'demo-jump', text: `${sign}${q.jump}` }) : null;
+      if (badge) { badge.style.visibility = 'hidden'; row.append(badge); }
+      row.append(tile);
+      steps.push({ run: () => { if (badge) reveal(badge); reveal(tile); }, say: isHole ? 'What comes here?' : String(t) });
+    });
+    root.insertBefore(row, box);
+    return { steps, fill: () => { if (holeTile) { const f = stripTile(q.target, 'demo-term'); holeTile.replaceWith(f); pop(f); } } };
+  }
+  const tiles = [...root.querySelectorAll<HTMLElement>('[data-role="strip-item"]')];
+  if (tiles.length) {
+    const last = tiles[tiles.length - 1];
+    return {
+      steps: tiles.slice(0, -1).map((e, i) => ({ run: () => pop(e), say: i === 0 && q.kind === 'picture' ? 'Find the part that repeats.' : undefined })),
+      fill: () => {
+        const f = stripTile(q.kind === 'spatial' ? '●'.repeat(Number(q.target)) : q.target, 'strip-item');
+        last.replaceWith(f); pop(f);
+      },
+    };
+  }
+  return { steps: [] };
+}
+
+/** Plays the question being solved: a soft nudge, the picture step by step, then the answer and why. Used by the Challenge reveal and by Explore "Show me". */
+async function demonstrate(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): Promise<View> {
+  const { root, box } = renderBody(el, q);
+  const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+  cards.setLocked(true);
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: q.note });
+  note.style.visibility = 'hidden';
+  root.append(note);
+  const view: View = { destroy: () => root.remove() };
+  const { steps, fill } = demoSteps(root, box, q);
+  const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
+  nar.speak(q.tip);
+  for (const step of steps) {
+    if (!await nar.beat()) return view;
+    step.run();
+    ctx.sfx.tick();
+    if (step.say) nar.speak(step.say);
+  }
+  if (!await nar.beat()) return view;
+  fill?.();
+  cards.highlight(q.target, 'correct');
+  ctx.sfx.tick();
+  nar.speak(`The answer is ${q.target}.`);
+  if (!await nar.beat()) return view;
+  note.style.visibility = 'visible';
+  highlight(note);
+  nar.speak(q.note);
+  await nar.beat();
+  return view;
+}
+
+/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = samplePatternQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = samplePatternQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void demonstrate(stageBox, q, ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: TITLE, text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
 }
 
 function renderChallenge(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): ChallengeView<string | null> {
@@ -236,17 +370,5 @@ export const patternsEngine: ToyEngine<PatternQuestion, string | null> = {
   explore,
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
-  async demonstrate(el, q, ctx) {
-    const { root, box } = renderBody(el, q);
-    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
-    cards.setLocked(true);
-    const view: View = { destroy: () => root.remove() };
-    await sleep(400);
-    if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
-    cards.highlight(q.target, 'correct');
-    ctx.sfx.tick();
-    if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
-    await sleep(800);
-    return view;
-  },
+  demonstrate,
 };

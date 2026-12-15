@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2 (Number Line Hops, mainan ketiga di urutan daftar) menunggu dicoba Bimo. Berikutnya: mainan Math berikutnya di daftar, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2 (Patterns & Sequences, mainan kelima di urutan daftar) menunggu dicoba Bimo. Berikutnya: mainan Math berikutnya di daftar, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] F-1.15 tahap 2, Number Line Hops kelas 1, 2, 3: di Explore ada kartu "Good to know" baru (kelas 1-3) dengan tombol "Show me". Tekan beberapa kali: katak melompat di garis bilangan sambil tiap angka dibacakan, lalu kalimat cara kerjanya muncul dan dibacakan. Baca kartunya (contoh, "Why?", "Careful") dan lihat apakah cukup untuk menjawab Challenge. Lalu salah jawab di Challenge dan lihat demonya (animasi dan suara).
+- [ ] F-1.15 tahap 2, Patterns & Sequences kelas 1, 2, 3: di Explore ada kartu "Good to know" baru dengan tombol "Show me". Tekan beberapa kali: pasangan muncul satu per satu (odd/even) atau angka dan lompatannya muncul berurutan, tiap angka dibacakan, lalu jawaban dan alasannya. Baca kartunya (contoh, "Why?", "Careful") dan lihat apakah cukup untuk menjawab Challenge (gambar berulang, odd/even, angka berikutnya, angka hilang, aturan, gambar sebagai angka tak diketahui, blok bertambah). Lalu salah jawab di Challenge dan lihat demonya (animasi dan suara).
