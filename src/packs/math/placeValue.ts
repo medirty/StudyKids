@@ -345,6 +345,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): PlaceValueQue
 
 const buildOf = (q: BuildQuestion) => ({ cols: q.cols ?? DEFAULT_COLS, dp: q.dp ?? 0 });
 
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). The first is a build question, the rest are quizzes. */
+export const samplePlaceValueQuestions = (stage: Stage, count = 4): PlaceValueQuestion[] => generateQuestions(stage, count, Math.random);
+
 export const placeValuePack: ContentPack<PlaceValueQuestion, PlaceValueResponse> = {
   generateQuestions,
   check(q, answer) {

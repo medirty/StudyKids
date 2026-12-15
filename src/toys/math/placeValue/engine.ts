@@ -1,6 +1,8 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
-import { isQuiz, type BuildQuestion, type PlaceValueQuestion, type PlaceValueResponse, type QuizQuestion } from '../../../packs/math/placeValue';
+import { isQuiz, samplePlaceValueQuestions, type BuildQuestion, type PlaceValueQuestion, type PlaceValueResponse, type QuizQuestion } from '../../../packs/math/placeValue';
+import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
+import { dropIn, highlight, pop } from '../../../ui/motion';
 import { learnCard } from '../learnCard';
 import { bigNumberToWords, decimalToWords, numberToWords } from './words';
 import {
@@ -10,10 +12,22 @@ import {
 
 export type { PlaceValueQuestion, PlaceValueAnswer, BuildQuestion, QuizQuestion };
 
-const DEMO_STEP_MS = 450;
+const DEMO_STEP_MS = 450; // quick pace via scaled()
+const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
 
 const say = (ctx: ToyContext, text: string): void => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+/** Speech is awaited so the next step never cuts the current words off. */
+function narrator(ctx: ToyContext, alive: () => boolean) {
+  let talking: Promise<unknown> = Promise.resolve();
+  return {
+    speak(text: string) {
+      if (!ctx.autoRead) return;
+      talking = Promise.race([ctx.speech.speak(text).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+    },
+    async beat() { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); },
+  };
+}
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const wordsFor = (value: number, dp: number) =>
@@ -193,6 +207,31 @@ function createBoard(cols: Col[], dp: number, onChange: (() => void) | null, max
   };
 }
 
+/** Explore "Show me": plays the same explanation as the Challenge reveal, on a fresh sample (a build first, then quiz questions). */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = samplePlaceValueQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = samplePlaceValueQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void demonstrate(stageBox, q, ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
+}
+
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const cols = COLS_FOR[ctx.stage];
   const dp = DP_FOR[ctx.stage];
@@ -237,7 +276,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(keepBtn ? [keepBtn] : []), clearBtn),
     keptEl,
     ctx.stage === 1 ? ordinalStrip(10, ctx) : ctx.stage === 2 ? ordinalStrip(20, ctx) : null,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]!) : null);
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]!, showMeCard(ctx)) : null);
   el.append(root);
   return { destroy: () => root.remove() };
 }
@@ -312,45 +351,71 @@ function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Challeng
   };
 }
 
+const caption = (text: string) => h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text });
+
+/** Wrong answer on a quiz: show the right choice, then say why (the question's own explanation). */
 async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Promise<View> {
   const { grid, byText } = choiceGrid(q, null);
-  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' }, grid);
+  const note = caption(q.note);
+  note.style.visibility = 'hidden';
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' }, grid, note);
   el.append(root);
   const view: View = { destroy: () => root.remove() };
-  await sleep(DEMO_STEP_MS);
-  if (!root.isConnected) return view;
-  setHighlight(byText.get(q.target)!, true);
+  const nar = narrator(ctx, () => root.isConnected);
+  if (!await nar.beat()) return view;
+  const target = byText.get(q.target)!;
+  setHighlight(target, true);
+  pop(target);
   ctx.sfx.tick();
-  if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
-  await sleep(DEMO_STEP_MS * 3);
+  nar.speak(`This one: ${q.target}.`);
+  if (!await nar.beat()) return view;
+  note.style.visibility = 'visible';
+  highlight(note);
+  nar.speak(q.note);
+  await nar.beat();
   return view;
 }
 
+/** Wrong answer on a build: the blocks drop in place by place while the number grows and is said. */
 async function demonstrateBuild(el: HTMLElement, q: BuildQuestion, ctx: ToyContext): Promise<View> {
   const { cols, dp } = buildOf(q);
   const valueEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'pv-value', text: showNumber(0, dp) });
   const board = createBoard(cols, dp, null);
+  const want = digitsOf(q.target, cols, dp);
+  const parts = cols.map(c => countText(c, want[c] ?? 0));
+  const note = caption(`${showNumber(q.target, dp)} = ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}.`);
+  note.style.visibility = 'hidden';
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, valueEl),
-    board.root);
+    board.root, note);
   el.append(root);
   const view: View = { destroy: () => root.remove() };
-  const want = digitsOf(q.target, cols, dp);
+  const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
   const shown: PlaceValueAnswer = {};
   for (const col of cols) {
     for (let i = 1; i <= (want[col] ?? 0); i++) {
-      await sleep(DEMO_STEP_MS);
-      if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
+      if (!await nar.beat()) return view;
       board.setCol(col, i);
       shown[col] = i;
       const running = valueOf(shown, cols, dp);
       valueEl.textContent = showNumber(running, dp);
+      const area = board.root.querySelector(`[data-role="pv-area"][data-col="${col}"]`);
+      if (area?.lastElementChild instanceof HTMLElement) dropIn(area.lastElementChild);
+      pop(valueEl);
       ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, wordsFor(running, dp));
+      nar.speak(i === 1 ? `${countText(col, 1)}. ${wordsFor(running, dp)}.` : wordsFor(running, dp));
     }
   }
+  if (!await nar.beat()) return view;
+  note.style.visibility = 'visible';
+  highlight(note);
+  nar.speak(note.textContent ?? '');
+  await nar.beat();
   return view;
 }
+
+const demonstrate = (el: HTMLElement, q: PlaceValueQuestion, ctx: ToyContext) =>
+  (isQuiz(q) ? demonstrateQuiz(el, q, ctx) : demonstrateBuild(el, q, ctx));
 
 export const placeValueEngine: ToyEngine<PlaceValueQuestion, PlaceValueResponse> = {
   meta: {
@@ -371,5 +436,5 @@ export const placeValueEngine: ToyEngine<PlaceValueQuestion, PlaceValueResponse>
     const { cols, dp } = buildOf(q);
     return showNumber(valueOf((answer ?? {}) as PlaceValueAnswer, cols, dp), dp);
   },
-  demonstrate: (el, q, ctx) => (isQuiz(q) ? demonstrateQuiz(el, q, ctx) : demonstrateBuild(el, q, ctx)),
+  demonstrate,
 };
