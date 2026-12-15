@@ -84,6 +84,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): ClockQuestion
 const NOON_HINT = 'Look at the ☀️ or 🌙 badge. After noon the hours keep counting up!';
 const AFTERNOON_WHY = 'The badge shows afternoon or evening, so add 12 to the clock hour.';
 
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const sampleClockQuestions = (stage: Stage, count = 4): ClockQuestion[] => generateQuestions(stage, count, Math.random);
+
 export const clockPack: ContentPack<ClockQuestion, ClockAnswer> = {
   generateQuestions,
   check(q, answer) {

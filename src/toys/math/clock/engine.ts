@@ -1,11 +1,33 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import { correctRead24, type ClockAnswer, type ClockQuestion } from '../../../packs/math/clock';
+import { clockPack, correctRead24, sampleClockQuestions, type ClockAnswer, type ClockQuestion } from '../../../packs/math/clock';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
+import { learnCard } from '../learnCard';
 import { createClockFace, type ClockFace } from './face';
 import { digital24, digitalTime, hour24, hourMinute, spokenDigital, spokenTime } from './time';
 
 export type { ClockAnswer, ClockQuestion };
+
+const LEARN: Partial<Record<number, string[]>> = {
+  1: [
+    'Short hand = hour. Long hand = minutes.',
+    "O'clock: the long hand points up to 12.",
+    'Half past: the long hand points down to 6.',
+    'Tap Show me and watch the hands move.',
+  ],
+  2: [
+    'Count the long hand in fives: 1 = 5, 2 = 10, 3 = 15.',
+    'Long hand on 6 means 30 minutes.',
+    'Digital clock: hour, then minutes, like 3:25.',
+    'Show me reads a time and sets the hands.',
+  ],
+  3: [
+    'Past: long hand on the right side, up to 30.',
+    'To: long hand on the left side, after 30.',
+    '15 past = quarter past. 15 to = quarter to.',
+    'For "to", the short hand nears the next hour.',
+  ],
+};
 
 // Large on wide screens so the hand hit lines (56 viewBox units) stay ≥ 48 CSS px.
 const FACE_BOX = 'w-full max-w-[520px] aspect-square mx-auto';
@@ -153,7 +175,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   const root = h('div', { class: 'grid grid-cols-1 lg:grid-cols-2 gap-4 w-full items-start min-w-0' },
     faceCard,
-    h('div', { class: 'flex flex-col gap-4 min-w-0' }, phraseCard, quickCard));
+    h('div', { class: 'flex flex-col gap-4 min-w-0' }, phraseCard, quickCard, ...(LEARN[ctx.stage] ? [learnCard(LEARN[ctx.stage]!, showMeCard(ctx))] : [])));
   el.append(root);
 
   // Speak the phrase once a drag finishes, when auto-read is on.
@@ -173,6 +195,33 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       root.remove();
     },
   };
+}
+
+/** Explore "Show me": plays the Challenge reveal on a fresh sample, then says how to set the hands. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = sampleClockQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = sampleClockQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void clockEngine.demonstrate!(stageBox, q, ctx).then(v => {
+      if (mine !== run) { v.destroy(); return; }
+      view = v;
+      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: clockPack.explain(q, q.target).how }));
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
 }
 
 function renderRead24(el: HTMLElement, q: Extract<ClockQuestion, { kind: 'read24' }>, ctx: ToyContext, interactive: boolean): ChallengeView<ClockAnswer> {

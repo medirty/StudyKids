@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Shape Spotter kelas 1-3 menunggu dicoba. Berikutnya: mainan Math lain di daftar, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Tick-Tock Time (Clock) kelas 1-3 menunggu dicoba. Berikutnya: mainan Math lain di daftar (Time Trip dst.), lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Shape Spotter, kelas 1, 2, 3: Explore, ada kartu Good to know di bawah (beda tiap kelas), ketuk ▶️ Show me. Kelas 1: bentuk menyala, sisi dihitung dengan suara. Kelas 2-3: pertanyaan dibacakan, jawaban menyala, lalu penjelasannya muncul dan dibacakan. Ketuk Show me beberapa kali untuk soal lain.
+- [ ] Tick-Tock Time (Clock), kelas 1, 2, 3: Explore, ada kartu Good to know baru di kolom kanan bawah (beda tiap kelas), ketuk ▶️ Show me. Soal ditampilkan, jarum bergerak ke waktunya dengan suara, lalu cara memasang jarum muncul. Ketuk Show me beberapa kali untuk soal lain.
