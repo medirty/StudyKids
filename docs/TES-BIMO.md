@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Share & Group kelas 2-3 menunggu dicoba. Berikutnya: Big Multiply, lalu mainan Math lain di daftar, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Big Multiply kelas 3 menunggu dicoba. Berikutnya: mainan Math lain di daftar, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Share & Group, kelas 2 dan 3: Explore, buka kartu Good to know, ketuk ▶️ Show me. Kotak diisi satu-satu atau kelompok bertambah, dengan suara, lalu kalimat hasil. Kelas 3 juga ketuk Show me beberapa kali: susunan baris (fakta keluarga) dan batang puluhan (÷ besar).
+- [ ] Big Multiply, kelas 3: Explore, buka kartu Good to know, ketuk ▶️ Show me. Kelompok batang puluhan (biru) dan kotak satuan (merah) muncul satu per satu, dengan suara, lalu puluhan × kali, satuan × kali, dijumlahkan. Ketuk Show me beberapa kali untuk soal lain.
