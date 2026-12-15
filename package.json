@@ -29,5 +29,5 @@
     "@fontsource/nunito": "^5.3.0",
     "canvas-confetti": "^1.9.4"
   },
-  "description": "StudyKids: an offline study app for kids (Cambridge Primary Maths toys)"
+  "description": "StudyKids: a study app for kids (Cambridge Primary Maths toys)"
 }

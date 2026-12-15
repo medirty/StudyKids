@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, T8 (responsif) sudah di-OK Bimo. Tidak ada tes menunggu. Menunggu keputusan Bimo soal F-1.12, lalu T9.**
+**Posisi sekarang: Fase 1, T9 (klaim offline PWA) selesai, tidak ada tes menunggu. Sisa: keputusan F-1.12, F-1.15, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.

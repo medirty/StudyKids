@@ -25,21 +25,20 @@ test('no external requests', async ({ page }) => {
   expect(external).toEqual([]);
 });
 
-test('works offline after first visit', async ({ browser }) => {
+test('service worker keeps only the app shell, not content packs', async ({ browser }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload(); // now controlled by the service worker
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  await context.setOffline(true);
-  const resp = await page.reload();
-  expect(resp?.fromServiceWorker()).toBe(true);
-  await page.locator('[data-role="grade-card"][data-grade="3"]').click();
-  await page.locator('[data-role="subject"]').first().click();
-  await page.locator('[data-role="toy-card"]', { hasText: 'Tick-Tock Time' }).click();
-  await expect(page.locator('[data-role="progress"]')).toHaveText('Question 1 of 10');
+  const cached = await page.evaluate(async () => {
+    const urls: string[] = [];
+    for (const name of await caches.keys()) {
+      for (const req of await (await caches.open(name)).keys()) urls.push(new URL(req.url).pathname);
+    }
+    return urls;
+  });
+  expect(cached.some((u) => u.endsWith('index.html') || u === '/')).toBe(true);
+  expect(cached.filter((u) => u.includes('/assets/packs/'))).toEqual([]);
   await context.close();
 });
 

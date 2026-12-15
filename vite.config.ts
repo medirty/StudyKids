@@ -4,6 +4,17 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
+  build: {
+    rollupOptions: {
+      output: {
+        // content packs get their own folder so the service worker can skip them
+        chunkFileNames: (chunk) =>
+          chunk.facadeModuleId?.replace(/\\/g, '/').includes('/src/packs/')
+            ? 'assets/packs/[name]-[hash].js'
+            : 'assets/[name]-[hash].js',
+      },
+    },
+  },
   plugins: [
     tailwindcss(),
     VitePWA({
@@ -11,6 +22,7 @@ export default defineConfig({
       injectRegister: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,ogg}'],
+        globIgnores: ['**/assets/packs/**'],
         navigateFallback: 'index.html',
       },
       manifest: {

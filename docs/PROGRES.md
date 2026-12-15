@@ -26,7 +26,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T6 Pemilih kelas (F-1.9, F-1.14)
 - [x] T7 Poles tampilan ringan (F-1.10): hanya `src/styles.css`. Disetujui Bimo, F-1.10 dicentang
 - [x] T8 Responsif 360px sampai laptop (F-1.11, F-1.13): `e2e/responsive.spec.ts` menyapu semua mainan Math kelas 1-3 di 4 ukuran layar, semua lulus tanpa perubahan kode. F-1.12 (pilihan dua kolom di layar sedang) belum dikerjakan, menunggu keputusan Bimo. Disetujui Bimo, F-1.11 dan F-1.13 dicentang
-- [ ] T9 Rapikan klaim offline PWA
+- [x] T9 Rapikan klaim offline PWA: deskripsi package.json dibersihkan, paket konten (`assets/packs/`) keluar dari precache, tes e2e offline diganti tes "service worker hanya menyimpan kerangka". `PANDUAN.md` masih menyebut offline (di luar cakupan T9, perlu keputusan Bimo)
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
 
 ### T5 rincian (F-1.6)
