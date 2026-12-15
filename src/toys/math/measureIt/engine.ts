@@ -3,36 +3,12 @@ import type { measureItPack, MeasureQuestion, ScaleView } from '../../../packs/m
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import {
   CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, FULL_STAIRS, LADDERS, MASS_PAIRS, STAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, speakUnits, thingsForStage, withNames,
   type Family, type Step, type Unit,
 } from './words';
 
 export type { MeasureQuestion };
-
-const LEARN: Record<number, string[]> = {
-  1: [
-    'Length is how long or tall. The pencil is longer than the rubber.',
-    'Mass is how heavy. A book is heavier than a feather.',
-    'Capacity is how much a container holds: empty, half full or full.',
-    'Use a ruler for length, scales for mass, a jug for capacity.',
-    'Careful: big does not always mean heavy. A big balloon is lighter than a small stone.',
-  ],
-  2: [
-    'Start at 0 on the ruler. See where the line stops.',
-    'Example: a pencil from 0 to 12 is 12 centimetres.',
-    'On a scale, find one small step. Count the steps. Steps of 2, three steps is 6.',
-    'Half of a 10 litre bucket is 5 litres.',
-  ],
-  3: [
-    '1 metre = 100 centimetres. 1 kilometre = 1000 metres. 1 kilogram = 1000 grams. 1 litre = 1000 millilitres.',
-    'Small units for small things. Big units for big things.',
-    'Compare in the same unit. 2 metres is 200 centimetres. 200 > 150, so 2 metres is longer.',
-    'A thermometer is a scale for hot and cold.',
-    'Careful: read the unit. 500 grams is not 500 kilograms.',
-  ],
-};
 
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -314,39 +290,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'To compare, change both to the same unit. 2 m = 200 cm, so 2 m is more than 150 cm.' })));
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage], showMeCard(ctx)) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards);
   el.append(root);
   return { destroy: () => root.remove() };
 }
 
-/** Explore "Show me": plays the Challenge reveal on a fresh sample, then says how to work it out. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof measureItPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof measureItPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void measureItEngine.demonstrate!(stageBox, q, ctx).then(v => {
-      if (mine !== run) { v.destroy(); return; }
-      view = v;
-      const how = packOf<typeof measureItPack>(ctx).explain(q, q.target).how;
-      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
-      if (ctx.autoRead) say(ctx, speakUnits(how));
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 function renderBody(el: HTMLElement, q: MeasureQuestion): { root: HTMLElement; box: HTMLElement } {
   const box = h('div', { class: 'w-full min-w-0' });

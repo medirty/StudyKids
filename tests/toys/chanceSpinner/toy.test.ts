@@ -167,8 +167,6 @@ describe('Explore', () => {
     expect(all(g3.el, 'die-roll')).toHaveLength(1);
     expect(all(g2.el, 'die-roll')).toHaveLength(0);
     expect(all(g3.el, 'pattern-regular')).toHaveLength(0);
-    expect($(g3.el, 'learn').textContent).toContain('Might');
-    expect($(g2.el, 'learn').textContent).toContain('regular');
     g2.v.destroy(); g3.v.destroy();
   });
 

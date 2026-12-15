@@ -132,10 +132,4 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('has a "Good to know" card with the two words and the rectangle rule', () => {
-    const { el, v } = open();
-    const text = $(el, 'learn').textContent!;
-    for (const w of ['Perimeter', 'Area', 'rectangle', 'square', 'by 4']) expect(text).toContain(w);
-    v.destroy();
-  });
 });

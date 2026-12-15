@@ -6,7 +6,6 @@ import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
 import { button, h } from '../../../ui/dom';
 import { DENOMINATORS, fractionWords } from './words';
-import { learnCard } from '../learnCard';
 
 export { fractionWords };
 export type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion };
@@ -16,55 +15,6 @@ const SPEECH_WAIT_MS = 3500; // never hang on a speech engine that does not repo
 
 // Explore only offers the cuts that Challenge asks about at that grade.
 const DENS_FOR: Record<number, number[]> = { 1: [2], 2: [2, 4], 3: DENOMINATORS, 4: DENOMINATORS, 5: DENOMINATORS, 6: DENOMINATORS };
-const LEARN: Record<number, string[]> = {
-  1: [
-    'Equal parts are the same size. A fraction needs equal parts.',
-    'Cut a pizza into 2 equal parts. Each part is a half: 1/2.',
-    'Example: half of 8 is 4. Share 8 into 2 groups. 4 and 4.',
-    'Careful: parts that are not the same size are not halves.',
-    'Try it: cut the pizza and colour one part. Then tap Show me.',
-  ],
-  2: [
-    'Cut into 4 equal parts. Each part is a quarter: 1/4. Two quarters make a half.',
-    'Example: a quarter of 8 is 2. Three quarters of 8 is 2 + 2 + 2 = 6.',
-    'Same amount: 1/2 = 2/4. 2/2 is 1 whole.',
-    'In order: 1/4, then 1/2, then 3/4, then 1 whole.',
-    'Try it: cut into 4, colour 2 slices, and compare with a half. Then tap Show me.',
-  ],
-  3: [
-    'The bottom number is how many equal parts make the whole. The top number is how many parts we take.',
-    'If 3 of 5 marbles are red, 3/5 of the marbles are red.',
-    'Example: 1/4 of 12. 12 ÷ 4 = 3. So 1/4 of 12 is 3.',
-    'Same amount: 1/2 = 2/4 = 5/10.',
-    'Careful: a bigger bottom number means smaller parts. 1/8 is smaller than 1/4.',
-    'Same bottom number: add the tops only. 2/5 + 1/5 = 3/5.',
-    'Try it: colour slices and read the fraction. Then tap Show me.',
-  ],
-  4: [
-    'More parts means smaller parts. Cut into 8 and each slice is smaller than when you cut into 4.',
-    'One slice is a unit fraction, like 1/5. Colour 3 slices and you have 3 × 1/5 = 3/5.',
-    'Share 3 pizzas between 4 friends and each gets 3/4. Sharing is dividing: 3 ÷ 4 = 3/4.',
-    'Same amount, different cuts: 1/2 = 2/4 = 3/6. Colour a fraction and see "same as" under it. A missing top number: 2/3 = ?/6, because 3 × 2 = 6, so 2 × 2 = 4.',
-    'Same bottom number: add or take away the tops only. 3/8 + 2/8 = 5/8 and 1 − 3/4 = 1/4, because 4/4 − 3/4 = 1/4.',
-    'To put fractions in order, make the bottom numbers the same, or look at the size of the slices.',
-  ],
-  5: [
-    'Tap "Add a second pizza" to go past one whole. 7/4 is 7 slices of quarters: one whole pizza and 3/4 more, so 7/4 = 1 3/4.',
-    'Improper fraction (top bigger than bottom) to mixed number: how many whole pizzas fit in? 11/4: 4 + 4 = 8, 3 left, so 2 3/4. Mixed number to improper: 2 3/4 = 2 × 4 + 3 = 11/4.',
-    'Dividing is a fraction: 3 ÷ 4 = 3/4. The number you divide goes on top, the number you divide by goes on the bottom.',
-    'A fraction of a number: 3/4 of 12. Find one part, 12 ÷ 4 = 3. Then take 3 parts: 3 × 3 = 9.',
-    'Different bottom numbers? Make them the same first. 1/2 + 1/4: 1/2 = 2/4, so 2/4 + 1/4 = 3/4.',
-    '1/4 × 3 = 3/4: multiply the top. 1/4 ÷ 3 = 1/12: each quarter is cut into 3 smaller parts.',
-  ],
-  6: [
-    'Simplest form: divide the top and bottom by the same number. Colour 6 of 8 slices: the "simplest" line shows 6/8 = 3/4, because both ÷ 2.',
-    'Add a second pizza to see improper fractions. 9 ÷ 4 = 9/4, which is 2 whole pizzas and 1/4 more.',
-    'Add or take away with different bottom numbers: 1/2 + 2/5. Use 10 as the bottom: 5/10 + 4/10 = 9/10. Then check if it can be simpler.',
-    'Multiply a fraction by a number: multiply the top. 2/5 × 3 = 6/5 = 1 1/5.',
-    'Divide a fraction by a number: multiply the bottom. 3/4 ÷ 3 = 3/12 = 1/4 in simplest form. 1 ÷ 3 = 1/3.',
-    'A fraction of a number: 5/6 of 18. 18 ÷ 6 = 3, then 3 × 5 = 15.',
-  ],
-};
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -240,8 +190,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       fractionEl, speakBtn),
     wordsEl,
     extraEl,
-    h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(addBtn ? [addBtn] : []), clearBtn),
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage], ctx.stage <= 3 ? showMeCard(ctx) : undefined) : null);
+    h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(addBtn ? [addBtn] : []), clearBtn));
   el.append(root);
   build(den);
   return { destroy: () => root.remove() };
@@ -400,27 +349,3 @@ async function demonstratePizza(el: HTMLElement, q: PizzaQuestion, ctx: ToyConte
   return view;
 }
 
-/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof fractionsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof fractionsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}

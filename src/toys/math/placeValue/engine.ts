@@ -5,7 +5,6 @@ import { isQuiz } from './shared';
 import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { dropIn, highlight, pop } from '../../../ui/motion';
-import { learnCard } from '../learnCard';
 import { bigNumberToWords, decimalToWords, numberToWords } from './words';
 import {
   COLS_FOR, COL_NAME, COL_SINGULAR, DEFAULT_COLS, DP_FOR, countText, digitsOf, showNumber, valueOf,
@@ -78,30 +77,6 @@ const legendFor = (stage: Stage): string => ({
   5: 'A flat is 1, a rod is 0.1, a cube is 0.01. Tap + to add blocks.',
   6: 'A flat is 1, a rod is 0.1, a cube is 0.01, a dot is 0.001. Tap + to add blocks.',
 })[stage];
-
-const LEARN: Partial<Record<Stage, string[]>> = {
-  1: [
-    'A teen number is 1 ten and some ones. 14 is 1 ten and 4 ones.',
-    'The sign opens to the bigger number: 12 > 8, 8 < 12, 9 = 9.',
-    'Put numbers in order from the smallest: 5, 9, 14.',
-    '1st, 2nd, 3rd show the place in a line, up to 10th.',
-    'Careful: 3rd place means 2 people are ahead of you.',
-  ],
-  2: [
-    'A digit is worth its place. In 47, the 4 is 40 and the 7 is 7.',
-    'Swap 1 ten for 10 ones. 47 is 3 tens and 17 ones.',
-    'Compare tens first, then ones. 52 > 47 because 5 tens is more than 4 tens.',
-    'Round to 10: 34 goes down to 30. 36 goes up to 40. 35 goes up.',
-    'Ordinals go on: 11th, 12th, up to 20th.',
-  ],
-  3: [
-    'In 358, the 3 is 300, the 5 is 50 and the 8 is 8.',
-    'Swap 1 hundred for 10 tens. 585 is 4 hundreds, 18 tens and 5 ones.',
-    'Count tens: 9 hundreds is 90 tens. 90 + 7 is 97 tens.',
-    'Compare hundreds first, then tens, then ones. 412 > 398.',
-    'Round: look at the digit to the right. 347 is 350 to the nearest 10 and 300 to the nearest 100. Halfway goes up.',
-  ],
-};
 
 const ORD_WORDS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
   'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
@@ -210,30 +185,6 @@ function createBoard(cols: Col[], dp: number, onChange: (() => void) | null, max
   };
 }
 
-/** Explore "Show me": plays the same explanation as the Challenge reveal, on a fresh sample (a build first, then quiz questions). */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof placeValuePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof placeValuePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const cols = COLS_FOR[ctx.stage];
@@ -278,8 +229,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     infoEl,
     h('div', { class: 'flex justify-center gap-2 flex-wrap' }, ...(keepBtn ? [keepBtn] : []), clearBtn),
     keptEl,
-    ctx.stage === 1 ? ordinalStrip(10, ctx) : ctx.stage === 2 ? ordinalStrip(20, ctx) : null,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]!, showMeCard(ctx)) : null);
+    ctx.stage === 1 ? ordinalStrip(10, ctx) : ctx.stage === 2 ? ordinalStrip(20, ctx) : null);
   el.append(root);
   return { destroy: () => root.remove() };
 }

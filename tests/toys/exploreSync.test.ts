@@ -23,23 +23,8 @@ const open = (toy: ToyEngine<any, any>, stage: Stage) => {
   const v = toy.explore(el, ctx(stage));
   return { el, v };
 };
-const learn = (el: HTMLElement) => el.querySelector('[data-role="learn"]')?.textContent ?? '';
 
 describe('Explore teaches what Challenge asks (grades 1-3)', () => {
-  it('Place Value Blocks has a "Good to know" card that mentions comparing, per grade', () => {
-    const word: Record<number, string> = { 1: 'bigger number', 2: 'Compare', 3: 'Compare' };
-    for (const g of [1, 2, 3] as Stage[]) {
-      const { el, v } = open(placeValueToy, g);
-      expect(learn(el), `grade ${g}`).toContain(word[g]);
-      v.destroy();
-    }
-    const { el, v } = open(placeValueToy, 2);
-    expect(learn(el).toLowerCase()).toContain('round');
-    v.destroy();
-    const g3 = open(placeValueToy, 3);
-    expect(learn(g3.el)).toContain('hundreds');
-    g3.v.destroy();
-  });
 
   it('Fraction Pizza offers only the cuts that grade asks about', () => {
     const parts = (g: Stage) => {
@@ -53,23 +38,6 @@ describe('Explore teaches what Challenge asks (grades 1-3)', () => {
     expect(parts(3)).toHaveLength(7);
   });
 
-  it('Fraction Pizza and Times Tables have a card for each grade they cover', () => {
-    for (const g of [1, 2, 3] as Stage[]) {
-      const f = open(fractionsToy, g);
-      expect(learn(f.el), `fractions ${g}`).not.toBe('');
-      f.v.destroy();
-    }
-    for (const g of [2, 3] as Stage[]) {
-      const m = open(multiplyToy, g);
-      expect(learn(m.el), `multiply ${g}`).not.toBe('');
-      m.v.destroy();
-    }
-    const m3 = open(multiplyToy, 3);
-    expect(learn(m3.el)).toContain('Swap');
-    expect(learn(m3.el)).toContain('Split');
-    m3.v.destroy();
-  });
-
   it('Counting Jar grade 3 shows how many small jars fit in the jar', () => {
     const { el, v } = open(count20Toy, 3);
     const slider = el.querySelector<HTMLInputElement>('input[type="range"]')!;
@@ -81,21 +49,6 @@ describe('Explore teaches what Challenge asks (grades 1-3)', () => {
 });
 
 describe('Fraction Pizza Explore differs for grades 4-6', () => {
-  it('each grade has its own card, and grades 5-6 can add a second pizza', () => {
-    const cards = ([4, 5, 6] as Stage[]).map(g => {
-      const { el, v } = open(fractionsToy, g);
-      const text = learn(el);
-      const add = !!el.querySelector('[data-role="add-pizza"]');
-      v.destroy();
-      return { text, add };
-    });
-    expect(cards.map(c => c.text)).toHaveLength(3);
-    expect(new Set(cards.map(c => c.text)).size).toBe(3);
-    expect(cards.map(c => c.add)).toEqual([false, true, true]);
-    expect(cards[0].text).toContain('More parts means smaller parts');
-    expect(cards[1].text).toContain('mixed number');
-    expect(cards[2].text).toContain('Simplest form');
-  });
 
   it('two pizzas give improper fractions and a mixed number at grade 5', () => {
     const { el, v } = open(fractionsToy, 5);

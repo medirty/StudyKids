@@ -195,12 +195,4 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('has a "Good to know" card for each grade', () => {
-    const want: Record<number, string[]> = { 1: ['does not change', 'turn'], 2: ['line of symmetry', 'reflection', 'all the way round'], 3: ['vertical', 'horizontal', 'reflection'] };
-    for (const g of [1, 2, 3] as Stage[]) {
-      const { el, v } = open(g);
-      for (const w of want[g]) expect($(el, 'learn').textContent!.toLowerCase()).toContain(w);
-      v.destroy();
-    }
-  });
 });

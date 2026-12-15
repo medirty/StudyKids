@@ -4,33 +4,11 @@ import { packOf } from '../../../core/contentPack';
 import { isArray } from './kinds';
 import { button, h } from '../../../ui/dom';
 import { skipCount } from './skipCount';
-import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
 
 export { skipCount };
 export type { MultiplyQuestion };
-
-const LEARN: Record<number, string[]> = {
-  2: [
-    'Multiplying is adding the same number again and again.',
-    'Example: 3 rows of 5 dots. 5 + 5 + 5 = 15. So 3 × 5 = 15.',
-    'Count in 2s, 5s or 10s. 4 × 5 is 5, 10, 15, 20.',
-    'Careful: 3 × 5 is 3 groups of 5, not 5 groups of 3.',
-    'Try it: change the rows and dots and watch the number grow. Then tap Show me.',
-  ],
-  3: [
-    'Swap the numbers: 3 × 4 = 4 × 3. Turn the dots on their side to see it.',
-    'Split a number. 4 × 7: 7 is 5 and 2. 4 × 5 = 20. 4 × 2 = 8. 20 + 8 = 28.',
-    'Missing part: 5 × 10 = 5 × 6 + 5 × ? 6 + 4 = 10, so ? is 4.',
-    'Count on past 100: 245, 250, 255, 260.',
-    'Try it: tap Show me and watch a sum.',
-  ],
-  4: [
-    'Swap the numbers: 3 × 4 = 4 × 3. Split a number: 4 × 7 = 4 × 5 + 4 × 2.',
-    'Three numbers: do two first. 2 × 3 × 4 = 6 × 4 = 24. Any order gives the same answer.',
-  ],
-};
 
 const MAX_DIGITS = 3;
 const MAX_DOT_PX = 36;
@@ -196,8 +174,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'flex items-center justify-center gap-4' }, equationEl, speakBtn),
     h('div', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Counting in steps' }), skipEl);
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard, ...tools,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage], ctx.stage <= 3 ? showMeCard(ctx) : undefined) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard, ...tools);
   el.append(root);
   update();
   return { destroy: () => root.remove() };
@@ -311,27 +288,3 @@ async function demonstrate(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext
   return view;
 }
 
-/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof multiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof multiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}

@@ -2,36 +2,12 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { shapesPack, FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
 import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, REGULARITY, SOLID_PARTS, factFor, type CirclePart, type ShapeId } from './data';
 
 export { SHAPES };
 export type { ShapeId, ShapeInfo } from './data';
 export type { FindQuestion, QuizQuestion, ShapeQuestion };
-
-const LEARN: Partial<Record<number, string[]>> = {
-  1: [
-    'Flat shapes: circle, triangle, square, rectangle.',
-    'Solid shapes you can hold: cube, sphere, cone.',
-    '"Find the cube" means tap the cube picture.',
-    'Tap a shape. Watch its sides light up.',
-  ],
-  2: [
-    'Side = a straight edge. Corner = where two sides meet.',
-    'Circle: the centre is the middle dot.',
-    'Circle: the boundary is the line around it.',
-    'Solids: faces are flat sides, edges are where faces meet.',
-    'Tap a shape and read its numbers.',
-  ],
-  3: [
-    'Regular shape: all sides and angles are equal.',
-    'Irregular shape: some sides are different.',
-    'Look at a picture, then name the solid.',
-    'A dice is a cube. A tin is a cylinder.',
-    'Tap Show me and watch a question.',
-  ],
-};
 
 const isQuiz = (q: ShapeQuestion): q is QuizQuestion => q.kind === 'quiz';
 
@@ -183,8 +159,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   };
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
-    info, partsBox, section('Flat shapes', ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section('Solid shapes', THREE_D),
-    ...(LEARN[ctx.stage] ? [learnCard(LEARN[ctx.stage]!, showMeCard(ctx))] : []));
+    info, partsBox, section('Flat shapes', ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section('Solid shapes', THREE_D));
   el.append(root);
   return { destroy: () => { gen++; timers.cancelAll(); root.remove(); } };
 }
@@ -278,30 +253,6 @@ async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext
   return view;
 }
 
-/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof shapesPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof shapesPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void shapesEngine.demonstrate!(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 export const shapesEngine: ToyEngine<ShapeQuestion, string | null> = {
   meta: {

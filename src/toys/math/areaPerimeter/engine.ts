@@ -4,17 +4,8 @@ import { packOf } from '../../../core/contentPack';
 import { perimeterOf, rectCells } from './shared';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 
 export type { AreaQuestion };
-
-const LEARN = [
-  'Perimeter is the distance around the edge. Area is the space inside.',
-  'Area: count the squares inside. Perimeter: add all the sides.',
-  'Example: a rectangle 4 long and 2 wide. 4 + 2 + 4 + 2 = 12. Perimeter 12. Area 8 squares.',
-  '3 by 4 is 3 squares across and 4 rows down.',
-  'Careful: perimeter is a length. Area is a number of squares.',
-];
 
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -100,39 +91,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Colour squares to draw a rectangle or any shape. Then see its area.' }), drawBox, drawOut,
     button('Clear', () => { cells.clear(); paintDraw(); drawOut.textContent = 'Tap squares to colour them.'; ctx.sfx.tick(); }, CHIP, 'draw-clear'));
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, buildCard, drawCard, learnCard(LEARN, showMeCard(ctx)));
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, buildCard, drawCard);
   el.append(root);
   return { destroy: () => root.remove() };
 }
 
-/** Explore "Show me": plays the Challenge reveal on a fresh sample, then says how to work it out. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof areaPerimeterPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof areaPerimeterPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void areaPerimeterEngine.demonstrate!(stageBox, q, ctx).then(v => {
-      if (mine !== run) { v.destroy(); return; }
-      view = v;
-      const how = packOf<typeof areaPerimeterPack>(ctx).explain(q, q.target).how;
-      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
-      if (ctx.autoRead) say(ctx, how.replace(/×/g, 'times'));
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 function renderBody(el: HTMLElement, q: AreaQuestion): { root: HTMLElement; box: HTMLElement } {
   const box = h('div', { class: 'w-full min-w-0' });

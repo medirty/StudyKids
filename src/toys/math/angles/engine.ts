@@ -4,25 +4,9 @@ import { packOf } from '../../../core/contentPack';
 import { DIRS } from './shared';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import { anglePicture, arrowGroup, pictureFor, rightAngleCorner } from './draw';
 
 export type { AngleQuestion };
-
-const LEARN: Partial<Record<Stage, string[]>> = {
-  2: [
-    'A whole turn goes all the way round. A half turn is half the way. A quarter turn is a quarter.',
-    '2 quarter turns = 1 half turn. 4 quarter turns = 1 whole turn.',
-    'Clockwise goes the way clock hands go. Anticlockwise goes the other way.',
-    'Example: face up. A quarter turn clockwise: face right. Another: face down. That is a half turn.',
-  ],
-  3: [
-    'A right angle is a square corner, like a book. It is a quarter turn.',
-    'Smaller than a right angle is narrower. Bigger is wider.',
-    'Fit a paper corner in the angle. It fits exactly if it is a right angle.',
-    'A half turn is 2 right angles. A whole turn is 4.',
-  ],
-};
 
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -93,39 +77,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       h('div', { class: 'flex items-center gap-2' }, button('Close it', () => set(-15), STEP, 'angle-down'), button('Open it', () => set(15), STEP, 'angle-up')), out));
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, learnCard(LEARN[ctx.stage] ?? LEARN[2]!, showMeCard(ctx)));
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards);
   el.append(root);
   return { destroy: () => root.remove() };
 }
 
-/** Explore "Show me": plays the Challenge reveal on a fresh sample, then says how to work it out. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof anglesPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof anglesPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void anglesEngine.demonstrate!(stageBox, q, ctx).then(v => {
-      if (mine !== run) { v.destroy(); return; }
-      view = v;
-      const how = packOf<typeof anglesPack>(ctx).explain(q, q.target).how;
-      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
-      if (ctx.autoRead) say(ctx, how);
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: TITLE, text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 function renderBody(el: HTMLElement, q: AngleQuestion): { root: HTMLElement; box: HTMLElement } {
   const box = h('div', { class: 'w-full min-w-0' });

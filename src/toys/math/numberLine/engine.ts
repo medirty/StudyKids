@@ -4,7 +4,6 @@ import { packOf } from '../../../core/contentPack';
 import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { highlight, pop } from '../../../ui/motion';
-import { learnCard } from '../learnCard';
 import { EXPLORE_SCALE, TICKS, fmt, hopPath, lineHi, lineScale, round, spokenNum, type LineScale } from './scale';
 import { TRICKS, trickAnswer, trickSum, type Trick } from './tricks';
 
@@ -20,32 +19,6 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const hopLabel = (d: number) => `${d < 0 ? '−' : '+'}${fmt(Math.abs(d))}`;
 
 /** Good to know, grades 1 to 3 (grades 4 to 6 come later). */
-const LEARN: Partial<Record<Stage, string[]>> = {
-  1: [
-    'A number line shows numbers in order. Plus hops forward. Take away hops back.',
-    'Example: 2 + 5. Start at 2. Hop 5 times: 3, 4, 5, 6, 7.',
-    'Count in 2s: 2, 4, 6, 8. Count in 10s: every hop is 10.',
-    'A double adds the same number twice. 4 + 4 is 8.',
-    'Careful: Mia did 8 − 3 and hopped forward. Take away hops back. Fix it: back 3 from 8 is 5.',
-    'Try it: tap a frog trick and watch the frog hop.',
-  ],
-  2: [
-    'Plus hops forward. Take away hops back.',
-    'Hop in ones: 61 + 3 is 62, 63, 64. Hop in tens: 23 + 30 is 33, 43, 53.',
-    'Count in 2s, 5s and 10s. In 5s: 5, 10, 15, 20.',
-    'Taking away undoes adding. 23 + 5 = 28, so 28 − 5 = 23.',
-    'Careful: Sam did 28 − 5 and hopped forward. Fix it: back 5 from 28 is 23.',
-    'Try it: tap a frog trick and watch the frog hop.',
-  ],
-  3: [
-    'Hops of 10 or 100 are fast.',
-    'Example: 168 + 5. Hop 2 to reach 170. Then hop 3 more. You land on 173.',
-    'Swap it: 4 + 152 is 152 + 4. Start at the big number.',
-    'Count in 4s or 100s. Every hop is the same size.',
-    'Careful: Ben did 278 + 5. He hopped 2 to 280 and stopped. Fix it: 280 + 3 = 283.',
-    'Try it: tap a frog trick and watch the frog hop.',
-  ],
-};
 
 function say(ctx: ToyContext, n: number): void {
   void ctx.speech.speak(spokenNum(n)).catch(() => {});
@@ -91,30 +64,6 @@ async function demonstrate(el: HTMLElement, q: NumberLineQuestion, ctx: ToyConte
   return view;
 }
 
-/** Explore "Show me": plays the same hops as the Challenge reveal, on a fresh sample for this grade. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof numberLinePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof numberLinePack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 interface Line {
   root: HTMLElement;
@@ -223,8 +172,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap a button to make the frog hop!' }),
     h('h3', { class: 'font-display text-base font-bold text-slate-600 text-center', text: '🐸 Frog tricks' }),
     h('div', { class: 'grid grid-cols-2 min-[420px]:grid-cols-3 gap-2' }, ...trickBtns),
-    trickBox,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]!, showMeCard(ctx)) : null);
+    trickBox);
   el.append(root);
   // With auto-read on, the starting number is spoken too.
   if (ctx.autoRead) say(ctx, 0);

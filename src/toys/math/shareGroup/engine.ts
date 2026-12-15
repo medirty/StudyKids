@@ -2,30 +2,10 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { shareGroupPack, ShareGroupQuestion } from '../../../packs/math/shareGroup';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
 
 export type { ShareGroupQuestion };
-
-const LEARN: Record<number, string[]> = {
-  2: [
-    'Sharing: split a pile into equal groups. 12 shared by 3 is 4 each.',
-    'Grouping: groups of 4 from 12 make 3 groups.',
-    'Example: 10 stickers for 2 friends. Give one each, again and again. 5 each.',
-    'Both use ÷: 12 ÷ 3 = 4 and 12 ÷ 4 = 3.',
-    'Careful: groups must be equal.',
-    'Try it: tap Show me and watch a sum.',
-  ],
-  3: [
-    'Sharing gives the size of each group. Grouping gives how many groups.',
-    'Partners: 4 × 6 = 24, so 24 ÷ 6 = 4 and 24 ÷ 4 = 6.',
-    'Example: 20 ÷ 5. What times 5 makes 20? 4. So 20 ÷ 5 = 4.',
-    'Bigger: 84 ÷ 4. 80 ÷ 4 = 20. 4 ÷ 4 = 1. So 21.',
-    'Check with ×: 21 × 4 = 84.',
-    'Try it: tap Show me and watch a sum.',
-  ],
-};
 
 const MAX_DIGITS = 3;
 const MAX_GROUPS = 6;
@@ -124,8 +104,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     tabs = h('div', { class: 'grid grid-cols-3 gap-2' }, tab('basic', '🤝 Share'), tab('family', '👪 Facts'), tab('big', '💯 Big'));
     modeBtns.basic.classList.add('ring-4');
   }
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, tabs, host,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage], showMeCard(ctx)) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, tabs, host);
   el.append(root);
   update();
   return { destroy: () => root.remove() };
@@ -331,30 +310,6 @@ async function demonstrate(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyConte
   return view;
 }
 
-/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof shareGroupPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof shareGroupPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 export const shareGroupEngine: ToyEngine<ShareGroupQuestion, number | null> = {
   meta: {

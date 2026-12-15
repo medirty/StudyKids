@@ -20,7 +20,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
 - [x] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
 - [x] F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus), bisa dibuka lagi kalau permintaan tinggi
-- [x] F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, atau gambar, dengan suara) di Explore, saat jawaban salah di Challenge, dan kartu "Good to know". Explore membantu anak paham dan menjelaskan "Good to know", tidak membocorkan Challenge. Berlaku di semua mapel dan kelas; Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Good to know visual dulu: sedikit tulisan, inti disampaikan lewat animasi, suara, cerita, atau infographic supaya anak melihat, bukan membaca banyak. Disetujui Bimo
+- [x] F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, atau gambar, dengan suara) di Explore dan saat jawaban salah di Challenge. Explore membantu anak paham, tidak membocorkan Challenge. Berlaku di semua mapel dan kelas; Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Kartu "Good to know" dan tombol "Show me" di Explore dihapus dari semua mapel dan kelas (Bimo 2026-12-15). Disetujui Bimo
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
@@ -94,4 +94,4 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Tambahan (tulis di sini)
 
-- [ ] T-1 (Fase 1, ditunda, Bimo 2026-12-15) Hapus total tombol dan animasi "Show me" dari kartu Good to know semua mainan Math. Kartu kembali hanya tulisan sederhana (tips dan trik), kartu panjang dipersingkat, jenis soal Challenge yang belum diajarkan ditambahkan sebagai tips teks. Keputusan Bimo 2026-12-15: dikerjakan paling pertama, sebelum /gate 1 ditutup. Kartu tidak boleh memberi jawaban persis soal Challenge, cukup tips dan trik.
+- [x] T-1 (Fase 1, Bimo 2026-12-15, menggantikan keputusan "hapus Show me saja") Hapus kartu "Good to know" (tulisan dan animasi Show me di dalamnya) dari Explore semua mainan Math. Berlaku juga untuk semua mapel dan kelas berikutnya: tidak ada kartu Good to know. Animasi penjelasan saat jawaban salah di Challenge tetap ada.

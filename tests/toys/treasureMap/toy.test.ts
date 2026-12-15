@@ -182,13 +182,4 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('has a "Good to know" card for each grade with the words Challenge uses', () => {
-    const words: Record<number, string[]> = { 1: ['Above', 'Below', 'Between', 'left', 'right'], 2: ['2 right', 'across', 'first'], 3: ['North', 'South', 'East', 'West', 'opposite'] };
-    for (const g of [1, 2, 3] as Stage[]) {
-      const { el, v } = open(g);
-      const text = $(el, 'learn').textContent!;
-      for (const w of words[g]) expect(text.toLowerCase(), `grade ${g}`).toContain(w.toLowerCase());
-      v.destroy();
-    }
-  });
 });

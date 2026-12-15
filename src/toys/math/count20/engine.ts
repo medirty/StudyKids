@@ -6,7 +6,6 @@ import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { dropIn, highlight, pop } from '../../../ui/motion';
-import { learnCard } from '../learnCard';
 
 export type { Count20Question };
 
@@ -14,31 +13,6 @@ const FRAME_SIZE = 10;
 const DEMO_STEP_MS = 550; // quick pace via scaled()
 const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
 const FLASH_MS = 1500;
-
-const LEARN: Record<1 | 2 | 3, string[]> = {
-  1: [
-    'Touch each apple once and say one number. The last number is how many.',
-    'Example: 6 apples. Say 1, 2, 3, 4, 5, 6. There are 6.',
-    '14 is fourteen. 0 means none.',
-    'Careful: do not count an apple twice or skip one.',
-    'Groups are faster. 5 and 3 more: 5, 6, 7, 8.',
-    'Full jar? Count a group of 5, then say "about".',
-  ],
-  2: [
-    'Count in tens. One row is 10. 4 rows: 10, 20, 30, 40.',
-    'Example: 4 rows and 3 more. 10, 20, 30, 40, then 41, 42, 43.',
-    '47 is forty-seven. Tens first, then ones.',
-    'Careful: 4 tens is 40, not 4.',
-    'Each band in the jar is 10. 4 bands is about 40.',
-  ],
-  3: [
-    '345 is 3 hundreds, 4 tens and 5 ones. Read from the left.',
-    'Example: 507 is 5 hundreds, 0 tens, 7 ones. The 0 keeps the 5 in the hundreds place.',
-    'Careful: 507 is not 57.',
-    'Each band in the big jar is 100. 4 bands is about 400.',
-    'Try it: tap the blocks and watch the number change.',
-  ],
-};
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const plural = (n: number) => `${n} apple${n === 1 ? '' : 's'}`;
@@ -279,40 +253,7 @@ function exploreGrade1Extras(el: HTMLElement, ctx: ToyContext): View {
   return { destroy: () => { look.destroy(); root.remove(); } };
 }
 
-/** Explore "Show me": plays the same animation as the Challenge reveal, on a fresh sample. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  // Each press shows the next kind of question that the Challenge asks at this grade.
-  const kinds: (Count20Question['kind'] | 'places')[] = ctx.stage === 3 ? ['places', 'build', 'estimate'] : ['make', 'flash', 'estimate'];
-  let turn = 0;
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    const kind = kinds[turn++ % kinds.length];
-    void (kind === 'places' ? demoPlaces(stageBox, ctx) : demonstrate(stageBox, packOf<typeof count20Pack>(ctx).sampleOne(kind, ctx.stage), ctx)).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    h('div', { class: 'flex flex-wrap justify-center gap-2' },
-      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme')),
-    stageBox);
-}
-
-/** Explore: the hands-on part, then "Good to know" with the animated lesson inside it. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  const body = exploreBody(el, ctx);
-  const learn = h('div', { class: 'w-full max-w-[640px] mx-auto' }, learnCard(LEARN[(ctx.stage >= 3 ? 3 : ctx.stage) as 1 | 2 | 3], showMeCard(ctx)));
-  el.append(learn);
-  return { destroy: () => { body.destroy(); learn.remove(); } };
-}
-
-function exploreBody(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 3) {
     const jarView = exploreJar(el, ctx);
     const buildView = exploreBuild(el, ctx);

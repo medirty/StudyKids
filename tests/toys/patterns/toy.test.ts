@@ -179,7 +179,6 @@ describe('explore', () => {
     g2.v.destroy();
     const g3 = open(3);
     expect($(g3.el, 'grow-strip')).toBeTruthy();
-    expect($(g3.el, 'learn').textContent).toContain('A picture can hide a number');
     g3.v.destroy();
   });
 

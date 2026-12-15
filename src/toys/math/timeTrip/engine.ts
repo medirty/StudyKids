@@ -3,33 +3,9 @@ import type { timeTripPack, CalendarData, TimeQuestion } from '../../../packs/ma
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, dayIndexOnCalendar, fmtLength, fmtTime } from './words';
 
 export type { TimeQuestion };
-
-const LEARN: Record<number, string[]> = {
-  1: [
-    'Before and after show order. We eat breakfast before lunch.',
-    'Days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. Then Monday again.',
-    'Example: the day after Tuesday is Wednesday. The day before is Monday.',
-    'Months go January to December. Then January again.',
-    'Clapping takes seconds. Brushing teeth takes minutes.',
-  ],
-  2: [
-    'Shortest to longest: second, minute, hour, day, week, month, year.',
-    '60 seconds = 1 minute. 60 minutes = 1 hour. 24 hours = 1 day. 7 days = 1 week. 12 months = 1 year.',
-    'On a calendar, each row is a week. The date below is 1 week later. If the 5th is Monday, the 12th is Monday.',
-    'To find the day, go up to the top of the column.',
-  ],
-  3: [
-    'Pick the unit that fits: seconds, minutes, hours or days.',
-    'Half an hour is 30 minutes. A quarter hour is 15 minutes.',
-    'A time of day says when: 3:30. A length of time says how long: 45 minutes.',
-    'Example: a film starts at 2:00 and lasts 90 minutes. 60 minutes is 3:00. 30 more is 3:30.',
-    'Timetable: find the stop in the first column. Look along the row. Count on to find the trip time.',
-  ],
-};
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
@@ -224,39 +200,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       h('div', { class: 'flex justify-center gap-2' }, ...busBtns), ttOut));
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage], showMeCard(ctx)) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards);
   el.append(root);
   return { destroy: () => root.remove() };
 }
 
-/** Explore "Show me": plays the Challenge reveal on a fresh sample, then says how to work it out. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof timeTripPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof timeTripPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void timeTripEngine.demonstrate!(stageBox, q, ctx).then(async v => {
-      if (mine !== run) { v.destroy(); return; }
-      view = v;
-      const how = packOf<typeof timeTripPack>(ctx).explain(q, q.target).how;
-      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
-      if (ctx.autoRead) say(ctx, how);
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 function renderBody(el: HTMLElement, q: TimeQuestion): { root: HTMLElement; box: HTMLElement } {
   const box = h('div', { class: 'w-full min-w-0' });

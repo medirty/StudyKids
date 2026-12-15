@@ -5,37 +5,8 @@ import { scaled } from '../../../core/demoSpeed';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { highlight, pop } from '../../../ui/motion';
-import { learnCard } from '../learnCard';
 
 export type { PatternQuestion };
-
-const LEARN: Record<number, string[]> = {
-  1: [
-    'Make pairs. One left over means odd. No one left means even.',
-    'Example: 7 shoes make 3 pairs and 1 left. So 7 is odd. 8 shoes make 4 pairs. So 8 is even.',
-    'A pattern repeats. 🍎 🍌 🍎 🍌 🍎 ? The part that repeats is 🍎 🍌. Next is 🍌.',
-    'Why is 7 odd? One shoe has no partner.',
-    'Careful: Mia made 3 pairs from 6 shoes and said 6 is odd. Nothing is left over, so 6 is even.',
-    'Try it: tap a number and watch the pairs. Then tap Show me.',
-  ],
-  2: [
-    'Even numbers end in 0, 2, 4, 6 or 8. Odd numbers end in 1, 3, 5, 7 or 9.',
-    'A pattern jumps by the same amount. The rule says the jump, like "add 5".',
-    'Example: 20, 30, 40, ? 30 − 20 = 10. Add 10. Next is 50.',
-    'Counting back: 20, 18, 16, ? Take away 2. Next is 14. Missing: 10, ?, 30, 40. The jump is 10, so the gap is 20.',
-    'Careful: Sam looked at 15 and 20 and said "add 10". Fix it: 20 − 15 = 5, so add 5.',
-    'Try it: change the start and the jump. Then tap Show me.',
-  ],
-  3: [
-    'Only the last digit counts. 348 is even. 573 is odd.',
-    'A rule can go up or down. 3, 7, 11 adds 4. 20, 17, 14 takes away 3.',
-    'Missing number: 30, 42, ?, 66. The jump is 12, so the gap is 54.',
-    'Growing blocks: 3, 5, 7. Each adds 2, so the next has 9.',
-    'A picture can hide a number. ⭐ + 7 = 19. Undo the adding: 19 − 7 = 12. ⭐ is 12.',
-    'Careful: Ben saw ⭐ + 8 = 20 and said 28. Fix it: 20 − 8 = 12.',
-    'Try it: change the start and the jump. Then tap Show me.',
-  ],
-};
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
@@ -232,7 +203,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     paintGrow();
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage], showMeCard(ctx)) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards);
   el.append(root);
   return { destroy: () => root.remove() };
 }
@@ -326,30 +297,6 @@ async function demonstrate(el: HTMLElement, q: PatternQuestion, ctx: ToyContext)
   return view;
 }
 
-/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof patternsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof patternsPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: TITLE, text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 function renderChallenge(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): ChallengeView<string | null> {
   const { root, box } = renderBody(el, q);

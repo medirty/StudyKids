@@ -142,7 +142,6 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'month-verdict').textContent).toBe('November, December, January');
     all(el, 'long-chip')[0].click();
     expect($(el, 'long-verdict').textContent).toContain('seconds');
-    expect($(el, 'learn').textContent!.toLowerCase()).toContain('before and after');
     v.destroy();
   });
 
@@ -157,7 +156,6 @@ describe('explore teaches what challenge asks', () => {
     expect($(el, 'cal-verdict').textContent).toContain('One week later is the 8th');
     $(el, 'cal-next').click();
     expect($(el, 'cal-month').textContent).toBe('May');
-    expect($(el, 'learn').textContent).toContain('column');
     v.destroy();
   });
 
@@ -171,7 +169,6 @@ describe('explore teaches what challenge asks', () => {
     all(el, 'tt-bus')[1].click();
     expect($(el, 'tt-verdict').textContent).toContain('8:30 and gets to the Station at 8:55');
     expect($(el, 'tt-verdict').textContent).toContain('25 minutes');
-    expect($(el, 'learn').textContent).toContain('length of time');
     v.destroy();
   });
 });

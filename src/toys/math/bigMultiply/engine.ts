@@ -2,19 +2,10 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { bigMultiplyPack, BigMultiplyQuestion } from '../../../packs/math/bigMultiply';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
 
 export type { BigMultiplyQuestion };
-
-const LEARN = [
-  'Split big numbers. 23 is 20 and 3.',
-  'Multiply each part: 20 × 4 = 80. 3 × 4 = 12.',
-  'Add: 80 + 12 = 92. So 23 × 4 = 92.',
-  'Tricky ones: 9 × 4 is 9 + 9 + 9 + 9 = 36.',
-  'Try it: tap Show me and watch a sum.',
-];
 
 const MAX_DIGITS = 3;
 const MAX_PRODUCT = 100;
@@ -81,8 +72,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     legend,
     rods,
     h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-emerald-100 toy-card text-center flex flex-col items-center gap-2' },
-      h('div', { class: 'flex items-center justify-center gap-4' }, eq, speakBtn), split),
-    learnCard(LEARN, showMeCard(ctx)));
+      h('div', { class: 'flex items-center justify-center gap-4' }, eq, speakBtn), split));
   el.append(root);
   paint();
   return { destroy: () => root.remove() };
@@ -197,30 +187,6 @@ async function demonstrate(el: HTMLElement, q: BigMultiplyQuestion, ctx: ToyCont
   return view;
 }
 
-/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample. */
-function showMeCard(ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  let turn = 0;
-  let samples = packOf<typeof bigMultiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    if (turn > 0 && turn % samples.length === 0) samples = packOf<typeof bigMultiplyPack>(ctx).generateQuestions(ctx.stage, 4, Math.random);
-    const q = samples[turn++ % samples.length];
-    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
-    void demonstrate(stageBox, q, ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
-    stageBox);
-}
 
 export const bigMultiplyEngine: ToyEngine<BigMultiplyQuestion, number | null> = {
   meta: {

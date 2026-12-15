@@ -2,7 +2,6 @@ import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../..
 import type { MoneyQuestion, moneyShopPack } from '../../../packs/math/moneyShop';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
-import { learnCard } from '../learnCard';
 import { scaled } from '../../../core/demoSpeed';
 import { dropIn, highlight, pop } from '../../../ui/motion';
 import {
@@ -10,27 +9,6 @@ import {
 } from './money';
 
 export type { MoneyQuestion };
-
-const LEARN: Record<1 | 2 | 3, string[]> = {
-  1: [
-    'The number on a coin or note tells how much it is worth.',
-    'Coins are round. Notes are long. A coin with 5 is worth 5.',
-    'Try it: tap a coin to put it in your tray.',
-  ],
-  2: [
-    'Read the number. Start counting with the biggest coin or note.',
-    'Example: 10, 5 and 2. 10 + 5 = 15. 15 + 2 = 17.',
-    'The purse with the bigger total has more money.',
-    'To pay, use big coins first. Fill the rest with small ones.',
-    'Rp 5,000 is Rupiah. $1.25 or 25¢ is Dollar.',
-  ],
-  3: [
-    'Add the prices. Big parts first. 35 + 12: 35 + 10 = 45, then 45 + 2 = 47.',
-    'Change: count up from the price. Price 38, you give 50. 38 to 40 is 2. 40 to 50 is 10. Change is 12.',
-    'Dollars go before the point, cents after. 2 dollars 50 cents is $2.50.',
-    'Careful: 5 cents is $0.05, not $0.50.',
-  ],
-};
 
 const MAX_IN_TRAY = 12;
 const EMOJI = ['🧸', '⚽', '📚', '🚗', '🪁', '🧩'];
@@ -108,17 +86,6 @@ function payPad(cur: CurrencyId, pool: number[], fmt: (n: number) => string, ctx
   return { el, items: () => tray, clear: () => { tray = []; paint(); } };
 }
 
-/** Grade 1 "Good to know" picture: a coin and a note, each with an arrow to its printed number. */
-function coinsAndNotesPicture(cur: CurrencyId): HTMLElement[] {
-  const pool = poolOf(cur, 1);
-  const coin = CURRENCIES[cur].denoms.find(d => d.kind === 'coin' && pool.includes(d.value));
-  const note = CURRENCIES[cur].denoms.find(d => d.kind === 'note' && pool.includes(d.value));
-  const part = (d: { value: number } | undefined, word: string) => d && h('div', { class: 'flex flex-col items-center gap-1' },
-    piece(cur, d.value, 'learn-piece'),
-    h('span', { class: 'text-xs font-extrabold text-amber-900', text: `${word}: ${spokenMoney(cur, d.value)}` }));
-  return [h('div', { class: 'flex flex-wrap items-end justify-center gap-4 bg-white/70 rounded-xl p-2' }, part(coin, 'coin') ?? null, part(note, 'note') ?? null)];
-}
-
 const rand = (n: number) => Math.floor(Math.random() * n);
 
 /** Grade 2 Explore: two purses side by side. Add each one, then see which has more. */
@@ -178,34 +145,6 @@ const fmtMoneyWords = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' :
 
 const defaultPrice = (cur: CurrencyId, stage: Stage) => (stage === 2 ? (cur === 'rupiah' ? 2500 : 75) : (cur === 'rupiah' ? 6500 : 350));
 
-/** Explore "Show me": plays the same coin-drop animation as the Challenge reveal, on a fresh sample. */
-function showMeCard(getCur: () => CurrencyId, stage: Stage, ctx: ToyContext): HTMLElement {
-  const stageBox = h('div', { class: 'w-full min-w-0', role: 'showme-stage' });
-  let view: View | null = null;
-  let run = 0;
-  // Each press shows the next kind of question that the Challenge asks at this grade.
-  const kinds: MoneyQuestion['kind'][] = stage === 1 ? ['read', 'find'] : stage === 2 ? ['count', 'compare', 'pay', 'find'] : ['total', 'change', 'notation', 'count', 'pay'];
-  let turn = 0;
-  const sample = (): MoneyQuestion => {
-    const currency = getCur();
-    const usable = kinds.filter(k => k !== 'notation' || currency === 'dollar');
-    return packOf<typeof moneyShopPack>(ctx).sampleOne(usable[turn++ % usable.length], currency, stage);
-  };
-  const play = () => {
-    ctx.sfx.tick();
-    const mine = ++run;
-    view?.destroy(); view = null;
-    stageBox.replaceChildren();
-    void demonstrate(stageBox, sample(), ctx).then(v => {
-      if (mine !== run) v.destroy(); else view = v;
-    });
-  };
-  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
-    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
-    h('div', { class: 'flex flex-wrap justify-center gap-2' },
-      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme')),
-    stageBox);
-}
 
 /** Explore: tap coins and notes into a tray, and (grades 2-3) pay a price and see the change. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
@@ -284,7 +223,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       const b = button(`${CURRENCIES[id].flag} ${CURRENCIES[id].label}`, () => {
         if (id === cur) return;
         cur = id; setCurrency(id); price = defaultPrice(cur, stage);
-        ctx.sfx.tick(); paintToggle(); paintPicture(); build();
+        ctx.sfx.tick(); paintToggle(); build();
       }, `text-base border-4 ${on ? 'bg-white border-ocean text-ocean' : 'bg-white border-slate-200 text-slate-500'}`, 'currency');
       b.dataset.id = id;
       b.setAttribute('aria-pressed', String(on));
@@ -292,14 +231,9 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     }));
   };
 
-  const picture = stage === 1 ? h('div', { class: 'flex flex-col gap-1', role: 'learn-visual' }) : null;
-  const paintPicture = () => picture?.replaceChildren(...coinsAndNotesPicture(cur));
-  // The animated lesson lives inside "Good to know", next to the words it explains.
-  const lesson = h('div', { class: 'flex flex-col gap-2' }, picture, showMeCard(() => cur, stage, ctx));
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3], lesson));
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body);
   el.append(root);
   paintToggle();
-  paintPicture();
   build();
   return { destroy: () => root.remove() };
 }

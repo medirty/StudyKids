@@ -130,11 +130,4 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('has a "Good to know" card for each grade', () => {
-    const g2 = open(2); const t2 = $(g2.el, 'learn').textContent!;
-    for (const w of ['half turn', 'quarter turn', 'Clockwise', 'Anticlockwise']) expect(t2).toContain(w);
-    const g3 = open(3); const t3 = $(g3.el, 'learn').textContent!;
-    for (const w of ['right angle', 'smaller', 'bigger', 'square corner']) expect(t3.toLowerCase()).toContain(w);
-    g2.v.destroy(); g3.v.destroy();
-  });
 });

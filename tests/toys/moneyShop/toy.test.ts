@@ -237,14 +237,6 @@ describe('challenge view', () => {
 });
 
 describe('visual explanations (F-1.15)', () => {
-  it('Explore grade 1 "Good to know" card has a small picture of coins and notes', () => {
-    const el = document.createElement('div');
-    const v = moneyShopToy.explore(el, ctx(1));
-    const card = el.querySelector('[data-role="learn"]')!;
-    expect(card.querySelector('[data-role="learn-visual"]')).not.toBeNull();
-    expect(card.querySelectorAll('[data-role="learn-visual"] [data-value]').length).toBeGreaterThanOrEqual(2);
-    v.destroy();
-  });
 
   it.each([1, 2, 3] as Stage[])('grade %i: a wrong answer can be shown with a demo for every kind, with no timers left', async stage => {
     for (const cur of ['rupiah', 'dollar'] as const) {
@@ -265,60 +257,6 @@ describe('visual explanations (F-1.15)', () => {
         el.remove();
         vi.useRealTimers();
       }
-    }
-  });
-
-  it('the Show me animation sits inside the Good to know card in every grade', () => {
-    for (const stage of [1, 2, 3] as Stage[]) {
-      const el = document.createElement('div');
-      document.body.append(el);
-      const v = moneyShopToy.explore(el, ctx(stage));
-      expect($(el, 'learn').contains($(el, 'showme-card')), `grade ${stage}`).toBe(true);
-      v.destroy();
-      el.remove();
-    }
-  });
-
-  it('Explore has a Show me button that plays the coin animation in every grade and currency', async () => {
-    for (const stage of [1, 2, 3] as Stage[]) {
-      for (const cur of ['rupiah', 'dollar'] as const) {
-        setCurrency(cur);
-        vi.useFakeTimers();
-        const el = document.createElement('div');
-        document.body.append(el);
-        const v = moneyShopToy.explore(el, ctx(stage));
-        expect($(el, 'showme-stage').children).toHaveLength(0);
-        $(el, 'showme').click();
-        await vi.advanceTimersByTimeAsync(10000);
-        expect($(el, 'showme-stage').querySelector('[data-role="demo-result"]'), `${stage} ${cur}`).not.toBeNull();
-        expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-item"], [data-role="demo-option"]').length + ($(el, 'showme-stage').querySelector('[data-role="demo-result"]')?.textContent ? 1 : 0)).toBeGreaterThan(0);
-        $(el, 'showme').click(); // replay replaces, never stacks
-        await vi.advanceTimersByTimeAsync(10000);
-        expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-result"]')).toHaveLength(1);
-        v.destroy();
-        expect(vi.getTimerCount()).toBe(0);
-        el.remove();
-        vi.useRealTimers();
-      }
-    }
-  });
-
-  it('Show me walks through every kind of question the Challenge asks, each with a result line', async () => {
-    const plays: Record<number, number> = { 1: 2, 2: 4, 3: 5 };
-    for (const stage of [1, 2, 3] as Stage[]) {
-      setCurrency('dollar');
-      vi.useFakeTimers();
-      const el = document.createElement('div');
-      document.body.append(el);
-      const v = moneyShopToy.explore(el, ctx(stage));
-      for (let i = 0; i < plays[stage]; i++) {
-        $(el, 'showme').click();
-        await vi.advanceTimersByTimeAsync(20000);
-        expect($(el, 'showme-stage').querySelector('[data-role="demo-result"]')?.textContent, `grade ${stage} play ${i}`).toBeTruthy();
-      }
-      v.destroy();
-      el.remove();
-      vi.useRealTimers();
     }
   });
 
