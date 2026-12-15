@@ -186,6 +186,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): MirrorQuestio
   return out;
 }
 
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const sampleMirrorQuestions = (stage: Stage, count = 4): MirrorQuestion[] => generateQuestions(stage, count, Math.random);
+
 export const mirrorMovePack: ContentPack<MirrorQuestion, string | null> = {
   generateQuestions,
   check(q, answer) {
