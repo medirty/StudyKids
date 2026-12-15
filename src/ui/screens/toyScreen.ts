@@ -95,6 +95,10 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
       let busy = false;
       function onCheck() {
         if (busy || destroyed) return;
+        if (view.hasAnswer && !view.hasAnswer()) {
+          feedback.replaceChildren(h('div', { class: 'bg-amber-100 text-amber-900 rounded-2xl p-4 font-display font-bold text-xl text-center', role: 'hint', text: '👆 Pick an answer first!' }));
+          return;
+        }
         busy = true;
         check.disabled = true;
         const answer = view.getAnswer();
@@ -114,6 +118,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
           if (ctx.autoRead) void ctx.speech.speak(hint).catch(() => {});
           later(() => { busy = false; check.disabled = false; }, RETRY_LOCK_MS);
         } else {
+          ctx.sfx.tryAgain();
           const ex = toy.explain(q, answer);
           feedback.append(h('div', { class: 'bg-sky-100 text-sky-900 rounded-2xl p-4 flex flex-col gap-1', role: 'reveal' },
             h('p', { class: 'font-display font-bold text-xl', text: "Let's look together" }),

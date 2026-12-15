@@ -20,5 +20,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [ ] Counting Jar kelas 2, Explore: ada kartu "Quick look" baru (titik tersebar lalu hilang, seperti soal Challenge). Tombol "+10" di papan 100 sekarang setinggi 48 px. Coba di HP: apakah enak diketuk?
+- [x] Counting Jar kelas 2, Explore: ada kartu "Quick look" baru (titik tersebar lalu hilang, seperti soal Challenge). Tombol "+10" di papan 100 sekarang setinggi 48 px. Coba di HP: apakah enak diketuk?
 - [x] Pemilih kelas (halaman depan): ikon speaker dan suara dihapus dari kartu Grade. Cek di HP dan laptop: kartu hanya tulisan "Grade N", ketuk langsung masuk tanpa suara.
+- [ ] Counting Jar kelas 1 dan 2, Explore: di bawah angka besar sekarang ada kata bilangannya ("forty-nine"), supaya cocok dengan soal "Show me forty-nine". Coba tap beberapa angka.
+- [ ] Counting Jar kelas 3, Challenge: pilihan sekarang selisih 100 (mis. 400, 500, 600, 700), jadi cocok dengan Explore yang menghitung per 100. Jawaban tetap pilihan terdekat.
+- [ ] Counting Jar kelas 2, Quick look: petunjuk sekarang menyesuaikan jumlah titik (2-3 titik: "lihat sekaligus"; lebih dari itu dibagi dua kelompok, mis. 7 = 4 dan 3).

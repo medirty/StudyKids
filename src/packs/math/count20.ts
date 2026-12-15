@@ -49,9 +49,9 @@ function estimateQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Q
     const all = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     return { id, kind: 'estimate', prompt: 'About how many are in the jar? Each band is 10. Count the bands.', target, answer: nearest, unit: 10, options: windowOptions(rng, all, nearest, 3) };
   }
-  const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 120, 980); } while (t % 200 === 100); return t; }, t => `e${t}`);
-  const nearest = Math.round(target / 200) * 200;
-  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? Each band is one small jar of 100. Count the bands.', target, answer: nearest, unit: 100, options: windowOptions(rng, [200, 400, 600, 800, 1000], nearest, 4) };
+  const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 120, 980); } while (t % 100 === 50); return t; }, t => `e${t}`);
+  const nearest = Math.round(target / 100) * 100;
+  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? Each band is one small jar of 100. Count the bands.', target, answer: nearest, unit: 100, options: windowOptions(rng, [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000], nearest, 4) };
 }
 
 function flashQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Question {

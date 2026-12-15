@@ -10,7 +10,7 @@ export interface Speech { speak(text: string, opts?: { onWord?: (charIndex: numb
 export interface Sfx { tick(major?: boolean): void; success(): void; tryAgain(): void }
 export interface ToyContext { stage: Stage; autoRead: boolean; speech: Speech; sfx: Sfx; celebrate(): void }
 export interface View { destroy(): void }
-export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void }
+export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void; /** Optional: false while nothing is chosen yet, so Check does not count an attempt. */ hasAnswer?(): boolean }
 // objective may differ per grade: { 1: '...', 4: '...' }
 // strand groups the toy list for Math (Cambridge strands). Other subjects may omit it.
 export type Strand = 'number' | 'geometry' | 'statistics';

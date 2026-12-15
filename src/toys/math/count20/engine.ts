@@ -1,5 +1,5 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { Count20Question } from '../../../packs/math/count20';
+import { numberWords, type Count20Question } from '../../../packs/math/count20';
 import { button, h } from '../../../ui/dom';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 
@@ -189,6 +189,7 @@ function quickLookCard(ctx: ToyContext, scattered: boolean): { card: HTMLElement
   let timer: ReturnType<typeof setTimeout> | undefined;
   let turn = 0;
   const look = () => {
+    ctx.sfx.tick();
     clearTimeout(timer);
     const n = LOOK_SEQUENCE[turn++ % LOOK_SEQUENCE.length];
     const cells = scattered
@@ -200,8 +201,9 @@ function quickLookCard(ctx: ToyContext, scattered: boolean): { card: HTMLElement
     timer = setTimeout(() => {
       box.dataset.hidden = 'true';
       box.replaceChildren(h('p', { class: 'font-display font-bold text-slate-500 text-lg', text: '🙈 The dots are hiding!' }));
+      const a = Math.ceil(n / 2);
       const text = scattered
-        ? `There were ${n}. Spot small groups, like 3 and 2, and add them.`
+        ? n <= 3 ? `There were ${n}. A small group: you can see it in one look.` : `There were ${n}. Spot two groups, like ${a} and ${n - a}, and add them.`
         : n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. Spot the group in one look.`;
       answer.textContent = text;
       if (ctx.autoRead) say(ctx, text);
@@ -244,18 +246,20 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const big = ctx.stage === 2;
   const countEl = bigNumber('text-7xl sm:text-8xl');
   countEl.setAttribute('aria-live', 'polite');
+  const wordEl = h('p', { class: 'font-display font-bold text-slate-500 text-xl text-center min-h-7', role: 'number-word', text: numberWords(0) });
   const speakBtn = button('🔊', () => say(ctx, String(board.count())), 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the number');
 
   const board = createBoard(n => {
     countEl.textContent = String(n);
+    wordEl.textContent = numberWords(n);
     ctx.sfx.tick();
     if (ctx.autoRead) say(ctx, String(n));
   }, true, big);
 
-  const clearBtn = button('🧺 Start again', () => { board.clear(); countEl.textContent = '0'; ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
+  const clearBtn = button('🧺 Start again', () => { board.clear(); countEl.textContent = '0'; wordEl.textContent = numberWords(0); ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
   const numberCard = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex items-center justify-center gap-5' },
-    countEl, speakBtn);
+    h('div', { class: 'flex flex-col items-center' }, countEl, wordEl), speakBtn);
   const hint = h('p', { class: 'text-center text-sm font-bold text-slate-500', text: big
     ? 'Tap a spot to add an apple. Tap +10 to fill a whole row.' : 'Tap a spot to add an apple. Tap an apple to take it away.' });
 
@@ -311,6 +315,7 @@ function renderFlash(el: HTMLElement, q: Q<'flash'>, ctx: ToyContext, interactiv
   const cards = renderOptions(host, q, ctx, interactive);
   return {
     getAnswer: () => Number(cards.selected() ?? -1),
+    hasAnswer: () => cards.selected() != null,
     reset: () => { cards.reset(); flash(); },
     destroy: () => { clearTimeout(timer); cards.destroy(); box.remove(); host.remove(); },
   };
@@ -327,6 +332,7 @@ function renderEstimate(el: HTMLElement, q: Q<'estimate'>, ctx: ToyContext, inte
   const cards = renderOptions(host, q, ctx, interactive);
   return {
     getAnswer: () => Number(cards.selected() ?? -1),
+    hasAnswer: () => cards.selected() != null,
     reset: () => cards.reset(),
     destroy: () => { cards.destroy(); jars.remove(); host.remove(); },
   };

@@ -89,7 +89,7 @@ describe('generateQuestions', () => {
       }
     }
   });
-  it('grade 3: only estimates to 1000 with four options 200 apart; the right one is nearest', () => {
+  it('grade 3: only estimates to 1000 with four options 100 apart; the right one is nearest', () => {
     for (let seed = 1; seed <= 30; seed++) {
       for (const x of gen(3, 10, seed)) {
         expect(x.kind).toBe('estimate');
@@ -97,7 +97,7 @@ describe('generateQuestions', () => {
         expect(x.target).toBeGreaterThanOrEqual(120);
         expect(x.target).toBeLessThanOrEqual(980);
         expect(x.options.length).toBe(4);
-        expect(x.options[1] - x.options[0]).toBeGreaterThanOrEqual(150);
+        expect(x.options[1] - x.options[0]).toBe(100);
         const nearest = [...x.options].sort((a, b) => Math.abs(a - x.target) - Math.abs(b - x.target));
         expect(nearest[0]).toBe(x.answer);
         expect(Math.abs(nearest[1] - x.target)).toBeGreaterThan(Math.abs(nearest[0] - x.target));
@@ -352,7 +352,9 @@ describe('challenge: estimate', () => {
     const v = count20Toy.renderChallenge(el, eq(12, 10, [5, 10, 15]), mkCtx(false, 1));
     expect(el.querySelector<HTMLElement>('[data-role="jar-dots"]')!.dataset.count).toBe('12');
     expect(v.getAnswer()).toBe(-1);
+    expect(v.hasAnswer!()).toBe(false);
     (el.querySelector('[data-id="15"]') as HTMLElement).click();
+    expect(v.hasAnswer!()).toBe(true);
     expect(v.getAnswer()).toBe(15);
     v.reset();
     expect(v.getAnswer()).toBe(-1);
@@ -370,6 +372,20 @@ describe('challenge: estimate', () => {
     const v = await count20Toy.demonstrate!(el, eq(430, 400, [200, 400, 600, 800]), mkCtx(false, 3));
     expect(el.querySelector('[data-id="400"]')!.getAttribute('data-highlight')).toBe('correct');
     v.destroy();
+  });
+});
+
+describe('explore shows the number in words', () => {
+  it('grades 1 and 2: the word follows the count', () => {
+    for (const stage of [1, 2] as const) {
+      const el = document.createElement('div');
+      const v = count20Toy.explore(el, mkCtx(false, stage));
+      const word = () => el.querySelector('[data-role="number-word"]')!.textContent;
+      expect(word()).toBe('zero');
+      cells(el).slice(0, 14).forEach(c => c.click());
+      expect(word()).toBe('fourteen');
+      v.destroy();
+    }
   });
 });
 
