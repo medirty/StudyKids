@@ -8,7 +8,7 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 
 | Fase | Isi | Selesai |
 |---|---|---|
-| 1 | Math kelas 1-3 | 10 dari 15 fitur (F-1.9 dan F-1.14 selesai) |
+| 1 | Math kelas 1-3 | 13 dari 15 fitur (sisa F-1.12 dan F-1.15) |
 | 2 | Global Perspectives + Art & Design | 0 dari 6 |
 | 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
@@ -24,8 +24,8 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T4 Penjelasan lembut saat salah (F-1.8)
 - [x] T5 Gelombang mainan Math (F-1.6), rincian di bawah
 - [x] T6 Pemilih kelas (F-1.9, F-1.14)
-- [x] T7 Poles tampilan ringan (F-1.10): hanya `src/styles.css`. Menunggu tes Bimo, F-1.10 di FITUR.md dicentang setelah Bimo OK
-- [x] T8 Responsif 360px sampai laptop (F-1.11, F-1.13): `e2e/responsive.spec.ts` menyapu semua mainan Math kelas 1-3 di 4 ukuran layar, semua lulus tanpa perubahan kode. F-1.12 (pilihan dua kolom di layar sedang) belum dikerjakan, menunggu keputusan Bimo. Menunggu tes Bimo di HP dan iPad
+- [x] T7 Poles tampilan ringan (F-1.10): hanya `src/styles.css`. Disetujui Bimo, F-1.10 dicentang
+- [x] T8 Responsif 360px sampai laptop (F-1.11, F-1.13): `e2e/responsive.spec.ts` menyapu semua mainan Math kelas 1-3 di 4 ukuran layar, semua lulus tanpa perubahan kode. F-1.12 (pilihan dua kolom di layar sedang) belum dikerjakan, menunggu keputusan Bimo. Disetujui Bimo, F-1.11 dan F-1.13 dicentang
 - [ ] T9 Rapikan klaim offline PWA
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
 
