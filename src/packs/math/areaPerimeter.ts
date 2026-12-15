@@ -115,6 +115,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): AreaQuestion[
   return out;
 }
 
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const sampleAreaQuestions = (stage: Stage, count = 4): AreaQuestion[] => generateQuestions(stage, count, Math.random);
+
 export const areaPerimeterPack: ContentPack<AreaQuestion, string | null> = {
   generateQuestions,
   check(q, answer) {

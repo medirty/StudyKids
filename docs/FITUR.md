@@ -93,8 +93,3 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
-- penjelesan singkat dengan visual, animasi dan audio di explore dan challenge di tiap mapel, kelas dan mainan (digabung ke F-1.15, Fase 1 hanya Math kelas 1-3, disetujui Bimo)
-- animasi yang aku maksud tidak cuma benda yang bergerak, tapi bisa juga cerita, infographic, semacam itu, simple aja, tapi menjelaskan isi dari yang mau disampaikan, explore, challenge, good to know.
-- penjelasan di explore yang aku maksud tidak menjelaskan apa yang akan ada di challenge, tapip cara memahami membantu anak memahami pelajaran yang diberikan, menjelaskan good to know, berlaku di semua mapel dan kelas
-- tes setiap task selesai agak mengganggu development ternyata, kalau di gate/phase sudah ada, bisa kita matikan aja, jadi terlalu lama menunggu hasil. Mending di akhir, buat sekalian benerin semua.
-- good to know tidak perlu banyak tulisan, jadi maksudku, penjelasan visualnya, mencakup animasi dan sound, cerita, atau infographic dan semacamnya yang menarik, biar anak tidak banyak membaca, tapi melihat secara visual, visual lebih cepat membuat anak paham.

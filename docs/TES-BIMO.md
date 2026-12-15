@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Measure It kelas 1-3 menunggu dicoba. Berikutnya: mainan Math lain di daftar (Angles dst.), lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Area & Perimeter kelas 3 menunggu dicoba. Berikutnya: Treasure Map, Mirror Move, Angles, Graph Builder, Chance Spinner, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It, kelas 1, 2, 3: Explore, di kartu Good to know ketuk ▶️ Show me. Soal ditampilkan (kelas 1 membandingkan atau memilih alat, kelas 2-3 dengan skala atau jug), jawaban menyala dengan suara, lalu cara menghitungnya muncul dan dibacakan. Ketuk lagi untuk soal lain.
+- [ ] Area & Perimeter, kelas 3: Explore, di kartu Good to know ketuk ▶️ Show me. Soal ditampilkan (kata, kotak, sisi, atau pilih persegi panjang), jawaban menyala dengan suara, lalu cara menghitungnya muncul dan dibacakan. Ketuk lagi untuk soal lain.
