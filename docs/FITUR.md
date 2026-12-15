@@ -17,7 +17,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.9 Pemilih kelas 1-3 (kelas 4-6 disembunyikan, lihat F-1.14)
 - [x] F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - [x] F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
-- [ ] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
+- [x] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
 - [x] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
 - [x] F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus), bisa dibuka lagi kalau permintaan tinggi
 - [ ] F-1.15 Penjelasan visual dengan animasi kecil atau gambar (bukan hanya suara dan teks), untuk saat jawaban salah dan kartu "Good to know". Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Disetujui Bimo

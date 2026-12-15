@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, T11 (F-1.12 dua kolom) selesai, menunggu dicoba Bimo. Sisa: F-1.15, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.12 disetujui Bimo. Sisa: F-1.15 (menunggu keputusan cakupan), lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] F-1.12 Pilihan jawaban dua kolom (kiri dan kanan), semua mainan Math kelas 1-3. Coba di HP (360px) dan iPad: Patterns kelas 1, Shape Spotter kelas 2, Time Trip kelas 3, Place Value kelas 3, Fraction Pizza kelas 2. Cek: kartu rapi dua kolom, tidak scroll terlalu jauh, kartu terpilih jelas. Kalau jumlah pilihan ganjil, satu kartu sendirian di baris terakhir (normal).
