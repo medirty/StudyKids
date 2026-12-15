@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Tick-Tock Time (Clock) kelas 1-3 menunggu dicoba. Berikutnya: mainan Math lain di daftar (Time Trip dst.), lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Time Trip kelas 1-3 menunggu dicoba. Berikutnya: mainan Math lain di daftar (Measure It dst.), lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Tick-Tock Time (Clock), kelas 1, 2, 3: Explore, ada kartu Good to know baru di kolom kanan bawah (beda tiap kelas), ketuk ▶️ Show me. Soal ditampilkan, jarum bergerak ke waktunya dengan suara, lalu cara memasang jarum muncul. Ketuk Show me beberapa kali untuk soal lain.
+- [ ] Time Trip, kelas 1, 2, 3: Explore, di kartu Good to know ketuk ▶️ Show me. Soal ditampilkan (kelas 2 dengan kalender, kelas 3 dengan jadwal bus), jawaban menyala dengan suara, lalu cara menghitungnya muncul dan dibacakan. Ketuk lagi untuk soal lain.
