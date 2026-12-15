@@ -28,6 +28,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T8 Responsif 360px sampai laptop (F-1.11, F-1.13): `e2e/responsive.spec.ts` menyapu semua mainan Math kelas 1-3 di 4 ukuran layar, semua lulus tanpa perubahan kode. F-1.12 (pilihan dua kolom di layar sedang) belum dikerjakan, menunggu keputusan Bimo. Disetujui Bimo, F-1.11 dan F-1.13 dicentang
 - [x] T9 Rapikan klaim offline PWA: deskripsi package.json dibersihkan, paket konten (`assets/packs/`) keluar dari precache, tes e2e offline diganti tes "service worker hanya menyimpan kerangka". `PANDUAN.md` masih menyebut offline (di luar cakupan T9, perlu keputusan Bimo)
 - [x] T11 Pilihan dua kolom (F-1.12): kartu jawaban Math dua kolom di semua lebar (CSS `[data-subject='math']` + grid-cols-2 di fractions, placeValue, shapes); tes e2e `answer cards in two columns`. Disetujui Bimo, F-1.12 dicentang
+- [ ] T12 Penjelasan visual (F-1.15), tahap 1: Money Shop kelas 1-3. `learnCard` menerima gambar opsional; Explore kelas 1 punya gambar koin dan uang kertas; `demonstrate` baru untuk semua jenis soal (koin jatuh satu per satu, total berjalan, dompet pemenang menyala). Cakupan diputuskan Bimo: satu mainan dulu, lalu diperluas. F-1.15 belum dicentang
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`
 
 ### T5 rincian (F-1.6)

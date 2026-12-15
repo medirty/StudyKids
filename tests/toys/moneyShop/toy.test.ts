@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { moneyShopToy } from '../../../src/toys/math/moneyShop';
 import { CURRENCIES, fewest, getCurrency, money, setCurrency, spokenMoney, sum } from '../../../src/toys/math/moneyShop/money';
 import { toysFor } from '../../../src/content/registry';
@@ -233,5 +233,78 @@ describe('challenge view', () => {
     all(el, 'purse')[1].click();
     expect(v.getAnswer()).toBe(2);
     expect(moneyShopToy.describeAnswer(q, 2)).toBe('Purse B');
+  });
+});
+
+describe('visual explanations (F-1.15)', () => {
+  it('Explore grade 1 "Good to know" card has a small picture of coins and notes', () => {
+    const el = document.createElement('div');
+    const v = moneyShopToy.explore(el, ctx(1));
+    const card = el.querySelector('[data-role="learn"]')!;
+    expect(card.querySelector('[data-role="learn-visual"]')).not.toBeNull();
+    expect(card.querySelectorAll('[data-role="learn-visual"] [data-value]').length).toBeGreaterThanOrEqual(2);
+    v.destroy();
+  });
+
+  it.each([1, 2, 3] as Stage[])('grade %i: a wrong answer can be shown with a demo for every kind, with no timers left', async stage => {
+    for (const cur of ['rupiah', 'dollar'] as const) {
+      setCurrency(cur);
+      const qs = moneyShopToy.generateQuestions(stage, 60, mulberry32(3));
+      for (const kind of new Set(qs.map(q => q.kind))) {
+        vi.useFakeTimers();
+        const q = qs.find(x => x.kind === kind)!;
+        const el = document.createElement('div');
+        document.body.append(el);
+        const p = moneyShopToy.demonstrate!(el, q, ctx(stage));
+        await vi.advanceTimersByTimeAsync(10000);
+        const view = await p;
+        expect(el.querySelector('[data-role="demo-result"]'), `${cur} ${kind}`).not.toBeNull();
+        expect(vi.getTimerCount()).toBe(0);
+        view.destroy();
+        expect(el.children).toHaveLength(0);
+        el.remove();
+        vi.useRealTimers();
+      }
+    }
+  });
+
+  it('pay demo drops the fewest coins one by one and ends on the price', async () => {
+    vi.useFakeTimers();
+    setCurrency('rupiah');
+    const q = moneyShopToy.generateQuestions(2, 100, mulberry32(2)).find(x => x.kind === 'pay')!;
+    const el = document.createElement('div');
+    document.body.append(el);
+    const p = moneyShopToy.demonstrate!(el, q, ctx(2));
+    await vi.advanceTimersByTimeAsync(10000);
+    await p;
+    expect(el.querySelectorAll('[data-role="demo-item"]')).toHaveLength(fewest('rupiah', q.answer).length);
+    expect(el.querySelector('[data-role="demo-result"]')!.textContent).toContain(money('rupiah', q.answer));
+    el.remove();
+    vi.useRealTimers();
+  });
+
+  it('stops quietly when the demo is removed half-way', async () => {
+    vi.useFakeTimers();
+    const q = moneyShopToy.generateQuestions(2, 100, mulberry32(2)).find(x => x.kind === 'count')!;
+    const el = document.createElement('div');
+    document.body.append(el);
+    const p = moneyShopToy.demonstrate!(el, q, ctx(2));
+    el.remove();
+    await vi.advanceTimersByTimeAsync(10000);
+    const view = await p;
+    expect(vi.getTimerCount()).toBe(0);
+    view.destroy();
+    vi.useRealTimers();
+  });
+
+  it('Check with nothing chosen does not count as an attempt (hasAnswer)', () => {
+    const el = document.createElement('div');
+    const q = moneyShopToy.generateQuestions(1, 10, mulberry32(2))[0];
+    const v = moneyShopToy.renderChallenge(el, q, ctx(1));
+    expect(v.hasAnswer!()).toBe(false);
+    all(el, 'option')[0].click();
+    expect(v.hasAnswer!()).toBe(true);
+    v.reset();
+    expect(v.hasAnswer!()).toBe(false);
   });
 });

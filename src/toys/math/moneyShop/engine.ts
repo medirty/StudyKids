@@ -104,6 +104,17 @@ function payPad(cur: CurrencyId, pool: number[], fmt: (n: number) => string, ctx
   return { el, items: () => tray, clear: () => { tray = []; paint(); } };
 }
 
+/** Grade 1 "Good to know" picture: a coin and a note, each with an arrow to its printed number. */
+function coinsAndNotesPicture(cur: CurrencyId): HTMLElement[] {
+  const pool = poolOf(cur, 1);
+  const coin = CURRENCIES[cur].denoms.find(d => d.kind === 'coin' && pool.includes(d.value));
+  const note = CURRENCIES[cur].denoms.find(d => d.kind === 'note' && pool.includes(d.value));
+  const part = (d: { value: number } | undefined, word: string) => d && h('div', { class: 'flex flex-col items-center gap-1' },
+    piece(cur, d.value, 'learn-piece'),
+    h('span', { class: 'text-xs font-extrabold text-amber-900', text: `${word}: ${spokenMoney(cur, d.value)}` }));
+  return [h('div', { class: 'flex flex-wrap items-end justify-center gap-4 bg-white/70 rounded-xl p-2' }, part(coin, 'coin') ?? null, part(note, 'note') ?? null)];
+}
+
 const rand = (n: number) => Math.floor(Math.random() * n);
 
 /** Grade 2 Explore: two purses side by side. Add each one, then see which has more. */
@@ -240,7 +251,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       const b = button(`${CURRENCIES[id].flag} ${CURRENCIES[id].label}`, () => {
         if (id === cur) return;
         cur = id; setCurrency(id); price = defaultPrice(cur, stage);
-        ctx.sfx.tick(); paintToggle(); build();
+        ctx.sfx.tick(); paintToggle(); paintPicture(); build();
       }, `text-base border-4 ${on ? 'bg-white border-ocean text-ocean' : 'bg-white border-slate-200 text-slate-500'}`, 'currency');
       b.dataset.id = id;
       b.setAttribute('aria-pressed', String(on));
@@ -248,9 +259,12 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     }));
   };
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3]));
+  const picture = stage === 1 ? h('div', { class: 'flex flex-col gap-1', role: 'learn-visual' }) : null;
+  const paintPicture = () => picture?.replaceChildren(...coinsAndNotesPicture(cur));
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3], picture ?? undefined));
   el.append(root);
   paintToggle();
+  paintPicture();
   build();
   return { destroy: () => root.remove() };
 }
@@ -322,9 +336,103 @@ function renderChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Ch
       if (pad) return pad.items().length === 0 ? null : sum(pad.items());
       return chosen;
     },
+    hasAnswer: () => (pad ? pad.items().length > 0 : chosen !== null),
     reset: () => { chosen = null; pad?.clear(); paint(); },
     destroy: () => root.remove(),
   };
+}
+
+const DEMO_STEP_MS = 500;
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const GLOW = 'ring-4 ring-emerald-400 scale-110 kit-pop';
+
+/** Wrong answer: show the right answer happening. Coins drop in one by one, totals grow, the winner lights up. */
+async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Promise<View> {
+  const cur = q.currency;
+  const fmt = (n: number) => money(cur, n, q.decimal);
+  const box = h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-emerald-100 toy-card flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' });
+  const stageRow = row('justify-center min-h-[72px]');
+  const totalEl = h('div', { class: 'font-display text-3xl font-bold text-coral', role: 'demo-total' });
+  const result = h('div', { class: 'font-display text-lg font-bold text-emerald-700 text-center', role: 'demo-result' });
+  box.append(stageRow, totalEl, result);
+  el.append(box);
+  const view: View = { destroy: () => box.remove() };
+  const alive = () => box.isConnected; // removed (self or any ancestor) mid-way: stop cleanly
+  const speak = (t: string) => { if (ctx.autoRead) say(ctx, t); };
+  const beat = async () => { await sleep(DEMO_STEP_MS); return alive(); };
+  /** Add coins and notes one at a time with a running total. */
+  const dropAll = async (items: number[], into: HTMLElement, role: string, total?: HTMLElement) => {
+    let running = 0;
+    for (const v of items) {
+      if (!await beat()) return false;
+      running += v;
+      into.append(piece(cur, v, role));
+      if (total) total.textContent = fmt(running);
+      ctx.sfx.tick();
+      speak(spokenMoney(cur, running));
+    }
+    return true;
+  };
+
+  switch (q.kind) {
+    case 'find': {
+      stageRow.replaceChildren(...q.options.map(v => piece(cur, v, 'demo-option')));
+      if (!await beat()) return view;
+      stageRow.querySelector<HTMLElement>(`[data-value="${q.answer}"]`)?.classList.add(...GLOW.split(' '));
+      ctx.sfx.tick();
+      result.textContent = `This ${kindOf(cur, q.answer)} has ${fmt(q.answer)} printed on it.`;
+      speak(`This one is ${spokenMoney(cur, q.answer)}`);
+      break;
+    }
+    case 'read': {
+      stageRow.replaceChildren(piece(cur, q.items[0], 'demo-option'));
+      if (!await beat()) return view;
+      stageRow.firstElementChild?.classList.add(...GLOW.split(' '));
+      ctx.sfx.tick();
+      result.textContent = `Read the number: it is worth ${fmt(q.answer)}.`;
+      speak(`It is worth ${spokenMoney(cur, q.answer)}`);
+      break;
+    }
+    case 'count': {
+      if (!await dropAll(q.items, stageRow, 'demo-item', totalEl)) return view;
+      result.textContent = `${q.items.map(fmt).join(' + ')} = ${fmt(q.answer)}`;
+      speak(`Altogether ${spokenMoney(cur, q.answer)}`);
+      break;
+    }
+    case 'compare': {
+      const cols = q.purses.map((items, i) => {
+        const t = h('div', { class: 'font-display text-xl font-bold text-coral', role: 'demo-total' });
+        const r = row('justify-center');
+        const c = h('div', { class: 'flex flex-col items-center gap-2 rounded-2xl border-4 border-slate-100 p-2 min-w-0' },
+          h('span', { class: 'text-sm font-extrabold text-slate-500', text: `Purse ${i === 0 ? 'A' : 'B'}` }), r, t);
+        return { c, r, t, items };
+      });
+      totalEl.remove();
+      stageRow.replaceChildren(h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-2 w-full' }, ...cols.map(x => x.c)));
+      for (const x of cols) if (!await dropAll(x.items, x.r, 'demo-item', x.t)) return view;
+      if (!await beat()) return view;
+      const win = cols[q.answer - 1];
+      win.c.classList.remove('border-slate-100');
+      win.c.classList.add('border-emerald-300', 'bg-emerald-50');
+      ctx.sfx.tick();
+      result.textContent = `Purse ${q.answer === 1 ? 'A' : 'B'} is the answer: ${fmt(sum(win.items))} against ${fmt(sum(cols[2 - q.answer].items))}.`;
+      speak(`Purse ${q.answer === 1 ? 'A' : 'B'}`);
+      break;
+    }
+    case 'pay': {
+      if (!await dropAll(fewest(cur, q.answer), stageRow, 'demo-item', totalEl)) return view;
+      result.textContent = `${fmt(q.answer)}: exactly the price.`;
+      speak(`That makes ${spokenMoney(cur, q.answer)}`);
+      break;
+    }
+    default: {
+      // total, change, notation: build the answer with coins and notes, then say it.
+      if (!await dropAll(fewest(cur, q.answer), stageRow, 'demo-item', totalEl)) return view;
+      result.textContent = `The answer is ${fmt(q.answer)}.`;
+      speak(`The answer is ${spokenMoney(cur, q.answer)}`);
+    }
+  }
+  return view;
 }
 
 export const moneyShopEngine: ToyEngine<MoneyQuestion, number | null> = {
@@ -338,6 +446,7 @@ export const moneyShopEngine: ToyEngine<MoneyQuestion, number | null> = {
   },
   explore,
   renderChallenge,
+  demonstrate,
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     return q.kind === 'compare' ? `Purse ${answer === 1 ? 'A' : 'B'}` : money(q.currency, answer, q.decimal);

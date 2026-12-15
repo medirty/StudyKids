@@ -138,16 +138,19 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
             view.destroy();
             bodyViews = bodyViews.filter(v => v !== view);
             stageBox.replaceChildren();
-            // The demo is the point of the reveal: make sure it is on screen (jsdom has no scrollIntoView).
-            if (typeof stageBox.scrollIntoView === 'function') {
+            // The demo is the point of the reveal: make sure it is on screen, above the pinned bar (jsdom has no scrollIntoView).
+            const reveal = () => {
+              if (typeof stageBox.scrollIntoView !== 'function') return;
               const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+              stageBox.style.scrollMarginBottom = `${bar.offsetHeight + 12}px`;
               stageBox.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-            }
+            };
+            reveal();
             const stale = () => destroyed || myToken !== questionToken;
             void explained.then(() => {
               if (stale()) return;
               return demonstrate.call(toy, stageBox, q, ctx).then(v => {
-                if (stale()) v.destroy(); else bodyViews.push(v);
+                if (stale()) v.destroy(); else { bodyViews.push(v); reveal(); }
               });
             }).catch(() => {});
           }
