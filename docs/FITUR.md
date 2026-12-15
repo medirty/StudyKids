@@ -94,4 +94,4 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Tambahan (tulis di sini)
 
-- [ ] T-1 (Fase 1, ditunda, Bimo 2026-12-15) Hapus total tombol dan animasi "Show me" dari kartu Good to know semua mainan Math. Kartu kembali hanya tulisan sederhana (tips dan trik), kartu panjang dipersingkat, jenis soal Challenge yang belum diajarkan ditambahkan sebagai tips teks. Waktu kerja: besok atau nanti malam, menunggu Bimo.
+- [ ] T-1 (Fase 1, ditunda, Bimo 2026-12-15) Hapus total tombol dan animasi "Show me" dari kartu Good to know semua mainan Math. Kartu kembali hanya tulisan sederhana (tips dan trik), kartu panjang dipersingkat, jenis soal Challenge yang belum diajarkan ditambahkan sebagai tips teks. Keputusan Bimo 2026-12-15: dikerjakan paling pertama, sebelum /gate 1 ditutup. Kartu tidak boleh memberi jawaban persis soal Challenge, cukup tips dan trik.
