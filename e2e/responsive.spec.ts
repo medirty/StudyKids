@@ -80,3 +80,21 @@ test.describe('selection highlight (F-1.13)', () => {
     });
   }
 });
+
+// F-1.12: answer cards sit in two columns (left and right), on phone and on larger screens
+test.describe('answer cards in two columns (F-1.12)', () => {
+  for (const w of [360, 820, 1180]) {
+    for (const [g, id] of [[1, 'patterns'], [2, 'shapes'], [3, 'timeTrip']] as const) {
+      test(`${w}px Grade ${g} ${id}: choices use two columns`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: 900 });
+        await page.goto(`/#/k/${g}/math/${id}/challenge`);
+        const cards = page.locator('[data-role="choice"]');
+        await expect(cards.first()).toBeVisible();
+        const n = await cards.count();
+        expect(n).toBeGreaterThanOrEqual(2);
+        const lefts = await cards.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))]);
+        expect(lefts.length, `distinct left edges ${lefts}`).toBe(2);
+      });
+    }
+  }
+});

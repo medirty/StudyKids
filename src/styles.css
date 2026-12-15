@@ -129,3 +129,7 @@ span.body-hot { pointer-events: none; cursor: default; }
 .sh-beam { transition: left 0.6s ease-in-out, width 0.6s ease-in-out; background: linear-gradient(90deg, rgba(253, 224, 71, 0.55), rgba(253, 224, 71, 0.1)); }
 .sh-shadow { width: calc(3rem * var(--sh, 1)); height: calc(3rem * var(--sh, 1)); transition: width 0.6s ease-in-out, height 0.6s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .sh-torch, .sh-beam, .sh-shadow { transition: none; } }
+
+/* F-1.12: Math answer cards sit in two columns (left and right) so the child scrolls less */
+[data-subject='math'] .kit-choices:not(.kit-balloons) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 520px; margin-inline: auto; }
+[data-subject='math'] .kit-choices:not(.kit-balloons) .kit-choice { min-width: 0; width: 100%; }

@@ -53,7 +53,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
     h('h2', { class: 'font-display font-bold text-xl sm:text-2xl flex-1 min-w-0', text: `${toy.meta.icon} ${toy.meta.title}` }),
     modePill);
   const body = h('div', { class: 'w-full' });
-  const wrap = h('section', { class: 'flex flex-col gap-4 w-full' }, header, body);
+  const wrap = h('section', { class: 'flex flex-col gap-4 w-full', attrs: { 'data-subject': toy.meta.subject } }, header, body);
   el.append(wrap);
 
   // ---- challenge loop ----

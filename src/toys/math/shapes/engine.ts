@@ -184,7 +184,7 @@ function makeChoice(text: string, onTap: ((text: string) => void) | null): HTMLB
 function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): ChallengeView<string | null> {
   let selected: string | null = null;
   const byText = new Map<string, HTMLButtonElement>();
-  const grid = h('div', { class: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
   const choose = (text: string) => {
     selected = text;
     for (const [k, t] of byText) setSelected(t, k === text);
@@ -229,7 +229,7 @@ function renderFind(el: HTMLElement, q: FindQuestion, ctx: ToyContext): Challeng
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Promise<View> {
-  const grid = h('div', { class: 'grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
   const byText = new Map<string, HTMLButtonElement>();
   for (const o of q.options) { const b = makeChoice(o, null); byText.set(o, b); grid.append(b); }
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 mx-auto' });
