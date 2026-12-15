@@ -3,7 +3,7 @@ description: Tutup hari kerja (tes, centang, commit, push, ringkasan)
 model: sonnet
 ---
 Saya selesai untuk hari ini. Pakai Sonnet.
-1. Jalankan npm test dan npm run build, laporkan hasilnya apa adanya.
+1. Jangan jalankan npm test atau npm run build (tes hanya di `/gate`, keputusan Bimo). Tulis "tes ditunda ke /gate".
 2. Perbarui centang di docs/FITUR.md hanya untuk fitur yang benar-benar selesai.
 3. Perbarui docs/PROGRES.md: centang langkah yang selesai dan hitungan di tabel ringkasan.
 4. Commit pekerjaan hari ini dan push ke GitHub.

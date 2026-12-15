@@ -9,6 +9,6 @@ Model dipilih otomatis: sesi ini Sonnet. Kalau langkah berikutnya termasuk arsit
 Lihat git log dan git status untuk tahu posisi terakhir.
 Laporkan dalam 5 baris: sudah apa, belum apa, langkah berikutnya. Lalu selesaikan SATU task itu saja.
 Kalau ada yang tidak jelas, tanya saya.
-Tes otomatis (wajib kalau task menghasilkan mainan atau halaman): setelah npm test dan npm run build lulus, jalankan agent `toy-tester` (satu agent) dengan target mainan dan kelas task ini. Masalah teknis yang dilaporkannya diperbaiki sendiri, lalu ulangi tes (maksimal 2 putaran; kalau masih gagal, delegasikan ke `opus-worker`). Baru setelah itu commit. Ringkas hasil tester di laporan (1 baris).
+Tes otomatis per task DIMATIKAN (keputusan Bimo): jangan jalankan npm test, npm run build, npm run e2e, atau agent `toy-tester`. Semua dijalankan sekali di `/gate`. Laporkan "tes ditunda ke /gate", lalu commit. Bimo tetap bisa memanggil `/tes` sendiri.
 Berhenti setelah satu task. Tutup laporan dengan: "Task selesai. Ketik /clear, lalu /next."
 Jika tidak ada lagi fitur `[ ]` di fase aktif, berhenti dan tulis: "Fase N selesai. Langkah berikutnya: /gate N, cek di HP dan iPad, lalu /phase N."

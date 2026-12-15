@@ -24,7 +24,7 @@ Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, buil
 - Hanya Bimo yang menyetujui: ia mencentang `[x]`, atau menulis jelas "OK bagus, lanjut" di chat (baru itu Claude boleh mencentang). "Tes lulus" dari Claude tidak dihitung.
 - Ada masukan dari Bimo: perbaiki dulu, baris tetap `[ ]` sampai Bimo bilang OK.
 - Task yang menghasilkan sesuatu untuk dicoba Bimo wajib menambah barisnya di file itu.
-- Setiap task yang menghasilkan mainan atau halaman otomatis diuji agent `toy-tester` sebelum commit (di `/next` dan `/cont`). Masalah teknis diperbaiki dulu; Bimo hanya menilai isi, rasa, dan HP/iPad. Ini izin Bimo untuk satu agent tester per task.
+- Tes otomatis per task dimatikan (keputusan Bimo, 2026-12-15): `/next`, `/cont`, `/close` tidak menjalankan npm test, build, e2e, atau agent `toy-tester`. Semua dijalankan sekali di `/gate` (akhir fase), lalu semua masalah diperbaiki sekaligus. `/tes` tetap bisa dipanggil Bimo kapan saja.
 - Baris "Posisi sekarang" di atas `docs/TES-BIMO.md` (satu baris: fase dan task) wajib diperbarui setiap task selesai atau fase berganti.
 - Jaga `docs/TES-BIMO.md` tetap rapi: hanya dua bagian, "Catatan Bimo (masih terbuka)" dan "Perbaikan Claude, menunggu dicoba Bimo". Hapus catatan dan perbaikan yang sudah di-OK Bimo. Jangan membuat bagian "putaran N". Saat membaca ulang, bandingkan baris per baris.
 
@@ -69,7 +69,7 @@ Ragu: pakai Sonnet.
 
 ## Perintah
 - `npm test` (vitest), `npm run build` (tsc strict + vite), `npm run e2e` (Playwright).
-- Jalankan tes dan build sebelum menyatakan selesai. Laporkan hasil apa adanya.
+- Tes dan build dijalankan di `/gate`, bukan per task. Saat dijalankan, laporkan hasil apa adanya.
 
 ## Saat ada perubahan di tengah jalan (PRD §13)
 - **PRD berubah:** ubah PRD dulu, lalu FITUR.md, baru kode. Lihat PRD §13.
