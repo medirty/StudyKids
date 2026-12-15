@@ -1,7 +1,9 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { ShareGroupQuestion } from '../../../packs/math/shareGroup';
+import { sampleShareGroupQuestions, shareGroupPack, type ShareGroupQuestion } from '../../../packs/math/shareGroup';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
+import { scaled } from '../../../core/demoSpeed';
+import { highlight } from '../../../ui/motion';
 
 export type { ShareGroupQuestion };
 
@@ -12,6 +14,7 @@ const LEARN: Record<number, string[]> = {
     'Example: 10 stickers for 2 friends. Give one each, again and again. 5 each.',
     'Both use ÷: 12 ÷ 3 = 4 and 12 ÷ 4 = 3.',
     'Careful: groups must be equal.',
+    'Try it: tap Show me and watch a sum.',
   ],
   3: [
     'Sharing gives the size of each group. Grouping gives how many groups.',
@@ -19,6 +22,7 @@ const LEARN: Record<number, string[]> = {
     'Example: 20 ÷ 5. What times 5 makes 20? 4. So 20 ÷ 5 = 4.',
     'Bigger: 84 ÷ 4. 80 ÷ 4 = 20. 4 ÷ 4 = 1. So 21.',
     'Check with ×: 21 × 4 = 84.',
+    'Try it: tap Show me and watch a sum.',
   ],
 };
 
@@ -26,6 +30,11 @@ const MAX_DIGITS = 3;
 const MAX_GROUPS = 6;
 const MAX_EACH = 10;
 type Way = 'share' | 'group';
+
+const DEMO_BEAT_MS = 900; // quick pace via scaled()
+const SPEECH_WAIT_MS = 3500; // never hang on a speech engine that does not report the end
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const spokenize = (text: string) => text.replace(/÷/g, ' divided by ').replace(/×/g, ' times ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ');
 
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 
@@ -115,7 +124,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     modeBtns.basic.classList.add('ring-4');
   }
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, tabs, host,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage], showMeCard(ctx)) : null);
   el.append(root);
   update();
   return { destroy: () => root.remove() };
@@ -235,6 +244,117 @@ function renderChallenge(el: HTMLElement, _q: ShareGroupQuestion, ctx: ToyContex
   };
 }
 
+/** Speech is awaited so the next step never cuts the current words off. */
+function narrator(ctx: ToyContext, alive: () => boolean) {
+  let talking: Promise<unknown> = Promise.resolve();
+  return {
+    speak(text: string) {
+      if (!ctx.autoRead) return;
+      talking = Promise.race([ctx.speech.speak(spokenize(text)).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+    },
+    async beat() { await Promise.all([sleep(scaled(DEMO_BEAT_MS)), talking]); return alive(); },
+  };
+}
+
+const block = (cls: string) => h('span', { class: `block aspect-square rounded-md ${cls}`, role: 'block' });
+
+/** Plays the correct answer: dealing out, making groups, or showing the fact family. Same steps as the Challenge reveal. */
+async function demonstrate(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext): Promise<View> {
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result' });
+  note.style.visibility = 'hidden';
+  const reveal = (text: string) => { note.textContent = text; note.style.visibility = 'visible'; highlight(note); };
+  const status = h('div', { class: 'font-display text-3xl font-bold text-slate-800 leading-tight min-h-10 text-center', role: 'equation' });
+  const stage = h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-3 sm:p-4 w-full min-w-0' });
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' }, stage, status, note);
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  const nar = narrator(ctx, () => root.isConnected);
+  const { total, parts, answer } = q;
+  const finish = async () => {
+    if (!await nar.beat()) return;
+    const how = shareGroupPack.explain(q, answer).how;
+    reveal(how);
+    nar.speak(how);
+    await nar.beat();
+  };
+
+  if (q.kind === 'share') {
+    const boxes = Array.from({ length: parts }, () => h('div', { class: 'bg-sky-50 border-4 border-sky-200 rounded-2xl p-2 grid grid-cols-5 gap-1 content-start min-w-0', role: 'group-box' }));
+    stage.append(h('div', { class: 'grid grid-cols-2 sm:grid-cols-3 gap-2 w-full min-w-0' }, ...boxes));
+    nar.speak(`${total} shared into ${parts} groups. Deal one to each group.`);
+    for (let r = 1; r <= answer; r++) {
+      if (!await nar.beat()) return view;
+      for (const b of boxes) b.append(block('bg-ocean'));
+      status.textContent = `${r} each`;
+      ctx.sfx.tick();
+      nar.speak(`${r} each`);
+    }
+    await finish();
+  } else if (q.kind === 'group') {
+    const grid = h('div', { class: 'grid grid-cols-2 sm:grid-cols-3 gap-2 w-full min-w-0' });
+    stage.append(grid);
+    nar.speak(`${total} in groups of ${parts}. Make one group at a time.`);
+    for (let g = 1; g <= answer; g++) {
+      if (!await nar.beat()) return view;
+      grid.append(h('div', { class: 'bg-sky-50 border-4 border-sky-200 rounded-2xl p-2 grid grid-cols-5 gap-1 content-start min-w-0', role: 'group-box' },
+        ...Array.from({ length: parts }, () => block('bg-ocean'))));
+      status.textContent = g === 1 ? '1 group' : `${g} groups`;
+      ctx.sfx.tick();
+      nar.speak(g === 1 ? '1 group' : `${g} groups`);
+    }
+    await finish();
+  } else if (q.kind === 'family') {
+    const rows = total / parts;
+    const array = h('div', { class: 'grid gap-1 w-full max-w-[420px] mx-auto bg-sky-50 border-4 border-sky-200 rounded-2xl p-2' });
+    array.style.gridTemplateColumns = `repeat(${parts}, minmax(0, 1fr))`;
+    stage.append(array);
+    nar.speak(`${rows} rows of ${parts}.`);
+    for (let r = 0; r < rows; r++) {
+      if (!await nar.beat()) return view;
+      array.append(...Array.from({ length: parts }, () => block('bg-ocean')));
+      status.textContent = `${r + 1} × ${parts} = ${(r + 1) * parts}`;
+      ctx.sfx.tick();
+    }
+    status.textContent = `${rows} × ${parts} = ${total}`;
+    await finish();
+  } else {
+    const rods = h('div', { class: 'flex flex-wrap items-end gap-2 min-h-16' },
+      ...Array.from({ length: Math.floor(total / 10) }, () => h('span', { class: 'block w-4 h-14 rounded-md bg-ocean', role: 'ten-rod' })),
+      ...Array.from({ length: total % 10 }, () => h('span', { class: 'block w-4 h-4 rounded-md bg-coral', role: 'one-block' })));
+    stage.append(rods);
+    status.textContent = `${total} ÷ ${parts} = ?`;
+    nar.speak(q.tip);
+    await finish();
+    status.textContent = `${total} ÷ ${parts} = ${answer}`;
+  }
+  return view;
+}
+
+/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = sampleShareGroupQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = sampleShareGroupQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void demonstrate(stageBox, q, ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
+}
+
 export const shareGroupEngine: ToyEngine<ShareGroupQuestion, number | null> = {
   meta: {
     id: 'shareGroup', subject: 'math', strand: 'number', stages: [2, 3], title: 'Share & Group', icon: '🍪',
@@ -243,4 +363,5 @@ export const shareGroupEngine: ToyEngine<ShareGroupQuestion, number | null> = {
   explore,
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),
+  demonstrate,
 };
