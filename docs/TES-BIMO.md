@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2 (Fraction Pizza kelas 1-3, mainan keenam di urutan daftar) menunggu dicoba Bimo. Berikutnya: Multiply (mainan ketujuh), lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Fraction Pizza disetujui. Berikutnya: Multiply (mainan ketujuh di daftar), lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,5 +20,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-- [x] F-1.15 tahap 2, Fraction Pizza kelas 1, 2, 3: di Explore kartu "Good to know" kini punya tombol "Show me". Tekan beberapa kali: pizza diwarnai irisan demi irisan sambil dibacakan, atau soal pilihan dengan petunjuk, jawaban yang menyala, lalu alasannya. Baca kartunya (contoh, "Careful") dan lihat apakah cukup untuk menjawab Challenge. Lalu salah jawab di Challenge dan lihat demonya (animasi dan suara).
