@@ -1,5 +1,5 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { MeasureQuestion, ScaleView } from '../../../packs/math/measureIt';
+import { measureItPack, sampleMeasureQuestions, type MeasureQuestion, type ScaleView } from '../../../packs/math/measureIt';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
@@ -313,9 +313,38 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'To compare, change both to the same unit. 2 m = 200 cm, so 2 m is more than 150 cm.' })));
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage]) : null);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards, LEARN[stage] ? learnCard(LEARN[stage], showMeCard(ctx)) : null);
   el.append(root);
   return { destroy: () => root.remove() };
+}
+
+/** Explore "Show me": plays the Challenge reveal on a fresh sample, then says how to work it out. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = sampleMeasureQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = sampleMeasureQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void measureItEngine.demonstrate!(stageBox, q, ctx).then(v => {
+      if (mine !== run) { v.destroy(); return; }
+      view = v;
+      const how = measureItPack.explain(q, q.target).how;
+      stageBox.append(h('p', { class: 'text-center font-display text-base font-bold text-emerald-700', role: 'demo-result', text: how }));
+      if (ctx.autoRead) say(ctx, speakUnits(how));
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
 }
 
 function renderBody(el: HTMLElement, q: MeasureQuestion): { root: HTMLElement; box: HTMLElement } {
