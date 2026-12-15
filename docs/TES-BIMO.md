@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, T7 (poles tampilan) sudah di-OK Bimo. Tidak ada tes menunggu. Berikutnya T8.**
+**Posisi sekarang: Fase 1, T8 (responsif) selesai dikerjakan, menunggu Bimo cek di HP dan iPad. Berikutnya T9.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-(kosong)
+- [ ] T8 Responsif, semua mainan Math kelas 1-3: buka di HP dan iPad sungguhan (atau layar sempit). Cek: tidak ada gulir ke samping, tidak ada teks terpotong, kotak sejajar, pilihan yang dipilih tersorot jelas. Otomatis sudah lulus di 360px, iPad tegak, iPad mendatar, dan laptop.
