@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Angles kelas 2-3 menunggu dicoba. Berikutnya: Graph Builder, Chance Spinner, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Graph Builder kelas 1-3 menunggu dicoba. Berikutnya: Chance Spinner, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Angles, kelas 2, 3: Explore, di kartu Good to know ketuk ▶️ Show me. Soal dan gambar ditampilkan (putaran atau sudut), jawaban menyala dengan suara, lalu cara menjawabnya muncul dan dibacakan. Ketuk lagi untuk soal lain.
+- [ ] Graph Builder, kelas 1, 2, 3: Explore, di kartu Good to know ketuk ▶️ Show me. Soal dan grafik ditampilkan, jawaban menyala dengan suara, lalu cara menjawabnya muncul dan dibacakan. Ketuk lagi untuk soal lain.
