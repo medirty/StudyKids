@@ -24,7 +24,7 @@ Tugas (dari `docs/superpowers/plans/2026-12-13-phase1-math-grades-1-6.md`):
 - [x] T4 Penjelasan lembut saat salah (F-1.8)
 - [x] T5 Gelombang mainan Math (F-1.6), rincian di bawah
 - [x] T6 Pemilih kelas (F-1.9, F-1.14)
-- [ ] T7 Poles tampilan ringan (F-1.10)
+- [x] T7 Poles tampilan ringan (F-1.10): hanya `src/styles.css`. Menunggu tes Bimo, F-1.10 di FITUR.md dicentang setelah Bimo OK
 - [ ] T8 Responsif 360px sampai laptop (F-1.11, F-1.12, F-1.13)
 - [ ] T9 Rapikan klaim offline PWA
 - [ ] T10 Gerbang Fase 1 (`/gate 1`), lalu tag `phase-1-done`

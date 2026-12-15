@@ -24,18 +24,39 @@ body {
   touch-action: manipulation;
 }
 
+/* Light polish (T7): smoother text, readable headings, soft screen entrance, keyboard focus */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+h1, h2, h3 { letter-spacing: -0.01em; text-wrap: balance; }
+:focus-visible { outline: 3px solid #3B82F6; outline-offset: 3px; }
+
+@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+main > section { animation: screen-in 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) { main > section { animation: none; } }
+
 /* Tactile 3D toy button */
 .toy-btn {
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+@media (hover: hover) {
+  .toy-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15); filter: brightness(1.04); }
 }
 .toy-btn:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
 }
+.toy-btn:disabled { filter: none; transform: none; }
 
 .toy-card {
   box-shadow: 0 10px 25px -5px rgba(180, 160, 120, 0.18), 0 4px 10px -2px rgba(180, 160, 120, 0.1);
+}
+/* Coloured cards (grades, subjects): soft top light, no colour change */
+a.toy-card.text-white, a.toy-btn.text-white {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%);
 }
 
 .draggable-hand {
