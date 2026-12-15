@@ -1,6 +1,6 @@
 # Repo Pilihan StudyKids
 
-Sumber: https://github.com/stars/medirty/lists/bimo-skills (34 repo, diambil 12 Des 2026).
+Sumber: https://github.com/stars/medirty/lists/bimo-skills (40 repo, diperbarui 15 Des 2026; daftar privat, dibaca lewat akun GitHub Anda).
 
 ## Cara pakai
 - Ganti `[ ]` menjadi `[x]` di kolom **Pakai** untuk repo yang mau dipasang. Kosongkan kalau tidak.
@@ -62,12 +62,24 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 | [ ] | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | Agent bisa membaca Twitter, Reddit, YouTube, dll. Untuk riset tren konten. | ➖ | Belum |
 | [ ] | [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | Membuat video dengan React, untuk konten TikTok dan Reels. | ➖ | Belum |
 | [ ] | [remotion-dev/skills](https://github.com/remotion-dev/skills) | Skill agent untuk Remotion. Dipasang bersama Remotion. | ➖ | Belum |
-| [ ] | [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) | Video animasi stickman dari naskah, untuk Shorts dan TikTok. | ➖ | Belum |
+| [ ] | [doorlessai/stickman-video-director](https://github.com/doorlessai/stickman-video-director) | Video animasi stickman dari naskah, untuk Shorts dan TikTok. | ➖ | Belum |
 | [ ] | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | Gaya film yang dibuat dengan kode. | ❌ | Belum |
 | [ ] | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) | Suara TTS ringan. Bisa dipakai untuk suara karakter atau narasi, tapi menambah beban. | ➖ | Belum |
 | [ ] | [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) | Suara AI 30 bahasa, termasuk Indonesia. Model 2B butuh GPU, tidak bisa jalan di hosting cPanel. Cocok untuk membuat file suara sekali jalan di luar server. | ➖ | Belum |
 
-## F. Tidak terkait proyek ini
+## F. Animasi penjelasan dan suara (tambahan 15 Des 2026)
+
+| Pakai | Repo | Fungsi singkat | Saran | Status |
+|---|---|---|---|---|
+| [x] | [juliangarnier/anime](https://github.com/juliangarnier/anime) | Mesin animasi JavaScript ringan dengan timeline. Cocok untuk animasi penjelasan langkah demi langkah di dalam mainan. Pilih salah satu dengan GSAP. | ⭐ | Terpasang (`animejs` 5.0.1, belum dipakai di kode) |
+| [ ] | [greensock/GSAP](https://github.com/greensock/GSAP) | Mesin animasi paling lengkap, gratis semua plugin. Lebih besar dan rumit daripada anime. | 👍 | Belum |
+| [x] | [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts) | Suara narasi (TTS) yang jalan di CPU biasa. Lebih ringan daripada VoxCPM; file suara dibuat sekali di luar server. | 👍 | Terpasang lewat `uvx pocket-tts` (di luar proyek). Suara aman komersial: marius, javert (CC0). |
+| [ ] | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | Memutar animasi dari file After Effects. Pustaka berat dan butuh file animasi buatan desainer. | ➖ | Belum |
+| [ ] | [animate-css/animate.css](https://github.com/animate-css/animate.css) | Efek CSS siap pakai. Hanya efek sederhana, dan Tailwind sudah punya animasi dasar. | ➖ | Belum |
+
+---
+
+## G. Tidak terkait proyek ini
 
 | Pakai | Repo | Fungsi singkat | Saran | Status |
 |---|---|---|---|---|
