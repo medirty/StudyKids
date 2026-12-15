@@ -20,7 +20,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-1.12 Layar kecil: pilihan tidak membuat anak scroll terlalu jauh; layar sedang ke atas: pilihan dibagi dua kolom (kiri dan kanan)
 - [x] F-1.13 Pilihan anak selalu terlihat jelas (highlight), misalnya kata A dan kata B yang dipilih di mainan gabung kata
 - [x] F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus), bisa dibuka lagi kalau permintaan tinggi
-- [ ] F-1.15 Penjelasan visual dengan animasi kecil atau gambar (bukan hanya suara dan teks), untuk saat jawaban salah dan kartu "Good to know". Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Disetujui Bimo
+- [ ] F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, atau gambar, dengan suara) di Explore, saat jawaban salah di Challenge, dan kartu "Good to know". Explore membantu anak paham dan menjelaskan "Good to know", tidak membocorkan Challenge. Berlaku di semua mapel dan kelas; Math kelas 1-3 di Fase 1, mapel lain ikut fasenya. Disetujui Bimo
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
@@ -95,4 +95,5 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 ## Tambahan (tulis di sini)
 - penjelesan singkat dengan visual, animasi dan audio di explore dan challenge di tiap mapel, kelas dan mainan (digabung ke F-1.15, Fase 1 hanya Math kelas 1-3, disetujui Bimo)
 - animasi yang aku maksud tidak cuma benda yang bergerak, tapi bisa juga cerita, infographic, semacam itu, simple aja, tapi menjelaskan isi dari yang mau disampaikan, explore, challenge, good to know.
+- penjelasan di explore yang aku maksud tidak menjelaskan apa yang akan ada di challenge, tapip cara memahami membantu anak memahami pelajaran yang diberikan, menjelaskan good to know, berlaku di semua mapel dan kelas
 - tes setiap task selesai agak mengganggu development ternyata, kalau di gate/phase sudah ada, bisa kita matikan aja, jadi terlalu lama menunggu hasil. Mending di akhir, buat sekalian benerin semua.
