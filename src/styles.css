@@ -133,3 +133,7 @@ span.body-hot { pointer-events: none; cursor: default; }
 /* F-1.12: Math answer cards sit in two columns (left and right) so the child scrolls less */
 [data-subject='math'] .kit-choices:not(.kit-balloons) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 520px; margin-inline: auto; }
 [data-subject='math'] .kit-choices:not(.kit-balloons) .kit-choice { min-width: 0; width: 100%; }
+
+/* A fast double tap on Next must not hit the Check button that appears in the same spot. */
+@keyframes check-arm { from { pointer-events: none; } to { pointer-events: auto; } }
+.check-arm { animation: check-arm 0.4s linear; }

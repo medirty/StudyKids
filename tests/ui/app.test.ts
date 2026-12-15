@@ -228,6 +228,8 @@ describe('read-aloud toggle', () => {
   });
 });
 
+const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
+
 describe('challenge flow', () => {
   function startG3() {
     goto('#/k/3/math/fake/challenge');
@@ -296,13 +298,14 @@ describe('challenge flow', () => {
     expect(btn.disabled).toBe(false);
   });
 
-  it('second wrong answer reveals the explanation and offers Next', () => {
+  it('second wrong answer reveals the explanation and offers Next', async () => {
     startG3();
     answer(99);
     vi.advanceTimersByTime(400);
     answer(98);
     expect(root.textContent).toContain("Let's look together");
     expect(root.textContent).toContain('H');
+    await flush();
     q<HTMLButtonElement>('[data-role="next"]')!.click();
     expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
   });
@@ -350,18 +353,19 @@ describe('challenge flow', () => {
     expect(q('[data-role="progress"]')).not.toBeNull();
   });
 
-  it('Grade 3 (autoRead off): no automatic speech for feedback at all', () => {
+  it('Grade 3 (autoRead off): no automatic speech for feedback at all', async () => {
     startG3();
     answer(99); // retry
     vi.advanceTimersByTime(400);
     answer(98); // reveal
+    await flush();
     q<HTMLButtonElement>('[data-role="next"]')!.click();
     answer(2); // correct
     vi.advanceTimersByTime(1200);
     expect(speech.speak).not.toHaveBeenCalled();
   });
 
-  it('Grade 1 (autoRead on): feedback is spoken', () => {
+  it('Grade 1 (autoRead on): feedback is spoken', async () => {
     goto('#/k/1/math/fake/challenge');
     boot();
     answer(99);
@@ -369,16 +373,18 @@ describe('challenge flow', () => {
     vi.advanceTimersByTime(400);
     answer(98);
     expect(speech.calls.some(c => c.startsWith("Let's look together"))).toBe(true);
+    await flush();
     q<HTMLButtonElement>('[data-role="next"]')!.click();
     answer(2);
     expect(speech.calls).toContain('Great job!');
   });
 
-  it('double click on Next advances exactly one question', () => {
+  it('double click on Next advances exactly one question', async () => {
     startG3();
     answer(99);
     vi.advanceTimersByTime(400);
     answer(98);
+    await flush();
     const next = q<HTMLButtonElement>('[data-role="next"]')!;
     next.click();
     next.click();
@@ -398,8 +404,8 @@ describe('challenge flow', () => {
     await Promise.resolve(); // demonstrate starts after the (here: absent) explanation speech settles
     await Promise.resolve();
     expect(resolveDemo).toBeTypeOf('function');
-    q<HTMLButtonElement>('[data-role="next"]')!.click();
-    expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
+    // leaving mid-demo (here: back to the grade menu) destroys the late demo view
+    goto('#/k/3');
     resolveDemo({ destroy });
     await Promise.resolve();
     await Promise.resolve();

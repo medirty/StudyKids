@@ -2,6 +2,9 @@ import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../..
 import type { MoneyQuestion } from '../../../packs/math/moneyShop';
 import { button, h } from '../../../ui/dom';
 import { learnCard } from '../learnCard';
+import { scaled } from '../../../core/demoSpeed';
+import { dropIn, highlight, pop } from '../../../ui/motion';
+import { speedButton } from '../../../ui/speedButton';
 import {
   CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
 } from './money';
@@ -203,7 +206,9 @@ function showMeCard(getCur: () => CurrencyId, stage: Stage, ctx: ToyContext): HT
   };
   return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
     h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch the money add up' }),
-    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    h('div', { class: 'flex flex-wrap justify-center gap-2' },
+      button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+      speedButton()),
     stageBox);
 }
 
@@ -294,7 +299,9 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   const picture = stage === 1 ? h('div', { class: 'flex flex-col gap-1', role: 'learn-visual' }) : null;
   const paintPicture = () => picture?.replaceChildren(...coinsAndNotesPicture(cur));
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, showMeCard(() => cur, stage, ctx), body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3], picture ?? undefined));
+  // The animated lesson lives inside "Good to know", next to the words it explains.
+  const lesson = h('div', { class: 'flex flex-col gap-2' }, picture, showMeCard(() => cur, stage, ctx));
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3], lesson));
   el.append(root);
   paintToggle();
   paintPicture();
@@ -375,10 +382,10 @@ function renderChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Ch
   };
 }
 
-const DEMO_STEP_MS = 900;
+const DEMO_STEP_MS = 900; // shortened by the shared Faster switch (scaled)
 const SPEECH_WAIT_MS = 4000; // never hang on a speech engine that does not report the end
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-const GLOW = 'ring-4 ring-emerald-400 scale-110 kit-pop';
+const GLOW = 'ring-4 ring-emerald-400 scale-110';
 
 /** Wrong answer: show the right answer happening. Coins drop in one by one, totals grow, the winner lights up. */
 async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): Promise<View> {
@@ -398,15 +405,17 @@ async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): 
     if (!ctx.autoRead) return;
     talking = Promise.race([ctx.speech.speak(t).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
   };
-  const beat = async () => { await Promise.all([sleep(DEMO_STEP_MS), talking]); return alive(); };
+  const beat = async () => { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); };
   /** Add coins and notes one at a time with a running total. */
   const dropAll = async (items: number[], into: HTMLElement, role: string, total?: HTMLElement) => {
     let running = 0;
     for (const v of items) {
       if (!await beat()) return false;
       running += v;
-      into.append(piece(cur, v, role));
-      if (total) total.textContent = fmt(running);
+      const p = piece(cur, v, role);
+      into.append(p);
+      dropIn(p);
+      if (total) { total.textContent = fmt(running); pop(total); }
       ctx.sfx.tick();
       speak(spokenMoney(cur, running));
     }
@@ -417,7 +426,9 @@ async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): 
     case 'find': {
       stageRow.replaceChildren(...q.options.map(v => piece(cur, v, 'demo-option')));
       if (!await beat()) return view;
-      stageRow.querySelector<HTMLElement>(`[data-value="${q.answer}"]`)?.classList.add(...GLOW.split(' '));
+      const hit = stageRow.querySelector<HTMLElement>(`[data-value="${q.answer}"]`);
+      hit?.classList.add(...GLOW.split(' '));
+      if (hit) highlight(hit);
       ctx.sfx.tick();
       result.textContent = `This ${kindOf(cur, q.answer)} has ${fmt(q.answer)} printed on it.`;
       speak(`This one is ${spokenMoney(cur, q.answer)}`);
@@ -426,7 +437,9 @@ async function demonstrate(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): 
     case 'read': {
       stageRow.replaceChildren(piece(cur, q.items[0], 'demo-option'));
       if (!await beat()) return view;
-      stageRow.firstElementChild?.classList.add(...GLOW.split(' '));
+      const only = stageRow.firstElementChild as HTMLElement | null;
+      only?.classList.add(...GLOW.split(' '));
+      if (only) highlight(only);
       ctx.sfx.tick();
       result.textContent = `Read the number: it is worth ${fmt(q.answer)}.`;
       speak(`It is worth ${spokenMoney(cur, q.answer)}`);

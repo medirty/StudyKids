@@ -268,6 +268,18 @@ describe('visual explanations (F-1.15)', () => {
     }
   });
 
+  it('the Show me animation sits inside the Good to know card in every grade', () => {
+    for (const stage of [1, 2, 3] as Stage[]) {
+      const el = document.createElement('div');
+      document.body.append(el);
+      const v = moneyShopToy.explore(el, ctx(stage));
+      expect($(el, 'learn').contains($(el, 'showme-card')), `grade ${stage}`).toBe(true);
+      expect($(el, 'showme-card').querySelector('[data-role="speed"]')).not.toBeNull();
+      v.destroy();
+      el.remove();
+    }
+  });
+
   it('Explore has a Show me button that plays the coin animation in every grade and currency', async () => {
     for (const stage of [1, 2, 3] as Stage[]) {
       for (const cur of ['rupiah', 'dollar'] as const) {

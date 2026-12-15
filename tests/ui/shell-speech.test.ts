@@ -31,7 +31,7 @@ function answer(n: number) {
   input.value = String(n);
   q<HTMLButtonElement>('[data-role="check"]')!.click();
 }
-const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 /** Two wrong answers on the current question → reveal. */
 function reveal() {
   answer(99);
@@ -105,17 +105,32 @@ describe('reveal + demonstrate (R13)', () => {
     expect(calls.indexOf('demo speaks')).toBeGreaterThan(calls.findIndex(c => c.startsWith("Let's look together")));
   });
 
-  it('Grade 1 reveal: pressing Next before the explanation ends cancels the demo start', async () => {
+  it('Grade 1 reveal: Next stays locked until the explanation and demo are finished', async () => {
     goto('#/k/1/math/fake/challenge');
     boot();
     holdPrefix = "Let's look together";
     reveal();
-    q<HTMLButtonElement>('[data-role="next"]')!.click();
-    expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
+    const next = q<HTMLButtonElement>('[data-role="next"]')!;
+    expect(next.disabled).toBe(true);
+    next.click();
+    expect(q('[data-role="progress"]')!.textContent).toBe('Question 1 of 10');
     release!();
     await flush();
-    expect(demoCalls.length).toBe(0);
-    expect(q('[data-role="demo"]')).toBeNull();
+    expect(demoCalls.length).toBe(1);
+    expect(next.disabled).toBe(false);
+    next.click();
+    expect(q('[data-role="progress"]')!.textContent).toBe('Question 2 of 10');
+  });
+
+  it('every reveal offers a Faster switch', () => {
+    goto('#/k/3/math/fake/challenge');
+    boot();
+    reveal();
+    const b = q<HTMLButtonElement>('[data-role="speed"]')!;
+    expect(b.getAttribute('aria-pressed')).toBe('false');
+    b.click();
+    expect(b.getAttribute('aria-pressed')).toBe('true');
+    b.click(); // leave the shared switch off for other tests
   });
 
   it('Grade 1 reveal: leaving before the explanation ends cancels the demo start', async () => {
@@ -139,8 +154,9 @@ describe('reveal + demonstrate (R13)', () => {
   });
 });
 
-function finishRoundWithOneMistake() {
+async function finishRoundWithOneMistake() {
   reveal(); // q1 wrong twice
+  await flush();
   q<HTMLButtonElement>('[data-role="next"]')!.click();
   for (let i = 2; i <= 10; i++) { answer(i); vi.advanceTimersByTime(1200); }
 }
@@ -200,7 +216,7 @@ describe('results screen', () => {
   it('Show me in Grade 3 (auto-read off) is an explicit tap, so the demo speaks', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
-    finishRoundWithOneMistake();
+    await finishRoundWithOneMistake();
     await flush();
     demoCalls = [];
     (speech.speak as ReturnType<typeof vi.fn>).mockClear();
@@ -212,10 +228,10 @@ describe('results screen', () => {
     expect(calls).toContain('demo speaks');
   });
 
-  it('score heading has a 🔊 that reads the score', () => {
+  it('score heading has a 🔊 that reads the score', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
-    finishRoundWithOneMistake();
+    await finishRoundWithOneMistake();
     expect(speech.speak).not.toHaveBeenCalled(); // Grade 3: no auto-read of the score
     const btn = q<HTMLButtonElement>('[data-role="speak-score"]')!;
     expect(btn).not.toBeNull();
@@ -223,48 +239,48 @@ describe('results screen', () => {
     expect(calls).toEqual(['9 correct. 1 to practise.']);
   });
 
-  it('Grade 1: the score is read once on arrival', () => {
+  it('Grade 1: the score is read once on arrival', async () => {
     goto('#/k/1/math/fake/challenge');
     boot();
-    finishRoundWithOneMistake();
+    await finishRoundWithOneMistake();
     expect(calls.filter(c => c === '9 correct. 1 to practise.').length).toBe(1);
   });
 
-  it('mistake card 🔊 reads prompt, your answer, why and how', () => {
+  it('mistake card 🔊 reads prompt, your answer, why and how', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
-    finishRoundWithOneMistake();
+    await finishRoundWithOneMistake();
     q<HTMLButtonElement>('[data-role="mistake"] [data-role="speak"]')!.click();
     expect(calls).toEqual(['Type 1. You answered: 99. W H']);
   });
 
-  it('mistake card 🔊 uses the spoken prompt when there is one', () => {
+  it('mistake card 🔊 uses the spoken prompt when there is one', async () => {
     const spokenToy: Toy<FakeQ, number> = {
       ...demoToy,
       generateQuestions: (s, n, r) => fakeToy.generateQuestions(s, n, r).map(x => ({ ...x, prompt: `${x.target} × 1 = ?`, spoken: `${x.target} times 1` })),
     };
     goto('#/k/3/math/fake/challenge');
     boot([spokenToy]);
-    finishRoundWithOneMistake();
+    await finishRoundWithOneMistake();
     q<HTMLButtonElement>('[data-role="mistake"] [data-role="speak"]')!.click();
     expect(calls).toEqual(['1 times 1. You answered: 99. W H']);
   });
 
-  it('confetti on results whenever at least one answer was right (R15)', () => {
+  it('confetti on results whenever at least one answer was right (R15)', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
     // 1 right, 9 wrong
     answer(1);
     vi.advanceTimersByTime(1200);
-    for (let i = 2; i <= 10; i++) { reveal(); q<HTMLButtonElement>('[data-role="next"]')!.click(); }
+    for (let i = 2; i <= 10; i++) { reveal(); await flush(); q<HTMLButtonElement>('[data-role="next"]')!.click(); }
     expect(q('[data-role="results"]')!.textContent).toContain('1 correct');
     expect(celebrate).toHaveBeenCalledTimes(2); // the one right answer + results
   });
 
-  it('no results confetti when nothing was right', () => {
+  it('no results confetti when nothing was right', async () => {
     goto('#/k/3/math/fake/challenge');
     boot();
-    for (let i = 1; i <= 10; i++) { reveal(); q<HTMLButtonElement>('[data-role="next"]')!.click(); }
+    for (let i = 1; i <= 10; i++) { reveal(); await flush(); q<HTMLButtonElement>('[data-role="next"]')!.click(); }
     expect(q('[data-role="results"]')!.textContent).toContain('0 correct');
     expect(celebrate).not.toHaveBeenCalled();
   });

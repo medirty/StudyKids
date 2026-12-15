@@ -1,4 +1,5 @@
 import type { Speech } from './types';
+import { speechRate } from './demoSpeed';
 
 type VoiceLike = Pick<SpeechSynthesisVoice, 'lang' | 'localService' | 'name'>;
 
@@ -80,7 +81,7 @@ export function createSpeech(
           const voice = pickVoice(synth.getVoices());
           if (voice) u.voice = voice as SpeechSynthesisVoice;
           u.lang = voice?.lang ?? 'en-GB';
-          u.rate = 0.92;
+          u.rate = speechRate();
           u.pitch = 1.1;
           u.onend = finish;
           u.onerror = finish;

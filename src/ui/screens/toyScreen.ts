@@ -2,6 +2,7 @@ import type { Mode, Question, Rng, Stage, Toy, ToyContext, View, ChallengeView }
 import { createRound, type Round } from '../../core/round';
 import { button, h } from '../dom';
 import { readAloud } from '../readAloud';
+import { speedButton } from '../speedButton';
 import { renderResults } from './results';
 
 export interface ToyScreenProps {
@@ -80,7 +81,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
       const view: ChallengeView<unknown> = toy.renderChallenge(stageBox, q, ctx);
       track(view);
       const feedback = h('div', { class: 'w-full' });
-      const check = button('✅ Check', onCheck, 'bg-mint text-white text-2xl w-full py-4 disabled:opacity-50', 'check');
+      const check = button('✅ Check', onCheck, 'bg-mint text-white text-2xl w-full py-4 disabled:opacity-50 check-arm', 'check');
       const actions = h('div', { class: 'flex flex-col gap-3 w-full' }, check);
       // Feedback and Check/Next stay pinned to the bottom of the viewport so tall toys never push them below the fold.
       const bar = h('div', {
@@ -134,6 +135,12 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
             : Promise.resolve();
           check.remove();
           const demonstrate = toy.demonstrate;
+          // Next stays locked until the explanation (speech, then demo) is finished, so the child sees all of it.
+          // "Faster" shortens it. Safety: any failure unlocks Next.
+          let advanced = false;
+          const next = button('➡️ Next', () => { if (advanced || next.disabled) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4 disabled:opacity-40', 'next');
+          next.disabled = true;
+          const unlock = () => { if (myToken === questionToken && !destroyed) next.disabled = false; };
           if (demonstrate) {
             view.destroy();
             bodyViews = bodyViews.filter(v => v !== view);
@@ -152,10 +159,11 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
               return demonstrate.call(toy, stageBox, q, ctx).then(v => {
                 if (stale()) v.destroy(); else { bodyViews.push(v); reveal(); }
               });
-            }).catch(() => {});
+            }).catch(() => {}).finally(unlock);
+          } else {
+            void explained.catch(() => {}).finally(unlock);
           }
-          let advanced = false;
-          actions.append(button('➡️ Next', () => { if (advanced) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4', 'next'));
+          actions.append(h('div', { class: 'flex flex-col gap-2 w-full' }, h('div', { class: 'flex justify-center' }, speedButton()), next));
         }
       }
     }

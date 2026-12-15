@@ -94,3 +94,5 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Tambahan (tulis di sini)
 - penjelesan singkat dengan visual, animasi dan audio di explore dan challenge di tiap mapel, kelas dan mainan (digabung ke F-1.15, Fase 1 hanya Math kelas 1-3, disetujui Bimo)
+- animasi yang aku maksud tidak cuma benda yang bergerak, tapi bisa juga cerita, infographic, semacam itu, simple aja, tapi menjelaskan isi dari yang mau disampaikan, explore, challenge, good to know.
+- tes setiap task selesai agak mengganggu development ternyata, kalau di gate/phase sudah ada, bisa kita matikan aja, jadi terlalu lama menunggu hasil. Mending di akhir, buat sekalian benerin semua.

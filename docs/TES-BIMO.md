@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 1 (Money Shop) menunggu dicoba Bimo. Lalu perluas ke mainan lain, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 1 (Money Shop) disetujui Bimo. Berikutnya: Bimo mencoba perbaikan Money Shop di bawah, lalu perluas ke mainan lain, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,6 +21,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 - (tester) Money Shop kelas 1: "Show me" hanya menunjukkan menghitung tiga koin, padahal Challenge kelas 1 hanya menanyakan "tap koin/uang kertas X" dan "berapa nilai koin ini". Cara membaca angka pada koin hanya ada di gambar "Good to know". Perlu penilaian Bimo.
+- (tester) Money Shop kelas 3 (F-1.15 perbaikan): Next terkunci cukup lama pada soal Dollar "change" dengan banyak koin (sekitar 4,5 sampai 5,5 detik pada kecepatan normal, sekitar 3 detik pada soal total Rupiah). Dengan tombol Faster jadi sekitar separuhnya. Perlu penilaian Bimo: nyaman untuk anak, atau demo perlu lebih singkat.
+
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [ ] Money Shop kelas 1, 2, 3 (F-1.15 tahap 1): (a) Explore kelas 1, kartu "Good to know" punya gambar koin dan uang kertas. (b) Challenge, jawab salah dua kali: animasi koin jatuh satu per satu dengan total berjalan. (c) BARU: di Explore semua kelas, tepat di bawah pilihan Rupiah/Dollar, ada kartu "Watch the money add up" dengan tombol "▶️ Show me" yang memutar animasi yang sama. Ini jawaban catatan "belum melihat animasi". Cek di HP dan iPad.
-- [ ] Money Shop kelas 1, 2, 3: animasi "Show me" dan demo jawaban salah sekarang lebih lambat (0,9 detik per koin) dan menunggu suara selesai sebelum koin berikutnya, jadi suara tidak terputus. Coba dengan suara otomatis menyala.
+
+- [ ] Money Shop kelas 1, 2, 3 (4 catatan Bimo): (a) Challenge, jawab salah dua kali: tombol Next abu-abu dan tidak bisa diklik sampai suara dan animasi selesai (berlaku untuk semua mainan). (b) Tombol "⏩ Faster" muncul di samping Next dan di kartu Show me; klik untuk mempercepat suara dan animasi, klik lagi untuk kembali normal. (c) Animasi "Show me" sekarang ada di dalam kartu "Good to know" (di bawah gambar koin pada kelas 1), bukan di atas. (d) Koin jatuh memantul, total membesar sebentar, dan jawaban benar bergoyang memakai animejs. Cek di HP dan iPad.
