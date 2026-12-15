@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2: Fraction Pizza disetujui. Berikutnya: Multiply (mainan ketujuh di daftar), lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2: Times Tables (Multiply) kelas 2-3 menunggu dicoba. Berikutnya: mainan Math lain di daftar, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,3 +20,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Place Value Blocks: Explore hanya blok dan kolom, tanpa kartu "Good to know". Challenge menanyakan bandingkan angka negatif (-10 ? -17), hundredths, dan × 10 pada desimal (1.45 × 10); belum diajarkan.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Times Tables, kelas 2 dan 3: Explore, buka kartu Good to know, ketuk ▶️ Show me. Titik muncul per baris dengan suara, lalu kalimat hasil. Kelas 3 juga mencoba contoh swap, split, dan hitung lanjut (tip dibaca, lalu penjelasan).

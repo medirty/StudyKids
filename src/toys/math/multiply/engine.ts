@@ -1,9 +1,11 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
-import type { MultiplyQuestion } from '../../../packs/math/multiply';
+import { sampleMultiplyQuestions, type MultiplyQuestion } from '../../../packs/math/multiply';
 import { isArray } from './kinds';
 import { button, h } from '../../../ui/dom';
 import { skipCount } from './skipCount';
 import { learnCard } from '../learnCard';
+import { scaled } from '../../../core/demoSpeed';
+import { highlight } from '../../../ui/motion';
 
 export { skipCount };
 export type { MultiplyQuestion };
@@ -14,13 +16,14 @@ const LEARN: Record<number, string[]> = {
     'Example: 3 rows of 5 dots. 5 + 5 + 5 = 15. So 3 × 5 = 15.',
     'Count in 2s, 5s or 10s. 4 × 5 is 5, 10, 15, 20.',
     'Careful: 3 × 5 is 3 groups of 5, not 5 groups of 3.',
-    'Try it: change the rows and dots and watch the number grow.',
+    'Try it: change the rows and dots and watch the number grow. Then tap Show me.',
   ],
   3: [
     'Swap the numbers: 3 × 4 = 4 × 3. Turn the dots on their side to see it.',
     'Split a number. 4 × 7: 7 is 5 and 2. 4 × 5 = 20. 4 × 2 = 8. 20 + 8 = 28.',
     'Missing part: 5 × 10 = 5 × 6 + 5 × ? 6 + 4 = 10, so ? is 4.',
     'Count on past 100: 245, 250, 255, 260.',
+    'Try it: tap Show me and watch a sum.',
   ],
   4: [
     'Swap the numbers: 3 × 4 = 4 × 3. Split a number: 4 × 7 = 4 × 5 + 4 × 2.',
@@ -30,11 +33,26 @@ const LEARN: Record<number, string[]> = {
 
 const MAX_DIGITS = 3;
 const MAX_DOT_PX = 36;
-const DEMO_ROW_MS = 500;
+const DEMO_ROW_MS = 900; // quick pace via scaled()
+const SPEECH_WAIT_MS = 3500; // never hang on a speech engine that does not report the end
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 function say(ctx: ToyContext, text: string): void {
   void ctx.speech.speak(text).catch(() => {});
+}
+
+const spokenize = (text: string) => text.replace(/×/g, ' times ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ');
+
+/** Speech is awaited so the next step never cuts the current words off. */
+function narrator(ctx: ToyContext, alive: () => boolean) {
+  let talking: Promise<unknown> = Promise.resolve();
+  return {
+    speak(text: string) {
+      if (!ctx.autoRead) return;
+      talking = Promise.race([ctx.speech.speak(spokenize(text)).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
+    },
+    async beat() { await Promise.all([sleep(scaled(DEMO_ROW_MS)), talking]); return alive(); },
+  };
 }
 
 interface DotGrid {
@@ -178,7 +196,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     h('div', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Counting in steps' }), skipEl);
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, steppers, dotsBox, sayCard, ...tools,
-    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage]) : null);
+    LEARN[ctx.stage] ? learnCard(LEARN[ctx.stage], ctx.stage <= 3 ? showMeCard(ctx) : undefined) : null);
   el.append(root);
   update();
   return { destroy: () => root.remove() };
@@ -248,30 +266,71 @@ export const multiplyEngine: ToyEngine<MultiplyQuestion, number | null> = {
   explore,
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),
-  async demonstrate(el, q, ctx) {
-    if (!isArray(q)) {
-      const root = h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-4 w-full max-w-[640px] mx-auto text-lg font-bold text-slate-800', role: 'equation', text: q.note });
-      el.append(root);
-      return { destroy: () => root.remove() };
-    }
-    const grid = createDotGrid(q.b);
-    const equationEl = h('div', { class: 'font-display text-4xl font-bold text-slate-800 leading-tight min-h-12', role: 'equation' });
-    const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
-      h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-3 sm:p-4 w-full min-w-0' }, grid.root), equationEl);
-    el.append(root);
-    const view: View = { destroy: () => root.remove() };
-    const counts = skipCount(q.a, q.b);
-    for (let r = 0; r < q.a; r++) {
-      await sleep(DEMO_ROW_MS);
-      if (!root.isConnected) return view; // removed (self or any ancestor) mid-way: stop cleanly
-      grid.addRow(r);
-      equationEl.textContent = counts.slice(0, r + 1).join(', ');
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, String(counts[r]));
-    }
-    equationEl.textContent = equation(q.a, q.b);
-    if (ctx.autoRead) say(ctx, spokenProduct(q.a, q.b));
-    return view;
-  },
+  demonstrate,
 };
 
+async function demonstrate(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext): Promise<View> {
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result' });
+  note.style.visibility = 'hidden';
+  const reveal = (text: string) => { note.textContent = text; note.style.visibility = 'visible'; highlight(note); };
+  if (!isArray(q)) {
+    const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+      h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-4 w-full text-lg font-bold text-slate-800 text-center', role: 'equation', text: q.tip }), note);
+    el.append(root);
+    const view: View = { destroy: () => root.remove() };
+    const nar = narrator(ctx, () => root.isConnected);
+    nar.speak(q.tip);
+    if (!await nar.beat()) return view;
+    reveal(q.note);
+    nar.speak(q.note);
+    await nar.beat();
+    return view;
+  }
+  const grid = createDotGrid(q.b);
+  const equationEl = h('div', { class: 'font-display text-4xl font-bold text-slate-800 leading-tight min-h-12 text-center', role: 'equation' });
+  const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
+    h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-3 sm:p-4 w-full min-w-0' }, grid.root), equationEl, note);
+  el.append(root);
+  const view: View = { destroy: () => root.remove() };
+  const nar = narrator(ctx, () => root.isConnected);
+  const counts = skipCount(q.a, q.b);
+  nar.speak(`${q.a} rows of ${q.b}. Let us count.`);
+  for (let r = 0; r < q.a; r++) {
+    if (!await nar.beat()) return view; // removed (self or any ancestor) mid-way: stop cleanly
+    grid.addRow(r);
+    equationEl.textContent = counts.slice(0, r + 1).join(', ');
+    ctx.sfx.tick();
+    nar.speak(String(counts[r]));
+  }
+  if (!await nar.beat()) return view;
+  equationEl.textContent = equation(q.a, q.b);
+  reveal(`${q.a} groups of ${q.b} make ${q.a * q.b}.`);
+  nar.speak(spokenProduct(q.a, q.b));
+  await nar.beat();
+  return view;
+}
+
+/** Explore "Show me": plays the same steps as the Challenge reveal, on a fresh sample for this grade. */
+function showMeCard(ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0 flex flex-col items-center gap-2', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  let turn = 0;
+  let samples = sampleMultiplyQuestions(ctx.stage);
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    if (turn > 0 && turn % samples.length === 0) samples = sampleMultiplyQuestions(ctx.stage);
+    const q = samples[turn++ % samples.length];
+    stageBox.append(h('p', { class: 'font-display text-lg font-bold text-slate-700 text-center', text: q.prompt }));
+    void demonstrate(stageBox, q, ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch how it works' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
+}
