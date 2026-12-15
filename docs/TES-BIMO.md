@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, F-1.15 tahap 2 (Place Value Blocks, mainan kedua di urutan daftar) menunggu dicoba Bimo. Berikutnya: Number Line Hops, lalu T10 (/gate 1).**
+**Posisi sekarang: Fase 1, F-1.15 tahap 2 (Number Line Hops, mainan ketiga di urutan daftar) menunggu dicoba Bimo. Berikutnya: mainan Math berikutnya di daftar, lalu T10 (/gate 1).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,4 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] F-1.15 tahap 2, Place Value Blocks kelas 1, 2, 3: di Explore, kartu "Good to know" sekarang punya tombol "Show me" (kelas 1-3). Tekan beberapa kali: pertama membangun angka dengan blok yang jatuh satu per satu sambil dibacakan, lalu soal pilihan (tanda < >, nilai angka, membulatkan, dan lain-lain) dengan jawaban benar menyala dan penjelasannya dibacakan. Cek suara dan animasi tiap kelas. Lalu salah jawab di Challenge (soal bangun angka dan soal pilihan) dan lihat penjelasannya; Next terkunci sampai selesai.
+- [ ] F-1.15 tahap 2, Number Line Hops kelas 1, 2, 3: di Explore ada kartu "Good to know" baru (kelas 1-3) dengan tombol "Show me". Tekan beberapa kali: katak melompat di garis bilangan sambil tiap angka dibacakan, lalu kalimat cara kerjanya muncul dan dibacakan. Baca kartunya (contoh, "Why?", "Careful") dan lihat apakah cukup untuk menjawab Challenge. Lalu salah jawab di Challenge dan lihat demonya (animasi dan suara).

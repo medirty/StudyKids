@@ -182,6 +182,9 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): NumberLineQue
   });
 }
 
+/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
+export const sampleNumberLineQuestions = (stage: Stage, count = 4): NumberLineQuestion[] => generateQuestions(stage, count, Math.random);
+
 /** Hints use only numbers that are already in the prompt, so they never give the answer away. */
 function hintFor(q: NumberLineQuestion): string {
   const unit = q.unit ?? q.tick ?? 1;
