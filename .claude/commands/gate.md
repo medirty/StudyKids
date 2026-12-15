@@ -8,5 +8,6 @@ Jalankan satu agent reviewer (Agent tool, model opus), hanya membaca, tidak meng
 Agent memeriksa: semua fitur fase itu `[x]` di FITUR.md, npm test lulus, npm run build bersih, npm run e2e lulus,
 anggaran performa PRD §9 terpenuhi, dan tidak ada pekerjaan di luar fase.
 Tambahkan satu kriteria: docs/TES-BIMO.md tidak boleh punya baris `[ ]`. Kalau ada, kriteria itu gagal dan dilaporkan sebagai "menunggu tes Bimo" beserta barisnya. Agent tidak boleh mencentang apa pun di file itu.
+Tambahkan satu kriteria, tes regresi mainan: jalankan agent `toy-tester` (satu agent, sekali per fase) dengan target SEMUA mainan di SEMUA kelas fase ini. Fokus regresi: ronde Challenge selesai, tombol berfungsi, suara dipanggil benar, UI di 360/768/1280, tidak ada error console. Penilaian isi tetap milik Bimo. Masalah teknis yang ditemukan dilaporkan sebagai kriteria gagal beserta mainan dan kelasnya; jangan diperbaiki di /gate. Temuan isi ditulis tester ke docs/TES-BIMO.md (Catatan Bimo, awalan "(tester)").
 Laporkan daftar centang lulus atau gagal per kriteria, apa adanya. Bagian HP dan iPad dicek manual oleh saya, tandai sebagai "menunggu Bimo".
 Jangan memberi tag atau lanjut ke fase berikutnya; itu tugas /phase setelah saya setuju.
