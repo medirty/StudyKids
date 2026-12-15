@@ -311,8 +311,8 @@ function createBuilder(onChange: (value: number) => void, interactive: boolean):
     plus.setAttribute('aria-label', `One more ${p.name.toLowerCase()}`);
     if (!interactive) { minus.disabled = plus.disabled = true; minus.tabIndex = plus.tabIndex = -1; }
     const col = h('div', { class: 'bg-white rounded-2xl border-4 border-sky-100 p-2 flex flex-col items-center gap-2 min-w-0' },
-      h('p', { class: 'text-sm font-bold text-slate-500', text: `${p.name} (${p.value})` }), num, icons,
-      h('div', { class: 'flex gap-2' }, minus, plus));
+      h('p', { class: 'text-xs sm:text-sm font-bold text-slate-500 whitespace-nowrap', text: p.name }), num, icons,
+      h('div', { class: 'flex flex-col-reverse sm:flex-row gap-2' }, minus, plus));
     return { col, paint };
   });
   const root = h('div', { class: 'grid grid-cols-3 gap-2 w-full min-w-0', role: 'builder' }, ...parts.map(x => x.col));
