@@ -93,3 +93,5 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
+
+- [ ] T-1 (Fase 1, ditunda, Bimo 2026-12-15) Hapus total tombol dan animasi "Show me" dari kartu Good to know semua mainan Math. Kartu kembali hanya tulisan sederhana (tips dan trik), kartu panjang dipersingkat, jenis soal Challenge yang belum diajarkan ditambahkan sebagai tips teks. Waktu kerja: besok atau nanti malam, menunggu Bimo.
