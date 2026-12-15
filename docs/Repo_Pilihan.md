@@ -1,6 +1,6 @@
 # Repo Pilihan StudyKids
 
-Sumber: https://github.com/stars/medirty/lists/bimo-skills (40 repo, diperbarui 15 Des 2026; daftar privat, dibaca lewat akun GitHub Anda).
+Sumber: https://github.com/stars/medirty/lists/bimo-skills (41 repo, diperbarui 15 Des 2026; daftar privat, dibaca lewat akun GitHub Anda).
 
 ## Cara pakai
 - Ganti `[ ]` menjadi `[x]` di kolom **Pakai** untuk repo yang mau dipasang. Kosongkan kalau tidak.
@@ -51,6 +51,7 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 |---|---|---|---|---|
 | [x] | [microsoft/playwright](https://github.com/microsoft/playwright) | Tes otomatis di browser, termasuk ukuran layar HP. | ⭐ | MCP terpasang |
 | [x] | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Audit keamanan bertahap. Penting karena ada pembayaran dan data anak. | 👍 | Terpasang |
+| [ ] | [web-infra-dev/midscene](https://github.com/web-infra-dev/midscene) | Tes E2E dengan bahasa biasa; agent melihat layar lewat gambar. Butuh model visi berbayar per langkah, sementara Playwright dan `toy-tester` sudah cukup. | ➖ | Belum |
 
 ## E. Marketing (AI agent marketing dan promosi)
 
