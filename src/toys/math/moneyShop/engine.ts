@@ -174,6 +174,39 @@ const fmtMoneyWords = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' :
 
 const defaultPrice = (cur: CurrencyId, stage: Stage) => (stage === 2 ? (cur === 'rupiah' ? 2500 : 75) : (cur === 'rupiah' ? 6500 : 350));
 
+/** Explore "Show me": plays the same coin-drop animation as the Challenge reveal, on a fresh sample. */
+function showMeCard(getCur: () => CurrencyId, stage: Stage, ctx: ToyContext): HTMLElement {
+  const stageBox = h('div', { class: 'w-full min-w-0', role: 'showme-stage' });
+  let view: View | null = null;
+  let run = 0;
+  const sample = (): MoneyQuestion => {
+    const currency = getCur();
+    const pool = poolOf(currency, stage);
+    const pick = (n: number) => Array.from({ length: n }, () => pool[rand(pool.length)]).sort((a, b) => b - a);
+    const base = { id: 'showme', prompt: '', spoken: '', tip: '', currency, decimal: usesDecimal(currency, stage), items: [] as number[], purses: [] as number[][], options: [] as number[] };
+    if (stage === 1) { const items = pick(3); return { ...base, kind: 'count', items, answer: sum(items) } as MoneyQuestion; }
+    if (stage === 2) {
+      let a = pick(3), b = pick(3);
+      while (sum(a) === sum(b)) b = pick(3);
+      return { ...base, kind: 'compare', purses: [a, b], answer: sum(a) > sum(b) ? 1 : 2 } as MoneyQuestion;
+    }
+    return { ...base, kind: 'total', answer: sum(pick(3)) } as MoneyQuestion;
+  };
+  const play = () => {
+    ctx.sfx.tick();
+    const mine = ++run;
+    view?.destroy(); view = null;
+    stageBox.replaceChildren();
+    void demonstrate(stageBox, sample(), ctx).then(v => {
+      if (mine !== run) v.destroy(); else view = v;
+    });
+  };
+  return h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-emerald-100 toy-card flex flex-col items-center gap-2 w-full', role: 'showme-card' },
+    h('span', { class: 'text-xs font-extrabold uppercase tracking-wider text-slate-400', text: 'Watch the money add up' }),
+    button('▶️ Show me', play, 'bg-emerald-100 text-emerald-900 border-2 border-emerald-200 text-base', 'showme'),
+    stageBox);
+}
+
 /** Explore: tap coins and notes into a tray, and (grades 2-3) pay a price and see the change. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const stage = ctx.stage;
@@ -261,7 +294,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   const picture = stage === 1 ? h('div', { class: 'flex flex-col gap-1', role: 'learn-visual' }) : null;
   const paintPicture = () => picture?.replaceChildren(...coinsAndNotesPicture(cur));
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3], picture ?? undefined));
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, toggle, showMeCard(() => cur, stage, ctx), body, learnCard(LEARN[(stage >= 3 ? 3 : stage) as 1 | 2 | 3], picture ?? undefined));
   el.append(root);
   paintToggle();
   paintPicture();

@@ -268,6 +268,30 @@ describe('visual explanations (F-1.15)', () => {
     }
   });
 
+  it('Explore has a Show me button that plays the coin animation in every grade and currency', async () => {
+    for (const stage of [1, 2, 3] as Stage[]) {
+      for (const cur of ['rupiah', 'dollar'] as const) {
+        setCurrency(cur);
+        vi.useFakeTimers();
+        const el = document.createElement('div');
+        document.body.append(el);
+        const v = moneyShopToy.explore(el, ctx(stage));
+        expect($(el, 'showme-stage').children).toHaveLength(0);
+        $(el, 'showme').click();
+        await vi.advanceTimersByTimeAsync(10000);
+        expect($(el, 'showme-stage').querySelector('[data-role="demo-result"]'), `${stage} ${cur}`).not.toBeNull();
+        expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-item"]').length).toBeGreaterThan(0);
+        $(el, 'showme').click(); // replay replaces, never stacks
+        await vi.advanceTimersByTimeAsync(10000);
+        expect($(el, 'showme-stage').querySelectorAll('[data-role="demo-result"]')).toHaveLength(1);
+        v.destroy();
+        expect(vi.getTimerCount()).toBe(0);
+        el.remove();
+        vi.useRealTimers();
+      }
+    }
+  });
+
   it('pay demo drops the fewest coins one by one and ends on the price', async () => {
     vi.useFakeTimers();
     setCurrency('rupiah');

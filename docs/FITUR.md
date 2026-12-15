@@ -93,3 +93,4 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-6.15 Email pemberitahuan kenaikan harga ke pelanggan aktif sebulan sebelum berlaku (WhatsApp menyusul setelah penyedianya dipilih)
 
 ## Tambahan (tulis di sini)
+- penjelesan singkat dengan visual, animasi dan audio di explore dan challenge di tiap mapel, kelas dan mainan (digabung ke F-1.15, Fase 1 hanya Math kelas 1-3, disetujui Bimo)
