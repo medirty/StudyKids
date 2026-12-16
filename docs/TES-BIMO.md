@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: GP disetujui; Math Time Trip disetujui; Explore Question Quest dan Source Sleuth direvisi (menunggu dicoba). Setelah itu G4 Cause Chain**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). G1-G3 disetujui; G4 Cause Chain selesai dibuat (menunggu dicoba). Setelah itu G5 My Planet**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Question Quest, GP kelas 1, 2, 3 (Explore dibuat lebih interaktif, tebak dulu baru ada jawaban: kelas 1 satu baris per ronde, tebak Question atau Statement; kelas 2 pilih topik lalu ketuk semua pertanyaan yang cocok; kelas 3 ketuk kata tanya, tebak jawabannya satu kata atau panjang)
-- [ ] Source Sleuth, GP kelas 2 (Explore: ketuk tiga petunjuk tiap sumber satu per satu, vonis muncul setelah ketiganya dibuka. Kelas 1 dan 3 tidak berubah)
+- [ ] Cause Chain, GP kelas 1, 2, 3 (baru. Kelas 1: balik kartu lalu centang 2 alasan baik. Kelas 2: ketuk kejadian sesuai urutan lalu pilih satu kartu. Kelas 3: efek muncul satu per satu lalu susun ubin)

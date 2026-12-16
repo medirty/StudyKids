@@ -103,6 +103,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Whose View? | 1 | adegan, ketuk tiga tokoh, lihat perasaan atau adil | PK (satu kartu) |
 | Whose View? | 2 | tebak Fact atau Opinion, lalu cari suara yang hilang | SD (kalimat ke Fact/Opinion, orang ke Spoke/Not asked) |
 | Whose View? | 3 | ketuk topik, dua kartu tempat terbuka (sama atau beda) | SD (hal ke tempatnya) dan centang 2 hal yang sama di kedua tempat |
+| Cause Chain | 1 | balik kartu: pilihan di depan, alasan di belakang | centang 2 alasan baik dari 4 |
+| Cause Chain | 2 | ketuk tiga kartu kejadian sesuai urutan (salah bergoyang lembut) | PK (apa yang terjadi berikutnya, atau pilihan dan alasan terbaik); PK dipakai karena SD dan centang sudah dipakai dua mainan terakhir, dan UB dipakai kelas 3 |
+| Cause Chain | 3 | pilih topik, tombol Next membuka efek satu per satu (📍 lokal lalu 🌍 global) | UB (susun rantai efek, atau urut pilihan dari menolong paling sedikit ke paling banyak orang) |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 

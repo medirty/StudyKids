@@ -22,6 +22,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
   sourceSleuth: () => import('../packs/gp/sourceSleuth').then(m => m.sourceSleuthPack),
   whoseView: () => import('../packs/gp/whoseView').then(m => m.whoseViewPack),
+  causeChain: () => import('../packs/gp/causeChain').then(m => m.causeChainPack),
   questionQuest: () => import('../packs/gp/questionQuest').then(m => m.questionQuestPack),
   patterns: () => import('../packs/math/patterns').then(m => m.patternsPack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),

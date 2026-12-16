@@ -15,15 +15,15 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | 1An.01 | notice that people see one thing in different ways | whoseView | 1 | G3 | done |
 | 1An.02 | match a view to the person who holds it | whoseView | 1 | G3 | done |
 | 2An.01 | sort facts and opinions | whoseView | 2 | G3 | done |
-| 2An.02 | link a cause to its effect | causeChain | 2 | G4 | planned |
+| 2An.02 | link a cause to its effect | causeChain | 2 | G4 | done |
 | 3An.01 | compare two places or ways of life | whoseView | 3 | G3 | done |
-| 3An.02 | follow a chain of local and global effects | causeChain | 3 | G4 | planned |
+| 3An.02 | follow a chain of local and global effects | causeChain | 3 | G4 | done |
 | 1Ev.01 | say what is fair or unfair in a simple case | whoseView | 1 | G3 | done |
-| 1Ev.02 | choose a good reason for a choice | causeChain | 1 | G4 | planned |
-| 2Ev.01 | weigh two choices and give a reason | causeChain | 2 | G4 | planned |
+| 1Ev.02 | choose a good reason for a choice | causeChain | 1 | G4 | done |
+| 2Ev.01 | weigh two choices and give a reason | causeChain | 2 | G4 | done |
 | 2Ev.02 | spot a missing view in a story | whoseView | 2 | G3 | done |
 | 3Ev.01 | judge which source gives better proof | sourceSleuth | 3 | G2 | done |
-| 3Ev.02 | say which choice helps more people | causeChain | 3 | G4 | planned |
+| 3Ev.02 | say which choice helps more people | causeChain | 3 | G4 | done |
 | 1Rf.01 | say what I learned and how I felt | myPlanet | 1 | G5 | planned |
 | 1Rf.02 | say what I would do differently | myPlanet | 1 | G5 | planned |
 | 2Rf.01 | name one thing I learned from others | myPlanet | 2 | G5 | planned |
