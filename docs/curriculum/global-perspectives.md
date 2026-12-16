@@ -7,10 +7,10 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | code | summary | toyId | stage | wave | status |
 |---|---|---|---|---|---|
 | 1Rs.01 | ask simple questions about a topic | questionQuest | 1 | G1 | done |
-| 1Rs.02 | say where to find an answer (book, person, internet) | sourceSleuth | 1 | G2 | planned |
+| 1Rs.02 | say where to find an answer (book, person, internet) | sourceSleuth | 1 | G2 | done |
 | 2Rs.01 | pick the question that fits a topic | questionQuest | 2 | G1 | done |
-| 2Rs.02 | tell a trusted source from a doubtful one | sourceSleuth | 2 | G2 | planned |
-| 3Rs.01 | collect facts from two sources | sourceSleuth | 3 | G2 | planned |
+| 2Rs.02 | tell a trusted source from a doubtful one | sourceSleuth | 2 | G2 | done |
+| 3Rs.01 | collect facts from two sources | sourceSleuth | 3 | G2 | done |
 | 3Rs.02 | ask open questions that need more than yes or no | questionQuest | 3 | G1 | done |
 | 1An.01 | notice that people see one thing in different ways | whoseView | 1 | G3 | planned |
 | 1An.02 | match a view to the person who holds it | whoseView | 1 | G3 | planned |
@@ -22,7 +22,7 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | 1Ev.02 | choose a good reason for a choice | causeChain | 1 | G4 | planned |
 | 2Ev.01 | weigh two choices and give a reason | causeChain | 2 | G4 | planned |
 | 2Ev.02 | spot a missing view in a story | whoseView | 2 | G3 | planned |
-| 3Ev.01 | judge which source gives better proof | sourceSleuth | 3 | G2 | planned |
+| 3Ev.01 | judge which source gives better proof | sourceSleuth | 3 | G2 | done |
 | 3Ev.02 | say which choice helps more people | causeChain | 3 | G4 | planned |
 | 1Rf.01 | say what I learned and how I felt | myPlanet | 1 | G5 | planned |
 | 1Rf.02 | say what I would do differently | myPlanet | 1 | G5 | planned |
