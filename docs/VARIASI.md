@@ -55,7 +55,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Share Group | 2-3 | bagi rata, keluarga fakta | KP | ya |
 | Money Shop | 1-3 | DR; dua dompet; dua harga | DR | ya |
 | Clock | 1-4 | JR | PK dan JR | ? |
-| Time Trip | 1-3 | jadwal bus | PK | ? |
+| Time Trip | 1 | hari, bulan, lama waktu (chip) | UB (urut hari/bulan), SD (cepat atau lama), sisanya PK | ya |
+| Time Trip | 2 | satuan waktu, kalender | UB (urut satuan), ketuk tanggal di kalender, sisanya PK | ya |
+| Time Trip | 3 | jadwal bus (ketuk sel), awal-lama-akhir | ketuk sel jadwal, ST (hitung maju 15 menit), SD (jam atau lama), sisanya PK | ya |
 | Measure It | 1-3 | ? | PK | ? |
 | Shapes | 1-6 | ketuk bentuk, panel | UB dan PK | ya |
 | Angles | 2-3 | SVG | PK | ? |

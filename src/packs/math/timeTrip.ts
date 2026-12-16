@@ -1,9 +1,10 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
-import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, UNITS, UNIT_FACTS, fmtLength, fmtTime } from '../../toys/math/timeTrip/words';
+import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, UNITS, UNIT_FACTS, fmtLength, fmtTime, sortKey } from '../../toys/math/timeTrip/words';
 
 export type TimeKind =
   | 'dayNext' | 'dayBefore' | 'relDay' | 'monthNext' | 'monthBefore' | 'monthBetween' | 'beforeAfter' | 'longer'
+  | 'dayOrder' | 'monthOrder' | 'sortQuick' | 'unitOrderTiles' | 'sortTimeOrLength' | 'endTimeDial'
   | 'unitCompare' | 'unitOrder' | 'unitFact' | 'weekdayOf' | 'weekLater' | 'countDay' | 'nthDay'
   | 'chooseUnit' | 'timeOrLength' | 'endTime' | 'length' | 'tableRead' | 'tableBus' | 'tableNext' | 'tableTrip';
 export interface CalendarData { month: string; startCol: number; days: number } // startCol: 0 = Monday
@@ -11,7 +12,14 @@ export interface CalendarData { month: string; startCol: number; days: number } 
 export type TimeQuestion = Question & {
   kind: TimeKind; target: string; options: string[]; tip: string; note: string;
   calendar?: CalendarData; table?: string[][];
+  /** How the child answers. Missing = choice cards. order: tiles in order. date: tap the calendar. cell: tap the timetable.
+   *  dial: count on from a start time. sort: drag cards into two boxes. */
+  form?: 'order' | 'date' | 'cell' | 'dial' | 'sort';
+  tiles?: string[];
+  dial?: { start: number };
+  sort?: { items: { id: string; label: string }[]; bins: { id: string; label: string; emoji: string }[] };
 };
+
 
 type Maker = (rng: Rng) => Omit<TimeQuestion, 'id'>;
 
@@ -85,6 +93,36 @@ const longer: Maker = rng => {
     note: `${cap(short.say)} takes ${unitWord[short.rank]}. ${cap(long.say)} takes ${unitWord[long.rank]}, so it is longer.` };
 };
 
+// Grade 1 tiles: put the parts of a day, or three months, in order.
+const orderTiles = (rng: Rng, correct: string[]): string[] => {
+  let t = shuffle(rng, correct);
+  while (t.join('|') === correct.join('|')) t = shuffle(rng, correct);
+  return t;
+};
+const dayOrder: Maker = rng => {
+  const idx = shuffle(rng, DAY_EVENTS.map((_, i) => i)).slice(0, 3).sort((a, b) => a - b);
+  const correct = idx.map(i => `${DAY_EVENTS[i].emoji} ${cap(DAY_EVENTS[i].say)}`);
+  return { kind: 'dayOrder', form: 'order', options: [], tiles: orderTiles(rng, correct), target: correct.join('|'),
+    prompt: 'Put the day in order. What comes first?', tip: 'Think about your day, from morning to night.',
+    note: `In the day we ${idx.map(i => DAY_EVENTS[i].say).join(', then ')}.` };
+};
+const monthOrder: Maker = rng => {
+  const m = randInt(rng, 0, 9), correct = [0, 1, 2].map(k => MONTHS[m + k].name);
+  return { kind: 'monthOrder', form: 'order', options: [], tiles: orderTiles(rng, correct), target: correct.join('|'),
+    prompt: 'Put the months in order.', tip: 'Say the months in order, starting at January.',
+    note: `The months go ${correct.join(', ')}.` };
+};
+// Grade 1 sort: quick things and things that take days or weeks.
+const sortQuick: Maker = rng => {
+  const quick = shuffle(rng, ACTIVITIES.filter(a => a.rank === 0)).slice(0, 2);
+  const long = shuffle(rng, ACTIVITIES.filter(a => a.rank >= 3)).slice(0, 2);
+  const items = shuffle(rng, [...quick, ...long]).map((a, i) => ({ id: `i${i}`, label: cap(a.say), quick: quick.includes(a) }));
+  const target = sortKey(items.map(i => i.id), Object.fromEntries(items.map(i => [i.id, i.quick ? 'quick' : 'long'])));
+  return { kind: 'sortQuick', form: 'sort', options: [], target, prompt: 'Which are quick? Which take days or weeks?',
+    sort: { items: items.map(({ id, label }) => ({ id, label })), bins: [{ id: 'quick', label: 'Quick', emoji: '⚡' }, { id: 'long', label: 'Long time', emoji: '🐢' }] },
+    tip: 'Think: a few seconds, or many days?', note: `Quick: ${quick.map(a => a.say).join(', ')}. Long time: ${long.map(a => a.say).join(', ')}.` };
+};
+
 // 2Gt.01: order and compare units of time.
 const unitCompare: Maker = rng => {
   const a = randInt(rng, 0, UNITS.length - 1);
@@ -124,6 +162,14 @@ const unitFact3: Maker = rng => {
     tip: 'Each hour has the same number of minutes. Count them one hour at a time.', note: `Each hour is 60 minutes, so ${w} hours is ${n} minutes.` };
 };
 
+const unitOrderTiles: Maker = rng => {
+  const idx = shuffle(rng, UNITS.map((_, i) => i)).slice(0, 4).sort((a, b) => a - b);
+  const correct = idx.map(i => cap(UNITS[i]));
+  return { kind: 'unitOrderTiles', form: 'order', options: [], tiles: orderTiles(rng, correct), target: correct.join('|'),
+    prompt: 'Put these in order. Shortest first!', tip: 'Order them from the shortest: second, minute, hour, day, week, month, year.',
+    note: `From shortest to longest: ${correct.join(', ')}.` };
+};
+
 // 2Gt.03: calendars.
 const calendar = (rng: Rng): CalendarData => {
   const m = pick(rng, MONTHS);
@@ -137,8 +183,8 @@ const weekdayOf: Maker = rng => {
 };
 const weekLater: Maker = rng => {
   const cal = calendar(rng), date = randInt(rng, 1, cal.days - 7), answer = date + 7;
-  return { kind: 'weekLater', calendar: cal, prompt: `Today is the ${ordinal(date)}. What is the date one week later?`, target: String(answer),
-    options: numberOptions(rng, answer, [date + 1, date + 6, date + 8, date + 14, date - 7]),
+  return { kind: 'weekLater', form: 'date', calendar: cal, prompt: `Today is the ${ordinal(date)}. Tap the date one week later.`, target: String(answer),
+    options: [],
     tip: 'One week later is the date just below, in the next row.', note: `One week is 7 days. ${date} + 7 = ${answer}. It is the next row down, same column.` };
 };
 const countDay: Maker = rng => {
@@ -153,8 +199,8 @@ const nthDay: Maker = rng => {
   const cal = calendar(rng), w = randInt(rng, 0, 6), n = randInt(rng, 1, 3);
   const first = ((w - cal.startCol + 7) % 7) + 1, date = first + 7 * (n - 1);
   if (date > cal.days) return nthDay(rng);
-  return { kind: 'nthDay', calendar: cal, prompt: `What is the date of the ${ORD[n]} ${DAYS[w]}?`, target: String(date),
-    options: numberOptions(rng, date, [date + 7, date - 7, date + 1, date - 1, date + 14]),
+  return { kind: 'nthDay', form: 'date', calendar: cal, prompt: `Tap the ${ORD[n]} ${DAYS[w]} on the calendar.`, target: String(date),
+    options: [],
     tip: `Find the ${DAYS[w]} column, then count down from the top.`, note: `The ${ORD[n]} ${DAYS[w]} is on the ${ordinal(date)}. Each week later is the next row.` };
 };
 
@@ -174,6 +220,14 @@ const timeOrLength: Maker = rng => {
     tip: 'A time tells when. A length of time tells how long.',
     note: isTime ? `"${x}" tells when something happens, so it is a time of day.` : `"${x}" tells how long something lasts, so it is a length of time.` };
 };
+const sortTimeOrLength: Maker = rng => {
+  const times = shuffle(rng, TIMES_OF_DAY).slice(0, 2), lens = shuffle(rng, LENGTHS).slice(0, 2);
+  const items = shuffle(rng, [...times, ...lens]).map((label, i) => ({ id: `i${i}`, label, time: times.includes(label) }));
+  const target = sortKey(items.map(i => i.id), Object.fromEntries(items.map(i => [i.id, i.time ? 'time' : 'length'])));
+  return { kind: 'sortTimeOrLength', form: 'sort', options: [], target, prompt: 'Which tell when? Which tell how long?',
+    sort: { items: items.map(({ id, label }) => ({ id, label })), bins: [{ id: 'time', label: 'A time of day', emoji: '🕒' }, { id: 'length', label: 'A length of time', emoji: '⏳' }] },
+    tip: 'A time tells when. A length of time tells how long.', note: `Times of day: ${times.join(', ')}. Lengths of time: ${lens.join(', ')}.` };
+};
 const THINGS = ['A film', 'A class', 'A game', 'A party', 'A show'];
 const startMins = (rng: Rng) => randInt(rng, 7, 11) * 60 + pick(rng, [0, 15, 30, 45]);
 const LENS = [15, 30, 45, 60, 90, 120];
@@ -181,6 +235,12 @@ const endTime: Maker = rng => {
   const s = startMins(rng), len = pick(rng, LENS), target = fmtTime(s + len);
   return { kind: 'endTime', prompt: `${pick(rng, THINGS)} starts at ${fmtTime(s)} and lasts ${fmtLength(len)}. When does it end?`, target,
     options: options(rng, target, [fmtTime(s + len + 15), fmtTime(s + len - 15), fmtTime(s + len + 60), fmtTime(s + len - 60)]),
+    tip: 'Start at the start time, then count on the length of time.', note: `${fmtTime(s)} and ${fmtLength(len)} later is ${target}.` };
+};
+const endTimeDial: Maker = rng => {
+  const s = startMins(rng), len = pick(rng, LENS), target = fmtTime(s + len);
+  return { kind: 'endTimeDial', form: 'dial', dial: { start: s }, options: [], target,
+    prompt: `${pick(rng, THINGS)} starts at ${fmtTime(s)} and lasts ${fmtLength(len)}. Count on to the end time.`,
     tip: 'Start at the start time, then count on the length of time.', note: `${fmtTime(s)} and ${fmtLength(len)} later is ${target}.` };
 };
 const length: Maker = rng => {
@@ -204,10 +264,9 @@ function timetable(rng: Rng): Timetable {
   return { stops, cum, first, table, cell };
 }
 const tableRead: Maker = rng => {
-  const t = timetable(rng), i = randInt(rng, 0, 3), b = randInt(rng, 0, 2), target = fmtTime(t.cell(b, i));
-  const wrong = [0, 1, 2].filter(x => x !== b).map(x => fmtTime(t.cell(x, i))).concat(fmtTime(t.cell(b, (i + 1) % 4)));
-  return { kind: 'tableRead', table: t.table, prompt: `What time does Bus ${b + 1} get to the ${t.stops[i]}?`, target, options: options(rng, target, wrong),
-    tip: 'Find the stop in the first column, then look along to the right bus.', note: `Row: ${t.stops[i]}. Column: Bus ${b + 1}. The time is ${target}.` };
+  const t = timetable(rng), i = randInt(rng, 0, 3), b = randInt(rng, 0, 2);
+  return { kind: 'tableRead', form: 'cell', table: t.table, prompt: `Tap the time Bus ${b + 1} gets to the ${t.stops[i]}.`, target: `${i + 1},${b + 1}`, options: [],
+    tip: 'Find the stop in the first column, then look along to the right bus.', note: `Row: ${t.stops[i]}. Column: Bus ${b + 1}. The time is ${fmtTime(t.cell(b, i))}.` };
 };
 const tableBus: Maker = rng => {
   const t = timetable(rng), i = randInt(rng, 0, 3), b = randInt(rng, 0, 2), time = fmtTime(t.cell(b, i));
@@ -230,12 +289,12 @@ const tableTrip: Maker = rng => {
 };
 
 const MAKERS: Partial<Record<Stage, Maker[]>> = {
-  1: [dayNext, dayBefore, relDay, relDay, monthNext, monthBefore, beforeAfter, beforeAfter, longer, longer],
-  2: [unitCompare, unitCompare, unitOrder, unitFact, unitFact, monthBetween, weekdayOf, weekdayOf, weekLater, countDay, nthDay, nthDay],
-  3: [chooseUnit, chooseUnit, timeOrLength, timeOrLength, endTime, endTime, length, length, unitFact3, tableRead, tableBus, tableNext, tableTrip, tableTrip],
+  1: [dayOrder, dayOrder, monthOrder, monthOrder, sortQuick, sortQuick, dayNext, monthNext, relDay, beforeAfter, longer],
+  2: [unitOrderTiles, unitOrderTiles, unitOrderTiles, nthDay, nthDay, weekLater, weekLater, unitCompare, unitOrder, unitFact, monthBetween, weekdayOf, countDay],
+  3: [tableRead, tableRead, endTimeDial, endTimeDial, endTimeDial, sortTimeOrLength, sortTimeOrLength, chooseUnit, length, unitFact3, tableBus, tableNext, tableTrip],
 };
 
-const keyOf = (q: Omit<TimeQuestion, 'id'>) => `${q.prompt}|${q.calendar ? `${q.calendar.month}${q.calendar.startCol}` : ''}|${q.table?.[1]?.join('') ?? ''}|${q.target}`;
+const keyOf = (q: Omit<TimeQuestion, 'id'>) => `${q.prompt}|${q.tiles?.join('') ?? ''}|${q.sort?.items.map(i => i.label).join('') ?? ''}|${q.calendar ? `${q.calendar.month}${q.calendar.startCol}` : ''}|${q.table?.[1]?.join('') ?? ''}|${q.target}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): TimeQuestion[] {
   const makers = MAKERS[stage] ?? MAKERS[3]!;

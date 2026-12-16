@@ -2,8 +2,10 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { timeTripPack, CalendarData, TimeQuestion } from '../../../packs/math/timeTrip';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { createDragSort } from '../../../ui/kit/dragSort';
+import { createTiles } from '../../../ui/kit/tiles';
 import { button, h } from '../../../ui/dom';
-import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, dayIndexOnCalendar, fmtLength, fmtTime } from './words';
+import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, dayIndexOnCalendar, fmtLength, fmtTime, sortKey } from './words';
 
 export type { TimeQuestion };
 
@@ -48,12 +50,18 @@ function calendarGrid(cal: CalendarData, onPick?: (date: number) => void): HTMLE
     h('div', { class: 'grid grid-cols-7 gap-1', role: 'calendar' }, ...cells));
 }
 
-function timetableEl(rows: string[][]): HTMLElement {
+function timetableEl(rows: string[][], onPick?: (row: number, col: number) => void): HTMLElement {
   const cellCls = 'border-2 border-slate-200 px-2 py-1 text-center font-display text-sm font-bold';
   return h('div', { class: 'w-full overflow-x-auto' },
     h('table', { class: 'w-full border-collapse', role: 'timetable' },
       ...rows.map((r, ri) => h('tr', { class: ri === 0 ? 'bg-sky-100 text-sky-900' : 'bg-white text-slate-700' },
-        ...r.map((c, ci) => h(ri === 0 ? 'th' : 'td', { class: `${cellCls} ${ci === 0 ? 'text-left' : ''}`, role: 'tt-cell', text: c, attrs: { 'data-col': String(ci) } }))))));
+        ...r.map((c, ci) => {
+          const attrs = { 'data-col': String(ci), 'data-row': String(ri) };
+          if (!onPick || ri === 0 || ci === 0) return h(ri === 0 ? 'th' : 'td', { class: `${cellCls} ${ci === 0 ? 'text-left' : ''}`, role: 'tt-cell', text: c, attrs });
+          const b = h('button', { class: 'toy-btn w-full min-h-12 rounded-lg', role: 'tt-pick', text: c, attrs: { type: 'button' } });
+          b.addEventListener('click', () => onPick(ri, ci));
+          return h('td', { class: cellCls, role: 'tt-cell', attrs }, b);
+        })))));
 }
 
 // A fixed bus timetable for Explore.
@@ -187,7 +195,12 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
         adjuster('Length of time', 'len', () => change(() => { lenIdx = Math.max(0, lenIdx - 1); }), () => change(() => { lenIdx = Math.min(LENS.length - 1, lenIdx + 1); }), lenEl)), out));
 
     const rows = [['Stop', 'Bus 1', 'Bus 2', 'Bus 3'], ...TT_STOPS.map((s, i) => [s, ...[0, 1, 2].map(b => fmtTime(ttCell(b, i)))])];
-    const table = timetableEl(rows);
+    const ttOut0 = h('div', { class: OUT, role: 'tt-cell-verdict', text: 'Tap a time in the table!' });
+    ttOut0.setAttribute('aria-live', 'polite');
+    const table = timetableEl(rows, (r, c) => {
+      ttOut0.textContent = `Bus ${c} gets to the ${TT_STOPS[r - 1]} at ${fmtTime(ttCell(c - 1, r - 1))}.`;
+      ctx.sfx.tick(); speak(ttOut0.textContent);
+    });
     const ttOut = h('div', { class: OUT, role: 'tt-verdict', text: 'Tap a bus!' });
     ttOut.setAttribute('aria-live', 'polite');
     const busBtns = [0, 1, 2].map(b => button(`Bus ${b + 1}`, () => {
@@ -196,7 +209,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       ttOut.textContent = `Bus ${b + 1} leaves the ${TT_STOPS[0]} at ${fmtTime(ttCell(b, 0))} and gets to the ${TT_STOPS[3]} at ${fmtTime(ttCell(b, 3))}. The trip takes ${fmtLength(TT_CUM[3])}.`;
       ctx.sfx.tick(); speak(ttOut.textContent);
     }, CHIP, 'tt-bus'));
-    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Bus timetable' }), table,
+    cards.push(h('div', { class: `${CARD} border-emerald-100` }, h('div', { class: TITLE, text: 'Bus timetable' }), table, ttOut0,
       h('div', { class: 'flex justify-center gap-2' }, ...busBtns), ttOut));
   }
 
@@ -206,16 +219,60 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 
-function renderBody(el: HTMLElement, q: TimeQuestion): { root: HTMLElement; box: HTMLElement } {
+const form = (q: TimeQuestion) => q.form ?? 'cards';
+const cellTime = (q: TimeQuestion, key: string) => { const [r, c] = key.split(',').map(Number); return q.table![r][c]; };
+
+interface Parts { root: HTMLElement; box: HTMLElement; markDate(d: string | null): void; markCell(key: string | null): void }
+function renderBody(el: HTMLElement, q: TimeQuestion, onDate?: (d: string) => void, onCell?: (key: string) => void): Parts {
   const box = h('div', { class: 'w-full min-w-0' });
-  const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
-    q.calendar ? calendarGrid(q.calendar) : null, q.table ? timetableEl(q.table) : null, box);
+  const cal = q.calendar ? calendarGrid(q.calendar, onDate ? d => onDate(String(d)) : undefined) : null;
+  const table = q.table ? timetableEl(q.table, onCell ? (r, c) => onCell(`${r},${c}`) : undefined) : null;
+  const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, cal, table, box);
   el.append(root);
-  return { root, box };
+  return {
+    root, box,
+    markDate: d => cal?.querySelectorAll<HTMLElement>('[data-role="cal-day"]').forEach(x => x.classList.toggle('border-ocean', x.dataset.date === d)),
+    markCell: key => table?.querySelectorAll<HTMLElement>('[data-role="tt-pick"]').forEach(x => {
+      const td = x.parentElement!;
+      x.classList.toggle('bg-amber-100', `${td.dataset.row},${td.dataset.col}` === key);
+    }),
+  };
 }
 
 function renderChallenge(el: HTMLElement, q: TimeQuestion, ctx: ToyContext): ChallengeView<string | null> {
-  const { root, box } = renderBody(el, q);
+  const f = form(q);
+  let picked: string | null = null;
+  const p = renderBody(el, q,
+    f === 'date' ? d => { picked = d; p.markDate(d); ctx.sfx.tick(); } : undefined,
+    f === 'cell' ? k => { picked = k; p.markCell(k); ctx.sfx.tick(); } : undefined);
+  const { root, box } = p;
+  if (f === 'order') {
+    const tiles = createTiles(box, { tiles: q.tiles!, slots: q.tiles!.length, onTileTap: () => ctx.sfx.tick() });
+    const full = () => tiles.value().length === q.tiles!.length;
+    return { getAnswer: () => (full() ? tiles.value().join('|') : null), hasAnswer: full, reset: () => tiles.reset(), destroy: () => root.remove() };
+  }
+  if (f === 'sort') {
+    const ids = q.sort!.items.map(i => i.id);
+    const sorter = createDragSort(box, { items: q.sort!.items, bins: q.sort!.bins, onDrop: () => ctx.sfx.tick(), tick: () => ctx.sfx.tick() });
+    const full = () => Object.keys(sorter.placed()).length === ids.length;
+    return { getAnswer: () => (full() ? sortKey(ids, sorter.placed()) : null), hasAnswer: full, reset: () => sorter.reset(), destroy: () => root.remove() };
+  }
+  if (f === 'dial') {
+    let cur = q.dial!.start, moved = false;
+    const val = h('span', { class: 'font-display text-4xl font-bold text-slate-800 min-w-24 text-center', role: 'dial-value' });
+    const paint = () => { val.textContent = fmtTime(cur); };
+    const step = (by: number) => { cur += by; moved = true; paint(); ctx.sfx.tick(); };
+    paint();
+    box.append(h('div', { class: 'flex flex-col items-center gap-2' },
+      h('span', { class: TITLE, text: 'End time' }),
+      h('div', { class: 'flex items-center gap-3' },
+        button('− 15 min', () => step(-15), 'bg-sky-100 text-sky-900 border-2 border-sky-200', 'dial-down'), val,
+        button('+ 15 min', () => step(15), 'bg-sky-100 text-sky-900 border-2 border-sky-200', 'dial-up'))));
+    return { getAnswer: () => (moved ? fmtTime(cur) : null), hasAnswer: () => moved, reset: () => { cur = q.dial!.start; moved = false; paint(); }, destroy: () => root.remove() };
+  }
+  if (f === 'date' || f === 'cell') {
+    return { getAnswer: () => picked, hasAnswer: () => picked !== null, reset: () => { picked = null; p.markDate(null); p.markCell(null); }, destroy: () => root.remove() };
+  }
   const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
   return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
 }
@@ -231,17 +288,38 @@ export const timeTripEngine: ToyEngine<TimeQuestion, string | null> = {
   },
   explore,
   renderChallenge,
-  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
+  describeAnswer: (q, answer) => {
+    if (answer === null) return 'nothing yet';
+    switch (form(q)) {
+      case 'cell': return cellTime(q, answer);
+      case 'order': return answer.split('|').join(', ');
+      case 'sort': return 'cards sorted';
+      default: return answer;
+    }
+  },
   async demonstrate(el, q, ctx) {
-    const { root, box } = renderBody(el, q);
-    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
-    cards.setLocked(true);
+    const f = form(q);
+    const { root, box, markDate, markCell } = renderBody(el, q);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
     if (!root.isConnected) return view;
-    cards.highlight(q.target, 'correct');
+    const line = (t: string) => h('p', { class: 'font-display text-xl font-bold text-center text-emerald-700', role: 'demo-answer', text: t });
+    if (f === 'order') box.append(line(q.target.split('|').join('  ➡️  ')));
+    else if (f === 'sort') box.append(h('div', { class: 'grid grid-cols-2 gap-3 w-full' }, ...q.sort!.bins.map(b =>
+      h('div', { class: 'flex flex-col gap-2 rounded-2xl border-4 border-mint bg-emerald-50 p-2', role: 'demo-bin' },
+        h('div', { class: 'font-display font-bold text-center text-base', text: `${b.emoji} ${b.label}` }),
+        ...q.sort!.items.filter(i => q.target.split('|').includes(`${i.id}:${b.id}`)).map(i => h('div', { class: 'bg-white rounded-xl p-2 text-center font-display font-bold text-base', text: i.label }))))));
+    else if (f === 'date') { markDate(q.target); box.append(line(`The ${ordinal(Number(q.target))}`)); }
+    else if (f === 'cell') { markCell(q.target); box.append(line(cellTime(q, q.target))); }
+    else if (f === 'dial') box.append(line(`End time: ${q.target}`));
+    else {
+      const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+      cards.setLocked(true);
+      await sleep(0);
+      cards.highlight(q.target, 'correct');
+    }
     ctx.sfx.tick();
-    if (ctx.autoRead) say(ctx, `This one: ${q.target}.`);
+    if (ctx.autoRead) say(ctx, f === 'cards' ? `This one: ${q.target}.` : q.note);
     await sleep(800);
     return view;
   },

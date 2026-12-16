@@ -41,3 +41,6 @@ export function fmtLength(mins: number): string {
   if (mm > 0) parts.push(`${mm} minute${mm > 1 ? 's' : ''}`);
   return parts.join(' ') || '0 minutes';
 }
+
+/** The answer string for a sort question: every card with its box, in card order. */
+export const sortKey = (ids: string[], placed: Record<string, string>) => ids.map(i => `${i}:${placed[i] ?? ''}`).join('|');

@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: Question Quest (direvisi), Source Sleuth, dan Whose View? selesai (menunggu dicoba), berikutnya G4 Cause Chain**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: GP disetujui; Math Time Trip selesai (menunggu dicoba), sisa Math ada di Catatan. Setelah itu G4 Cause Chain**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -14,10 +14,9 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Catatan Bimo (masih terbuka)
 
+- Explore dan Challenge lebih variatif dan interaktif untuk mainan Math kelas 1-3 yang Challenge-nya masih pilih kartu (sisa: Number Line, Multiply, Measure It, Mirror Move, Graph Builder, Chance Spinner, Angles; satu mainan atau dua per sesi). GP dan Time Trip sudah.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Source Sleuth, GP kelas 1, 2, 3 (satu ronde per kelas; Explore beda tiap kelas: kelas 1 pilih penolong yang bisa menjawab, kelas 2 ketuk sumber untuk lihat tiga petunjuk, kelas 3 cocokkan fakta buku dan website. Challenge: kelas 1 seret 4 pertanyaan ke Look it up atau Ask someone, kelas 2 centang 2 sumber tepercaya dari 4, kelas 3 pilih satu kartu)
-- [x] Whose View?, GP kelas 1, 2, 3 (satu ronde per kelas; Explore beda tiap kelas: kelas 1 adegan dengan tiga tokoh, ketuk semua lalu Next; kelas 2 tebak Fact atau Opinion lalu cari suara yang hilang; kelas 3 ketuk topik, dua kartu tempat terbuka. Challenge: kelas 1 pilih satu kartu, kelas 2 seret kalimat ke Fact/Opinion atau orang ke Spoke/Not asked, kelas 3 seret hal ke tempatnya atau centang 2 hal yang sama di kedua tempat)
-- [ ] Question Quest, GP kelas 1, 2, 3 (revisi bentuk Challenge supaya beda dari Source Sleuth dan antar kelas: kelas 1 centang 2 pertanyaan dari 4 baris, kelas 2 pilih satu pertanyaan yang cocok topik, kelas 3 susun kata seperti sebelumnya. Source Sleuth tidak diubah: kelas 1 seret, kelas 2 centang, kelas 3 kartu)
+- [ ] Time Trip, Math kelas 1, 2, 3 (Challenge beda bentuk per kelas dan tidak melulu pilih kartu: kelas 1 susun urutan hari atau bulan dan seret kegiatan ke Quick atau Long time; kelas 2 susun satuan waktu dari terpendek dan ketuk tanggal di kalender; kelas 3 ketuk jam di jadwal bus, hitung maju 15 menit ke jam selesai, dan seret ke A time of day atau A length of time. Sisanya tetap pilih kartu. Explore kelas 3: jadwal bus bisa diketuk per sel)
