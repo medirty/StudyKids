@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, perbaikan Explore Shape Spotter (dibedakan per kelas) menunggu dicoba Bimo. Berikutnya T10 (/gate 1 ulang untuk tes dan build), cek iPad, lalu /phase 1.**
+**Posisi sekarang: Fase 1, semua task selesai dan semua tes Bimo OK. Berikutnya /gate 1 (tes dan build), cek iPad, lalu /phase 1.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Pilihan Grade 1, 2, 3 (halaman awal): kartu kini di tengah layar atas-bawah (dan tiga kartu sama lebar, tepat di tengah kiri-kanan). Cek iPad landscape, portrait, dan HP (satu kolom).
-- [ ] Shape Spotter Explore Grade 1, 2, 3 (dibedakan): petunjuk awal dan judul bagian beda tiap kelas (G2 hitung sisi, wajah, rusuk, sudut; G3 regular atau irregular dan nama solid), dan di Grade 3 tiap bentuk datar punya label Regular / Irregular / Can be either. Cek tampilan sebelum dan sesudah mengetuk bentuk.
