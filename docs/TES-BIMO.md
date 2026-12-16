@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3) gelombang G2 Source Sleuth menunggu dicoba Bimo. Berikutnya: G3 Whose View?**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3) gelombang G3 Whose View? menunggu dicoba Bimo. Berikutnya: G4 Cause Chain**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Source Sleuth, GP kelas 1, 2, 3 (satu ronde per kelas; cek Explore tiap kelas, di kelas 3 ada dua jenis soal: fakta di dua sumber dan bukti terbaik)
-- [ ] Source Sleuth Explore, kelas 2 dan 3: setelah tap dan dibacakan, ada jeda sebelum jawaban ("A teacher's lesson" ... jeda ... "A trusted source")
+- [ ] Whose View?, GP kelas 1, 2, 3 (satu ronde per kelas; cek Explore tiap kelas dan soalnya: kelas 1 cocokkan ucapan dengan orang dan pilih yang adil, kelas 2 fakta atau opini dan suara yang hilang, kelas 3 dua tempat sama atau beda)
