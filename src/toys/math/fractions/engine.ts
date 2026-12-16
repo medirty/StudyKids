@@ -173,7 +173,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     b.setAttribute('aria-label', `Cut into ${d} equal parts`);
     return b;
   });
-  const speakBtn = button('🔊', () => { if (pizza.count() > 0) say(ctx, words()); }, 'bg-amber-toy text-white text-2xl', 'speak');
+  const speakBtn = button('🔊', () => { say(ctx, pizza.count() > 0 ? words() : 'Tap slices to colour them'); }, 'bg-amber-toy text-white text-2xl', 'speak');
   speakBtn.setAttribute('aria-label', 'Say the fraction');
   const addBtn = canAddPizza ? button('➕ Add a second pizza', () => {
     pizzas = pizzas === 1 ? 2 : 1;

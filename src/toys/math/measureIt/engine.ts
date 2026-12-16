@@ -70,7 +70,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const bar = h('div', { class: 'h-4 rounded-full bg-ocean transition-all', role: 'ladder-bar', style: { width: '0%' } });
     const out = outEl('ladder-verdict');
     const itemsBox = h('div', { class: 'w-full' });
-    const pics = h('div', { class: 'flex items-end justify-center gap-2 min-h-14', role: 'ladder-pics' });
+    const pics = h('div', { class: 'flex flex-wrap items-end justify-center gap-2 min-h-14 max-w-full', role: 'ladder-pics' });
     const paintItems = () => {
       intro.textContent = stage === 1 ? DEFINE1[fam] : DEFINE[fam];
       pics.replaceChildren();

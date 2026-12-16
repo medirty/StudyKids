@@ -72,6 +72,12 @@ export function createChoiceCards(el: HTMLElement, o: ChoiceCardsOptions): Choic
     root.append(b);
   }
   el.append(root);
+  // Cards that wrap onto several rows must be the same height (PRD §8): match them to the tallest.
+  if (!balloons) requestAnimationFrame(() => {
+    const hs = [...btns.values()].map(b => b.offsetHeight);
+    const tallest = Math.max(0, ...hs);
+    if (tallest > 0) for (const b of btns.values()) b.style.minHeight = `${tallest}px`;
+  });
 
   const clearHighlights = () => {
     for (const b of btns.values()) {

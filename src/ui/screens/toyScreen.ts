@@ -123,7 +123,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
           if (ctx.autoRead) void ctx.speech.speak("Good try! Let's go on.").catch(() => {});
           check.remove();
           let advanced = false;
-          const next = button('➡️ Next', () => { if (advanced) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4', 'next');
+          const next = button('➡️ Next', () => { if (advanced) return; advanced = true; round.advance(); showQuestion(); }, 'bg-ocean text-white text-2xl w-full py-4 check-arm', 'next');
           actions.append(h('div', { class: 'flex flex-col gap-2 w-full' }, next));
         }
       }
