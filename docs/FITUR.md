@@ -95,3 +95,4 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 ## Tambahan (tulis di sini)
 
 - [x] T-1 (Fase 1, Bimo 2026-12-15, menggantikan keputusan "hapus Show me saja") Hapus kartu "Good to know" (tulisan dan animasi Show me di dalamnya) dari Explore semua mainan Math. Berlaku juga untuk semua mapel dan kelas berikutnya: tidak ada kartu Good to know. Animasi penjelasan saat jawaban salah di Challenge tetap ada.
+- [ ] T-2 (Fase 4+, Bimo 2026-12-16, menunggu persetujuan Bimo) Suara narasi dari Piper (`docs/Repo_Pilihan.md`): PHP mengirim teks ke server Piper lewat HTTP, hasil audio disimpan (cache) dan dikirim ke browser. Suara browser tetap jadi cadangan. Suara pilihan: `en_US-joe-medium`, cadangan `en_GB-northern_english_male-medium`. Syarat: backend PHP dan hosting sudah ada, lisensi suara ditinjau, endpoint dibatasi.

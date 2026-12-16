@@ -65,8 +65,6 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 | [ ] | [remotion-dev/skills](https://github.com/remotion-dev/skills) | Skill agent untuk Remotion. Dipasang bersama Remotion. | ➖ | Belum |
 | [ ] | [doorlessai/stickman-video-director](https://github.com/doorlessai/stickman-video-director) | Video animasi stickman dari naskah, untuk Shorts dan TikTok. | ➖ | Belum |
 | [ ] | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | Gaya film yang dibuat dengan kode. | ❌ | Belum |
-| [ ] | [hexgrad/kokoro](https://github.com/hexgrad/kokoro) | Suara TTS ringan. Bisa dipakai untuk suara karakter atau narasi, tapi menambah beban. | ➖ | Belum |
-| [ ] | [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) | Suara AI 30 bahasa, termasuk Indonesia. Model 2B butuh GPU, tidak bisa jalan di hosting cPanel. Cocok untuk membuat file suara sekali jalan di luar server. | ➖ | Belum |
 
 ## F. Animasi penjelasan dan suara (tambahan 15 Des 2026)
 
@@ -74,7 +72,7 @@ Arti Saran: ⭐ = sangat disarankan, 👍 = berguna, ➖ = opsional, ❌ = tidak
 |---|---|---|---|---|
 | [x] | [juliangarnier/anime](https://github.com/juliangarnier/anime) | Mesin animasi JavaScript ringan dengan timeline. Cocok untuk animasi penjelasan langkah demi langkah di dalam mainan. Pilih salah satu dengan GSAP. | ⭐ | Terpasang (`animejs` 5.0.1, belum dipakai di kode) |
 | [ ] | [greensock/GSAP](https://github.com/greensock/GSAP) | Mesin animasi paling lengkap, gratis semua plugin. Lebih besar dan rumit daripada anime. | 👍 | Belum |
-| [x] | [kyutai-labs/pocket-tts](https://github.com/kyutai-labs/pocket-tts) | Suara narasi (TTS) yang jalan di CPU biasa. Lebih ringan daripada VoxCPM; file suara dibuat sekali di luar server. | 👍 | Terpasang lewat `uvx pocket-tts` (di luar proyek). Suara aman komersial: marius, javert (CC0). |
+| [x] | [OHF-Voice/piper1-gpl](https://github.com/OHF-Voice/piper1-gpl) | Mesin TTS utama (GPL-3.0, jalan di CPU, server HTTP bawaan `POST /synthesize`). Rencana: server membuat suara sekali, hasilnya disimpan (cache), PHP mengirimnya. Fase 4+. | ⭐ | Dipilih utama, belum terpasang. Fallback: suara browser (sudah ada). **Suara `en_US-hfc_male-medium` pilihan Bimo berlisensi CC BY-NC-SA (non-komersial), tidak boleh untuk langganan.** Suara pilihan Bimo: 1) `en_US-joe-medium` (CC0), 2) `en_GB-northern_english_male-medium` (CC BY-SA 4.0, perlu atribusi, cek tinjauan hukum). Cek `MODEL_CARD` versi yang diunduh (suara dilatih ulang akhir 2026). |
 | [ ] | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | Memutar animasi dari file After Effects. Pustaka berat dan butuh file animasi buatan desainer. | ➖ | Belum |
 | [ ] | [animate-css/animate.css](https://github.com/animate-css/animate.css) | Efek CSS siap pakai. Hanya efek sederhana, dan Tailwind sudah punya animasi dasar. | ➖ | Belum |
 
