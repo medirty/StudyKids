@@ -75,5 +75,17 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Chance Spinner kelas 2-3 (4 kode 0096 selesai: 2Sp.01, 2Sp.02, 3Sp.01, 3Sp.02; pola teratur/acak, apa yang bisa terjadi, will / will not / might, dadu, hitung hasil putaran). Menunggu dicoba Bimo
   - [x] Cek semua kode kelas 1-3 tertutup (137 baris `done`, 0 `planned`; dijaga tes di `coverage-math.test.ts`)
 
-## Fase 2 sampai 6
+## Fase 2: Global Perspectives dan Art & Design (berjalan, cabang phase-2-gp-art)
+Ringkasan: T1 dari 9 selesai. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
+- [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Menunggu dicoba Bimo
+- [ ] T2 Dasar multi-mapel
+- [ ] T3 GP kelas 1-3
+- [ ] T4 Art & Design kelas 1-3
+- [ ] T5 Mockup pemilih mapel, homepage, karakter, logo
+- [ ] T6 Pemilih mapel
+- [ ] T7 Halaman depan
+- [ ] T8 Karakter dan logo
+- [ ] T9 /gate 2
+
+## Fase 3 sampai 6
 Belum dimulai. Rincian muncul di sini saat fasenya dimulai.
