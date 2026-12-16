@@ -9,6 +9,17 @@ export type { SleuthQuestion };
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
+/** Read the line, pause, then read the verdict. A newer tap cancels the older reading. */
+let reading = 0;
+async function readTwoParts(ctx: ToyContext, first: string, second: string): Promise<void> {
+  const me = ++reading;
+  try {
+    await ctx.speech.speak(first);
+    await sleep(700);
+    if (me === reading) await ctx.speech.speak(second);
+  } catch { /* speech is optional */ }
+}
+
 /** Explore: tap each line and hear what it is. The lines are their own set, not the Challenge ones. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<typeof sourceSleuthPack>(ctx).explore[ctx.stage];
@@ -21,7 +32,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       b.classList.remove('kit-pop'); void b.offsetWidth; b.classList.add('kit-pop');
       b.classList.add(it.good === false ? 'border-amber-toy' : 'border-mint');
       ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, `${it.text} ${it.verdict.replace(/^\S+\s/, '')}`);
+      if (ctx.autoRead) void readTwoParts(ctx, it.text, it.verdict.replace(/^\S+\s/, ''));
       tapped.add(i);
       if (tapped.size === set.items.length) { ctx.sfx.success(); ctx.celebrate(); }
     });

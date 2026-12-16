@@ -19,3 +19,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Source Sleuth, GP kelas 1, 2, 3 (satu ronde per kelas; cek Explore tiap kelas, di kelas 3 ada dua jenis soal: fakta di dua sumber dan bukti terbaik)
+- [ ] Source Sleuth Explore, kelas 2 dan 3: setelah tap dan dibacakan, ada jeda sebelum jawaban ("A teacher's lesson" ... jeda ... "A trusted source")
