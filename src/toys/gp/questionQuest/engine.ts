@@ -16,48 +16,80 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 
 function pop(el: HTMLElement) { el.classList.remove('kit-pop'); void el.offsetWidth; el.classList.add('kit-pop'); }
 
-/** Grade 1: tap a line to finish it with ? or a full stop. */
+const GUESS = 'toy-btn font-display font-bold rounded-2xl min-h-14 flex-1 px-3 bg-white border-4 border-sand text-lg cursor-pointer';
+const SOFT = '🤔 Not quite. Have another go!';
+const wobble = (el: HTMLElement) => { el.classList.add('border-amber-toy'); setTimeout(() => el.classList.remove('border-amber-toy'), 700); pop(el); };
+
+/** Grade 1: one line at a time. Guess question or statement, then the line gets its mark. */
 function exploreMarks(set: Pack['explore'][1], ctx: ToyContext): HTMLElement {
+  let i = 0;
   const out = h('p', { class: 'text-center text-lg font-bold min-h-14 w-full', role: 'verdict', attrs: { 'aria-live': 'polite' }, text: set.intro });
-  const done = new Set<number>();
-  const rows = set.items.map((it, i) => {
-    const b = h('button', { class: LINE, role: 'line', text: it.text, attrs: { type: 'button' } });
+  const card = h('div', { class: 'font-display text-2xl font-bold text-center bg-white border-4 border-sand rounded-2xl px-4 py-6 w-full', role: 'line' });
+  const log = h('div', { class: 'flex flex-col gap-1 w-full text-center text-base opacity-70', role: 'done' });
+  const next = h('button', { class: 'toy-btn font-display font-bold rounded-2xl min-h-14 px-6 bg-mint text-white text-lg cursor-pointer hidden', role: 'next', text: 'Next ➡️', attrs: { type: 'button' } });
+  const guesses = ([['?', '❓ Question'], ['.', '💬 Statement']] as const).map(([mark, label]) => {
+    const b = h('button', { class: GUESS, role: 'guess', text: label, attrs: { type: 'button' } });
     b.addEventListener('click', () => {
-      b.textContent = it.text + it.mark;
+      const it = set.items[i];
+      if (mark !== it.mark) { out.textContent = `${SOFT} Does it ask for an answer?`; wobble(card); ctx.sfx.tick(); return; }
+      card.textContent = it.text + it.mark;
+      card.classList.replace('border-sand', 'border-mint');
       out.textContent = it.verdict;
-      pop(b);
-      b.classList.add(it.mark === '?' ? 'border-ocean' : 'border-mint');
+      pop(card);
       ctx.sfx.tick();
       if (ctx.autoRead) say(ctx, `${it.text}${it.mark} ${it.verdict.replace(/^\S+\s/, '')}`);
-      done.add(i);
-      if (done.size === set.items.length) { ctx.sfx.success(); ctx.celebrate(); }
+      for (const g of guesses) g.disabled = true;
+      log.append(h('p', { text: `${it.mark === '?' ? '❓' : '💬'} ${it.text}${it.mark}` }));
+      if (i === set.items.length - 1) { ctx.sfx.success(); ctx.celebrate(); } else next.classList.remove('hidden');
     });
     return b;
   });
-  return h('div', { class: WRAP }, h('div', { class: 'font-display text-2xl font-bold text-ocean', text: set.title }), ...rows, out);
+  const draw = () => {
+    card.textContent = set.items[i].text;
+    card.classList.replace('border-mint', 'border-sand');
+    for (const g of guesses) g.disabled = false;
+    next.classList.add('hidden');
+  };
+  next.addEventListener('click', () => { i++; out.textContent = set.intro; draw(); });
+  draw();
+  return h('div', { class: WRAP }, h('div', { class: 'font-display text-2xl font-bold text-ocean', text: set.title }),
+    card, h('div', { class: 'flex gap-2 w-full' }, ...guesses), out, next, log);
 }
 
-/** Grade 2: tap a topic; the questions that fit it light up and the rest fade. */
+/** Grade 2: pick a topic, then tap every question that fits it. Wrong taps wobble softly. */
 function exploreTopics(set: Pack['explore'][2], ctx: ToyContext): HTMLElement {
+  let active: string | null = null;
+  const found = new Set<number>();
+  const finished = new Set<string>();
   const out = h('p', { class: 'text-center text-lg font-bold min-h-14 w-full', role: 'verdict', attrs: { 'aria-live': 'polite' }, text: set.intro });
-  const lines = set.items.map(it => h('div', { class: 'font-display font-bold rounded-2xl min-h-14 w-full px-4 py-3 bg-white border-4 border-sand text-lg transition-opacity', role: 'line', text: it.text }));
-  const tried = new Set<string>();
+  const name = (id: string) => set.topics.find(t => t.id === id)!.label.replace(/^\S+\s/, '').toLowerCase();
   const chips = set.topics.map(t => {
     const b = h('button', { class: 'toy-btn font-display font-bold rounded-2xl min-h-14 flex-1 px-3 bg-sky-100 border-4 border-sky-200 text-lg cursor-pointer', role: 'topic', text: t.label, attrs: { type: 'button' } });
     b.addEventListener('click', () => {
-      set.items.forEach((it, i) => {
-        const fit = it.topic === t.id;
-        lines[i].classList.toggle('border-mint', fit);
-        lines[i].classList.toggle('bg-emerald-50', fit);
-        lines[i].classList.toggle('border-sand', !fit);
-        lines[i].classList.toggle('opacity-40', !fit);
-        if (fit) pop(lines[i]);
-      });
-      out.textContent = `👍 These questions are about ${t.label.replace(/^\S+\s/, '').toLowerCase()}.`;
+      active = t.id;
+      chips.forEach(c => c.classList.toggle('border-ocean', c === b));
+      out.textContent = `👆 Tap every question about ${name(t.id)}.`;
       ctx.sfx.tick();
+    });
+    return b;
+  });
+  const lines = set.items.map((it, i) => {
+    const b = h('button', { class: LINE, role: 'line', text: it.text, attrs: { type: 'button' } });
+    b.addEventListener('click', () => {
+      if (!active) { out.textContent = '👆 Pick a topic first.'; wobble(b); return; }
+      if (found.has(i)) return;
+      if (it.topic !== active) { out.textContent = `${SOFT} That one is about ${name(it.topic)}.`; wobble(b); ctx.sfx.tick(); return; }
+      found.add(i);
+      b.classList.replace('border-sand', 'border-mint');
+      b.classList.add('bg-emerald-50');
+      pop(b);
+      ctx.sfx.tick();
+      out.textContent = `✅ Yes! This one is about ${name(active)}.`;
       if (ctx.autoRead) say(ctx, out.textContent.replace(/^\S+\s/, ''));
-      tried.add(t.id);
-      if (tried.size === set.topics.length) { ctx.sfx.success(); ctx.celebrate(); }
+      if (!set.items.every((x, k) => x.topic !== active || found.has(k))) return;
+      finished.add(active);
+      chips.find(c => c.classList.contains('border-ocean'))!.textContent += ' ✅';
+      if (finished.size === set.topics.length) { ctx.sfx.success(); ctx.celebrate(); }
     });
     return b;
   });
@@ -65,26 +97,48 @@ function exploreTopics(set: Pack['explore'][2], ctx: ToyContext): HTMLElement {
     h('div', { class: 'flex gap-2 w-full' }, ...chips), ...lines, out);
 }
 
-/** Grade 3: tap a starter word; see its question and how long the answer is. */
+/** Grade 3: tap a starter word, guess if the answer is one word or longer, then hear the reply. */
 function exploreStarters(set: Pack['explore'][3], ctx: ToyContext): HTMLElement {
-  const out = h('p', { class: 'text-center text-lg font-bold min-h-24 w-full', role: 'verdict', attrs: { 'aria-live': 'polite' }, text: set.intro });
+  let cur: (typeof set.starters)[number] | null = null;
+  let curBtn: HTMLElement | null = null;
   const tried = new Set<string>();
-  const btns = set.starters.map(s => {
-    const b = h('button', { class: 'toy-btn font-display font-bold rounded-2xl min-h-14 px-3 bg-white border-4 border-sand text-xl cursor-pointer', role: 'starter', text: s.word, attrs: { type: 'button' } });
+  const out = h('p', { class: 'text-center text-lg font-bold min-h-16 w-full', role: 'verdict', attrs: { 'aria-live': 'polite' }, text: set.intro });
+  const example = h('div', { class: 'font-display text-xl font-bold text-center bg-white border-4 border-sand rounded-2xl px-4 py-4 w-full min-h-16', role: 'example', text: '❔' });
+  const reply = h('div', { class: 'font-display text-xl font-bold text-center bg-emerald-50 border-4 border-mint rounded-2xl px-4 py-3 w-full hidden', role: 'reply' });
+  const guesses = ([[false, '☝️ One word'], [true, '🌟 Longer answer']] as const).map(([open, label]) => {
+    const b = h('button', { class: GUESS, role: 'guess', text: label, attrs: { type: 'button' } });
     b.addEventListener('click', () => {
-      const kind = s.open ? '🌟 Open: it needs a longer answer.' : '✅ Yes or no: one word is enough.';
-      out.textContent = `${s.example} → "${s.reply}" ${kind}`;
-      pop(b);
-      b.classList.add(s.open ? 'border-mint' : 'border-ocean');
+      if (!cur) { out.textContent = '👆 Tap a starter word first.'; return; }
+      if (cur.open !== open) { out.textContent = `${SOFT} Think about what the answer needs.`; wobble(example); ctx.sfx.tick(); return; }
+      const kind = cur.open ? '🌟 Open: it needs a longer answer.' : '✅ Yes or no: one word is enough.';
+      reply.textContent = `"${cur.reply}"`;
+      reply.classList.remove('hidden');
+      pop(reply);
+      out.textContent = kind;
+      curBtn?.classList.add(cur.open ? 'border-mint' : 'border-ocean');
       ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, `${s.example} ${s.reply} ${kind.replace(/^\S+\s/, '')}`);
-      tried.add(s.word);
+      if (ctx.autoRead) say(ctx, `${cur.reply} ${kind.replace(/^\S+\s/, '')}`);
+      tried.add(cur.word);
       if (tried.size === set.starters.length) { ctx.sfx.success(); ctx.celebrate(); }
     });
     return b;
   });
+  const btns = set.starters.map(s => {
+    const b = h('button', { class: 'toy-btn font-display font-bold rounded-2xl min-h-14 px-3 bg-white border-4 border-sand text-xl cursor-pointer', role: 'starter', text: s.word, attrs: { type: 'button' } });
+    b.addEventListener('click', () => {
+      cur = s; curBtn = b;
+      example.textContent = s.example;
+      pop(example);
+      reply.classList.add('hidden');
+      out.textContent = 'Will the answer be one word or longer? Guess!';
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, s.example);
+    });
+    return b;
+  });
   return h('div', { class: WRAP }, h('div', { class: 'font-display text-2xl font-bold text-ocean', text: set.title }),
-    h('div', { class: 'grid grid-cols-3 gap-2 w-full' }, ...btns), out);
+    h('div', { class: 'grid grid-cols-3 gap-2 w-full' }, ...btns), example,
+    h('div', { class: 'flex gap-2 w-full' }, ...guesses), reply, out);
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {

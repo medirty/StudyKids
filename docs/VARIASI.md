@@ -94,11 +94,11 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 ### Global Perspectives
 | Mainan | Kelas | Explore | Challenge |
 |---|---|---|---|
-| Question Quest | 1 | ketuk baris, pilih ? atau titik | centang 2 pertanyaan dari 4 baris |
-| Question Quest | 2 | pilih topik, pertanyaan yang cocok menyala | PK (satu kartu: pertanyaan yang cocok topik) |
-| Question Quest | 3 | ketuk kata tanya, lihat panjang jawaban | UB |
+| Question Quest | 1 | tebak satu baris: Question atau Statement, lalu muncul tanda | centang 2 pertanyaan dari 4 baris |
+| Question Quest | 2 | pilih topik, ketuk semua pertanyaan yang cocok (salah bergoyang) | PK (satu kartu: pertanyaan yang cocok topik) |
+| Question Quest | 3 | ketuk kata tanya, tebak jawaban satu kata atau panjang, baru balasan muncul | UB |
 | Source Sleuth | 1 | pilih penolong yang bisa menjawab | SD (Look it up atau Ask someone) |
-| Source Sleuth | 2 | ketuk sumber, tiga petunjuk | centang 2 sumber tepercaya dari 4 |
+| Source Sleuth | 2 | ketuk tiga petunjuk tiap sumber satu per satu, lalu vonis | centang 2 sumber tepercaya dari 4 |
 | Source Sleuth | 3 | cocokkan fakta buku dan website | PK (satu kartu) |
 | Whose View? | 1 | adegan, ketuk tiga tokoh, lihat perasaan atau adil | PK (satu kartu) |
 | Whose View? | 2 | tebak Fact atau Opinion, lalu cari suara yang hilang | SD (kalimat ke Fact/Opinion, orang ke Spoke/Not asked) |

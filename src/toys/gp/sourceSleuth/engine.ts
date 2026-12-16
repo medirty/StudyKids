@@ -50,26 +50,35 @@ function exploreHelpers(set: Pack['explore'][1], ctx: ToyContext): HTMLElement {
   return h('div', { class: WRAP }, title(set.title), stage, out, next);
 }
 
-/** Grade 2: tap a source to switch on three clues. Three ticks means we can trust it. */
+/** Grade 2: each source hides three clues. Tap a clue to check it; three ticks means we can trust it. */
 function exploreClues(set: Pack['explore'][2], ctx: ToyContext): HTMLElement {
   const out = verdictBox(set.intro);
-  const seen = new Set<number>();
+  const done = new Set<number>();
   const rows = set.sources.map((s, i) => {
-    const chips = h('div', { class: 'flex flex-wrap gap-2 mt-2 hidden', role: 'clues' });
-    const b = h('button', { class: `${BTN} flex flex-col items-stretch`, role: 'line', attrs: { type: 'button' } }, h('span', { text: s.text }), chips);
-    b.addEventListener('click', () => {
-      chips.replaceChildren(...set.clues.map((c, k) => h('span', { class: `text-base rounded-full px-3 py-1 ${s.clues[k] ? 'bg-emerald-100' : 'bg-amber-100'}`, text: `${s.clues[k] ? '✅' : '❌'} ${c}` })));
-      chips.classList.remove('hidden');
-      const good = s.clues.every(Boolean);
-      out.textContent = good ? '✅ Three ticks! A trusted source.' : '🤔 Be careful. Some clues are missing.';
-      pop(b);
-      b.classList.add(good ? 'border-mint' : 'border-amber-toy');
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, `${strip(s.text)}. ${strip(out.textContent)}`);
-      seen.add(i);
-      if (seen.size === set.sources.length) { ctx.sfx.success(); ctx.celebrate(); }
-    });
-    return b;
+    const open = new Set<number>();
+    const row = h('div', { class: 'font-display font-bold rounded-2xl w-full px-4 py-3 bg-white border-4 border-sand text-lg flex flex-col gap-2', role: 'line' }, h('span', { text: s.text }));
+    const chips = h('div', { class: 'flex flex-wrap gap-2', role: 'clues' });
+    for (const [k, c] of set.clues.entries()) {
+      const chip = h('button', { class: 'toy-btn text-base rounded-full px-3 py-2 min-h-12 bg-sky-100 border-2 border-sky-200 cursor-pointer', role: 'clue', text: `🔍 ${c}`, attrs: { type: 'button' } });
+      chip.addEventListener('click', () => {
+        if (open.has(k)) return;
+        open.add(k);
+        chip.textContent = `${s.clues[k] ? '✅' : '❌'} ${c}`;
+        chip.className = `text-base rounded-full px-3 py-2 min-h-12 ${s.clues[k] ? 'bg-emerald-100' : 'bg-amber-100'}`;
+        pop(chip);
+        ctx.sfx.tick();
+        if (open.size < set.clues.length) { out.textContent = s.clues[k] ? '👍 Good sign. Check the other clues.' : '🤔 A clue is missing. Check the rest.'; return; }
+        const good = s.clues.every(Boolean);
+        out.textContent = good ? '✅ Three ticks! A trusted source.' : '🤔 Be careful. Some clues are missing.';
+        row.classList.replace('border-sand', good ? 'border-mint' : 'border-amber-toy');
+        if (ctx.autoRead) say(ctx, `${strip(s.text)}. ${strip(out.textContent)}`);
+        done.add(i);
+        if (done.size === set.sources.length) { ctx.sfx.success(); ctx.celebrate(); }
+      });
+      chips.append(chip);
+    }
+    row.append(chips);
+    return row;
   });
   return h('div', { class: WRAP }, title(set.title), ...rows, out);
 }

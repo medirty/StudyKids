@@ -145,7 +145,7 @@ export const EXPLORE: ExploreAll = {
       { label: '🧁 A baker', good: false, verdict: NOPE('a baker makes bread and cakes.') },
       { label: '⚽ A football coach', good: false, verdict: NOPE('a coach teaches sport, not medicine.') }] },
   ] },
-  2: { title: '🕵️ Trust check', intro: 'Tap a source. Three clues show if we can trust it.', clues: ['Knows the subject?', 'Says who made it?', 'Facts checked?'], sources: [
+  2: { title: '🕵️ Trust check', intro: 'Tap the clues on each source. Three ticks mean we can trust it.', clues: ['Knows the subject?', 'Says who made it?', 'Facts checked?'], sources: [
     { text: '📚 A children\'s encyclopedia', clues: [true, true, true] },
     { text: '💬 A message sent to everyone, no author', clues: [false, false, false] },
     { text: '🏛️ A museum website', clues: [true, true, true] },

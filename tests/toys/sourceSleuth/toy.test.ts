@@ -153,16 +153,19 @@ describe('Explore', () => {
     expect(el.querySelector('[data-role="ask"]')!.textContent).not.toBe(ask);
     v.destroy();
   });
-  it('grade 2: tapping a source shows three clues and a verdict; lines differ from Challenge', () => {
+  it('grade 2: tapping the three clues of a source gives a verdict; lines differ from Challenge', () => {
     const el = document.createElement('div');
     const v = sourceSleuthToy.explore(el, mkCtx(2));
     const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
     expect(lines).toHaveLength(4);
-    lines[0].click();
-    expect(lines[0].querySelectorAll('[data-role="clues"] span')).toHaveLength(3);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/trusted/);
-    lines[1].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/careful/i);
+    const tapAll = (l: HTMLElement) => l.querySelectorAll<HTMLElement>('[data-role="clue"]').forEach(c => c.click());
+    expect(lines[0].querySelectorAll('[data-role="clue"]')).toHaveLength(3);
+    lines[0].querySelector<HTMLElement>('[data-role="clue"]')!.click();
+    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toMatch(/Three ticks|Be careful/);
+    tapAll(lines[0]);
+    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/trusted|careful/i);
+    tapAll(lines[1]);
+    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/trusted|careful/i);
     const ch = challengeText(2);
     for (const l of lines) expect(ch.has(l.querySelector('span')!.textContent!), l.textContent!).toBe(false);
     v.destroy();

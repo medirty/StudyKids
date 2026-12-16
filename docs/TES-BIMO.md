@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: GP disetujui; Math Time Trip selesai (menunggu dicoba), sisa Math ada di Catatan. Setelah itu G4 Cause Chain**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: GP disetujui; Math Time Trip disetujui; Explore Question Quest dan Source Sleuth direvisi (menunggu dicoba). Setelah itu G4 Cause Chain**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,8 +15,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- Question Quest dan Source Slueth, masih kurang variatif dan interaktif.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Time Trip, Math kelas 1, 2, 3 (Challenge beda bentuk per kelas dan tidak melulu pilih kartu: kelas 1 susun urutan hari atau bulan dan seret kegiatan ke Quick atau Long time; kelas 2 susun satuan waktu dari terpendek dan ketuk tanggal di kalender; kelas 3 ketuk jam di jadwal bus, hitung maju 15 menit ke jam selesai, dan seret ke A time of day atau A length of time. Sisanya tetap pilih kartu. Explore kelas 3: jadwal bus bisa diketuk per sel)
+- [ ] Question Quest, GP kelas 1, 2, 3 (Explore dibuat lebih interaktif, tebak dulu baru ada jawaban: kelas 1 satu baris per ronde, tebak Question atau Statement; kelas 2 pilih topik lalu ketuk semua pertanyaan yang cocok; kelas 3 ketuk kata tanya, tebak jawabannya satu kata atau panjang)
+- [ ] Source Sleuth, GP kelas 2 (Explore: ketuk tiga petunjuk tiap sumber satu per satu, vonis muncul setelah ketiganya dibuka. Kelas 1 dan 3 tidak berubah)

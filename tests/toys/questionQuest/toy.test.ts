@@ -107,37 +107,58 @@ describe('Challenge does not leak the answer', () => {
 });
 
 describe('Explore', () => {
-  it('grade 1: six lines; a tap adds the right mark and a verdict', () => {
+  const guess = (el: HTMLElement, label: RegExp) => [...el.querySelectorAll<HTMLElement>('[data-role="guess"]')].find(b => label.test(b.textContent!))!;
+  const verdict = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
+  it('grade 1: guess question or statement; a wrong guess changes nothing, the right one adds the mark', () => {
     const el = document.createElement('div');
     const v = questionQuestToy.explore(el, mkCtx(1));
-    const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(lines).toHaveLength(6);
-    const text = lines[1].textContent!;
-    lines[1].click();
-    expect(lines[1].textContent).toBe(text + '?');
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toContain('question');
+    const card = () => el.querySelector<HTMLElement>('[data-role="line"]')!;
+    const text = card().textContent!;
+    const isQ = /^(What|Where|Why|How)/.test(text);
+    guess(el, isQ ? /Statement/ : /Question/).click();
+    expect(card().textContent).toBe(text);
+    guess(el, isQ ? /Question/ : /Statement/).click();
+    expect(card().textContent).toBe(text + (isQ ? '?' : '.'));
+    expect(el.querySelector('[data-role="next"]')!.classList.contains('hidden')).toBe(false);
+    (el.querySelector('[data-role="next"]') as HTMLElement).click();
+    expect(card().textContent).not.toBe(text + (isQ ? '?' : '.'));
     v.destroy();
   });
-  it('grade 2: tapping a topic lights up only its two questions', () => {
+  it('grade 2: pick a topic first, then tap its two questions; other questions do not light up', () => {
     const el = document.createElement('div');
     const v = questionQuestToy.explore(el, mkCtx(2));
     const topics = [...el.querySelectorAll<HTMLElement>('[data-role="topic"]')];
-    expect(topics).toHaveLength(3);
-    topics[0].click();
     const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
+    expect(topics).toHaveLength(3);
     expect(lines).toHaveLength(6);
+    lines[0].click();
+    expect(verdict(el)).toContain('topic first');
+    topics[0].click(); // snow
+    lines[1].click(); // ducks
+    expect(lines[1].classList.contains('border-mint')).toBe(false);
+    lines[0].click();
+    lines[3].click();
     expect(lines.filter(l => l.classList.contains('border-mint'))).toHaveLength(2);
+    expect(topics[0].textContent).toContain('✅');
     v.destroy();
   });
-  it('grade 3: six starters, each shows an example and open or yes/no', () => {
+  it('grade 3: pick a starter, guess one word or longer; the reply shows only after a right guess', () => {
     const el = document.createElement('div');
     const v = questionQuestToy.explore(el, mkCtx(3));
     const starters = [...el.querySelectorAll<HTMLElement>('[data-role="starter"]')];
     expect(starters).toHaveLength(6);
-    starters[0].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toContain('Open');
-    starters[3].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toContain('Yes or no');
+    const reply = el.querySelector<HTMLElement>('[data-role="reply"]')!;
+    starters[0].click(); // What: open
+    expect(el.querySelector('[data-role="example"]')!.textContent).toContain('?');
+    guess(el, /One word/).click();
+    expect(reply.classList.contains('hidden')).toBe(true);
+    guess(el, /Longer/).click();
+    expect(reply.classList.contains('hidden')).toBe(false);
+    expect(verdict(el)).toContain('Open');
+    starters[3].click(); // Do: yes or no
+    expect(reply.classList.contains('hidden')).toBe(true);
+    guess(el, /One word/).click();
+    expect(verdict(el)).toContain('Yes or no');
     v.destroy();
   });
 });
