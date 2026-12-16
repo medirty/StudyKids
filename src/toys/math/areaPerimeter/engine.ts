@@ -18,7 +18,7 @@ const STEP = 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-lg !px-3 !min
 
 /** A grid of squares. Shaded ones are blue. With `onTap`, each square is a button. `numbered` writes 1, 2, 3 on the shaded ones. */
 function gridEl(g: GridView, opts: { onTap?: (key: string) => void; numbered?: boolean; edge?: boolean } = {}): HTMLElement {
-  const size = g.cols > 6 ? 2.25 : 2.75;
+  const size = g.cols > 6 && !opts.onTap ? 2.25 : 2.75; // tappable squares stay 44px
   const on = new Set(g.cells);
   const order = [...g.cells].sort((a, b) => { const [ar, ac] = a.split(',').map(Number), [br, bc] = b.split(',').map(Number); return ar - br || ac - bc; });
   const cells: HTMLElement[] = [];
@@ -76,7 +76,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const drawBox = h('div', { class: 'flex justify-center max-w-full overflow-x-auto p-1' });
   const drawOut = outEl('draw-verdict', 'Tap squares to colour them.');
   const paintDraw = () => {
-    drawBox.replaceChildren(gridEl({ rows: 5, cols: 8, cells: [...cells] }, { onTap: toggle }));
+    drawBox.replaceChildren(gridEl({ rows: 5, cols: 6, cells: [...cells] }, { onTap: toggle }));
   };
   const toggle = (key: string) => {
     if (cells.has(key)) cells.delete(key); else cells.add(key);

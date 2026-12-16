@@ -2,7 +2,7 @@
 description: Lanjutkan task terakhir dari hari sebelumnya
 model: sonnet
 ---
-LANGKAH 0 (gerbang tes Bimo): buka docs/TES-BIMO.md. Jika masih ada `[ ]`, berhenti. Tulis "Menunggu tes Bimo:" dan daftar baris `[ ]` itu, tanpa mengerjakan apa pun. Hanya Bimo yang boleh menyetujui (centang `[x]` olehnya, atau kamu mencentang setelah Bimo menulis jelas "OK bagus, lanjut" di chat). "Tes lulus" dari kamu tidak dihitung. Kalau Bimo memberi masukan, perbaiki dulu dan biarkan baris tetap `[ ]`.
+LANGKAH 0 (gerbang tes Bimo): buka docs/TES-BIMO.md. Jika masih ada `[ ]`, berhenti. Tulis "Menunggu tes Bimo:" dan daftar baris `[ ]` itu, tanpa mengerjakan apa pun. Hanya Bimo yang boleh menyetujui (centang `[x]` olehnya, atau kamu mencentang setelah Bimo menulis jelas "OK bagus, lanjut" di chat). "Tes lulus" dari kamu tidak dihitung. Kalau Bimo memberi masukan, perbaiki dulu dan biarkan baris tetap `[ ]`. Baca juga "Catatan Bimo (masih terbuka)": poin tanpa awalan "(tester)" atau "(DITUNDA)" adalah masukan baru Bimo. Kerjakan itu dulu, pindahkan hasilnya ke "Perbaikan Claude, menunggu dicoba Bimo" sebagai `[ ]`, dan hapus poinnya dari Catatan. Poin "(tester)" dan "(DITUNDA)" menunggu penilaian Bimo, jangan dikerjakan sendiri.
 Lanjutkan StudyKids dari kemarin. Baca CLAUDE.md, docs/FITUR.md, lalu bagian terkait di docs/PRD.md.
 Kalau task ini menghasilkan sesuatu yang harus Bimo coba, tambahkan barisnya (`[ ]`) ke docs/TES-BIMO.md sebelum commit.
 Model dipilih otomatis: sesi ini Sonnet. Kalau langkah berikutnya termasuk arsitektur, skema database, pembayaran/webhook, atau tinjauan keamanan (PRD §12), atau ada bug yang tetap gagal setelah dua percobaan, delegasikan ke agent `opus-worker` (satu agent saja). Selain itu kerjakan sendiri.
