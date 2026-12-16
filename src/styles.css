@@ -137,3 +137,7 @@ span.body-hot { pointer-events: none; cursor: default; }
 /* A fast double tap on Next must not hit the Check button that appears in the same spot. */
 @keyframes check-arm { from { pointer-events: none; } to { pointer-events: auto; } }
 .check-arm { animation: check-arm 0.4s linear; }
+
+/* Subject colour (T2 Phase 2): the toy screen sets --subject-color; Math keeps its amber look */
+.subject-accent-bg { background-color: var(--subject-color, #F59E0B); }
+[data-subject]:not([data-subject='math']) .stage-box { border-color: color-mix(in srgb, var(--subject-color) 30%, white); }

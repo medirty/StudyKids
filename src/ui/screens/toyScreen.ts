@@ -3,6 +3,7 @@ import { createRound, type Round } from '../../core/round';
 import { button, h } from '../dom';
 import { readAloud } from '../readAloud';
 import { renderResults } from './results';
+import { SUBJECTS } from '../../content/subjects';
 
 export interface ToyScreenProps {
   toy: Toy<any, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -39,7 +40,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   for (const [m, label] of [['explore', '🧭 Explore'], ['challenge', '⭐ Challenge']] as const) {
     const on = m === props.mode;
     const b = h('button', {
-      class: `font-display font-bold rounded-full min-h-12 px-4 cursor-pointer ${on ? 'bg-amber-toy text-white shadow' : 'text-slate-600'}`,
+      class: `font-display font-bold rounded-full min-h-12 px-4 cursor-pointer ${on ? 'subject-accent-bg text-white shadow' : 'text-slate-600'}`,
       text: label, role: 'mode', attrs: { type: 'button', 'data-mode': m, 'aria-pressed': String(on) },
     });
     b.addEventListener('click', () => { if (!on) props.onMode(m); });
@@ -52,7 +53,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
     h('h2', { class: 'font-display font-bold text-xl sm:text-2xl flex-1 min-w-0', text: `${toy.meta.icon} ${toy.meta.title}` }),
     modePill);
   const body = h('div', { class: 'w-full' });
-  const wrap = h('section', { class: 'flex flex-col gap-4 w-full', attrs: { 'data-subject': toy.meta.subject } }, header, body);
+  const wrap = h('section', { class: 'flex flex-col gap-4 w-full', attrs: { 'data-subject': toy.meta.subject, style: `--subject-color:${SUBJECTS.find(s => s.id === toy.meta.subject)?.color ?? '#F59E0B'}` } }, header, body);
   el.append(wrap);
 
   // ---- challenge loop ----
@@ -75,7 +76,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
 
       // Narrow: progress, prompt, toy, feedback, actions stacked. Wide landscape: toy on the left,
       // progress/prompt/feedback/actions on the right so Check stays above the fold.
-      const stageBox = h('div', { class: 'bg-white rounded-3xl border-4 border-amber-100 toy-card p-3 sm:p-5 w-full overflow-hidden wide:col-start-1 wide:row-start-1 wide:row-span-4' });
+      const stageBox = h('div', { class: 'stage-box bg-white rounded-3xl border-4 border-amber-100 toy-card p-3 sm:p-5 w-full overflow-hidden wide:col-start-1 wide:row-start-1 wide:row-span-4' });
       const view: ChallengeView<unknown> = toy.renderChallenge(stageBox, q, ctx);
       track(view);
       const feedback = h('div', { class: 'w-full' });

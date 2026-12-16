@@ -76,9 +76,9 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Cek semua kode kelas 1-3 tertutup (137 baris `done`, 0 `planned`; dijaga tes di `coverage-math.test.ts`)
 
 ## Fase 2: Global Perspectives dan Art & Design (berjalan, cabang phase-2-gp-art)
-Ringkasan: T1 dari 9 selesai. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
-- [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Menunggu dicoba Bimo
-- [ ] T2 Dasar multi-mapel
+Ringkasan: T2 dari 9 selesai. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
+- [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Disetujui Bimo
+- [x] T2 Dasar multi-mapel: `subject` dan loader paket per mapel sudah ada dari Fase 1 (folder `src/packs/gp` dan `art` dibuat saat T3 dan T4). Ditambah warna per mapel di layar mainan (`--subject-color`, tombol mode dan bingkai). Tes ditunda ke /gate
 - [ ] T3 GP kelas 1-3
 - [ ] T4 Art & Design kelas 1-3
 - [ ] T5 Mockup pemilih mapel, homepage, karakter, logo

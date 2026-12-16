@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T1 selesai (peta cakupan GP dan Art & Design). Menunggu Bimo memeriksa daftar mainan.**
+**Posisi sekarang: Fase 2, T2 selesai (warna per mapel). Menunggu Bimo mencobanya.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [ ] T1 Peta cakupan: buka `docs/curriculum/global-perspectives.md` (6 mainan, 36 baris) dan `docs/curriculum/art-design.md` (5 mainan, 24 baris). Cek: apakah daftar mainan dan isinya cocok? Kode tujuan buatan sendiri, bukan resmi Cambridge.
+- [x] T1 Peta cakupan: buka `docs/curriculum/global-perspectives.md` (6 mainan, 36 baris) dan `docs/curriculum/art-design.md` (5 mainan, 24 baris). Cek: apakah daftar mainan dan isinya cocok? Kode tujuan buatan sendiri, bukan resmi Cambridge.
