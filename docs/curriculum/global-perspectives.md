@@ -6,12 +6,12 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 
 | code | summary | toyId | stage | wave | status |
 |---|---|---|---|---|---|
-| 1Rs.01 | ask simple questions about a topic | questionQuest | 1 | G1 | planned |
+| 1Rs.01 | ask simple questions about a topic | questionQuest | 1 | G1 | done |
 | 1Rs.02 | say where to find an answer (book, person, internet) | sourceSleuth | 1 | G2 | planned |
-| 2Rs.01 | pick the question that fits a topic | questionQuest | 2 | G1 | planned |
+| 2Rs.01 | pick the question that fits a topic | questionQuest | 2 | G1 | done |
 | 2Rs.02 | tell a trusted source from a doubtful one | sourceSleuth | 2 | G2 | planned |
 | 3Rs.01 | collect facts from two sources | sourceSleuth | 3 | G2 | planned |
-| 3Rs.02 | ask open questions that need more than yes or no | questionQuest | 3 | G1 | planned |
+| 3Rs.02 | ask open questions that need more than yes or no | questionQuest | 3 | G1 | done |
 | 1An.01 | notice that people see one thing in different ways | whoseView | 1 | G3 | planned |
 | 1An.02 | match a view to the person who holds it | whoseView | 1 | G3 | planned |
 | 2An.01 | sort facts and opinions | whoseView | 2 | G3 | planned |

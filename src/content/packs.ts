@@ -20,6 +20,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   moneyShop: () => import('../packs/math/moneyShop').then(m => m.moneyShopPack),
   multiply: () => import('../packs/math/multiply').then(m => m.multiplyPack),
   numberLine: () => import('../packs/math/numberLine').then(m => m.numberLinePack),
+  questionQuest: () => import('../packs/gp/questionQuest').then(m => m.questionQuestPack),
   patterns: () => import('../packs/math/patterns').then(m => m.patternsPack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),
   shareGroup: () => import('../packs/math/shareGroup').then(m => m.shareGroupPack),
