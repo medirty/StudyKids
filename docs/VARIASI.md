@@ -106,6 +106,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Cause Chain | 1 | balik kartu: pilihan di depan, alasan di belakang | centang 2 alasan baik dari 4 |
 | Cause Chain | 2 | ketuk tiga kartu kejadian sesuai urutan (salah bergoyang lembut) | PK (apa yang terjadi berikutnya, atau pilihan dan alasan terbaik); PK dipakai karena SD dan centang sudah dipakai dua mainan terakhir, dan UB dipakai kelas 3 |
 | Cause Chain | 3 | pilih topik, tombol Next membuka efek satu per satu (📍 lokal lalu 🌍 global) | UB (susun rantai efek, atau urut pilihan dari menolong paling sedikit ke paling banyak orang) |
+| My Planet | 1 | adegan, tebak wajah perasaan (😊 😢 💪), lalu pelajaran muncul | SD (kalimat ke Learned/Felt, atau Did well/Try differently) |
+| My Planet | 2 | ketuk teman, lihat apa yang diajarkan, pilih cara memakainya di hidupku | centang 2 dari 4 (dipelajari dari orang lain, atau cara memakai di rumah) |
+| My Planet | 3 | pilih topik, lihat pandangan Before, ketuk After learning, pilih satu aksi | PK (pandangan yang berubah, atau satu aksi untuk dunia) |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 

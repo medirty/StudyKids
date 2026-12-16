@@ -24,12 +24,12 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | 2Ev.02 | spot a missing view in a story | whoseView | 2 | G3 | done |
 | 3Ev.01 | judge which source gives better proof | sourceSleuth | 3 | G2 | done |
 | 3Ev.02 | say which choice helps more people | causeChain | 3 | G4 | done |
-| 1Rf.01 | say what I learned and how I felt | myPlanet | 1 | G5 | planned |
-| 1Rf.02 | say what I would do differently | myPlanet | 1 | G5 | planned |
-| 2Rf.01 | name one thing I learned from others | myPlanet | 2 | G5 | planned |
-| 2Rf.02 | link what I learned to my own life | myPlanet | 2 | G5 | planned |
-| 3Rf.01 | say how my view changed | myPlanet | 3 | G5 | planned |
-| 3Rf.02 | choose one action to care for my world | myPlanet | 3 | G5 | planned |
+| 1Rf.01 | say what I learned and how I felt | myPlanet | 1 | G5 | done |
+| 1Rf.02 | say what I would do differently | myPlanet | 1 | G5 | done |
+| 2Rf.01 | name one thing I learned from others | myPlanet | 2 | G5 | done |
+| 2Rf.02 | link what I learned to my own life | myPlanet | 2 | G5 | done |
+| 3Rf.01 | say how my view changed | myPlanet | 3 | G5 | done |
+| 3Rf.02 | choose one action to care for my world | myPlanet | 3 | G5 | done |
 | 1Co.01 | take turns and listen in a group | teamUp | 1 | G6 | planned |
 | 1Co.02 | share jobs in a team | teamUp | 1 | G6 | planned |
 | 2Co.01 | say why listening to others helps | teamUp | 2 | G6 | planned |

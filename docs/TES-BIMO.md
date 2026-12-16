@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). G1-G3 disetujui; G4 Cause Chain selesai dibuat (menunggu dicoba). Setelah itu G5 My Planet**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). G1-G4 disetujui; G5 My Planet selesai dibuat (menunggu dicoba). Setelah itu G6 Team Up**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Cause Chain, GP kelas 1, 2, 3 (baru. Kelas 1: balik kartu lalu centang 2 alasan baik. Kelas 2: ketuk kejadian sesuai urutan lalu pilih satu kartu. Kelas 3: efek muncul satu per satu lalu susun ubin)
+- [ ] My Planet, GP kelas 1, 2, 3 (baru. Kelas 1: tebak wajah perasaan, lalu seret kalimat ke dua kotak. Kelas 2: ketuk teman dan pilih cara memakainya, lalu centang 2 dari 4. Kelas 3: sebelum dan sesudah belajar, lalu pilih satu kartu)

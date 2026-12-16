@@ -76,7 +76,7 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Cek semua kode kelas 1-3 tertutup (137 baris `done`, 0 `planned`; dijaga tes di `coverage-math.test.ts`)
 
 ## Fase 2: Global Perspectives dan Art & Design (berjalan, cabang phase-2-gp-art)
-Ringkasan: T2 dari 9 selesai (T3 berjalan: 4 dari 6 mainan GP). Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
+Ringkasan: T2 dari 9 selesai (T3 berjalan: 5 dari 6 mainan GP). Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
 - [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Disetujui Bimo
 - [x] T2 Dasar multi-mapel (disetujui Bimo): `subject` dan loader paket per mapel sudah ada dari Fase 1 (folder `src/packs/gp` dan `art` dibuat saat T3 dan T4). Ditambah warna per mapel di layar mainan (`--subject-color`, tombol mode dan bingkai). Tes ditunda ke /gate
 - [ ] T3 GP kelas 1-3 (6 mainan, satu gelombang per sesi; skill `studykids-gp-art-questions` dibuat)
@@ -85,7 +85,7 @@ Ringkasan: T2 dari 9 selesai (T3 berjalan: 4 dari 6 mainan GP). Rencana: `docs/s
   - [x] G3 Whose View? kelas 1-3 (6 kode: 1An.01 dan 1An.02 cocokkan pendapat dengan orang, 1Ev.01 adil, 2An.01 fakta atau opini, 2Ev.02 suara yang hilang, 3An.01 dua tempat sama atau beda; Explore ketuk baris). Tes ditunda ke /gate. Disetujui Bimo
   - [ ] Variasi Explore dan Challenge GP (catatan Bimo 2026-12-16): Question Quest selesai dan direvisi (centang 2 pertanyaan, pilih satu kartu, susun kata; Explore beda tiap kelas). Source Sleuth selesai (pilih penolong, petunjuk kepercayaan, cocokkan fakta; seret kartu, centang dua sumber). Whose View? selesai (adegan tiga tokoh, tebak fakta/opini, dua kartu tempat; satu kartu, seret kartu, seret atau centang). Disetujui Bimo. Lanjutan ke Math (catatan Bimo 2026-12-16): Time Trip selesai (urut tiles, seret kartu, ketuk tanggal/sel, hitung maju). Disetujui Bimo. Revisi Explore (catatan Bimo: kurang interaktif): Question Quest kelas 1-3 jadi tebak dulu, Source Sleuth kelas 2 ketuk petunjuk satu per satu. Disetujui Bimo. Sisa Math: Number Line, Multiply, Measure It, Mirror Move, Graph Builder, Chance Spinner, Angles
   - [x] G4 Cause Chain kelas 1-3 (5 kode: 1Ev.02 alasan baik, 2An.02 sebab dan akibat, 2Ev.01 pilihan dan alasan, 3An.02 rantai efek lokal dan global, 3Ev.02 pilihan yang menolong lebih banyak orang; Explore balik kartu, urut kejadian, efek satu per satu). Tes ditunda ke /gate. Menunggu dicoba Bimo
-  - [ ] G5 My Planet
+  - [x] G5 My Planet kelas 1-3 (6 kode: 1Rf.01 dipelajari dan dirasakan, 1Rf.02 apa yang diubah, 2Rf.01 belajar dari orang lain, 2Rf.02 kaitkan ke hidupku, 3Rf.01 pandangan berubah, 3Rf.02 satu aksi untuk dunia; Explore tebak wajah, ketuk teman, sebelum dan sesudah). Tes ditunda ke /gate. Menunggu dicoba Bimo
   - [ ] G6 Team Up
 - [ ] T4 Art & Design kelas 1-3
 - [ ] T5 Mockup pemilih mapel, homepage, karakter, logo
