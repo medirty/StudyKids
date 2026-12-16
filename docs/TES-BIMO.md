@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-- [x] T1 Peta cakupan: buka `docs/curriculum/global-perspectives.md` (6 mainan, 36 baris) dan `docs/curriculum/art-design.md` (5 mainan, 24 baris). Cek: apakah daftar mainan dan isinya cocok? Kode tujuan buatan sendiri, bukan resmi Cambridge.
+- [ ] T2 Warna per mapel: jalankan `npm run dev`, buka satu mainan Math lalu cek layar mainan: tombol mode dan bingkai memakai warna mapel (Math). Coba di lebar HP (360px) dan laptop. Cek: apakah warnanya enak dilihat dan teks tetap terbaca?
