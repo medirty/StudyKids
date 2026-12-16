@@ -13,12 +13,12 @@ const GRADE_COLORS: Record<Stage, string> = {
 };
 
 export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
-  const grid = h('div', { class: 'flex flex-wrap justify-center gap-4 w-full' });
+  const grid = h('div', { class: 'grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-xs sm:max-w-none mx-auto' });
   for (const g of VISIBLE_GRADES) {
     const open = props.openGrades.includes(g);
     const color = GRADE_COLORS[g];
     const inner = [
-      h('span', { class: 'font-display font-bold text-5xl leading-none whitespace-nowrap', text: `Grade ${g}` }),
+      h('span', { class: 'font-display font-bold text-4xl leading-none whitespace-nowrap', text: `Grade ${g}` }),
     ];
     let card: HTMLElement;
     if (open) {
@@ -37,7 +37,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
         attrs: { 'aria-disabled': 'true', 'data-grade': String(g) },
       }, ...inner, h('span', { class: 'font-display font-semibold text-sm', text: '🔒 Soon' }));
     }
-    grid.append(h('div', { class: 'basis-full max-w-xs sm:max-w-none sm:basis-[calc(33.333%-0.7rem)]' }, card));
+    grid.append(h('div', { class: 'min-w-0' }, card));
   }
   const wrap = h('section', { class: 'flex flex-col items-center gap-5 w-full' },
     h('h1', { class: 'font-display font-bold text-3xl sm:text-4xl text-slate-700 text-center', text: 'Choose your grade' }),

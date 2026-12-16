@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-_(kosong; semua perbaikan sudah di-OK Bimo)_
+- [ ] Pilihan Grade 1, 2, 3 (halaman awal): di iPad/tablet landscape kini tiga kartu sama lebar, satu baris, tepat di tengah. Cek juga portrait dan HP (satu kolom).
