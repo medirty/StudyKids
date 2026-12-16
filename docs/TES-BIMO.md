@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: Question Quest selesai (menunggu dicoba), berikutnya Source Sleuth lalu Whose View?, baru G4 Cause Chain**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: Question Quest dan Source Sleuth selesai (menunggu dicoba), berikutnya Whose View?, baru G4 Cause Chain**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,7 +15,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Global Perspective, kelas 1 sampai 3, Whose View?, explore terlalu similiar, beda game tapi caranya sama, tidak ada variasi sama sekali (Question Quest dan Source Sleuth sudah diperbaiki)
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Whose View?, GP kelas 1, 2, 3 (satu ronde per kelas; cek Explore tiap kelas dan soalnya: kelas 1 cocokkan ucapan dengan orang dan pilih yang adil, kelas 2 fakta atau opini dan suara yang hilang, kelas 3 dua tempat sama atau beda)
+- [ ] Source Sleuth, GP kelas 1, 2, 3 (satu ronde per kelas; Explore beda tiap kelas: kelas 1 pilih penolong yang bisa menjawab, kelas 2 ketuk sumber untuk lihat tiga petunjuk, kelas 3 cocokkan fakta buku dan website. Challenge: kelas 1 seret 4 pertanyaan ke Look it up atau Ask someone, kelas 2 centang 2 sumber tepercaya dari 4, kelas 3 pilih satu kartu)

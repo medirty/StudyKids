@@ -2,33 +2,44 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
 
 export type SleuthKind = 'where' | 'trust' | 'twoSources' | 'proof';
-/** Every question is three cards. `lines` are shown above the cards (a question, or what two sources say). */
-export type SleuthQuestion = Question & { kind: SleuthKind; topic: string; emoji: string; lines: string[]; options: string[]; target: string; tip: string; note: string };
+export interface SortCard { id: string; label: string }
+export interface SortBin { id: string; label: string; emoji: string }
+/**
+ * Grade 1 sorts four questions into two bins, grade 2 ticks the two trusted sources among four,
+ * grade 3 picks one card (a fact seen in two sources, or the best proof; `lines` are shown above the cards).
+ */
+type SleuthBase = Question & { topic: string; emoji: string; tip: string; note: string };
+export type SleuthQuestion = SleuthBase & (
+  | { kind: 'where'; items: SortCard[]; bins: SortBin[]; correct: Record<string, string> }
+  | { kind: 'trust'; options: string[]; targets: string[] }
+  | { kind: 'twoSources' | 'proof'; lines: string[]; options: string[]; target: string }
+);
+/** Sort answer: card id to bin id. Tick answer: the chosen sources. Card answer: the chosen text. */
+export type SleuthAnswer = Record<string, string> | string[] | string | null;
 
-type Maker = (rng: Rng) => Omit<SleuthQuestion, 'id'>;
+type Made = SleuthQuestion extends infer U ? (U extends unknown ? Omit<U, 'id'> : never) : never;
+type Maker = (rng: Rng) => Made;
 
-// 1Rs.02: say where to find an answer. `wrong` places clearly cannot answer the question.
-interface Ask { emoji: string; ask: string; right: string; wrong: string[] }
-const ASKS: Ask[] = [
-  { emoji: '🩺', ask: 'What can help a sore throat?', right: 'Ask a doctor', wrong: ['Ask a bus driver', 'Ask a painter', 'Ask a singer'] },
-  { emoji: '🦒', ask: 'How tall is a giraffe?', right: 'Look in an animal book', wrong: ['Look in a cookbook', 'Look in a toy box', 'Look in a shoe box'] },
-  { emoji: '🚌', ask: 'When does the next bus come?', right: 'Look at the bus timetable', wrong: ['Look in a storybook', 'Ask a doctor', 'Look in a cookbook'] },
-  { emoji: '🔤', ask: 'How do you spell "rabbit"?', right: 'Look in a dictionary', wrong: ['Look at a map', 'Look in a cookbook', 'Look at a clock'] },
-  { emoji: '🍰', ask: 'How do you bake a cake?', right: 'Read a recipe book', wrong: ['Read a street map', 'Read a bus timetable', 'Read a calendar'] },
-  { emoji: '🗺️', ask: 'Where is Japan?', right: 'Look at a map or a globe', wrong: ['Look in a cookbook', 'Look at a clock', 'Ask a baker'] },
-  { emoji: '🌦️', ask: 'Will it rain tomorrow?', right: 'Check the weather forecast', wrong: ['Look in a dictionary', 'Count your toys', 'Read a storybook'] },
-  { emoji: '🦷', ask: 'How can I brush my teeth well?', right: 'Ask a dentist', wrong: ['Ask a pilot', 'Ask a bus driver', 'Ask a singer'] },
-  { emoji: '🌋', ask: 'How does a volcano erupt?', right: 'Search a kids\' science website with an adult', wrong: ['Look in a shoe shop', 'Ask your pet', 'Look at a clock'] },
-  { emoji: '🧑‍🌾', ask: 'How do farmers grow rice?', right: 'Ask a farmer', wrong: ['Ask a dentist', 'Ask a pilot', 'Ask a singer'] },
+// 1Rs.02: sort questions by where the answer is found.
+const LOOK = [
+  'How tall is a giraffe?', 'How do you spell "rabbit"?', 'Where is Japan?', 'When does the next bus come?',
+  'What does "enormous" mean?', 'How many days are in March?', 'Will it rain tomorrow?', 'How do you bake a cake?',
+];
+const ASK = [
+  'My throat is sore. What can help?', 'How can I brush my teeth well?', 'How do farmers grow rice?', 'My bike is broken. Who can mend it?',
+  'My tooth hurts. What should I do?', 'How do I get better at swimming?', 'My puppy is sick. Who can check it?', 'Who can teach me to play the guitar?',
 ];
 
 const where: Maker = rng => {
-  const a = pick(rng, ASKS);
-  const target = a.right;
-  return { kind: 'where', topic: a.ask, emoji: a.emoji, prompt: 'Where could you find the answer to this question?', lines: [a.ask],
-    options: shuffle(rng, [target, ...shuffle(rng, a.wrong).slice(0, 2)]), target,
-    tip: 'Think about who or what knows about this. Which one could really answer it?',
-    note: `"${target}" is a good place to find this answer. The others do not know about it.` };
+  const look = shuffle(rng, LOOK).slice(0, 2);
+  const ask = shuffle(rng, ASK).slice(0, 2);
+  const order = shuffle(rng, [...look.map(x => [x, 'look'] as const), ...ask.map(x => [x, 'ask'] as const)]);
+  return { kind: 'where', topic: 'where to look', emoji: '🔎', prompt: 'Drag each question to the best place to find its answer.',
+    items: order.map(([label], i) => ({ id: `c${i}`, label })),
+    bins: [{ id: 'look', label: 'Look it up', emoji: '📚' }, { id: 'ask', label: 'Ask someone', emoji: '🧑' }],
+    correct: Object.fromEntries(order.map(([, bin], i) => [`c${i}`, bin])),
+    tip: 'Some answers are in a book, a map or a timetable. Some are best from a person who knows.',
+    note: `"${look[0]}" and "${look[1]}" can be looked up. "${ask[0]}" and "${ask[1]}" are best asked to a person who knows.` };
 };
 
 // 2Rs.02: tell a trusted source from a doubtful one.
@@ -46,11 +57,11 @@ const SUBJECTS: Subject[] = [
 
 const trust: Maker = rng => {
   const s = pick(rng, SUBJECTS);
-  const target = pick(rng, s.trusted);
-  return { kind: 'trust', topic: s.name, emoji: s.emoji, prompt: `You want facts about ${s.name}. Which source can you trust most?`, lines: [],
-    options: shuffle(rng, [target, ...shuffle(rng, s.doubtful).slice(0, 2)]), target,
-    tip: 'A trusted source knows the subject and says who made it. Which one does that?',
-    note: `"${target}" knows the subject well, so we can trust it. The others may be guesses or just for fun.` };
+  const targets = shuffle(rng, s.trusted).slice(0, 2);
+  return { kind: 'trust', topic: s.name, emoji: s.emoji, prompt: `You want facts about ${s.name}. Tap the 2 sources you can trust.`,
+    options: shuffle(rng, [...targets, ...shuffle(rng, s.doubtful).slice(0, 2)]), targets,
+    tip: 'A trusted source knows the subject and says who made it. Which ones do that?',
+    note: `"${targets[0]}" and "${targets[1]}" know the subject well, so we can trust them. The others may be guesses or just for fun.` };
 };
 
 // 3Rs.01: collect facts from two sources. The fact in both is the safest one.
@@ -99,52 +110,68 @@ const proof: Maker = rng => {
 };
 
 const MAKERS: Record<Stage, Maker[]> = { 1: [where], 2: [trust], 3: [twoSources, proof] } as Record<Stage, Maker[]>;
+const keyOf = (x: Made) => `${x.kind}|${x.topic}|${x.kind === 'where' ? x.items.map(i => i.label).sort().join('|') : x.kind === 'trust' ? x.targets.join('|') : x.target}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): SleuthQuestion[] {
   const seen: string[] = [];
   return Array.from({ length: count }, (_, i) => {
-    const q = drawFresh(seen, () => pick(rng, MAKERS[stage])(rng), x => `${x.kind}|${x.topic}|${x.target}`);
-    return { ...q, id: `ss${stage}-${i}` };
+    const q = drawFresh(seen, () => pick(rng, MAKERS[stage])(rng), keyOf);
+    return { ...q, id: `ss${stage}-${i}` } as SleuthQuestion;
   });
 }
 
-/** Explore sets: their own lines, not the Challenge bank. `verdict` is what a tap says. */
-export interface ExploreItem { text: string; verdict: string; good?: boolean }
-export interface ExploreSet { title: string; intro: string; items: ExploreItem[] }
+/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. */
+export interface Helper { label: string; good: boolean; verdict: string }
+export interface Explore1 { title: string; intro: string; rounds: { ask: string; emoji: string; helpers: Helper[] }[] }
+export interface Explore2 { title: string; intro: string; clues: string[]; sources: { text: string; clues: boolean[] }[] }
+export interface Explore3 { title: string; intro: string; book: string[]; site: string[] }
+export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
-const book = (what: string) => `📚 Look in ${what}.`;
-const ask = (who: string) => `🧑 Ask ${who}.`;
-const OK = '✅ A trusted source. It knows the subject.';
-const NO = '🤔 Be careful. It may be a guess or just for fun.';
-const STRONG = '✅ Strong proof. We can check it.';
-const WEAK = '🤔 Weak proof. It is only what someone said or guessed.';
+const GOOD = (what: string) => `✅ Yes! ${what}`;
+const NOPE = (why: string) => `🤔 Hmm, ${why} Try another.`;
 
-export const EXPLORE: Record<Stage, ExploreSet> = {
-  1: { title: '🔎 Where to look', intro: 'Tap each question. Where could you find the answer?', items: [
-    { text: 'How do I fix my bike?', verdict: ask('a bike mechanic') }, { text: 'What is a kangaroo?', verdict: book('an animal book') },
-    { text: 'How do you say "hello" in French?', verdict: ask('a French speaker or a teacher') }, { text: 'What does a tadpole turn into?', verdict: book('a book about frogs') },
-    { text: 'Is my cough serious?', verdict: ask('a doctor or a grown-up') }, { text: 'Where is Brazil?', verdict: '🗺️ Look at a map or a globe.' },
+export const EXPLORE: ExploreAll = {
+  1: { title: '🧭 Pick a helper', intro: 'Read the question. Tap a helper. Who can really answer it?', rounds: [
+    { ask: 'How do I say "thank you" in Spanish?', emoji: '🗣️', helpers: [
+      { label: '🧑 A Spanish speaker', good: true, verdict: GOOD('A person who speaks Spanish knows.') },
+      { label: '🍳 A cookbook', good: false, verdict: NOPE('a cookbook is about food.') },
+      { label: '🕰️ A clock', good: false, verdict: NOPE('a clock only tells the time.') }] },
+    { ask: 'What does a koala eat?', emoji: '🐨', helpers: [
+      { label: '📗 An animal book', good: true, verdict: GOOD('An animal book tells us about koalas.') },
+      { label: '🚲 A bike shop', good: false, verdict: NOPE('a bike shop sells bikes.') },
+      { label: '🎵 A music teacher', good: false, verdict: NOPE('a music teacher knows about songs.') }] },
+    { ask: 'I fell and my arm hurts. Who can help?', emoji: '🤕', helpers: [
+      { label: '🩺 A doctor', good: true, verdict: GOOD('A doctor knows how to help hurt arms.') },
+      { label: '🧁 A baker', good: false, verdict: NOPE('a baker makes bread and cakes.') },
+      { label: '⚽ A football coach', good: false, verdict: NOPE('a coach teaches sport, not medicine.') }] },
   ] },
-  2: { title: '🕵️ Can we trust it?', intro: 'Tap each source. Is it trusted, or should we be careful?', items: [
-    { text: 'A children\'s encyclopedia', verdict: OK, good: true }, { text: 'Something a stranger shouted', verdict: NO, good: false },
-    { text: 'A zookeeper talking about animals', verdict: OK, good: true }, { text: 'An advert that wants you to buy', verdict: NO, good: false },
-    { text: 'A teacher\'s lesson', verdict: OK, good: true }, { text: 'A story someone made up for fun', verdict: NO, good: false },
+  2: { title: '🕵️ Trust check', intro: 'Tap a source. Three clues show if we can trust it.', clues: ['Knows the subject?', 'Says who made it?', 'Facts checked?'], sources: [
+    { text: '📚 A children\'s encyclopedia', clues: [true, true, true] },
+    { text: '💬 A message sent to everyone, no author', clues: [false, false, false] },
+    { text: '🏛️ A museum website', clues: [true, true, true] },
+    { text: '🎭 A funny cartoon', clues: [false, true, false] },
   ] },
-  3: { title: '🔬 Good proof', intro: 'Tap each one. Is it strong proof, or weak proof? Facts seen in two sources are safer too.', items: [
-    { text: 'Two books say the same fact', verdict: STRONG, good: true }, { text: '"Everyone knows it"', verdict: WEAK, good: false },
-    { text: 'A scientist\'s measurement', verdict: STRONG, good: true }, { text: '"I saw it in a dream"', verdict: WEAK, good: false },
-    { text: 'A dated photo of the event', verdict: STRONG, good: true }, { text: 'Only one friend said so', verdict: WEAK, good: false },
-  ] },
+  3: { title: '🔗 Same fact?', intro: 'Tap a fact in the book, then a fact on the website. Find the facts that match.',
+    book: ['Whales are mammals.', 'Whales breathe air.', 'Whales sing to each other.'],
+    site: ['Whales sing to each other.', 'Whales can be very big.', 'Whales are mammals.'] },
 };
 
-export const sourceSleuthPack: ContentPack<SleuthQuestion, string | null> & { explore: typeof EXPLORE } = {
+export const sourceSleuthPack: ContentPack<SleuthQuestion, SleuthAnswer> & { explore: typeof EXPLORE } = {
   generateQuestions,
   explore: EXPLORE,
   check(q, answer) {
-    if (answer === null) return { correct: false, hint: 'Tap an answer first!' };
+    if (answer === null) return { correct: false, hint: 'Finish your answer first!' };
+    if (q.kind === 'where') {
+      const placed = typeof answer === 'object' && !Array.isArray(answer) ? answer : {};
+      return q.items.every(i => placed[i.id] === q.correct[i.id]) ? { correct: true } : { correct: false, hint: q.tip };
+    }
+    if (q.kind === 'trust') {
+      const picked = Array.isArray(answer) ? answer : [];
+      return picked.length === q.targets.length && q.targets.every(t => picked.includes(t)) ? { correct: true } : { correct: false, hint: q.tip };
+    }
     return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
-    return { why: answer === null ? 'No answer was picked yet.' : `You picked "${answer}".`, how: q.note };
+    return { why: answer === null ? 'No answer was given yet.' : 'Here is how it works.', how: q.note };
   },
 };
