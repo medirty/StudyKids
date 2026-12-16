@@ -15,6 +15,18 @@ const STEP_MS = 650;
 const DEMO_STEP_MS = 400;
 const SPEECH_WAIT_MS = 3500; // never hang on a speech engine that does not report the end
 
+// What each grade sees before tapping a shape, and how the sections are titled (matches what Challenge asks at that grade).
+const START_HINT: Record<number, string> = {
+  1: 'Tap a shape to learn its name.',
+  2: 'Tap a shape. Count its sides, faces, edges and corners.',
+  3: 'Tap a shape. Is it regular or irregular? Can you name each solid?',
+};
+const FLAT_TITLE: Record<number, string> = { 1: 'Flat shapes', 2: 'Flat shapes: count the sides', 3: 'Flat shapes: regular or irregular?' };
+const SOLID_TITLE: Record<number, string> = { 1: 'Solid shapes', 2: 'Solid shapes: faces, edges, corners', 3: 'Solid shapes: learn each name' };
+const REGULAR_TAG: Partial<Record<ShapeId, string>> = {
+  square: 'Regular', rectangle: 'Irregular', triangle: 'Can be either', pentagon: 'Can be either', hexagon: 'Can be either', octagon: 'Can be either',
+};
+
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const spokenFor = (id: ShapeId, grade: number) => `${cap(SHAPES[id].name)}. ${factFor(id, grade)}`;
 const countText = (n: number, total: number) =>
@@ -93,7 +105,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const tilesById = new Map<ShapeId, HTMLButtonElement>();
 
   const nameEl = h('div', { class: 'font-display text-3xl font-bold text-coral leading-tight', role: 'name', text: 'Tap a shape!' });
-  const factEl = h('p', { class: 'text-base font-bold text-slate-600', role: 'fact' });
+  const factEl = h('p', { class: 'text-base font-bold text-slate-600', role: 'fact', text: START_HINT[Math.min(ctx.stage, 3)] });
   const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8', role: 'count' });
   countEl.setAttribute('aria-live', 'polite');
   const speakBtn = button('🔊', () => { if (current) say(ctx, spokenFor(current, ctx.stage)); }, 'bg-amber-toy text-white text-2xl shrink-0', 'speak');
@@ -156,12 +168,16 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   const section = (title: string, ids: ShapeId[]) => {
     const grid = h('div', { class: 'grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 gap-3' });
-    for (const id of ids) { const t = makeTile(id, select); tilesById.set(id, t); grid.append(t); }
+    for (const id of ids) {
+      const t = makeTile(id, select); tilesById.set(id, t);
+      const tag = ctx.stage >= 3 ? REGULAR_TAG[id] : undefined;
+      grid.append(tag ? h('div', { class: 'flex flex-col gap-1 items-center' }, t, h('span', { class: 'text-xs font-bold text-slate-500', role: 'regular-tag', text: tag })) : t);
+    }
     return h('div', { class: 'flex flex-col gap-2' }, h('h3', { class: 'font-display text-lg font-bold text-slate-500', text: title }), grid);
   };
 
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
-    info, partsBox, section('Flat shapes', ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section('Solid shapes', THREE_D));
+    info, partsBox, section(FLAT_TITLE[Math.min(ctx.stage, 3)], ctx.stage >= 2 ? TWO_D : GRADE1_TWO_D), section(SOLID_TITLE[Math.min(ctx.stage, 3)], THREE_D));
   el.append(root);
   return { destroy: () => { gen++; timers.cancelAll(); root.remove(); } };
 }
