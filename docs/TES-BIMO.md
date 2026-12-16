@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, perbaikan /gate 1 sudah di-OK Bimo. Menunggu penilaian Bimo atas catatan Explore mirip antar kelas, lalu T10 (/gate 1 ulang), lalu /phase 1.**
+**Posisi sekarang: Fase 1, perbaikan /gate 1 sudah di-OK Bimo. Explore mirip antar kelas dinilai cukup oleh Bimo. Berikutnya T10 (/gate 1 ulang), lalu /phase 1.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -14,12 +14,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Catatan Bimo (masih terbuka)
 
-- PENTING, semua mainan: Explore tiap kelas tidak boleh sama dengan kelas lain pada mainan yang sama.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- (tester) Shape Spotter kelas 1, 2, 3: tombol dan struktur Explore hampir sama (kemiripan tombol 0,8 sampai 1,0 antar kelas; hanya teks kartu yang beda). Perlu dinilai Bimo.
-- (tester) Number Line Hops kelas 1, 2, 3 dan Fraction Pizza kelas 1, 2, 3: Explore struktur sama (hanya angka/teks berubah; di Fraction Pizza hanya pilihan jumlah bagian yang bertambah: 2 / 2,4 / 2,3,4,5,6,8,10). Perlu dinilai Bimo.
-- (tester) /gate 1 ulang: Place Value Blocks kelas 1 vs 2: Explore hampir sama (tombol sama, hanya batas angka 20 vs dua digit dan daftar "Places in a line" 10 vs 20). Perlu dinilai Bimo.
-- (tester) /gate 1: Explore mirip antar kelas (kemiripan tombol 0,7 sampai 0,8, teks banyak sama): Tick-Tock Time kelas 1-3, Money Shop kelas 2 vs 3, Angles kelas 2 vs 3, Share & Group kelas 2 vs 3. Perlu dinilai Bimo.
 - (tester) Tick-Tock Time kelas 1-3: di soal jam bulat (mis. 7 o'clock) kedua jarum menumpuk di 12, jarum pendek tidak bisa diseret langsung (yang bergerak jarum panjang). Anak harus menggeser jarum panjang dulu. Menunggu Bimo: apakah ini cukup jelas untuk anak.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
