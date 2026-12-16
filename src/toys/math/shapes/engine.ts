@@ -188,7 +188,7 @@ function makeChoice(text: string, onTap: ((text: string) => void) | null): HTMLB
 function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): ChallengeView<string | null> {
   let selected: string | null = null;
   const byText = new Map<string, HTMLButtonElement>();
-  const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const grid = h('div', { class: 'grid grid-cols-2 auto-rows-fr gap-3 w-full max-w-[420px]' });
   const choose = (text: string) => {
     selected = text;
     for (const [k, t] of byText) setSelected(t, k === text);
