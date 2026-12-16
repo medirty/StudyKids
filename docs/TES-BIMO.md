@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, perbaikan /gate 1 sudah di-OK Bimo. Temuan teknis gate 1 ulang sudah di-OK Bimo. Berikutnya T10 (/gate 1 ulang untuk tes dan build), lalu /phase 1.**
+**Posisi sekarang: Fase 1, perbaikan /gate 1 sudah di-OK Bimo. Temuan teknis gate 1 ulang sudah di-OK Bimo. Berikutnya T10 (/gate 1 ulang untuk tes dan build), cek iPad, lalu /phase 1, lalu /phase 1.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Fraction Pizza kelas 1-3 dan Shape Spotter kelas 2-3, soal pilihan jawaban (coba di HP lebar 360 px): keempat kotak jawaban kini sama tinggi di semua baris (sebelumnya baris pertama lebih tinggi). Kotak pilihan di mainan lain yang memakai kit pilihan juga disamakan tingginya. Belum disamakan: kartu dompet Money Shop kelas 2 (soal bandingkan dompet).
+_(kosong; semua perbaikan sudah di-OK Bimo)_
