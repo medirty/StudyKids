@@ -105,6 +105,17 @@ Pakai cara paling aman dulu (git revert atau cabang baru). Jangan menjalankan pe
 (reset keras atau push paksa) tanpa izin saya, dan buat cabang cadangan lebih dulu.
 ```
 
+## Coba di HP atau iPad
+
+HP/iPad dan laptop harus di WiFi yang sama. Ketik di terminal laptop (bukan di chat):
+
+```
+npm run dev -- --host
+```
+
+Buka alamat di baris `Network:` (misalnya `http://192.168.1.23:5173/`) di browser HP/iPad. Jangan pakai yang `localhost`.
+Kalau tidak terbuka: di pop-up firewall Windows klik Allow access, centang Private networks (atau izinkan Node.js di Windows Security > Firewall).
+
 ## Cek sebelum merge
 
 ```
