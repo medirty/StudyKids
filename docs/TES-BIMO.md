@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, semua task selesai dan semua tes Bimo OK. Berikutnya /gate 1 (tes dan build), cek iPad, lalu /phase 1.**
+**Posisi sekarang: Fase 1 selesai dan disetujui (tag phase-1-done). Berikutnya rencana Fase 2.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
