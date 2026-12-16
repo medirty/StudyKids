@@ -2,8 +2,16 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
 
 export type QuestKind = 'question' | 'fits' | 'open';
-/** Every question is three cards. `tip` is a soft nudge, `note` the explanation. */
-export type QuestQuestion = Question & { kind: QuestKind; topic: string; emoji: string; options: string[]; target: string; tip: string; note: string };
+export interface SortCard { id: string; label: string }
+export interface SortBin { id: string; label: string; emoji: string }
+/** `tip` is a soft nudge, `note` the explanation. Grades 1 and 2 sort four cards into two bins; grade 3 builds one question from word tiles. */
+type QuestBase = Question & { topic: string; emoji: string; tip: string; note: string };
+export type QuestQuestion = QuestBase & (
+  | { kind: 'question' | 'fits'; items: SortCard[]; bins: SortBin[]; correct: Record<string, string> }
+  | { kind: 'open'; words: string[]; target: string }
+);
+/** Sort answer: card id to bin id. Tile answer: the words in the order they were placed. */
+export type QuestAnswer = Record<string, string> | string[] | null;
 
 interface Topic { name: string; emoji: string; open: string[]; yesNo: string[]; says: string[] }
 
@@ -25,37 +33,51 @@ const OTHER_TOPICS = (t: Topic) => TOPICS.filter(x => x.name !== t.name);
 const allQuestions = (t: Topic) => [...t.open, ...t.yesNo];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-type Maker = (rng: Rng) => Omit<QuestQuestion, 'id'>;
+type Made = QuestQuestion extends infer U ? (U extends unknown ? Omit<U, 'id'> : never) : never;
+type Maker = (rng: Rng) => Made;
 
-// 1Rs.01: tell a question from a statement.
+const sortable = (rng: Rng, kind: 'question' | 'fits', t: Topic, bins: SortBin[], texts: [string, string][]): { kind: 'question' | 'fits'; topic: string; emoji: string; items: SortCard[]; bins: SortBin[]; correct: Record<string, string> } => {
+  const order = shuffle(rng, texts);
+  const items = order.map(([label], i) => ({ id: `c${i}`, label }));
+  const correct = Object.fromEntries(order.map(([, bin], i) => [`c${i}`, bin]));
+  return { kind, topic: t.name, emoji: t.emoji, items, bins, correct };
+};
+
+// 1Rs.01: sort lines into questions and statements.
 const question: Maker = rng => {
   const t = pick(rng, TOPICS);
-  const target = pick(rng, allQuestions(t));
-  return { kind: 'question', topic: t.name, emoji: t.emoji, prompt: `Which one is a question about ${t.name}?`,
-    options: shuffle(rng, [target, ...shuffle(rng, t.says)]), target,
-    tip: 'A question asks for an answer. Which one asks something?',
-    note: `"${target}" asks something, so it is a question. The others only tell us something.` };
+  const qs = shuffle(rng, allQuestions(t)).slice(0, 2);
+  const base = sortable(rng, 'question', t, [{ id: 'question', label: 'Question', emoji: '❓' }, { id: 'statement', label: 'Statement', emoji: '💬' }],
+    [...qs.map(x => [x, 'question'] as [string, string]), ...t.says.map(x => [x, 'statement'] as [string, string])]);
+  return { ...base, prompt: `Drag each line about ${t.name} to Question or Statement.`,
+    tip: 'A question asks for an answer. A statement just tells us something.',
+    note: `"${qs[0]}" and "${qs[1]}" ask something, so they are questions. The other two lines only tell us something.` };
 };
 
-// 2Rs.01: pick the question that fits the topic.
+// 2Rs.01: sort questions under the topic they fit.
 const fits: Maker = rng => {
-  const t = pick(rng, TOPICS);
-  const target = pick(rng, allQuestions(t));
-  const others = shuffle(rng, OTHER_TOPICS(t)).slice(0, 2).map(o => pick(rng, allQuestions(o)));
-  return { kind: 'fits', topic: t.name, emoji: t.emoji, prompt: `Which question fits the topic "${cap(t.name)}"?`,
-    options: shuffle(rng, [target, ...others]), target,
-    tip: `Read each question. Which one is about ${t.name}?`,
-    note: `"${target}" is about ${t.name}. The other questions are about different things.` };
+  const [a, b] = shuffle(rng, TOPICS);
+  const qa = shuffle(rng, allQuestions(a)).slice(0, 2);
+  const qb = shuffle(rng, allQuestions(b)).slice(0, 2);
+  const bin = (t: Topic): SortBin => ({ id: t.name, label: cap(t.name), emoji: t.emoji });
+  const base = sortable(rng, 'fits', a, [bin(a), bin(b)],
+    [...qa.map(x => [x, a.name] as [string, string]), ...qb.map(x => [x, b.name] as [string, string])]);
+  return { ...base, prompt: `Drag each question to the topic it fits.`,
+    tip: 'Read each question. Which topic is it about?',
+    note: `"${qa[0]}" and "${qa[1]}" are about ${a.name}. "${qb[0]}" and "${qb[1]}" are about ${b.name}.` };
 };
 
-// 3Rs.02: open questions need more than yes or no.
+// 3Rs.02: build an open question (needs more than yes or no).
 const open: Maker = rng => {
   const t = pick(rng, TOPICS);
   const target = pick(rng, t.open);
-  return { kind: 'open', topic: t.name, emoji: t.emoji, prompt: `Which is an open question about ${t.name}?`,
-    options: shuffle(rng, [target, ...t.yesNo]), target,
-    tip: 'An open question needs more than yes or no. Could you answer it with just "yes"?',
-    note: `"${target}" needs a longer answer, so it is open. You can answer the others with yes or no.` };
+  const real = target.replace(/\?$/, '').split(' ');
+  let words = shuffle(rng, real);
+  for (let i = 0; i < 8 && words.join(' ') === real.join(' '); i++) words = shuffle(rng, real);
+  return { kind: 'open', topic: t.name, emoji: t.emoji, prompt: `Put the words in order to make an open question about ${t.name}.`,
+    words, target,
+    tip: 'An open question starts with What, Why, How, Where or Who. Which word comes first?',
+    note: `"${target}" needs a longer answer, so it is open. Yes or no is not enough.` };
 };
 
 const MAKERS: Record<Stage, Maker> = { 1: question, 2: fits, 3: open } as Record<Stage, Maker>;
@@ -63,47 +85,54 @@ const MAKERS: Record<Stage, Maker> = { 1: question, 2: fits, 3: open } as Record
 function generateQuestions(stage: Stage, count: number, rng: Rng): QuestQuestion[] {
   const seen: string[] = [];
   return Array.from({ length: count }, (_, i) => {
-    const q = drawFresh(seen, () => MAKERS[stage](rng), x => `${x.topic}|${x.target}`);
-    return { ...q, id: `qq${stage}-${i}` };
+    const q = drawFresh(seen, () => MAKERS[stage](rng), x => `${x.topic}|${x.kind === 'open' ? x.target : x.items.map(i => i.label).sort().join('|')}`);
+    return { ...q, id: `qq${stage}-${i}` } as QuestQuestion;
   });
 }
 
-/** Explore sets: their own sentences, not the Challenge bank. `verdict` is what a tap says. */
-export interface ExploreItem { text: string; verdict: string; good?: boolean }
-export interface ExploreSet { title: string; intro: string; items: ExploreItem[] }
+/** Explore: each grade plays differently and uses its own sentences, not the Challenge bank. */
+export interface Explore1 { title: string; intro: string; items: { text: string; mark: '?' | '.'; verdict: string }[] }
+export interface Explore2 { title: string; intro: string; topics: { id: string; label: string }[]; items: { text: string; topic: string }[] }
+export interface Explore3 { title: string; intro: string; starters: { word: string; open: boolean; example: string; reply: string }[] }
+export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
-const Q = '❓ A question! It asks for an answer.';
-const S = '💬 A statement. It tells us something.';
-const OPEN = '🌟 An open question. It needs a longer answer.';
-const YES = '✅ A yes or no question. You can answer with "yes" or "no".';
-const fit = (topic: string) => `👍 This one is about ${topic}.`;
-const off = (topic: string, about: string) => `This one is about ${about}, not ${topic}. Try another!`;
+const Q = '❓ A question! It asks for an answer, so it ends with a question mark.';
+const S = '💬 A statement. It tells us something, so it ends with a full stop.';
 
-export const EXPLORE: Record<Stage, ExploreSet> = {
-  1: { title: '🐱 Cats', intro: 'Tap each line. Is it a question or a statement?', items: [
-    { text: 'Cats like milk.', verdict: S }, { text: 'What do cats eat?', verdict: Q }, { text: 'Cats can climb.', verdict: S },
-    { text: 'Where do cats sleep?', verdict: Q }, { text: 'Why do cats purr?', verdict: Q }, { text: 'Cats have whiskers.', verdict: S },
+export const EXPLORE: ExploreAll = {
+  1: { title: '🐱 Cats', intro: 'Tap a line to finish it with the right mark.', items: [
+    { text: 'Cats like milk', mark: '.', verdict: S }, { text: 'What do cats eat', mark: '?', verdict: Q }, { text: 'Cats can climb', mark: '.', verdict: S },
+    { text: 'Where do cats sleep', mark: '?', verdict: Q }, { text: 'Why do cats purr', mark: '?', verdict: Q }, { text: 'Cats have whiskers', mark: '.', verdict: S },
   ] },
-  2: { title: '❄️ Snow', intro: 'Tap each question. Does it fit the topic "Snow"?', items: [
-    { text: 'How is snow made?', verdict: fit('snow'), good: true }, { text: 'Why do ducks swim?', verdict: off('snow', 'ducks'), good: false },
-    { text: 'Is snow cold?', verdict: fit('snow'), good: true }, { text: 'What do cows eat?', verdict: off('snow', 'cows'), good: false },
-    { text: 'Can we build with snow?', verdict: fit('snow'), good: true }, { text: 'Where do trains go?', verdict: off('snow', 'trains'), good: false },
-  ] },
-  3: { title: '🐘 Elephants', intro: 'Tap each question. Is it open, or a yes or no question? Open ones often start with What, Why or How.', items: [
-    { text: 'How do elephants use their trunks?', verdict: OPEN }, { text: 'Are elephants big?', verdict: YES },
-    { text: 'Why do elephants flap their ears?', verdict: OPEN }, { text: 'Do elephants live in groups?', verdict: YES },
-    { text: 'What do elephants drink?', verdict: OPEN }, { text: 'Can elephants swim?', verdict: YES },
+  2: { title: '🧩 Pick a topic', intro: 'Tap a topic. The questions that fit it light up.',
+    topics: [{ id: 'snow', label: '❄️ Snow' }, { id: 'ducks', label: '🦆 Ducks' }, { id: 'cows', label: '🐄 Cows' }],
+    items: [
+      { text: 'How is snow made?', topic: 'snow' }, { text: 'Why do ducks swim?', topic: 'ducks' }, { text: 'What do cows eat?', topic: 'cows' },
+      { text: 'Is snow cold?', topic: 'snow' }, { text: 'Can ducks fly?', topic: 'ducks' }, { text: 'Do cows give milk?', topic: 'cows' },
+    ] },
+  3: { title: '🐘 Elephants', intro: 'Tap a starter word. See the question, and how long the answer is.', starters: [
+    { word: 'What', open: true, example: 'What do elephants drink?', reply: 'Water from rivers and pools.' },
+    { word: 'Why', open: true, example: 'Why do elephants flap their ears?', reply: 'To cool down.' },
+    { word: 'How', open: true, example: 'How do elephants use their trunks?', reply: 'To pick up food and spray water.' },
+    { word: 'Do', open: false, example: 'Do elephants live in groups?', reply: 'Yes.' },
+    { word: 'Are', open: false, example: 'Are elephants big?', reply: 'Yes!' },
+    { word: 'Can', open: false, example: 'Can elephants swim?', reply: 'Yes.' },
   ] },
 };
 
-export const questionQuestPack: ContentPack<QuestQuestion, string | null> & { explore: typeof EXPLORE } = {
+export const questionQuestPack: ContentPack<QuestQuestion, QuestAnswer> & { explore: typeof EXPLORE } = {
   generateQuestions,
   explore: EXPLORE,
   check(q, answer) {
-    if (answer === null) return { correct: false, hint: 'Tap an answer first!' };
-    return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
+    if (answer === null) return { correct: false, hint: 'Finish the question first!' };
+    if (q.kind === 'open') {
+      const words = Array.isArray(answer) ? answer : [];
+      return words.length === q.words.length && words.join(' ') === q.target.replace(/\?$/, '') ? { correct: true } : { correct: false, hint: q.tip };
+    }
+    const placed = Array.isArray(answer) ? {} : answer;
+    return q.items.every(i => placed[i.id] === q.correct[i.id]) ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
-    return { why: answer === null ? 'No answer was picked yet.' : `You picked "${answer}".`, how: q.note };
+    return { why: answer === null ? 'Nothing was finished yet.' : 'Here is how it works.', how: q.note };
   },
 };

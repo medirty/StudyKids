@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3) gelombang G3 Whose View? menunggu dicoba Bimo. Berikutnya: G4 Cause Chain**
+**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). Variasi Explore dan Challenge: Question Quest selesai (menunggu dicoba), berikutnya Source Sleuth lalu Whose View?, baru G4 Cause Chain**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Whose View?, GP kelas 1, 2, 3 (satu ronde per kelas; cek Explore tiap kelas dan soalnya: kelas 1 cocokkan ucapan dengan orang dan pilih yang adil, kelas 2 fakta atau opini dan suara yang hilang, kelas 3 dua tempat sama atau beda)
+- [x] Whose View?, GP kelas 1, 2, 3 (satu ronde per kelas; cek Explore tiap kelas dan soalnya: kelas 1 cocokkan ucapan dengan orang dan pilih yang adil, kelas 2 fakta atau opini dan suara yang hilang, kelas 3 dua tempat sama atau beda)
