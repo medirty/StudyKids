@@ -1,7 +1,8 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { questionQuestPack, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
 import { packOf } from '../../../core/contentPack';
-import { createDragSort } from '../../../ui/kit/dragSort';
+import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { tickCards } from '../sourceSleuth/engine';
 import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
 
@@ -106,8 +107,12 @@ function renderChallenge(el: HTMLElement, q: QuestQuestion, ctx: ToyContext): Ch
     const tiles = createTiles(box, { tiles: q.words, slots: q.words.length, onTileTap: () => ctx.sfx.tick() });
     return { getAnswer: () => tiles.value(), hasAnswer: () => tiles.value().length === q.words.length, reset: () => tiles.reset(), destroy: () => root.remove() };
   }
-  const sorter = createDragSort(box, { items: q.items, bins: q.bins, onDrop: () => ctx.sfx.tick(), tick: () => ctx.sfx.tick() });
-  return { getAnswer: () => sorter.placed(), hasAnswer: () => Object.keys(sorter.placed()).length === q.items.length, reset: () => sorter.reset(), destroy: () => root.remove() };
+  if (q.kind === 'question') {
+    const ticks = tickCards(box, q.options, () => ctx.sfx.tick());
+    return { getAnswer: () => ticks.value(), hasAnswer: () => ticks.value().length > 0, reset: () => ticks.reset(), destroy: () => root.remove() };
+  }
+  const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
+  return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
 }
 
 export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
@@ -123,9 +128,9 @@ export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
   renderChallenge,
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
-    if (Array.isArray(answer)) return answer.length ? `${answer.join(' ')}?` : 'nothing yet';
-    const n = Object.keys(answer).length;
-    return n ? `${n} of ${q.kind === 'open' ? 0 : q.items.length} cards sorted` : 'nothing yet';
+    if (typeof answer === 'string') return answer;
+    if (!answer.length) return 'nothing yet';
+    return q.kind === 'open' ? `${answer.join(' ')}?` : answer.join(' and ');
   },
   async demonstrate(el, q, ctx) {
     const { root, box } = frame(el, q);
@@ -135,13 +140,19 @@ export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
     if (q.kind === 'open') {
       box.append(h('p', { class: 'text-center font-display font-bold text-2xl bg-emerald-50 border-4 border-mint rounded-2xl p-4', role: 'demo-answer', text: q.target }));
       if (ctx.autoRead) say(ctx, q.target);
-    } else {
-      box.append(h('div', { class: 'grid grid-cols-2 gap-3 w-full' }, ...q.bins.map(b =>
-        h('div', { class: 'flex flex-col gap-2 rounded-2xl border-4 border-mint bg-emerald-50 p-2', role: 'demo-bin' },
-          h('div', { class: 'font-display font-bold text-center text-base', text: `${b.emoji} ${b.label}` }),
-          ...q.items.filter(i => q.correct[i.id] === b.id).map(i => h('div', { class: 'bg-white rounded-xl p-2 text-center font-display font-bold text-base', text: i.label }))))));
+    } else if (q.kind === 'question') {
+      const ticks = tickCards(box, q.options, () => {});
+      for (const b of ticks.btns) b.disabled = true;
+      for (const t of q.targets) ticks.on.add(t);
+      ticks.paint();
       ctx.sfx.tick();
       if (ctx.autoRead) say(ctx, q.note);
+    } else {
+      const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+      cards.setLocked(true);
+      cards.highlight(q.target, 'correct');
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, `This one: ${q.target}`);
     }
     await sleep(800);
     return view;

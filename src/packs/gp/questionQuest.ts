@@ -2,16 +2,15 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
 
 export type QuestKind = 'question' | 'fits' | 'open';
-export interface SortCard { id: string; label: string }
-export interface SortBin { id: string; label: string; emoji: string }
-/** `tip` is a soft nudge, `note` the explanation. Grades 1 and 2 sort four cards into two bins; grade 3 builds one question from word tiles. */
+/** `tip` is a soft nudge, `note` the explanation. Grade 1 ticks the 2 questions among 4 lines, grade 2 picks the one question that fits a topic, grade 3 builds one question from word tiles. */
 type QuestBase = Question & { topic: string; emoji: string; tip: string; note: string };
 export type QuestQuestion = QuestBase & (
-  | { kind: 'question' | 'fits'; items: SortCard[]; bins: SortBin[]; correct: Record<string, string> }
+  | { kind: 'question'; options: string[]; targets: string[] }
+  | { kind: 'fits'; options: string[]; target: string }
   | { kind: 'open'; words: string[]; target: string }
 );
-/** Sort answer: card id to bin id. Tile answer: the words in the order they were placed. */
-export type QuestAnswer = Record<string, string> | string[] | null;
+/** Tick answer: the chosen lines. Card answer: the chosen text. Tile answer: the words in the order they were placed. */
+export type QuestAnswer = string[] | string | null;
 
 interface Topic { name: string; emoji: string; open: string[]; yesNo: string[]; says: string[] }
 
@@ -36,35 +35,25 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 type Made = QuestQuestion extends infer U ? (U extends unknown ? Omit<U, 'id'> : never) : never;
 type Maker = (rng: Rng) => Made;
 
-const sortable = (rng: Rng, kind: 'question' | 'fits', t: Topic, bins: SortBin[], texts: [string, string][]): { kind: 'question' | 'fits'; topic: string; emoji: string; items: SortCard[]; bins: SortBin[]; correct: Record<string, string> } => {
-  const order = shuffle(rng, texts);
-  const items = order.map(([label], i) => ({ id: `c${i}`, label }));
-  const correct = Object.fromEntries(order.map(([, bin], i) => [`c${i}`, bin]));
-  return { kind, topic: t.name, emoji: t.emoji, items, bins, correct };
-};
-
-// 1Rs.01: sort lines into questions and statements.
+// 1Rs.01: tick the questions among questions and statements.
 const question: Maker = rng => {
   const t = pick(rng, TOPICS);
   const qs = shuffle(rng, allQuestions(t)).slice(0, 2);
-  const base = sortable(rng, 'question', t, [{ id: 'question', label: 'Question', emoji: '❓' }, { id: 'statement', label: 'Statement', emoji: '💬' }],
-    [...qs.map(x => [x, 'question'] as [string, string]), ...t.says.map(x => [x, 'statement'] as [string, string])]);
-  return { ...base, prompt: `Drag each line about ${t.name} to Question or Statement.`,
+  return { kind: 'question', topic: t.name, emoji: t.emoji, prompt: `Tick the 2 questions about ${t.name}.`,
+    options: shuffle(rng, [...qs, ...t.says]), targets: qs,
     tip: 'A question asks for an answer. A statement just tells us something.',
     note: `"${qs[0]}" and "${qs[1]}" ask something, so they are questions. The other two lines only tell us something.` };
 };
 
-// 2Rs.01: sort questions under the topic they fit.
+// 2Rs.01: pick the question that fits the topic.
 const fits: Maker = rng => {
-  const [a, b] = shuffle(rng, TOPICS);
-  const qa = shuffle(rng, allQuestions(a)).slice(0, 2);
-  const qb = shuffle(rng, allQuestions(b)).slice(0, 2);
-  const bin = (t: Topic): SortBin => ({ id: t.name, label: cap(t.name), emoji: t.emoji });
-  const base = sortable(rng, 'fits', a, [bin(a), bin(b)],
-    [...qa.map(x => [x, a.name] as [string, string]), ...qb.map(x => [x, b.name] as [string, string])]);
-  return { ...base, prompt: `Drag each question to the topic it fits.`,
-    tip: 'Read each question. Which topic is it about?',
-    note: `"${qa[0]}" and "${qa[1]}" are about ${a.name}. "${qb[0]}" and "${qb[1]}" are about ${b.name}.` };
+  const [a, b, c] = shuffle(rng, TOPICS);
+  const target = pick(rng, allQuestions(a));
+  const others = [pick(rng, allQuestions(b)), pick(rng, allQuestions(c))];
+  return { kind: 'fits', topic: a.name, emoji: a.emoji, prompt: `Which question is about ${a.name}?`,
+    options: shuffle(rng, [target, ...others]), target,
+    tip: 'Read each question. Which one is about the topic?',
+    note: `"${target}" is about ${a.name}. The other questions are about ${b.name} and ${c.name}.` };
 };
 
 // 3Rs.02: build an open question (needs more than yes or no).
@@ -85,7 +74,7 @@ const MAKERS: Record<Stage, Maker> = { 1: question, 2: fits, 3: open } as Record
 function generateQuestions(stage: Stage, count: number, rng: Rng): QuestQuestion[] {
   const seen: string[] = [];
   return Array.from({ length: count }, (_, i) => {
-    const q = drawFresh(seen, () => MAKERS[stage](rng), x => `${x.topic}|${x.kind === 'open' ? x.target : x.items.map(i => i.label).sort().join('|')}`);
+    const q = drawFresh(seen, () => MAKERS[stage](rng), x => `${x.topic}|${x.kind === 'question' ? x.targets.join('|') : x.target}`);
     return { ...q, id: `qq${stage}-${i}` } as QuestQuestion;
   });
 }
@@ -129,8 +118,11 @@ export const questionQuestPack: ContentPack<QuestQuestion, QuestAnswer> & { expl
       const words = Array.isArray(answer) ? answer : [];
       return words.length === q.words.length && words.join(' ') === q.target.replace(/\?$/, '') ? { correct: true } : { correct: false, hint: q.tip };
     }
-    const placed = Array.isArray(answer) ? {} : answer;
-    return q.items.every(i => placed[i.id] === q.correct[i.id]) ? { correct: true } : { correct: false, hint: q.tip };
+    if (q.kind === 'question') {
+      const picked = Array.isArray(answer) ? answer : [];
+      return picked.length === q.targets.length && q.targets.every(t => picked.includes(t)) ? { correct: true } : { correct: false, hint: q.tip };
+    }
+    return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
     return { why: answer === null ? 'Nothing was finished yet.' : 'Here is how it works.', how: q.note };

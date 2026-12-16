@@ -22,26 +22,29 @@ describe('meta and registry', () => {
   });
 });
 
-type Sort = Extract<QuestQuestion, { items: unknown }>;
+type Tick = Extract<QuestQuestion, { targets: unknown }>;
+type Fits = Extract<QuestQuestion, { kind: 'fits' }>;
 type Open = Extract<QuestQuestion, { words: unknown }>;
-const sorts = (stage: Stage) => gen(stage) as Sort[];
 
 describe('generateQuestions', () => {
-  it.each([1, 2] as Stage[])('grade %i: four cards, two bins, two cards per bin, soft tip, note', stage => {
-    for (const x of sorts(stage)) {
-      expect(x.items, x.prompt).toHaveLength(4);
-      expect(x.bins).toHaveLength(2);
-      expect(new Set(x.items.map(i => i.label)).size).toBe(4);
-      for (const b of x.bins) expect(x.items.filter(i => x.correct[i.id] === b.id)).toHaveLength(2);
+  it('grade 1: four lines, two questions to tick, soft tip, note', () => {
+    for (const x of gen(1) as Tick[]) {
+      expect(x.options, x.prompt).toHaveLength(4);
+      expect(new Set(x.options).size).toBe(4);
+      expect(x.targets).toHaveLength(2);
+      for (const o of x.options) expect(o.endsWith('?')).toBe(x.targets.includes(o));
       expect(x.tip).not.toMatch(/wrong/i);
       expect(x.note.length).toBeGreaterThan(5);
     }
   });
-  it('grade 1: questions end with ? and statements do not', () => {
-    for (const x of sorts(1)) for (const i of x.items) expect(i.label.endsWith('?')).toBe(x.correct[i.id] === 'question');
-  });
-  it('grade 2: every card is a question and sits in the bin of its own topic', () => {
-    for (const x of sorts(2)) for (const i of x.items) expect(i.label.endsWith('?')).toBe(true);
+  it('grade 2: three question cards, one fits the topic', () => {
+    for (const x of gen(2) as Fits[]) {
+      expect(x.options).toHaveLength(3);
+      expect(new Set(x.options).size).toBe(3);
+      expect(x.options).toContain(x.target);
+      for (const o of x.options) expect(o.endsWith('?')).toBe(true);
+      expect(x.tip).not.toMatch(/wrong/i);
+    }
   });
   it('grade 3: words are a shuffle of one open question', () => {
     for (const x of gen(3) as Open[]) {
@@ -59,15 +62,20 @@ describe('generateQuestions', () => {
 });
 
 describe('check', () => {
-  it('sort: accepts the right bins, soft hint otherwise, nothing is not correct', () => {
-    const [q] = sorts(1);
-    expect(questionQuestToy.check(q, { ...q.correct }).correct).toBe(true);
-    const bad = { ...q.correct, [q.items[0].id]: q.bins.find(b => b.id !== q.correct[q.items[0].id])!.id };
-    const r = questionQuestToy.check(q, bad);
-    expect(r.correct).toBe(false);
-    expect(r.hint).toBeTruthy();
+  it('tick: accepts exactly the two questions, soft hint otherwise', () => {
+    const [q] = gen(1, 1) as Tick[];
+    expect(questionQuestToy.check(q, [...q.targets]).correct).toBe(true);
+    const bad = questionQuestToy.check(q, [q.targets[0], q.options.find(o => !q.targets.includes(o))!]);
+    expect(bad.correct).toBe(false);
+    expect(bad.hint).toBeTruthy();
     expect(questionQuestToy.check(q, null).correct).toBe(false);
-    expect(questionQuestToy.check(q, {}).correct).toBe(false);
+    expect(questionQuestToy.check(q, []).correct).toBe(false);
+  });
+  it('card: accepts the fitting question only', () => {
+    const [q] = gen(2, 1) as Fits[];
+    expect(questionQuestToy.check(q, q.target).correct).toBe(true);
+    expect(questionQuestToy.check(q, q.options.find(o => o !== q.target)!).correct).toBe(false);
+    expect(questionQuestToy.check(q, null).correct).toBe(false);
   });
   it('tiles: accepts the right order only', () => {
     const [q] = gen(3, 1) as Open[];

@@ -7,7 +7,7 @@ Dibuat 2026-12-16 dari pemindaian kode `src/toys/` (bukan dari mencoba satu per 
 - Kit UI hanya punya tiga bentuk: **pilih kartu** (`choiceCards`), **seret ke kotak** (`dragSort`), **susun ubin** (`tiles`). Karena itu mainan baru mudah terasa sama.
 - Challenge paling sering berupa **pilih kartu**: Math 11 dari 19 mainan memakai kartu pilihan, Science 4 dari 8, dan English 4 dari 7 (hitungan dari impor kit di kode).
 - Science dan English hampir tidak punya cabang per kelas. Itu wajar karena mainannya hanya satu kelas. Pada mainan dengan banyak kelas, GP, Count20, Treasure Map, Money Shop, dan Place Value sudah punya Explore yang beda per kelas.
-- Mainan GP adalah contoh terbaik: Explore dan Challenge **beda bentuk** di tiap kelas (Question Quest, Source Sleuth, dan Whose View? sudah).
+- Mainan GP adalah contoh terbaik: Explore dan Challenge **beda bentuk** di tiap kelas (Question Quest, Source Sleuth, dan Whose View? sudah). Revisi 2026-12-16: Challenge GP kini beda di setiap sel mainan x kelas dan antar mainan di kelas yang sama (kelas 1: centang, seret, kartu; kelas 2: kartu, centang, seret; kelas 3: susun kata, kartu, seret/centang).
 
 ## 2. Katalog bentuk interaksi
 
@@ -92,8 +92,8 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 ### Global Perspectives
 | Mainan | Kelas | Explore | Challenge |
 |---|---|---|---|
-| Question Quest | 1 | ketuk baris, pilih ? atau titik | SD |
-| Question Quest | 2 | pilih topik, pertanyaan yang cocok menyala | UB (susun kata) |
+| Question Quest | 1 | ketuk baris, pilih ? atau titik | centang 2 pertanyaan dari 4 baris |
+| Question Quest | 2 | pilih topik, pertanyaan yang cocok menyala | PK (satu kartu: pertanyaan yang cocok topik) |
 | Question Quest | 3 | ketuk kata tanya, lihat panjang jawaban | UB |
 | Source Sleuth | 1 | pilih penolong yang bisa menjawab | SD (Look it up atau Ask someone) |
 | Source Sleuth | 2 | ketuk sumber, tiga petunjuk | centang 2 sumber tepercaya dari 4 |
