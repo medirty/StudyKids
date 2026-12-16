@@ -1,0 +1,119 @@
+# Matriks Variasi Explore dan Challenge
+
+Dibuat 2026-12-16 dari pemindaian kode `src/toys/` (bukan dari mencoba satu per satu). Sel bertanda `?` belum diperiksa. Perbarui file ini di commit yang sama setiap kali Explore atau Challenge sebuah mainan dibuat atau diubah.
+
+## 1. Temuan
+
+- Kit UI hanya punya tiga bentuk: **pilih kartu** (`choiceCards`), **seret ke kotak** (`dragSort`), **susun ubin** (`tiles`). Karena itu mainan baru mudah terasa sama.
+- Challenge paling sering berupa **pilih kartu**: Math 11 dari 19 mainan memakai kartu pilihan, Science 4 dari 8, dan English 4 dari 7 (hitungan dari impor kit di kode).
+- Science dan English hampir tidak punya cabang per kelas. Itu wajar karena mainannya hanya satu kelas. Pada mainan dengan banyak kelas, GP, Count20, Treasure Map, Money Shop, dan Place Value sudah punya Explore yang beda per kelas.
+- Mainan GP adalah contoh terbaik: Explore dan Challenge **beda bentuk** di tiap kelas (Question Quest, Source Sleuth, dan Whose View? sudah).
+
+## 2. Katalog bentuk interaksi
+
+**Sudah ada di kit** (`src/ui/kit/`)
+| Kode | Bentuk | Dipakai untuk |
+|---|---|---|
+| PK | Pilih satu kartu atau balon | memilih jawaban |
+| SD | Seret atau ketuk item ke kotak | mengelompokkan |
+| UB | Ketuk ubin menjadi barisan | menyusun kata, urutan, kalimat |
+
+**Sudah ada di dalam mainan tertentu** (bisa dipakai ulang bila dipindah ke kit, tanya Bimo dulu)
+| Kode | Bentuk | Contoh |
+|---|---|---|
+| KP | Ketik angka lewat keypad | Multiply, Big Multiply, Share Group |
+| SV | Ketuk bagian gambar SVG (pilih bagian) | Skeleton, Body Senses, Grow Plant |
+| JR | Putar atau seret jarum | Clock |
+| SL | Geser slider | Count20 (toples), Push Pull, Shadows |
+| GR | Kotak atau ten-frame yang bisa diketuk | Count20, Area Perimeter, Fractions |
+| ST | Tombol + dan − per kolom | Place Value, Count20 kelas 3 |
+| WK | Jalan di peta dengan tombol | Treasure Map |
+| FL | Kilas cepat lalu tebak | Count20 kelas 1 |
+| DR | Taruh koin atau uang di nampan | Money Shop |
+
+**Belum ada, kandidat** (boleh diusulkan ke Bimo; jangan dibuat tanpa persetujuan karena menambah kit)
+- Urutkan: seret baris untuk mengubah urutan (pakai logika UB).
+- Cocokkan pasangan: ketuk kiri lalu kanan (Source Sleuth kelas 3 sudah punya versi sendiri).
+- Isi bagian kosong pada gambar atau kalimat (satu bagian, pilihan di bawah).
+- Benar atau tidak: dua tombol besar untuk satu pernyataan, dengan gambar.
+- Balik kartu (memori): cari pasangan.
+- Letakkan penanda pada gambar atau peta.
+
+## 3. Matriks per mainan
+
+Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tidak** = hanya isi soal yang beda, **1 kelas** = hanya satu kelas.
+
+### Math
+| Mainan | Kelas | Explore | Challenge | Beda/kelas |
+|---|---|---|---|---|
+| Count20 | 1-3 | GR, FL, SL, ST | PK + SL + ST | ya |
+| Place Value | 1-6 | ST, ketuk tempat | ST (bangun) dan PK (kuis) | ya |
+| Number Line | 1-6 | lompat katak | PK? | ? |
+| Fractions | 1-6 | GR (pizza) | GR (pizza) dan KP | ? |
+| Multiply | 2-4 | ? | KP | ? |
+| Big Multiply | 3 | pecah puluhan dan satuan | KP | 1 kelas |
+| Share Group | 2-3 | bagi rata, keluarga fakta | KP | ya |
+| Money Shop | 1-3 | DR; dua dompet; dua harga | DR | ya |
+| Clock | 1-4 | JR | PK dan JR | ? |
+| Time Trip | 1-3 | jadwal bus | PK | ? |
+| Measure It | 1-3 | ? | PK | ? |
+| Shapes | 1-6 | ketuk bentuk, panel | UB dan PK | ya |
+| Angles | 2-3 | SVG | PK | ? |
+| Mirror Move | 1-3 | ketuk kotak, lihat cermin | PK | ? |
+| Treasure Map | 1-3 | WK; kelas 1 ketuk dua benda | PK | ya |
+| Patterns | 1-3 | ketuk angka; unit gambar | UB dan PK | ya |
+| Graph Builder | 1-3 | ? | PK | ? |
+| Chance Spinner | 2-3 | putar, lihat hasil | PK | ? |
+| Area Perimeter | 3 | GR | PK | 1 kelas |
+
+### English
+| Mainan | Kelas | Explore | Challenge |
+|---|---|---|---|
+| Sound Builder | 1 | ketuk huruf, dengar bunyi | UB |
+| Tricky Words | 1 | ketuk kata, dengar | PK |
+| Sentence Fixer | 1 | ? | ? (bentuk sendiri) |
+| Word Sorter | 3 | ketuk kata | SD |
+| Past Tense | 3 | UB | UB dan PK |
+| Affix Lab | 3 | ? | PK |
+| Story Time | 3 | baca cerita | PK |
+
+### Science
+| Mainan | Kelas | Explore | Challenge |
+|---|---|---|---|
+| Alive or Not | 1 | ? | SD |
+| Materials | 1 | ? | SD |
+| Body Senses | 1 | SV | SV (ketuk bagian) |
+| Push Pull | 1 | SL | PK + SL |
+| Magnets | 3 | seret atau ketuk | seret atau ketuk ke kotak |
+| Shadows | 3 | SL | PK + UB |
+| Skeleton | 3 | SV | SV |
+| Grow Plant | 3 | SV | PK + SV |
+
+### Global Perspectives
+| Mainan | Kelas | Explore | Challenge |
+|---|---|---|---|
+| Question Quest | 1 | ketuk baris, pilih ? atau titik | SD |
+| Question Quest | 2 | pilih topik, pertanyaan yang cocok menyala | UB (susun kata) |
+| Question Quest | 3 | ketuk kata tanya, lihat panjang jawaban | UB |
+| Source Sleuth | 1 | pilih penolong yang bisa menjawab | SD (Look it up atau Ask someone) |
+| Source Sleuth | 2 | ketuk sumber, tiga petunjuk | centang 2 sumber tepercaya dari 4 |
+| Source Sleuth | 3 | cocokkan fakta buku dan website | PK (satu kartu) |
+| Whose View? | 1 | adegan, ketuk tiga tokoh, lihat perasaan atau adil | PK (satu kartu) |
+| Whose View? | 2 | tebak Fact atau Opinion, lalu cari suara yang hilang | SD (kalimat ke Fact/Opinion, orang ke Spoke/Not asked) |
+| Whose View? | 3 | ketuk topik, dua kartu tempat terbuka (sama atau beda) | SD (hal ke tempatnya) dan centang 2 hal yang sama di kedua tempat |
+
+## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
+
+1. **Baca file ini dulu.** Pilih bentuk baru dari matriks, bukan dari kebiasaan.
+2. **Antar mainan, mapel dan kelas yang sama:** bentuk Explore dan bentuk Challenge tidak boleh sama dengan dua mainan terakhir di mapel dan kelas itu.
+3. **Dalam satu mainan, antar kelas:** Explore dan Challenge harus beda **bentuk** di tiap kelas, bukan hanya isi soalnya. Kalau mainan terlalu sederhana untuk itu, tulis alasannya di baris matriks.
+4. **Pilih kartu (PK) dibatasi:** paling banyak sepertiga mainan Challenge dalam satu mapel dan kelas. Mapel yang sudah lewat batas tidak boleh menambah PK sebagai bentuk utama (Math tampaknya sudah lewat; hitung ulang per kelas saat mengisi sel `?`).
+5. **Explore mengajarkan apa yang diminta Challenge** di kelas itu, dengan bentuk Explore yang beda dari bentuk Challenge (anak mencoba cara lain, lalu menjawab dengan cara yang ditanyakan).
+6. **Bentuk baru** (di luar kolom "sudah ada") berarti kit baru. Lapor Bimo dulu, jangan langsung dibuat.
+7. **Perbarui matriks di commit yang sama.** Tanpa itu, task belum selesai.
+8. Aturan lama tetap berlaku: Challenge tidak membocorkan jawaban, tanggapan salah selalu lembut, teks Inggris pendek, tanpa menyalin soal Cambridge.
+
+## 5. Pekerjaan lanjutan (usulan, belum dikerjakan)
+
+- Science dan English: sebelum Fase 5, rancang bentuk per mainan dengan matriks ini.
+- Kelas 4-6 ditunda, jangan diisi dulu.

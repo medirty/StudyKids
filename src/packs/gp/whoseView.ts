@@ -2,10 +2,23 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
 
 export type ViewKind = 'view' | 'fair' | 'factOpinion' | 'missing' | 'same' | 'differ';
-/** Every question is three cards. `lines` are shown above the cards (a quote, a story, or two places). */
-export type ViewQuestion = Question & { kind: ViewKind; topic: string; emoji: string; lines: string[]; options: string[]; target: string; tip: string; note: string };
+export interface SortCard { id: string; label: string }
+export interface SortBin { id: string; label: string; emoji: string }
+/**
+ * Grade 1 picks one card. Grade 2 drags sentences or people into two bins. Grade 3 drags facts to one place
+ * or the other, or ticks the two facts true in both places. `lines` are shown above (a quote, a story, or two places).
+ */
+type ViewBase = Question & { topic: string; emoji: string; lines: string[]; tip: string; note: string };
+export type ViewQuestion = ViewBase & (
+  | { kind: 'view' | 'fair'; options: string[]; target: string }
+  | { kind: 'factOpinion' | 'missing' | 'differ'; items: SortCard[]; bins: SortBin[]; correct: Record<string, string> }
+  | { kind: 'same'; options: string[]; targets: string[] }
+);
+/** Sort answer: card id to bin id. Tick answer: the chosen facts. Card answer: the chosen text. */
+export type ViewAnswer = Record<string, string> | string[] | string | null;
 
-type Maker = (rng: Rng) => Omit<ViewQuestion, 'id'>;
+type Made = ViewQuestion extends infer U ? (U extends unknown ? Omit<U, 'id'> : never) : never;
+type Maker = (rng: Rng) => Made;
 
 // 1An.02: match a view to the person who holds it.
 interface Voice { emoji: string; quote: string; right: string; wrong: string[] }
@@ -53,31 +66,37 @@ const FACTS = ['A cat has four legs.', 'Water freezes into ice.', 'A week has se
 const OPINIONS = ['Cats are the best pets.', 'Winter is the nicest season.', 'Pizza is the yummiest food.', 'Red is the prettiest colour.', 'Dogs are cuter than rabbits.', 'Rainy days are sad.', 'Swimming is the most fun sport.', 'Blue is the best colour.', 'Summer is better than winter.'];
 
 const factOpinion: Maker = rng => {
-  const askFact = rng() < 0.5;
-  const [target, ...others] = shuffle(rng, askFact ? FACTS : OPINIONS).slice(0, 1).concat(shuffle(rng, askFact ? OPINIONS : FACTS).slice(0, 2));
-  return { kind: 'factOpinion', topic: askFact ? 'fact' : 'opinion', emoji: askFact ? '🔬' : '💭', prompt: askFact ? 'Which one is a fact?' : 'Which one is an opinion?', lines: [],
-    options: shuffle(rng, [target, ...others]), target,
+  const facts = shuffle(rng, FACTS).slice(0, 2);
+  const opinions = shuffle(rng, OPINIONS).slice(0, 2);
+  const order = shuffle(rng, [...facts.map(x => [x, 'fact'] as const), ...opinions.map(x => [x, 'opinion'] as const)]);
+  return { kind: 'factOpinion', topic: 'fact or opinion', emoji: '🔬', prompt: 'Drag each sentence to Fact or Opinion.', lines: [],
+    items: order.map(([label], i) => ({ id: `c${i}`, label })),
+    bins: [{ id: 'fact', label: 'Fact', emoji: '✅' }, { id: 'opinion', label: 'Opinion', emoji: '💭' }],
+    correct: Object.fromEntries(order.map(([, bin], i) => [`c${i}`, bin])),
     tip: 'A fact can be checked and is true for everyone. An opinion is what someone thinks or feels.',
-    note: askFact ? `"${target}" can be checked, so it is a fact. The others are what people think.` : `"${target}" is what someone thinks. Other people may think differently. The others are facts.` };
+    note: `"${facts[0]}" and "${facts[1]}" can be checked, so they are facts. "${opinions[0]}" and "${opinions[1]}" are what people think.` };
 };
 
 // 2Ev.02: spot a missing view in a story.
-interface Story { emoji: string; setting: string; heard: [string, string][]; missing: string }
+interface Story { emoji: string; setting: string; heard: [string, string][]; missing: string; also: string }
 const STORIES: Story[] = [
-  { emoji: '🛝', setting: 'The town plans a new playground.', heard: [['The mayor', 'Build it near the road.'], ['The builder', 'It is quick to build.']], missing: 'The children who will play' },
-  { emoji: '🍽️', setting: 'The school plans a new lunch menu.', heard: [['The cook', 'This is easy to make.'], ['The head teacher', 'It is cheap.']], missing: 'The children who eat lunch' },
-  { emoji: '🛣️', setting: 'A village plans a new road.', heard: [['The shop owner', 'More visitors will come.'], ['The bus driver', 'My trip will be faster.']], missing: 'The farmer whose field is in the way' },
-  { emoji: '🦊', setting: 'A fox tells the story of the day he took some eggs.', heard: [['The fox', 'I was hungry.'], ['The fox\'s mother', 'He is a clever fox.']], missing: 'The hen who lost her eggs' },
-  { emoji: '🚌', setting: 'The class plans a trip. The place is far away.', heard: [['The teacher', 'We will go by bus.'], ['The driver', 'I know the road.']], missing: 'A child who cannot walk far' },
-  { emoji: '🌳', setting: 'People plan to cut down an old tree.', heard: [['The builder', 'It is in the way.'], ['The owner', 'It drops leaves.']], missing: 'The birds that live in the tree' },
+  { emoji: '🛝', setting: 'The town plans a new playground.', heard: [['The mayor', 'Build it near the road.'], ['The builder', 'It is quick to build.']], missing: 'The children who will play', also: 'The neighbours who live next door' },
+  { emoji: '🍽️', setting: 'The school plans a new lunch menu.', heard: [['The cook', 'This is easy to make.'], ['The head teacher', 'It is cheap.']], missing: 'The children who eat lunch', also: 'The parents who pay for lunch' },
+  { emoji: '🛣️', setting: 'A village plans a new road.', heard: [['The shop owner', 'More visitors will come.'], ['The bus driver', 'My trip will be faster.']], missing: 'The farmer whose field is in the way', also: 'The families who live by the road' },
+  { emoji: '🦊', setting: 'A fox tells the story of the day he took some eggs.', heard: [['The fox', 'I was hungry.'], ['The fox\'s mother', 'He is a clever fox.']], missing: 'The hen who lost her eggs', also: 'The other hens in the coop' },
+  { emoji: '🚌', setting: 'The class plans a trip. The place is far away.', heard: [['The teacher', 'We will go by bus.'], ['The driver', 'I know the road.']], missing: 'A child who cannot walk far', also: 'A child who is afraid of buses' },
+  { emoji: '🌳', setting: 'People plan to cut down an old tree.', heard: [['The builder', 'It is in the way.'], ['The owner', 'It drops leaves.']], missing: 'The birds that live in the tree', also: 'The children who play in its shade' },
 ];
 
 const missing: Maker = rng => {
   const s = pick(rng, STORIES);
-  return { kind: 'missing', topic: s.setting, emoji: s.emoji, prompt: 'Whose view is missing?', lines: [s.setting, ...s.heard.map(([who, says]) => `${who}: “${says}”`)],
-    options: shuffle(rng, [...s.heard.map(h => h[0]), s.missing]), target: s.missing,
-    tip: 'Who is affected but was not asked? Listen for the one nobody heard.',
-    note: `"${s.missing}" are affected too, but nobody asked them. A good choice listens to everyone.` };
+  const order = shuffle(rng, [...s.heard.map(h => [h[0], 'spoke'] as const), [s.missing, 'unheard'] as const, [s.also, 'unheard'] as const]);
+  return { kind: 'missing', topic: s.setting, emoji: s.emoji, prompt: 'Who spoke, and who was not asked? Drag each person.', lines: [s.setting, ...s.heard.map(([who, says]) => `${who}: “${says}”`)],
+    items: order.map(([label], i) => ({ id: `c${i}`, label })),
+    bins: [{ id: 'spoke', label: 'Spoke', emoji: '🗣️' }, { id: 'unheard', label: 'Not asked', emoji: '❓' }],
+    correct: Object.fromEntries(order.map(([, bin], i) => [`c${i}`, bin])),
+    tip: 'Who is affected but was not asked? Listen for the ones nobody heard.',
+    note: `"${s.missing}" and "${s.also}" are affected too, but nobody asked them. A good choice listens to everyone.` };
 };
 
 // 3An.01: compare two places or ways of life. Made-up, general places.
@@ -91,78 +110,104 @@ const PAIRS: Pair[] = [
   { a: '🏫 City school', b: '🛶 River school', both: ['Children learn to read.', 'Teachers help children.'], onlyA: ['Children come by bus.', 'The playground has a fence.'], onlyB: ['Children come by boat.', 'The school stands on stilts.'] },
 ];
 
-function compare(kind: 'same' | 'differ'): Maker {
-  return rng => {
-    const p = pick(rng, PAIRS);
-    const lineFor = (name: string, own: string[]) => `${name}: ${shuffle(rng, [...p.both, ...own]).join(' ')}`;
-    const lines = [lineFor(p.a, p.onlyA), lineFor(p.b, p.onlyB)];
-    const [sharedFact] = shuffle(rng, p.both);
-    const a = pick(rng, p.onlyA), b = pick(rng, p.onlyB);
-    if (kind === 'same') {
-      return { kind, topic: `${p.a} and ${p.b}`, emoji: '🌍', prompt: 'Which thing is the same in both places?', lines,
-        options: shuffle(rng, [sharedFact, a, b]), target: sharedFact,
-        tip: 'Read both places. Look for the sentence you can find in each one.',
-        note: `"${sharedFact}" is true in both places. People live differently, but some things are alike.` };
-    }
-    const askA = rng() < 0.5;
-    const target = askA ? a : b;
-    return { kind, topic: `${p.a} and ${p.b} ${askA ? 'a' : 'b'}`, emoji: '🌍', prompt: `Which thing is true only in the ${(askA ? p.a : p.b).replace(/^\S+\s/, '').toLowerCase()}?`, lines,
-      options: shuffle(rng, [target, sharedFact, askA ? b : a]), target,
-      tip: 'Find the sentence that only one place has. The other place does not have it.',
-      note: `"${target}" is only true there. Places can have different ways of life.` };
-  };
-}
+const split = (place: string) => { const [emoji, ...rest] = place.split(' '); return { emoji, label: rest.join(' ') }; };
 
-const MAKERS: Record<Stage, Maker[]> = { 1: [view, fair], 2: [factOpinion, missing], 3: [compare('same'), compare('differ')] } as Record<Stage, Maker[]>;
+const same: Maker = rng => {
+  const p = pick(rng, PAIRS);
+  const lines = [p.a, p.b].map((name, i) => `${name}: ${shuffle(rng, [...p.both, ...(i ? p.onlyB : p.onlyA)]).join(' ')}`);
+  const targets = shuffle(rng, p.both).slice(0, 2);
+  return { kind: 'same', topic: `${p.a} and ${p.b}`, emoji: '🌍', prompt: 'Tap the 2 things that are true in both places.', lines,
+    options: shuffle(rng, [...targets, pick(rng, p.onlyA), pick(rng, p.onlyB)]), targets,
+    tip: 'Read both places. Look for the sentences you can find in each one.',
+    note: `"${targets[0]}" and "${targets[1]}" are true in both places. People live differently, but some things are alike.` };
+};
+
+const differ: Maker = rng => {
+  const p = pick(rng, PAIRS);
+  const lines = [p.a, p.b].map((name, i) => `${name}: ${shuffle(rng, [...p.both, ...(i ? p.onlyB : p.onlyA)]).join(' ')}`);
+  const order = shuffle(rng, [...p.onlyA.map(x => [x, 'a'] as const), ...p.onlyB.map(x => [x, 'b'] as const)]);
+  const [a, b] = [split(p.a), split(p.b)];
+  return { kind: 'differ', topic: `${p.a} and ${p.b}`, emoji: '🌍', prompt: 'Drag each thing to the place where it is true.', lines,
+    items: order.map(([label], i) => ({ id: `c${i}`, label })),
+    bins: [{ id: 'a', label: a.label, emoji: a.emoji }, { id: 'b', label: b.label, emoji: b.emoji }],
+    correct: Object.fromEntries(order.map(([, bin], i) => [`c${i}`, bin])),
+    tip: 'Find each sentence in the two places. It belongs where it is written, not in the other one.',
+    note: `${p.onlyA.map(x => `"${x}"`).join(' and ')} fit ${a.label}. ${p.onlyB.map(x => `"${x}"`).join(' and ')} fit ${b.label}. Places can have different ways of life.` };
+};
+
+const MAKERS: Record<Stage, Maker[]> = { 1: [view, fair], 2: [factOpinion, missing], 3: [same, differ] } as Record<Stage, Maker[]>;
+
+const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? x.targets.join('|') : x.items.map(i => i.label).sort().join('|')}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): ViewQuestion[] {
   const seen: string[] = [];
   return Array.from({ length: count }, (_, i) => {
-    const q = drawFresh(seen, () => pick(rng, MAKERS[stage])(rng), x => `${x.kind}|${x.topic}|${x.target}`);
-    return { ...q, id: `wv${stage}-${i}` };
+    const q = drawFresh(seen, () => pick(rng, MAKERS[stage])(rng), keyOf);
+    return { ...q, id: `wv${stage}-${i}` } as ViewQuestion;
   });
 }
 
-/** Explore sets: their own lines, not the Challenge bank. `verdict` is what a tap says. */
-export interface ExploreItem { text: string; verdict: string; good?: boolean }
-export interface ExploreSet { title: string; intro: string; items: ExploreItem[] }
+/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. */
+export interface Reaction { label: string; verdict: string }
+export interface Explore1 { title: string; intro: string; rounds: { emoji: string; scene: string; items: Reaction[] }[] }
+export type Explore2Round =
+  | { type: 'judge'; text: string; fact: boolean; why: string }
+  | { type: 'story'; emoji: string; setting: string; heard: string[]; missing: string; why: string };
+export interface Explore2 { title: string; intro: string; rounds: Explore2Round[] }
+export interface Explore3 { title: string; intro: string; a: string; b: string; topics: { topic: string; a: string; b: string; same: boolean; verdict: string }[] }
+export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
-const FACT = '✅ A fact. We can check it.';
-const OPINION = '💭 An opinion. It is what someone thinks.';
-
-export const EXPLORE: Record<Stage, ExploreSet> = {
-  1: { title: '👀 Many views', intro: 'Tap each one. See how people can think differently, and what is fair.', items: [
-    { text: 'Rain falls. A farmer smiles.', verdict: '🧑‍🌾 The crops get water, so the farmer is happy.' },
-    { text: 'Rain falls. A child frowns.', verdict: '🧒 The child wanted to play outside. Same rain, different view.' },
-    { text: 'A loud bell rings.', verdict: '🔔 A dog may be scared. A teacher may be glad it is time for class.' },
-    { text: 'Ava has the swing for ages.', verdict: '⚖️ Fair means everyone gets a turn. Let Ben have a go.' },
-    { text: 'One child gets the whole cake.', verdict: '🍰 Not fair. Cut equal slices so everyone gets some.' },
-    { text: 'A new child arrives at the playground.', verdict: '🧒 Fair and kind: ask the new child to play.' },
+export const EXPLORE: ExploreAll = {
+  1: { title: '👀 Same thing, different views', intro: 'Tap each one to see how they feel or what is fair.', rounds: [
+    { emoji: '🌧️', scene: 'Rain is falling. How does each one feel?', items: [
+      { label: '🧑‍🌾 The farmer', verdict: '😊 Happy! The plants get water.' },
+      { label: '🧒 The child with a kite', verdict: '😕 Sad. The kite cannot fly in the rain.' },
+      { label: '🐸 The frog', verdict: '😄 Very happy! Frogs love puddles.' } ] },
+    { emoji: '🔔', scene: 'A loud bell rings. How does each one feel?', items: [
+      { label: '🐕 The dog', verdict: '😟 Scared. The sound is too loud.' },
+      { label: '🧑‍🏫 The teacher', verdict: '🙂 Glad. It is time for class.' },
+      { label: '👶 The baby', verdict: '😴 Woken up! Not a happy start.' } ] },
+    { emoji: '🍰', scene: 'One cake, three children. What is fair?', items: [
+      { label: 'Share it out evenly', verdict: '⚖️ Fair. Everyone gets the same.' },
+      { label: 'One child eats it all', verdict: '🤔 Not fair. Two children get none.' },
+      { label: 'Take turns choosing first', verdict: '⚖️ Fair too. Everyone gets a go.' } ] },
+    { emoji: '🛝', scene: 'One swing, two children. What is fair?', items: [
+      { label: 'Ava stays on it all day', verdict: '🤔 Not fair. Ben never gets a go.' },
+      { label: 'Count to ten, then swap', verdict: '⚖️ Fair. Both get a turn.' },
+      { label: 'Ben waits and waits', verdict: '🤔 Not fair. Waiting forever is not a turn.' } ] },
   ] },
-  2: { title: '💭 Fact, opinion, missing voice', intro: 'Tap each one. Is it a fact, an opinion, or a missing view?', items: [
-    { text: 'A week has seven days.', verdict: FACT, good: true }, { text: 'Pizza is the yummiest food.', verdict: OPINION, good: false },
-    { text: 'Fish live in water.', verdict: FACT, good: true }, { text: 'Blue is the best colour.', verdict: OPINION, good: false },
-    { text: 'A new park is planned. Only adults were asked.', verdict: '🤔 The children\'s view is missing. Ask the people who will use it.' },
-    { text: 'The fox tells his side. The hen says nothing.', verdict: '🤔 The hen\'s view is missing. Every side of a story matters.' },
+  2: { title: '🔍 Fact, opinion, missing voice', intro: 'Choose an answer. Then find who is missing from a story.', rounds: [
+    { type: 'judge', text: 'Spiders have eight legs.', fact: true, why: 'We can count the legs, so it is a fact.' },
+    { type: 'judge', text: 'Broccoli is yucky.', fact: false, why: 'Some people love broccoli. It is what someone thinks.' },
+    { type: 'judge', text: 'Plants need light to grow.', fact: true, why: 'Scientists can check it, so it is a fact.' },
+    { type: 'judge', text: 'Summer holidays are too short.', fact: false, why: 'Some people think so, some do not. It is an opinion.' },
+    { type: 'story', emoji: '🏊', setting: 'The town plans a new pool.', heard: ['The mayor: “It will look nice.”', 'The builder: “I can build it fast.”'], missing: 'The children who will swim there', why: 'They will use the pool, but nobody asked them.' },
+    { type: 'story', emoji: '🎪', setting: 'The school plans a summer fair.', heard: ['The teacher: “It is easy to plan.”', 'The caretaker: “I will set up the tables.”'], missing: 'The parents who will help', why: 'They will help on the day, but nobody asked them.' },
   ] },
-  3: { title: '🌍 Same and different', intro: 'Tap each one. See how places can be alike and different.', items: [
-    { text: 'How children get to school', verdict: '🚌 By bus in a city, by boat by a river. Different ways, same goal: to learn.' },
-    { text: 'What people eat', verdict: '🍽️ By the sea, fish. On a farm, crops. Everyone needs food, but it comes from different places.' },
-    { text: 'Homes in a hot desert', verdict: '🏠 Thick walls keep out the heat. Homes fit the place.' },
-    { text: 'Homes in a wet rainforest', verdict: '🏠 Raised floors keep out the wet ground. Different place, different home.' },
-    { text: 'What every place needs', verdict: '💧 Clean water, homes and friendly neighbours. Some things are the same everywhere.' },
-    { text: 'Why places differ', verdict: '🌦️ Weather, land and history shape how people live. Neither way is better.' },
+  3: { title: '🌍 Same or different?', intro: 'Tap a topic. See what each place does, and whether it is the same.', a: '🏡 Lake village', b: '🏙️ Hill town', topics: [
+    { topic: '💧 Water', a: 'People need clean water.', b: 'People need clean water.', same: true, verdict: 'Same! Every place needs clean water.' },
+    { topic: '🚲 Travel', a: 'People travel by boat.', b: 'People travel by bike.', same: false, verdict: 'Different. The land shapes how people travel.' },
+    { topic: '⚽ Play', a: 'Children play tag.', b: 'Children play tag.', same: true, verdict: 'Same! Children everywhere love to play.' },
+    { topic: '🏠 Homes', a: 'Homes stand on posts over the water.', b: 'Homes sit on the steep hill.', same: false, verdict: 'Different. Homes fit the place.' },
+    { topic: '🤝 Helping', a: 'Neighbours help each other.', b: 'Neighbours help each other.', same: true, verdict: 'Same! Kind neighbours live in every place.' },
+    { topic: '🍽️ Food', a: 'Many people eat fresh fish.', b: 'Many people eat food from the market.', same: false, verdict: 'Different. Food comes from different places.' },
   ] },
 };
 
-export const whoseViewPack: ContentPack<ViewQuestion, string | null> & { explore: typeof EXPLORE } = {
+export const whoseViewPack: ContentPack<ViewQuestion, ViewAnswer> & { explore: typeof EXPLORE } = {
   generateQuestions,
   explore: EXPLORE,
   check(q, answer) {
-    if (answer === null) return { correct: false, hint: 'Tap an answer first!' };
-    return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
+    if (answer === null) return { correct: false, hint: 'Finish your answer first!' };
+    if ('target' in q) return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
+    if ('targets' in q) {
+      const picked = Array.isArray(answer) ? answer : [];
+      return picked.length === q.targets.length && q.targets.every(t => picked.includes(t)) ? { correct: true } : { correct: false, hint: q.tip };
+    }
+    const placed = typeof answer === 'object' && !Array.isArray(answer) ? answer : {};
+    return q.items.every(i => placed[i.id] === q.correct[i.id]) ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
-    return { why: answer === null ? 'No answer was picked yet.' : `You picked "${answer}".`, how: q.note };
+    return { why: answer === null ? 'No answer was given yet.' : 'Here is how it works.', how: q.note };
   },
 };

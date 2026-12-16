@@ -131,7 +131,7 @@ function frame(el: HTMLElement, q: SleuthQuestion): { root: HTMLElement; box: HT
 }
 
 /** Grade 2: tick every source you trust. Each tap toggles; nothing shows which are right. */
-function tickCards(box: HTMLElement, options: string[], onTick: () => void) {
+export function tickCards(box: HTMLElement, options: string[], onTick: () => void) {
   const on = new Set<string>();
   const btns = options.map(o => {
     const b = h('button', { class: 'toy-btn font-display font-bold rounded-2xl min-h-14 w-full px-4 py-2 bg-white border-4 border-sand text-lg text-left cursor-pointer', role: 'tick', text: o, attrs: { type: 'button', 'aria-pressed': 'false' } });
