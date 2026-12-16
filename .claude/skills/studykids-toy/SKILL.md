@@ -7,6 +7,7 @@ description: Membuat satu mainan (Toy) baru StudyKids sesuai kontrak di src/core
 Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 
 ## Langkah
+0. Baca `docs/VARIASI.md`. Pilih bentuk Explore dan Challenge yang tidak sama dengan mainan lain di mapel dan kelas itu, dan beda tiap kelas. Perbarui matriksnya di commit yang sama.
 1. Baca `src/core/types.ts` (kontrak `Toy`) dan satu mainan contoh, misalnya `src/toys/math/fractions/index.ts`.
 2. Baca baris F-x.x di `docs/FITUR.md` dan tujuan belajarnya di `docs/PRD.md`.
 3. Tulis tes dulu di `tests/toys/<nama>/toy.test.ts` (pola: `tests/toys/clock/toy.test.ts`): `generateQuestions` menghasilkan jumlah dan kelas yang benar, `check` menerima jawaban benar dan menolak yang salah.

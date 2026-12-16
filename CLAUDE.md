@@ -6,6 +6,7 @@ StudyKids adalah web app belajar SD kelas 1-6 (terinspirasi Cambridge Primary), 
 - `docs/PRD.md`: sumber kebenaran. Kalau bertentangan dengan file lain, PRD menang.
 - `docs/FITUR.md`: daftar fitur. `[x]` selesai, `[ ]` belum. Baca bagian "Tambahan" untuk permintaan baru dari Bimo.
 - `docs/PROGRES.md`: ringkasan per fase dan rincian langkah. Perbarui (centang `[x]`, hitungan ringkasan) setiap task selesai, sebelum commit. `FITUR.md` tetap bersih, jangan diisi rincian.
+- `docs/VARIASI.md`: matriks bentuk Explore dan Challenge per mainan dan kelas, plus aturan variasi. Wajib dibaca dan diperbarui setiap membuat atau mengubah Explore atau Challenge.
 - Prompt harian Bimo ada di `docs/PROMPTS.md`. Cara kembali ke versi lama ada di `docs/REVERT.md`.
 - Baca hanya file yang dibutuhkan tugas. Jangan membaca seluruh repo.
 
@@ -23,6 +24,7 @@ Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, buil
 - Semua yang harus Bimo coba dicatat di `docs/TES-BIMO.md` sebagai `[ ]`. Selama ada `[ ]`, jangan mulai task baru, jangan tutup fase: berhenti dan sebutkan yang menunggu.
 - Hanya Bimo yang menyetujui: ia mencentang `[x]`, atau menulis jelas "OK bagus, lanjut" di chat (baru itu Claude boleh mencentang). "Tes lulus" dari Claude tidak dihitung.
 - Ada masukan dari Bimo: perbaiki dulu, baris tetap `[ ]` sampai Bimo bilang OK.
+- Poin di "Catatan Bimo (masih terbuka)" tidak memakai `[ ]` tapi tetap menutup gerbang. Sebelum menyarankan "OK bagus, lanjut" atau mengambil task baru, pastikan Catatan tidak punya poin terbuka (tanpa awalan "(tester)" atau "(DITUNDA)"). Awal setiap `/next` wajib melapor jumlah `[ ]` dan jumlah poin Catatan terbuka.
 - Task yang menghasilkan sesuatu untuk dicoba Bimo wajib menambah barisnya di file itu.
 - Tes otomatis per task dimatikan (keputusan Bimo, 2026-12-15): `/next`, `/cont`, `/close` tidak menjalankan npm test, build, e2e, atau agent `toy-tester`. Semua dijalankan sekali di `/gate` (akhir fase), lalu semua masalah diperbaiki sekaligus. `/tes` tetap bisa dipanggil Bimo kapan saja.
 - Baris "Posisi sekarang" di atas `docs/TES-BIMO.md` (satu baris: fase dan task) wajib diperbarui setiap task selesai atau fase berganti.

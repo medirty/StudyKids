@@ -14,8 +14,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Catatan Bimo (masih terbuka)
 
-- Explore dan Challenge lebih variatif dan interaktif untuk mainan Math kelas 1-3 yang Challenge-nya masih pilih kartu (sisa: Number Line, Multiply, Measure It, Mirror Move, Graph Builder, Chance Spinner, Angles; satu mainan atau dua per sesi). GP dan Time Trip sudah.
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Question Quest dan Source Slueth, masih kurang variatif dan interaktif.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
