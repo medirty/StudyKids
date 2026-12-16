@@ -96,8 +96,6 @@ function how(q: ShareGroupQuestion): string {
   }
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleShareGroupQuestions = (stage: Stage, count = 4): ShareGroupQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const shareGroupPack: ContentPack<ShareGroupQuestion, number | null> = {
   generateQuestions,

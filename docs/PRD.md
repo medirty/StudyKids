@@ -123,6 +123,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-4.10 Harga normal dan harga early bird disimpan di pengaturan, server yang membacanya saat membuat transaksi
 - F-4.11 Promo diskon dengan kode, kuota, dan masa berlaku, kuota dihitung di server dalam satu transaksi database
 - F-4.12 Harga baru punya tanggal berlaku, sebelum tanggal itu harga lama dipakai untuk semua orang
+- F-4.13 Suara narasi dari Piper (tambahan Bimo 2026-12-16): PHP mengirim teks ke server Piper lewat HTTP, hasil audio disimpan (cache) dan dikirim ke browser. Suara browser tetap jadi cadangan. Suara pilihan `en_US-joe-medium` (CC0), cadangan `en_GB-northern_english_male-medium` (CC BY-SA 4.0, perlu atribusi). Syarat: backend PHP dan hosting sudah ada, lisensi suara ditinjau, endpoint dibatasi. Rincian di `docs/Repo_Pilihan.md` bagian F
 
 **Fase 5: Lima mapel sisanya**
 - F-5.1 English kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas

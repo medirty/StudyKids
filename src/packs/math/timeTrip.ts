@@ -248,8 +248,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): TimeQuestion[
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleTimeQuestions = (stage: Stage, count = 4): TimeQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const timeTripPack: ContentPack<TimeQuestion, string | null> = {
   generateQuestions,

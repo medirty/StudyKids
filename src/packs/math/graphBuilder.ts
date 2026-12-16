@@ -206,8 +206,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): GraphQuestion
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleGraphQuestions = (stage: Stage, count = 4): GraphQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const graphBuilderPack: ContentPack<GraphQuestion, string | null> = {
   generateQuestions,

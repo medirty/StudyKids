@@ -203,8 +203,6 @@ function generateQuestions(stage: Stage, countN: number, rng: Rng): ChanceQuesti
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleChanceQuestions = (stage: Stage, count = 4): ChanceQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const chanceSpinnerPack: ContentPack<ChanceQuestion, string | null> = {
   generateQuestions,

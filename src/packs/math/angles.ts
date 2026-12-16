@@ -106,8 +106,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): AngleQuestion
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleAngleQuestions = (stage: Stage, count = 4): AngleQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const anglesPack: ContentPack<AngleQuestion, string | null> = {
   generateQuestions,

@@ -132,8 +132,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): MeasureQuesti
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleMeasureQuestions = (stage: Stage, count = 4): MeasureQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const measureItPack: ContentPack<MeasureQuestion, string | null> = {
   generateQuestions,

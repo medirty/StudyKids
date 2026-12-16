@@ -126,8 +126,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): MapQuestion[]
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleMapQuestions = (stage: Stage, count = 4): MapQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const treasureMapPack: ContentPack<MapQuestion, string | null> = {
   generateQuestions,

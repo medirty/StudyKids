@@ -156,12 +156,6 @@ const MAKERS: Record<Stage, (cur: CurrencyId) => Maker[]> = {
 
 const BY_KIND: Record<MoneyQuestion['kind'], Maker> = { find, read, count, compare, pay, total, change, notation };
 
-/** One fresh question of a given kind, for the Explore "Show me" demo (not scored, not seeded). */
-export function sampleMoneyQuestion(kind: MoneyQuestion['kind'], cur: CurrencyId, stage: Stage): MoneyQuestion {
-  const m = BY_KIND[kind](Math.random, cur, stage);
-  return { id: 'showme', ...m, currency: cur, decimal: usesDecimal(cur, stage) };
-}
-
 function generateQuestions(stage: Stage, n: number, rng: Rng): MoneyQuestion[] {
   const cur = getCurrency();
   const makers = MAKERS[stage](cur);
@@ -202,10 +196,8 @@ function hintFor(q: MoneyQuestion, answer: number | null): string {
   return answer > q.answer ? 'That is too much. Tap one in the tray to take it out.' : 'That is not enough yet. Add more coins or notes.';
 }
 
-/** sampleOne: one question of a kind, for the Explore "Show me" demo (the engine reads it from ctx.pack). */
-export const moneyShopPack: ContentPack<MoneyQuestion, number | null> & { sampleOne: typeof sampleMoneyQuestion } = {
+export const moneyShopPack: ContentPack<MoneyQuestion, number | null> = {
   generateQuestions,
-  sampleOne: sampleMoneyQuestion,
   check(q, answer) {
     if (answer === q.answer) return { correct: true };
     return { correct: false, hint: hintFor(q, answer) };

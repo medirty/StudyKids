@@ -65,6 +65,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [ ] F-4.10 Harga normal dan harga early bird disimpan di pengaturan, server yang membacanya saat membuat transaksi
 - [ ] F-4.11 Promo diskon dengan kode, kuota, dan masa berlaku, kuota dihitung di server dalam satu transaksi database
 - [ ] F-4.12 Harga baru punya tanggal berlaku, sebelum tanggal itu harga lama dipakai untuk semua orang
+- [ ] F-4.13 Suara narasi dari Piper (tambahan Bimo 2026-12-16): PHP mengirim teks ke server Piper lewat HTTP, hasil audio disimpan (cache) dan dikirim ke browser. Suara browser tetap jadi cadangan. Suara pilihan `en_US-joe-medium` (CC0), cadangan `en_GB-northern_english_male-medium` (CC BY-SA 4.0, perlu atribusi). Syarat: backend PHP dan hosting sudah ada, lisensi suara ditinjau, endpoint dibatasi. Rincian di `docs/Repo_Pilihan.md` bagian F (disetujui Bimo 2026-12-16)
 
 ## Fase 5: Lima mapel sisanya
 
@@ -95,4 +96,3 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 ## Tambahan (tulis di sini)
 
 - [x] T-1 (Fase 1, Bimo 2026-12-15, menggantikan keputusan "hapus Show me saja") Hapus kartu "Good to know" (tulisan dan animasi Show me di dalamnya) dari Explore semua mainan Math. Berlaku juga untuk semua mapel dan kelas berikutnya: tidak ada kartu Good to know. Animasi penjelasan saat jawaban salah di Challenge tetap ada.
-- [x] T-2 (Fase 4+, Bimo 2026-12-16, menunggu persetujuan Bimo) Suara narasi dari Piper (`docs/Repo_Pilihan.md`): PHP mengirim teks ke server Piper lewat HTTP, hasil audio disimpan (cache) dan dikirim ke browser. Suara browser tetap jadi cadangan. Suara pilihan: `en_US-joe-medium`, cadangan `en_GB-northern_english_male-medium`. Syarat: backend PHP dan hosting sudah ada, lisensi suara ditinjau, endpoint dibatasi.

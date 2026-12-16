@@ -74,8 +74,6 @@ function how(q: BigMultiplyQuestion): string {
   return `${tens} × ${q.times} = ${tens * q.times} and ${ones} × ${q.times} = ${ones * q.times}. ${tens * q.times} + ${ones * q.times} = ${total}.`;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleBigMultiplyQuestions = (stage: Stage, count = 4): BigMultiplyQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const bigMultiplyPack: ContentPack<BigMultiplyQuestion, number | null> = {
   generateQuestions,

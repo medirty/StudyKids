@@ -18,8 +18,6 @@ const HOPS = [-5, -1, 1, 5] as const;
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const hopLabel = (d: number) => `${d < 0 ? '−' : '+'}${fmt(Math.abs(d))}`;
 
-/** Good to know, grades 1 to 3 (grades 4 to 6 come later). */
-
 function say(ctx: ToyContext, n: number): void {
   void ctx.speech.speak(spokenNum(n)).catch(() => {});
 }

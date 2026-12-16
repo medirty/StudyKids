@@ -100,8 +100,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): MultiplyQuest
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleMultiplyQuestions = (stage: Stage, count = 4): MultiplyQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const multiplyPack: ContentPack<MultiplyQuestion, number | null> = {
   generateQuestions,

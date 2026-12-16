@@ -67,15 +67,6 @@ function buildQ(rng: Rng, id: string, seen: string[]): Count20Question {
   return { id, kind: 'build', prompt: `Show me ${target}`, target };
 }
 
-/** One fresh question of a given kind, for the Explore "Show me" demo (not scored, not seeded). */
-export function sampleCount20Question(kind: Count20Question['kind'], stage: Stage): Count20Question {
-  const rng = Math.random, id = 'showme', seen: string[] = [];
-  if (kind === 'flash') return flashQ(stage, rng, id, seen);
-  if (kind === 'estimate') return estimateQ(stage, rng, id, seen);
-  if (kind === 'build') return buildQ(rng, id, seen);
-  return makeQ(stage, rng, id, seen);
-}
-
 function generateQuestions(stage: Stage, count: number, rng: Rng): Count20Question[] {
   const kinds = stage === 1 ? mixKinds(rng, count, { make: 6, flash: 2, estimate: 2 })
     : stage === 2 ? mixKinds(rng, count, { make: 5, flash: 2, estimate: 3 })
@@ -90,10 +81,8 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): Count20Questi
   });
 }
 
-/** sampleOne: one question of a kind, for the Explore "Show me" demo (the engine reads it from ctx.pack). */
-export const count20Pack: ContentPack<Count20Question, number> & { sampleOne: typeof sampleCount20Question } = {
+export const count20Pack: ContentPack<Count20Question, number> = {
   generateQuestions,
-  sampleOne: sampleCount20Question,
   check(q, answer) {
     if (answer === correctCount(q)) return { correct: true };
     if (q.kind === 'flash') {

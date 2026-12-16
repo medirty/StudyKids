@@ -331,8 +331,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): FractionQuest
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const sampleFractionQuestions = (stage: Stage, count = 4): FractionQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const fractionsPack: ContentPack<FractionQuestion, FractionResponse> = {
   generateQuestions,

@@ -194,8 +194,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): PatternQuesti
   return out;
 }
 
-/** Fresh questions for the Explore "Show me" demo (not scored, not seeded). */
-export const samplePatternQuestions = (stage: Stage, count = 4): PatternQuestion[] => generateQuestions(stage, count, Math.random);
 
 export const patternsPack: ContentPack<PatternQuestion, string | null> = {
   generateQuestions,
