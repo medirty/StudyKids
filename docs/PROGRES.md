@@ -80,7 +80,7 @@ Ringkasan: T2 dari 9 selesai (T3 berjalan: 1 dari 6 mainan GP). Rencana: `docs/s
 - [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Disetujui Bimo
 - [x] T2 Dasar multi-mapel (disetujui Bimo): `subject` dan loader paket per mapel sudah ada dari Fase 1 (folder `src/packs/gp` dan `art` dibuat saat T3 dan T4). Ditambah warna per mapel di layar mainan (`--subject-color`, tombol mode dan bingkai). Tes ditunda ke /gate
 - [ ] T3 GP kelas 1-3 (6 mainan, satu gelombang per sesi; skill `studykids-gp-art-questions` dibuat)
-  - [x] G1 Question Quest kelas 1-3 (3 kode: 1Rs.01, 2Rs.01, 3Rs.02; kalimat tanya vs pernyataan, pertanyaan yang cocok topik, pertanyaan terbuka; Explore ketuk kalimat). Tes ditunda ke /gate. Menunggu dicoba Bimo
+  - [x] G1 Question Quest kelas 1-3 (3 kode: 1Rs.01, 2Rs.01, 3Rs.02; kalimat tanya vs pernyataan, pertanyaan yang cocok topik, pertanyaan terbuka; Explore ketuk kalimat). Tes ditunda ke /gate. Disetujui Bimo
   - [ ] G2 Source Sleuth
   - [ ] G3 Whose View?
   - [ ] G4 Cause Chain
