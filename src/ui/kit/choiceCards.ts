@@ -73,11 +73,13 @@ export function createChoiceCards(el: HTMLElement, o: ChoiceCardsOptions): Choic
   }
   el.append(root);
   // Cards that wrap onto several rows must be the same height (PRD §8): match them to the tallest.
-  if (!balloons) requestAnimationFrame(() => {
-    const hs = [...btns.values()].map(b => b.offsetHeight);
-    const tallest = Math.max(0, ...hs);
+  const equalise = () => {
+    for (const b of btns.values()) b.style.minHeight = '';
+    const tallest = Math.max(0, ...[...btns.values()].map(b => b.offsetHeight));
     if (tallest > 0) for (const b of btns.values()) b.style.minHeight = `${tallest}px`;
-  });
+  };
+  const watcher = !balloons && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(equalise) : null;
+  watcher?.observe(root);
 
   const clearHighlights = () => {
     for (const b of btns.values()) {
@@ -111,6 +113,7 @@ export function createChoiceCards(el: HTMLElement, o: ChoiceCardsOptions): Choic
       for (const btn of btns.values()) btn.setAttribute('aria-disabled', String(b));
     },
     destroy() {
+      watcher?.disconnect();
       root.remove();
     },
   };
