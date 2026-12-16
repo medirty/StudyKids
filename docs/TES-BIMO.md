@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 1, /gate 1 dijalankan; perbaikan target sentuh dan tombol Say it menunggu dicoba Bimo. Berikutnya: T10 (/gate 1 ulang bila perlu), lalu /phase 1.**
+**Posisi sekarang: Fase 1, perbaikan /gate 1 sudah di-OK Bimo. Menunggu penilaian Bimo atas catatan Explore mirip antar kelas, lalu T10 (/gate 1 ulang), lalu /phase 1.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -24,7 +24,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Challenge, semua mainan: setelah jawaban salah kedua, penjelasan "Let's look together" dan animasi dihapus. Sekarang hanya pesan singkat "Good try! Let's go on." dan tombol Next. Penjelasan tetap muncul di layar hasil akhir. Coba satu ronde, jawab salah dua kali.
-- [x] Temuan /gate 1, target sentuh: tombol Explore yang tingginya 40 px kini 48 px (Angles & Turns, Chance Spinner, Graph Builder, Measure It, Mirror & Move, Time Trip, Treasure Map, Area & Perimeter), tombol tanggal kalender Time Trip, dan slider Counting Jar. Coba di HP: tombol mudah dipencet dan tidak ada yang terpotong. Kotak kecil di Counting Jar kelas 2 (100 kotak) dan Area & Perimeter kelas 3 (grid 8 kolom) sengaja tidak diubah, karena kalau dibesarkan tidak muat di lebar 360 px.
-- [x] Shape Spotter kelas 1-3, Explore: tombol 🔊 "Say it" abu-abu dan tidak bisa ditekan sampai satu bentuk dipilih. Coba buka mainannya, lalu pilih satu bentuk: tombol harus menyala dan mengucapkan namanya.
-- [ ] Speech di HP dan tablet: kecepatan suara di layar sentuh diturunkan (1,25 jadi 0,95), laptop tetap. Coba tekan 🔊 atau lihat penjelasan Explore di HP dan iPad: apakah kecepatannya sekarang sama nyamannya dengan di laptop? Kalau masih terlalu cepat atau terlalu lambat, sebut saja.
+_(kosong; semua perbaikan sudah di-OK Bimo)_
