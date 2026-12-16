@@ -39,7 +39,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
     }
     grid.append(h('div', { class: 'min-w-0' }, card));
   }
-  const wrap = h('section', { class: 'flex flex-col items-center gap-5 w-full' },
+  const wrap = h('section', { class: 'flex flex-col items-center justify-center gap-5 w-full min-h-[calc(100vh-10rem)]' },
     h('h1', { class: 'font-display font-bold text-3xl sm:text-4xl text-slate-700 text-center', text: 'Choose your grade' }),
     grid);
   el.append(wrap);
