@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-_(kosong; semua perbaikan sudah di-OK Bimo)_
+- [ ] Fraction Pizza kelas 1-3 dan Shape Spotter kelas 2-3, soal pilihan jawaban (coba di HP lebar 360 px): keempat kotak jawaban kini sama tinggi di semua baris (sebelumnya baris pertama lebih tinggi). Kotak pilihan di mainan lain yang memakai kit pilihan juga disamakan tingginya. Belum disamakan: kartu dompet Money Shop kelas 2 (soal bandingkan dompet).

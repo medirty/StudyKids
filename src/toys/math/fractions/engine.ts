@@ -241,7 +241,7 @@ function makeChoice(text: string, onTap: ((text: string) => void) | null): HTMLB
 }
 
 function choiceGrid(q: QuizQuestion, onTap: ((text: string) => void) | null) {
-  const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });
+  const grid = h('div', { class: 'grid grid-cols-2 auto-rows-fr gap-3 w-full max-w-[420px]' });
   const byText = new Map<string, HTMLButtonElement>();
   for (const o of q.options) { const b = makeChoice(o, onTap); byText.set(o, b); grid.append(b); }
   return { grid, byText };
