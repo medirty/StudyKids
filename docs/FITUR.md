@@ -24,7 +24,7 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 
 ## Fase 2: Global Perspectives dan Art & Design (demo lengkap)
 
-- [ ] F-2.1 Global Perspectives kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
+- [x] F-2.1 Global Perspectives kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - [ ] F-2.2 Art & Design kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - [ ] F-2.3 Halaman depan (homepage)
 - [ ] F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
@@ -96,3 +96,4 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 ## Tambahan (tulis di sini)
 
 - [x] T-1 (Fase 1, Bimo 2026-12-15, menggantikan keputusan "hapus Show me saja") Hapus kartu "Good to know" (tulisan dan animasi Show me di dalamnya) dari Explore semua mainan Math. Berlaku juga untuk semua mapel dan kelas berikutnya: tidak ada kartu Good to know. Animasi penjelasan saat jawaban salah di Challenge tetap ada.
+- [x] T-2 (Fase 2, Bimo 2026-12-17, dari masukan pengguna: kelas 1 belum bisa membaca) Soal kelas 1 berbasis visual. (A) Soal kelas 1 yang baru memakai gambar/emoji, teks minimal; mainan lama diperiksa per mainan. (B) Tokoh stickman animasi (SVG/CSS) sebagai pemandu di Explore kelas 1 dan petunjuk saat jawaban salah di Challenge. Tokoh ini sebaiknya disatukan dengan F-2.5 Karakter. Butuh mockup tokoh yang disetujui Bimo sebelum dibuat. Tombol "bacakan soal" tidak dipilih (Bimo: A dan B dulu). Video ditunda.

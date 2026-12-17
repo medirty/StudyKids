@@ -113,6 +113,12 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Team Up | 2 | pilih pendengar (adik kecil atau guru), ketuk kata yang cocok untuknya | SD (mengapa mendengar menolong, cara baik, urutan, kata untuk pendengar) |
 | Team Up | 3 | ketuk ide teman, balasan sopan muncul, ide masuk papan rencana | centang 2 dari 4 (setuju rencana, sopan, fakta, ringkasan) |
 
+### Art & Design
+| Mainan | Kelas | Explore | Challenge |
+|---|---|---|---|
+| Color Lab | 1 | tiga pot cat (ketuk dua), mangkuk menampilkan warna baru; kelas 1 hampir tanpa baca (emoji bulat) | PK (campur dua warna jadi apa, atau dua warna apa yang membuat warna ini; kartu emoji) |
+| Color Lab | 2 | pilih warna, tombol Add white / Add black menggeser nada terang ke gelap (lima nada) | pilih satu petak warna (nada tergelap, tergelap, atau hasil setelah tambah putih/hitam). Ini PK dengan petak warna, bukan bentuk kit baru; Explore dan Challenge beda dari kelas 1 (ketuk dua pot vs geser nada) |
+
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 
 1. **Baca file ini dulu.** Pilih bentuk baru dari matriks, bukan dari kebiasaan.

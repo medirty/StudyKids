@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3 (GP kelas 1-3). G1-G5 disetujui; G6 Team Up menunggu dicoba. Berikutnya T4 Art & Design**
+**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab menunggu dicoba. Berikutnya A2 Line Texture**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -16,6 +16,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
+- (DITUNDA sampai setelah T4 Art & Design, sebelum /gate 2) Number Line Hops, Challenge: ganti tombol pilihan (+2 dst) dengan anak menggeser loncatan sendiri di garis bilangan (disetujui Bimo 2026-12-17, masukan pengguna).
+
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Team Up (GP) kelas 1, 2, 3: coba Explore dan satu ronde Challenge per kelas. Kelas 1 bintang giliran lalu pilih satu kartu, kelas 2 pilih pendengar lalu seret kalimat, kelas 3 papan rencana lalu centang 2 dari 4.
+- [ ] Color Lab (Art & Design) kelas 1 dan 2: coba Explore dan satu ronde Challenge per kelas. Kelas 1 ketuk dua pot cat lalu pilih warna campurannya (emoji), kelas 2 tambah putih/hitam lalu pilih petak warna yang tepat.
