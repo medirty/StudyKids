@@ -72,7 +72,10 @@ Ragu: pakai Sonnet.
 
 ## Perintah
 - `npm test` (vitest), `npm run build` (tsc strict + vite), `npm run e2e` (Playwright).
+- `npm run dashboard`: panel kendali di http://localhost:4321 (fitur, tes, masukan, progres, dokumen, jalankan perintah, bersih-bersih). Skrip: `scripts/dashboard.mjs` dan `scripts/dashboard.html`, tanpa dependensi.
 - Tes dan build dijalankan di `/gate`, bukan per task. Saat dijalankan, laporkan hasil apa adanya.
+
+- Grafik alur kerja dan progres: `docs/PROGRES-GRAPH.html` (dibuat `npm run progres`, dari PROGRES.md, FITUR.md, TES-BIMO.md). Jalankan setiap selesai task, setelah PROGRES.md dan TES-BIMO.md diperbarui, dan commit bersama. Jangan diedit tangan.
 
 ## Saat ada perubahan di tengah jalan (PRD §13)
 - **PRD berubah:** ubah PRD dulu, lalu FITUR.md, baru kode. Lihat PRD §13.

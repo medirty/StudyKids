@@ -76,7 +76,7 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Cek semua kode kelas 1-3 tertutup (137 baris `done`, 0 `planned`; dijaga tes di `coverage-math.test.ts`)
 
 ## Fase 2: Global Perspectives dan Art & Design (berjalan, cabang phase-2-gp-art)
-Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 berjalan: 2 dari 5 mainan Art & Design dibuat (A1 disetujui Bimo, A2 menunggu dicoba). T3 dihitung selesai, jadi 3 dari 9 task. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
+Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 berjalan: 2 dari 5 mainan Art & Design dibuat dan disetujui Bimo (A1, A2). T3 dihitung selesai, jadi 3 dari 9 task. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
 - [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Disetujui Bimo
 - [x] T2 Dasar multi-mapel (disetujui Bimo): `subject` dan loader paket per mapel sudah ada dari Fase 1 (folder `src/packs/gp` dan `art` dibuat saat T3 dan T4). Ditambah warna per mapel di layar mainan (`--subject-color`, tombol mode dan bingkai). Tes ditunda ke /gate
 - [x] T3 GP kelas 1-3 (6 mainan, satu gelombang per sesi; skill `studykids-gp-art-questions` dibuat)
@@ -98,7 +98,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 berjalan: 2 dari 5
   - [ ] Math Angles & Turns
 - [ ] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
-  - [x] A2 Line Texture kelas 1-2 (2 kode: 1Mk.02 jenis garis, 2Mk.02 tanda untuk tekstur; Explore gambar garis di kertas dan stempel tanda; Challenge kartu gambar). Tes ditunda ke /gate. Menunggu dicoba Bimo
+  - [x] A2 Line Texture kelas 1-2 (2 kode: 1Mk.02 jenis garis, 2Mk.02 tanda untuk tekstur; Explore gambar garis di kertas dan stempel tanda; Challenge kartu gambar). Tes ditunda ke /gate. Disetujui Bimo
   - [ ] A3 Pattern Maker kelas 2-3
   - [ ] A4 Mood Board kelas 1-3
   - [ ] A5 Art Detective kelas 1-3

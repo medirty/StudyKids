@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab disetujui. A2 Line Texture menunggu dicoba. Berikutnya A3 Pattern Maker**
+**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Line Texture (Art & Design) kelas 1 dan 2: coba Explore dan satu ronde Challenge per kelas. Kelas 1 ketuk jenis garis lalu cocokkan gambar atau nama garis, kelas 2 stempel tanda di kertas lalu cocokkan tanda dengan tekstur (kasar, halus, runcing, benjol).
+(tidak ada perbaikan yang menunggu)

@@ -12,6 +12,6 @@ Model dipilih otomatis: sesi ini Sonnet. Kalau fitur itu termasuk arsitektur, sk
 Ambil fitur `[ ]` pertama di fase aktif, jangan keluar dari fase itu.
 Tulis kriteria sukses yang bisa dicek, lalu kerjakan.
 Tes otomatis per task DIMATIKAN (keputusan Bimo): jangan jalankan npm test, npm run build, npm run e2e, atau agent `toy-tester` di sini. Semua itu dijalankan sekali di `/gate`, lalu semua masalah diperbaiki sekaligus. Laporkan "tes ditunda ke /gate". Langsung commit di cabang kerja. Bimo tetap bisa memanggil `/tes` sendiri.
-Centang fitur di docs/FITUR.md hanya jika benar-benar selesai. Laporkan dalam 3 baris. Kalau ada yang tidak jelas, tanya saya. Lalu perbarui docs/PROGRES.md.
+Centang fitur di docs/FITUR.md hanya jika benar-benar selesai. Laporkan dalam 3 baris. Kalau ada yang tidak jelas, tanya saya. Lalu perbarui docs/PROGRES.md, lalu jalankan `npm run progres` (grafik docs/PROGRES-GRAPH.html).
 Berhenti setelah satu task. Tutup laporan dengan: "Task selesai. Ketik /clear, lalu /next."
 Jika tidak ada lagi fitur `[ ]` di fase aktif, berhenti dan tulis: "Fase N selesai. Langkah berikutnya: /gate N, cek di HP dan iPad, lalu /phase N."

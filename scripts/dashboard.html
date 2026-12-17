@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel StudyKids</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(/font/fredoka-600.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:700;src:url(/font/fredoka-700.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:400;src:url(/font/nunito-400.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(/font/nunito-700.woff2) format('woff2')}
+:root{
+  /* Netral kebiruan, satu aksen indigo untuk aksi dan pilihan, warna status hanya untuk status */
+  --ink:#1a1e33;--ink-2:#2d3350;--paper:#f4f5fa;--card:#fff;--line:#e0e3ee;--line-2:#eceef5;--mute:#585e78;
+  --acc:#4547d4;--acc-2:#3537b8;--acc-soft:#eceeff;
+  --done:#1d8858;--done-soft:#e4f4ec;
+  --todo:#b45d0a;--mark:#f6b93b;--mark-soft:#fff3d6;
+  --info:var(--acc);--bad:#c43b3b;
+  --r:12px;--r-s:8px;
+  --sh:0 1px 2px rgba(26,30,51,.06),0 6px 16px -8px rgba(26,30,51,.14);
+  --sh-lg:0 10px 40px -8px rgba(26,30,51,.28);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --nh:56px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:#c3c8da transparent}
+::selection{background:var(--acc);color:#fff}
+body{margin:0;font:16px/1.55 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Fredoka,sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+h2{font-size:1.5rem;margin-bottom:1rem;letter-spacing:-.01em}
+h3{font-size:1.05rem}
+.card h3{margin-bottom:.5rem}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code{background:var(--line-2);padding:.05em .35em;border-radius:5px;font-size:.88em}
+.layout{display:block;min-height:100vh}
+nav{background:var(--card);color:var(--mute);padding:0 1rem;position:sticky;top:0;z-index:5;height:var(--nh);display:flex;flex-direction:row;align-items:stretch;gap:.2rem;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav .brand{font-family:Fredoka;font-weight:700;font-size:1.25rem;color:var(--ink);padding:0 1.4rem 0 .2rem;white-space:nowrap;line-height:1.1;display:flex;flex-direction:column;justify-content:center}
+nav .brand small{display:block;font:700 .72rem Nunito;color:var(--mute);letter-spacing:.02em}
+nav button{all:unset;cursor:pointer;display:flex;gap:.5rem;white-space:nowrap;align-items:center;padding:0 .9rem;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .15s var(--ease),border-color .15s var(--ease),background .15s var(--ease)}
+nav button:hover{color:var(--ink);background:var(--paper)}
+nav button[aria-current=true]{color:var(--ink);border-bottom-color:var(--acc)}
+nav button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+nav .n{font-size:.75rem;background:var(--mark);color:var(--ink);border-radius:99px;padding:0 .5rem;min-width:1.4rem;text-align:center;font-weight:800}
+main{padding:1.75rem clamp(1rem,3vw,2.5rem) 4rem;max-width:1100px;width:100%;margin:0 auto}
+main.full{padding:0;max-width:none}
+.gate{display:flex;gap:1rem;align-items:center;border:1px solid;border-radius:var(--r);padding:1rem 1.2rem;margin-bottom:1.5rem}
+.gate.closed{background:var(--mark-soft);border-color:#ecc972}
+.gate.open{background:var(--done-soft);border-color:#a9d8c0}
+.gate .lamp{width:14px;height:14px;border-radius:50%;flex:none;align-self:flex-start;margin-top:.45rem}
+.gate.closed .lamp{background:var(--mark);box-shadow:0 0 0 5px rgba(246,185,59,.3)}
+.gate.open .lamp{background:var(--done);box-shadow:0 0 0 5px rgba(29,136,88,.2)}
+.gate b{font-family:Fredoka;font-size:1.2rem;display:block}
+.gate span{color:var(--ink-2)}
+.gate .muted{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.25rem;margin-bottom:1rem;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin:.2rem 0 1.2rem}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.6rem .7rem;cursor:pointer;text-align:left}
+.ph:hover{border-color:var(--acc)}
+.ph.now{border:2px solid var(--acc)}
+.ph .t{font-family:Fredoka;font-weight:600}
+.ph .s{font-size:.8rem;color:var(--mute);min-height:2.3em}
+.bar{height:8px;background:var(--line-2);border-radius:9px;overflow:hidden;margin-top:.3rem}
+.bar i{display:block;height:100%;background:var(--done)}
+.ph.now .bar i{background:var(--todo)}
+.big{font-family:Fredoka;font-size:2rem;font-weight:700;line-height:1}
+.muted{color:var(--mute)}
+.row{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;border-top:1px solid var(--line-2)}
+.row:first-child{border-top:0}
+.row .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.id{font-weight:800;font-size:.8rem;background:var(--acc-soft);color:var(--acc-2);border-radius:6px;padding:.05rem .45rem;white-space:nowrap}
+.chk{width:22px;height:22px;flex:none;border-radius:6px;border:2px solid var(--todo);display:grid;place-items:center;font-weight:700;font-size:.85rem;margin-top:.1rem}
+.chk.on{background:var(--done);border-color:var(--done);color:#fff}
+button.chk{cursor:pointer;background:#fff;transition:background .15s var(--ease)}
+button.chk:hover{background:var(--mark-soft)}
+button.chk.on{background:var(--done)}
+.btn{cursor:pointer;border:1px solid #b7bcd1;background:#fff;border-radius:var(--r-s);padding:.4rem .95rem;font-weight:700;transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.btn:hover{background:var(--acc-soft);border-color:var(--acc)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:var(--acc-2);border-color:var(--acc-2)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.bad:hover{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.mini{cursor:pointer;border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:.85rem}
+.mini:hover{color:var(--bad)}
+.tag{font-size:.75rem;border-radius:99px;padding:.05rem .6rem;font-weight:700;white-space:nowrap}
+.tag.hold{background:var(--line-2);color:var(--mute)}
+.tag.block{background:var(--mark-soft);color:#7a4306;border:1px solid #ecc972}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.tools input[type=search],textarea{border:1px solid #b7bcd1;border-radius:var(--r-s);padding:.5rem .75rem;background:#fff;min-width:0}
+.tools input[type=search]:focus,textarea:focus{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:0}
+.tools input[type=search]{flex:1;min-width:180px}
+textarea{width:100%;min-height:74px;resize:vertical}
+textarea::placeholder{color:#6d7390}
+.seg{display:flex;border:1px solid #b7bcd1;border-radius:var(--r-s);overflow:hidden;background:#fff}
+.seg button{all:unset;cursor:pointer;padding:.35rem .85rem;font-weight:700;transition:background .15s var(--ease)}
+.seg button:hover{background:var(--acc-soft)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem 1.6rem;overflow-wrap:anywhere;box-shadow:var(--sh)}
+.doc h1{font-size:1.7rem;margin:.2rem 0 .8rem}.doc h2{font-size:1.3rem;margin:1.5rem 0 .5rem}.doc h3{margin:1rem 0 .3rem}
+.doc table{border-collapse:collapse;display:block;overflow:auto}.doc td,.doc th{border:1px solid var(--line);padding:.35rem .65rem;text-align:left;vertical-align:top}
+.doc th{background:var(--paper)}
+.doc ul{padding-left:1.3rem}.doc li{margin:.15rem 0}
+.doc p{max-width:75ch}
+iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.5rem}
+.dlist button{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:var(--r-s);padding:.5rem .75rem;overflow-wrap:anywhere;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.dlist button:hover{border-color:var(--acc);background:var(--acc-soft)}.dlist button:focus-visible{outline:3px solid var(--acc)}
+.dlist button.sel{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+pre.out{background:var(--ink);color:#e6eaf8;border-radius:var(--r);padding:.8rem 1rem;max-height:420px;overflow:auto;white-space:pre-wrap;font:.82rem/1.45 Consolas,monospace;margin:.6rem 0 0}
+.st{font-weight:700}.st.ok{color:var(--done)}.st.failed{color:var(--bad)}.st.running,.st.stopping{color:var(--todo)}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.65rem 1.15rem;border-radius:var(--r-s);z-index:9;font-weight:700;box-shadow:var(--sh-lg)}
+.toast.err{background:var(--bad)}
+@media(prefers-reduced-motion:no-preference){.toast{animation:toastin .25s var(--ease)}@keyframes toastin{from{opacity:0;transform:translate(-50%,8px)}}}
+.empty{color:var(--mute);padding:.6rem 0}
+.road{display:flex;gap:.3rem;margin:0 0 1.2rem;position:relative}
+.node{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem;text-align:center;position:relative;padding:.3rem .2rem;border-radius:10px}
+.node:not(:last-child)::after{content:"";position:absolute;top:2.1rem;left:calc(50% + 30px);right:calc(-50% + 30px);height:2px;background:var(--line)}
+.node:focus-visible{outline:3px solid var(--acc)}
+.node .ring{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--done) calc(var(--p)*1%),var(--line) 0)}
+.node.now .ring{background:conic-gradient(var(--todo) calc(var(--p)*1%),var(--line) 0)}
+.node .ring b{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:Fredoka;font-size:1.1rem}
+.node.sel .ring b{background:var(--ink);color:#fff}
+.node .nm{font-weight:700;font-size:.85rem;line-height:1.2}.node .ct{font-size:.78rem;color:var(--mute)}
+.need{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.need button{all:unset;cursor:pointer;background:var(--mark-soft);border:1px solid #ecc972;border-radius:99px;padding:.2rem .9rem;font-weight:700}
+.need button:focus-visible{outline:3px solid var(--acc)}
+.tl{margin-left:12px;border-left:2px solid var(--line);padding-top:.2rem}
+.tl .it{position:relative;padding:.3rem 0 .3rem 1.7rem}
+.tl .dot{position:absolute;left:-13px;top:.45rem;width:23px;height:23px;border-radius:50%;border:2px solid #b4bad0;background:#fff;display:grid;place-items:center;color:#fff;font-size:.75rem;font-weight:700}
+.tl .done .dot{background:var(--done);border-color:var(--done)}
+.tl .next .dot{border-color:var(--todo);background:var(--mark)}
+.tl .todo{color:var(--ink-2)}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;overflow-wrap:anywhere}
+.tl .done .clamp{color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.tl .next .dot{animation:pulse 1.8s infinite}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(246,185,59,.35)}}}
+.total{margin:0 0 .8rem;color:var(--mute)}.total b{font-family:Fredoka;font-size:1.6rem;color:var(--ink)}.total .bar{height:10px}
+.clamp:hover{color:var(--acc-2)}.clamp:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+.dot2{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;margin-top:.6rem}
+select{border:1px solid #b7bcd1;border-radius:var(--r-s);padding:.4rem .6rem;background:#fff;font-weight:700}
+#veil{position:fixed;inset:0;background:rgba(26,30,51,.35);z-index:20}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;box-shadow:var(--sh-lg);z-index:21;padding:1.2rem 1.4rem;overflow:auto;transform:translateX(105%);visibility:hidden}
+#drawer.on{transform:none;visibility:visible}
+@media(prefers-reduced-motion:no-preference){#drawer{transition:transform .22s var(--ease),visibility .22s}}
+#drawer .dh{display:flex;justify-content:space-between;margin-bottom:.4rem}
+#drawer .dbody{background:var(--paper);border-radius:var(--r-s);padding:.8rem 1rem;margin:.6rem 0 1rem;overflow-wrap:anywhere}
+#drawer h4{margin:0 0 .4rem;font-family:Fredoka}
+.hit{all:unset;display:block;cursor:pointer;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r-s);padding:.45rem .75rem;margin-bottom:.4rem;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.hit:hover{border-color:var(--acc);background:var(--acc-soft)}.hit:focus-visible{outline:3px solid var(--acc)}
+.hit span{display:block;color:var(--mute);font-size:.85rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gwrap{padding:.5rem;overflow:auto}
+svg{width:100%;height:auto;min-width:640px;display:block}
+svg text{text-anchor:middle;font-family:Nunito,sans-serif;fill:var(--ink)}
+.ed{stroke:#cdd1e2;stroke-width:2;fill:none}.ed.done{stroke:#9bd3b8}.hubedge{stroke:var(--mark);stroke-width:3}
+.gn{cursor:pointer;outline:none}.gn:focus-visible circle.base,.gn:focus-visible>circle:first-of-type{stroke:var(--acc);stroke-width:4}
+.ph .base{fill:#fff;stroke:var(--line);stroke-width:6}.ph .arc{fill:none;stroke:var(--done);stroke-width:6;stroke-linecap:round}
+.ph.cur .arc{stroke:var(--todo)}.ph.sel .base{fill:var(--mark)}
+.num{font:700 17px Fredoka,sans-serif;fill:var(--ink)}
+.lab{font:700 12px Nunito,sans-serif}.sub{font-size:11px;fill:var(--mute)}
+.hub circle{fill:#fff;stroke:var(--ink);stroke-width:2.5}.hub.hot circle{fill:var(--mark)}
+.core circle{fill:var(--ink)}.core{cursor:default}.big2{font:700 22px Fredoka,sans-serif;fill:#fff !important}.sub2{font-size:13px;fill:#c9cee6 !important}
+.ft circle{stroke-width:3;fill:#fff}.ft.done circle{fill:var(--done);stroke:var(--done)}.ft.done .fid{fill:#fff}
+.ft.next circle{fill:var(--mark);stroke:var(--todo);stroke-width:4}.ft.todo circle{stroke:#a4abc4}
+.ft.extra circle{stroke-dasharray:5 4;stroke:var(--acc)}
+.fid{font:800 11px Nunito,sans-serif}
+.gn.ft:hover circle,.gn.ph:hover .base,.gn.hub:hover circle{stroke:var(--acc)}
+.gfull{position:relative;height:calc(100vh - var(--nh));height:calc(100dvh - var(--nh));min-height:360px;background:var(--paper) radial-gradient(#cfd3e4 1.2px,transparent 1.4px) 0 0/26px 26px;overflow:hidden}
+#gsvg{width:100%;height:100%;cursor:grab;touch-action:none}#gsvg.pan{cursor:grabbing}
+.chip{position:absolute;top:.9rem;left:.9rem;display:flex;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:.3rem .9rem}
+.lamp2{width:12px;height:12px;border-radius:50%}.lamp2.closed{background:var(--mark);box-shadow:0 0 0 4px rgba(246,185,59,.3)}.lamp2.open{background:var(--done);box-shadow:0 0 0 4px rgba(29,136,88,.2)}
+.gctl{position:absolute;top:.9rem;right:.9rem;display:flex;gap:.4rem}.gctl .btn{padding:.3rem .75rem;font-size:.85rem;box-shadow:var(--sh)}
+.glg{position:absolute;left:.9rem;bottom:.7rem;margin:0;background:#ffffffe6;padding:.25rem .8rem;border-radius:99px;border:1px solid var(--line)}
+#gsvg.lvl0 .lab{font-size:26px;transform:translateY(12px)}#gsvg.lvl0 .num{font-size:30px!important}#gsvg.lvl0 .fid{font-size:15px}#gsvg.lvl0 .big2{font-size:30px}#gsvg.lvl0 .sub2{font-size:18px}
+#gsvg.dim .gn,#gsvg.dim line.ed{opacity:.15}#gsvg.dim .gn.hl,#gsvg.dim line.ed.hl{opacity:1}
+.ed.dep{stroke-dasharray:4 6}.nxl{fill:var(--todo);font-size:11px}
+.crumb{all:unset;cursor:pointer;color:var(--acc);font-weight:700}.crumb:hover{text-decoration:underline;text-underline-offset:3px}.crumb:focus-visible{outline:3px solid var(--acc)}
+.chip{flex-wrap:wrap;max-width:calc(100% - 1.8rem)}
+.ftext{position:absolute;right:.9rem;bottom:.9rem;max-width:min(380px,calc(100% - 1.8rem));background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:var(--r);padding:.6rem .9rem;font-size:.9rem}
+.lab.sm{font-size:10px;font-weight:700}.stp circle{fill:#fff;stroke:#a4abc4;stroke-width:2}.stp.done circle{fill:var(--done);stroke:var(--done)}.stp.done .fid{fill:#fff}
+.dnode circle{fill:var(--acc-soft);stroke:var(--acc);stroke-width:2}.dnode .fid{font-size:10px}
+.axis{position:absolute;left:50%;bottom:.8rem;transform:translateX(-50%);display:flex;gap:min(40vw,320px);color:var(--mute);font-weight:700;font-size:.85rem;pointer-events:none}
+.tarc{fill:none;stroke:var(--done);stroke-width:4;stroke-linecap:round}
+.fabs{position:fixed;right:1.1rem;bottom:1.1rem;z-index:6;display:flex;gap:.5rem}
+.fab.stop{background:#fff;color:var(--bad);border:1px solid var(--bad);box-shadow:var(--sh)}.fab.stop:hover{background:var(--bad);color:#fff}
+.fab[hidden]{display:none}
+.fab{border:0;background:var(--acc);color:#fff;border-radius:99px;padding:.65rem 1.25rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px -4px rgba(69,71,212,.55);display:flex;gap:.5rem;align-items:center;transition:background .15s var(--ease),transform .15s var(--ease)}
+.fab svg{width:14px;height:14px;min-width:0;flex:none}
+.fab:hover{background:var(--acc-2)}.fab:active{transform:translateY(1px)}
+.fab:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.ftext{bottom:4.6rem}
+.nowcard{border:1px solid var(--line)}.nowcard h4{margin:.4rem 0 .1rem}.nextstep{margin-top:.7rem;padding:.55rem .8rem;background:var(--paper);border-radius:var(--r-s)}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:0 0 .6rem;font-size:.9rem}
+.lg{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid #a4abc4;vertical-align:-2px;margin-right:.3rem;background:#fff}
+.lg.done{background:var(--done);border-color:var(--done)}.lg.next{background:var(--mark);border-color:var(--todo)}.lg.extra{border:3px dashed var(--acc)}
+@media(prefers-reduced-motion:no-preference){.ft.next circle{animation:glow 1.8s infinite}@keyframes glow{50%{stroke-width:8;stroke-opacity:.5}}}
+@media(max-width:820px){
+  nav .brand small{display:none}.gctl{top:auto;bottom:4.6rem;right:.6rem}.glg{display:none}.ftext{bottom:auto;top:3.8rem;right:.6rem}
+  .node .nm{font-size:.7rem}.node .ring{width:42px;height:42px}.node .ring b{width:32px;height:32px}.node:not(:last-child)::after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s var(--ease)}}
+#pop{position:fixed;z-index:15;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-lg);padding:.9rem 1.1rem;max-height:min(70vh,520px);overflow:auto}
+#pop[hidden]{display:none}
+#pop .ph2{display:flex;justify-content:space-between;margin-bottom:.3rem}
+#pop h4{margin:0 0 .4rem;font-family:Fredoka}
+#pop .dbody{background:var(--paper);border-radius:var(--r-s);padding:.7rem .9rem;margin:.5rem 0 .9rem;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){#pop{animation:popin .16s var(--ease)}@keyframes popin{from{opacity:0;transform:translateY(-4px)}}}
+nav .cmds{margin-left:auto;display:flex;align-items:center;gap:.35rem;padding-left:1rem}
+nav .cmds button{all:unset;box-sizing:border-box;cursor:pointer;font:700 .82rem Consolas,monospace;padding:.28rem .65rem;border:1px solid #b7bcd1;border-radius:var(--r-s);color:var(--ink-2);background:#fff;white-space:nowrap;margin:0;transition:background .15s var(--ease),border-color .15s var(--ease)}
+nav .cmds button:hover:not(:disabled){background:var(--acc-soft);border-color:var(--acc);color:var(--ink)}
+nav .cmds button.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+nav .cmds button.hot:hover:not(:disabled){background:var(--acc-2);color:#fff}
+nav .cmds button:disabled{opacity:.4;cursor:not-allowed}
+nav .cmds button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav id="nav" aria-label="Menu utama"></nav>
+  <main id="main" tabindex="-1"></main>
+<div class="fabs"><button id="fabstop" class="fab stop" type="button" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg><span>Stop</span></button><button id="fab" class="fab" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Jalankan web app</span></button></div>
+<div id="pop" role="dialog" aria-label="Detail" hidden></div><div id="veil" hidden></div><aside id="drawer" aria-label="Detail"></aside>
+</div>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let S = null, tab = 'beranda', docPath = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'X-StudyKids': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Gagal');
+  return j;
+}
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; t.setAttribute('role', 'status');
+  document.body.append(t); setTimeout(() => t.remove(), 3200);
+}
+async function act(fn, ok) {
+  try { await fn(); if (ok) toast(ok); await load(); } catch (e) { toast(e.message, true); }
+}
+
+// ---------- Markdown ringan ----------
+const DOCRE = /^(docs\/[^\s]+\.(?:md|html)|CLAUDE\.md|PANDUAN\.md|CREDITS\.md)$/;
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, (_, c) => {
+    const p = c.replace(/&amp;/g, '&');
+    return DOCRE.test(p) ? `<a href="#dokumen" data-doc="${esc(p)}"><code>${c}</code></a>` : `<code>${c}</code>`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+\.(?:md|html))\)/g, (m, t, p) => {
+    const full = p.startsWith('docs/') || /^[A-Z]+\.md$/.test(p) ? p : 'docs/' + p;
+    return `<a href="#dokumen" data-doc="${esc(full)}">${t}</a>`;
+  });
+  return s;
+}
+function md(text) {
+  const L = text.replace(/^﻿/, '').split('\n'); let h = '', i = 0, list = null;
+  const close = () => { if (list) { h += `</${list}>`; list = null; } };
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { close(); let c = ''; i++; while (i < L.length && !/^```/.test(L[i])) c += L[i++] + '\n'; i++; h += `<pre class="out">${esc(c)}</pre>`; continue; }
+    if (/^\|.*\|\s*$/.test(l) && /^\|[\s:|-]+\|\s*$/.test(L[i + 1] || '')) {
+      close(); const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
+      h += '<table><thead><tr>' + cells(l).map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'; i += 2;
+      while (i < L.length && /^\|.*\|\s*$/.test(L[i])) h += '<tr>' + cells(L[i++]).map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>';
+      h += '</tbody></table>'; continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,4}) (.*)/))) { close(); h += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; }
+    else if ((m = l.match(/^\s*([-*]|\d+\.) (?:\[( |x)\] )?(.*)/))) {
+      const t = /\d/.test(m[1]) ? 'ol' : 'ul'; if (list !== t) { close(); h += `<${t}>`; list = t; }
+      const box = m[2] === undefined ? '' : m[2] === 'x' ? '✅ ' : '⬜ '; h += `<li>${box}${inline(m[3])}</li>`;
+    } else if (/^---+\s*$/.test(l)) { close(); h += '<hr>'; }
+    else if (!l.trim()) close();
+    else if (list && /^\s+\S/.test(l)) h = h.replace(/<\/li>$/, ' ' + inline(l.trim()) + '</li>');
+    else { close(); h += `<p>${inline(l)}</p>`; }
+    i++;
+  }
+  close(); return h;
+}
+
+// ---------- Tampilan ----------
+const TABS = [['beranda', 'Peta Project'], ['bug', 'Tes dan bug'], ['ide', 'Ide dan masukan'], ['dokumen', 'Dokumen']];
+const OLD = { ringkasan: 'beranda', fitur: 'beranda', progres: 'beranda', tes: 'bug', perlu: 'bug', masukan: 'ide' };
+let selPhase = null, REG = [], kind = 'bug';
+const reg = (o) => REG.push(o) - 1;
+function badge(k) { return !S ? 0 : k === 'bug' ? S.tes.waiting + S.tes.openNotes : k === 'ide' ? S.feedback.fresh.length : 0; }
+// Tombol perintah Claude Code sesuai tahap. Menyalin teks perintah, Bimo menempelnya di Claude Code.
+function cmdBar() {
+  const tagged = new Set((S.tags || []).map((t) => +(t.match(/^phase-(\d+)-done$/)?.[1] ?? NaN)).filter((n) => !isNaN(n)));
+  const closing = !Array.isArray(S.tags) ? undefined : S.phases.find((p) => p.items.length && p.items.every((i) => i.done) && !tagged.has(p.n))?.n, wait = S.tes.gateClosed;
+  const n = closing ?? S.now;
+  const list = [
+    wait && ['/tes', 'Uji yang menunggu kamu', true],
+    ['/next', wait ? 'Selesaikan tes dan bug dulu' : closing ? `Fase ${closing} sudah selesai, jalankan /gate dulu` : 'Kerjakan task berikutnya', !wait && !closing, wait || closing],
+    ['/gate ' + n, closing ? `Periksa Fase ${n} sebelum ditutup` : `Fase ${n} belum selesai`, !!closing && !wait, !closing],
+    ['/phase ' + n, closing ? `Tutup Fase ${n} (setelah kamu setuju hasil /gate)` : `Fase ${n} belum selesai`, false, !closing],
+    ['/close', 'Tutup hari kerja', false],
+  ].filter(Boolean);
+  return `<div class="cmds" role="group" aria-label="Perintah Claude Code">${list.map(([c, tip, hot, off]) => `<button class="${hot ? 'hot' : ''}" data-cmd="${esc(c)}" title="${esc(tip)}" ${off ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`;
+}
+function renderNav() {
+  $('#nav').innerHTML = `<div class="brand">StudyKids<small>Pusat kendali</small></div>` +
+    TABS.map(([k, n]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="true"' : ''}>${n}${badge(k) ? `<span class="n">${badge(k)}</span>` : ''}</button>`).join('') + (S ? cmdBar() : '');
+}
+function gateStrip() {
+  const t = S.tes, closed = t.gateClosed;
+  return `<div class="gate ${closed ? 'closed' : 'open'}"><div class="lamp" aria-hidden="true"></div><div>
+    <b>${closed ? 'Ada yang menunggu kamu' : 'Tidak ada yang menunggu kamu'}</b>
+    <span>${closed ? `${t.waiting} perbaikan menunggu dicoba, ${t.openNotes} catatan atau bug terbuka. Pengerjaan task baru tertahan sampai beres.` : 'Pengerjaan boleh lanjut ke task berikutnya.'}</span>
+    <div class="muted" style="margin-top:.2rem">${inline(t.posisi || '')}</div></div></div>`;
+}
+const pct = (p) => (p.items.length ? Math.round((p.items.filter((i) => i.done).length / p.items.length) * 100) : 0);
+const PN = { 1: 'Math', 2: 'Global + Art', 3: 'Akun & laporan', 4: 'Langganan', 5: '5 mapel sisa', 6: 'Admin & marketing' };
+
+// Tiap butir yang bisa diklik didaftarkan, lalu dibuka di panel detail
+const clk = (o, inner) => `<div class="clamp" role="button" tabindex="0" data-d="${reg(o)}">${inner}</div>`;
+function timelineItems(items, nextLine, group) {
+  return `<div class="tl">${items.map((i) => {
+    const st = i.done ? 'done' : i.line === nextLine ? 'next' : 'todo';
+    const o = { kind: group, id: i.id, text: i.text, status: i.done ? 'Selesai' : st === 'next' ? 'Berikutnya' : 'Belum dikerjakan' };
+    return `<div class="it ${st}"><span class="dot">${i.done ? '✓' : ''}</span>${clk(o, `${i.id ? `<span class="id">${esc(i.id)}</span> ` : ''}${inline(i.text)}${st === 'next' ? ' <span class="tag block">berikutnya</span>' : ''}`)}</div>`;
+  }).join('')}</div>`;
+}
+// ---------- Graf utama (gaya graphify: jaringan simpul, bisa zoom dan geser) ----------
+// Mapel > fase > task. fids = fitur milik mapel itu (kalau satu fase dipakai beberapa mapel).
+const GROUPS_DEF = [
+  { name: 'Math', short: 'Math', phases: [1], kw: ['Math'] },
+  { name: 'Global Perspectives', short: 'Global Persp.', phases: [2], fids: ['F-2.1'], kw: ['GP', 'Global'] },
+  { name: 'Art & Design', short: 'Art & Design', phases: [2], fids: ['F-2.2'], kw: ['Art'] },
+  { name: 'English', short: 'English', phases: [5], fids: ['F-5.1'], kw: ['English'] },
+  { name: 'Science', short: 'Science', phases: [5], fids: ['F-5.2'], kw: ['Science'] },
+  { name: 'Wellbeing', short: 'Wellbeing', phases: [5], fids: ['F-5.3'], kw: ['Wellbeing'] },
+  { name: 'Music', short: 'Music', phases: [5], fids: ['F-5.4'], kw: ['Music'] },
+  { name: 'Computing', short: 'Computing', phases: [5], fids: ['F-5.5'], kw: ['Computing'] },
+  { name: 'Platform (akun, langganan, admin)', short: 'Platform', phases: [3, 4, 6], kw: [] },
+];
+function groups() {
+  const defs = GROUPS_DEF.map((g) => ({ ...g, phases: g.phases.filter((n) => S.phases.some((p) => p.n === n)) })).filter((g) => g.phases.length);
+  const used = new Set(defs.flatMap((g) => g.phases));
+  S.phases.filter((p) => !used.has(p.n)).forEach((p) => defs.push({ name: p.name, short: p.name, phases: [p.n], kw: [] }));
+  return defs;
+}
+const groupOf = (n) => groups().findIndex((g) => g.phases.includes(n));
+function curGroup() { // mapel yang sedang dikerjakan, dibaca dari "Posisi sekarang"
+  const gs = groups(), t = S.tes.posisi || '';
+  let best = -1, at = 1e9;
+  gs.forEach((g, i) => g.kw.forEach((k) => { const x = t.indexOf(k); if (x >= 0 && x < at) { at = x; best = i; } }));
+  return best >= 0 ? best : groupOf(S.now);
+}
+function gpct(g) { const it = g.phases.flatMap((n) => S.phases.find((p) => p.n === n).items).filter((i) => !g.fids || g.fids.includes(i.id)); return it.length ? Math.round((it.filter((i) => i.done).length / it.length) * 100) : 0; }
+let NAVG = { group: null, phase: null, feat: null, task: null }, hideDone = false, VIEW = { x: 0, y: 0, k: 1 }, LAY = null, LAYKEY = '', HITS = {};
+const plain = (t) => String(t).replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
+const short = (t, n) => { const p = plain(t); return p.length > n ? p.slice(0, n - 1) + '…' : p; };
+function layout(nodes, edges) {
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  for (let it = 0; it < 320; it++) {
+    const cool = 1 - it / 320;
+    for (let a = 0; a < nodes.length; a++) for (let b = a + 1; b < nodes.length; b++) {
+      const p = nodes[a], q = nodes[b]; let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy || 1;
+      if (d2 > 160000) continue;
+      const d = Math.sqrt(d2), f = ((p.r + q.r + 14) ** 2 * 2.2) / d2 * cool;
+      dx /= d; dy /= d;
+      if (!p.fixed) { p.x -= dx * f; p.y -= dy * f; } if (!q.fixed) { q.x += dx * f; q.y += dy * f; }
+    }
+    for (const [s, t, len, w] of edges) {
+      const p = byId[s], q = byId[t]; if (!p || !q) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - len) * w * cool;
+      if (!p.fixed) { p.x += (dx / d) * f; p.y += (dy / d) * f; } if (!q.fixed) { q.x -= (dx / d) * f; q.y -= (dy / d) * f; }
+    }
+  }
+}
+const featsOf = (p) => {
+  const g = NAVG.group != null ? groups()[NAVG.group] : null;
+  return p.items.filter((f) => !g?.fids || g.fids.includes(f.id)).map((f) => ({ ...f, extra: false })).concat(p.n === S.now && !g?.fids ? S.tambahan.filter((f) => !f.done).map((f) => ({ ...f, extra: true })) : []);
+};
+const fstat = (p, f) => { const nx = p.n === S.now && !tasksOf(p).length ? p.items.find((x) => !x.done) : null; return f.done ? 'done' : !f.extra && nx && f.line === nx.line ? 'next' : 'todo'; };
+const fid = (f) => f.id || 'T' + f.line;
+function hubNodes(nodes, edges, anchor) {
+  const c = nodes.find((n) => n.id === anchor);
+  [['hbug', 'bug', S.tes.waiting + S.tes.openNotes, 'Tes dan bug', -1], ['hide', 'ide', S.feedback.fresh.length, 'Masukan', 1]].forEach(([id, tab2, cnt, name, sd]) => {
+    nodes.push({ id, type: 'hub', tab: tab2, cnt, name, r: 28, x: c.x + sd * 170, y: c.y - 140 });
+    edges.push([anchor, id, 170, 0.08]);
+  });
+}
+const tasksOf = (p) => S.progresSections.find((s) => s.title.startsWith('Fase ' + p.n))?.tasks ?? [];
+function curTaskIdx(p) {
+  if (p.n !== S.now) return -1;
+  const ts = tasksOf(p), id = (S.tes.posisi || '').match(/\bT\d+[a-z]?\b/)?.[0], i = ts.findIndex((t) => t.id === id && !t.done);
+  return i >= 0 ? i : ts.findIndex((t) => !t.done);
+}
+const tstat = (p, ts, i) => (ts[i].done ? 'done' : i === curTaskIdx(p) ? 'next' : 'todo');
+function buildGraph() {
+  const nodes = [], edges = [], phases = S.phases, { phase, feat, task, group } = NAVG, gs = groups();
+  // Sumbu mendatar: kiri = sudah, kanan = berikutnya
+  const mainRow = (p, fs, ts) => ts.length ? 'task' : 'feat';
+  if (group == null) {
+    const X = (i) => (i - (gs.length - 1) / 2) * 420;
+    gs.forEach((g, i) => {
+      const ps = g.phases.map((n) => phases.find((q) => q.n === n));
+      nodes.push({ id: 'g' + i, type: 'group', g, i, r: 46, x: X(i), y: 0, fixed: true });
+      if (i) edges.push(['g' + (i - 1), 'g' + i, 420, 0, 'dep']);
+      ps.forEach((q, k) => {
+        nodes.push({ id: `m${i}.${k}`, type: 'mini', ph: q, gi: i, r: 19, x: X(i) + (k - (ps.length - 1) / 2) * 60, y: 120, fixed: true });
+        edges.push(k ? [`m${i}.${k - 1}`, `m${i}.${k}`, 60, 0, 'dep'] : ['g' + i, `m${i}.${k}`, 120, 0]);
+      });
+    });
+    hubNodes(nodes, edges, 'g' + curGroup());
+    return { nodes, edges };
+  }
+  const gp = gs[group].phases.map((n) => phases.find((q) => q.n === n)), PER = 8, GX = 130, SY = 46;
+  let y = 0; const bands = [];
+  gp.forEach((p) => {
+    const ts = tasksOf(p), useT = ts.length > 0, items = useT ? ts : featsOf(p), rows = [];
+    for (let c = 0; c < Math.max(1, Math.ceil(items.length / PER)); c++) {
+      const sl = items.slice(c * PER, (c + 1) * PER), mx = useT ? Math.max(0, ...sl.map((t) => t.subs.length)) : 0;
+      rows.push(y); y += 90 + mx * SY;
+    }
+    bands.push({ p, ts, useT, items, rows }); y += 40;
+  });
+  bands.forEach(({ p, ts, useT, items, rows }) => {
+    nodes.push({ id: 'p' + p.n, type: 'phase', ph: p, r: 34, x: -170, y: rows[0], fixed: true });
+    items.forEach((it, k) => {
+      const id = `f${p.n}.${k}`, x = (k % PER) * GX, ry = rows[Math.floor(k / PER)];
+      nodes.push(useT ? { id, type: 'task', ph: p.n, k, t: it, st: tstat(p, ts, k), r: 19, lbl: true, x, y: ry, fixed: true }
+        : { id, type: 'feat', ph: p.n, f: it, st: fstat(p, it), r: 19, lbl: true, x, y: ry, fixed: true });
+      edges.push(k % PER ? [`f${p.n}.${k - 1}`, id, GX, 0, 'dep'] : k ? [`f${p.n}.${k - PER}`, id, 90, 0, 'dep'] : ['p' + p.n, id, 170, 0, 'dep']);
+      if (useT) it.subs.forEach((sb, j) => {
+        const sid = `s${p.n}.${k}.${j}`;
+        nodes.push({ id: sid, type: 'sub', sb, r: 13, x, y: ry + 62 + j * SY, fixed: true });
+        edges.push([j ? `s${p.n}.${k}.${j - 1}` : id, sid, SY, 0]);
+      });
+    });
+  });
+  if (gp.some((q) => q.n === S.now) && NAVG.group === curGroup()) {
+    const by = bands.find((q) => q.p.n === S.now).rows[0];
+    nodes.push({ id: 'hbug', type: 'hub', tab: 'bug', cnt: S.tes.waiting + S.tes.openNotes, name: 'Tes dan bug', r: 28, x: -330, y: by - 110, fixed: true }, { id: 'hide', type: 'hub', tab: 'ide', cnt: S.feedback.fresh.length, name: 'Masukan', r: 28, x: -330, y: by + 110, fixed: true });
+    edges.push(['p' + S.now, 'hbug', 0, 0], ['p' + S.now, 'hide', 0, 0]);
+  }
+  return { nodes, edges };
+}
+const STL = { done: 'Selesai', next: 'Sedang dikerjakan', todo: 'Belum dikerjakan' };
+function nodeSvg(n, C) {
+  const x = n.x.toFixed(1), y = n.y.toFixed(1), y2 = (d) => (n.y + d).toFixed(1);
+  if (n.type === 'root') return `<g class="gn core" data-id="root"><title>${esc(n.gr.name)}</title><circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(-2)}" class="big2">${gpct(n.gr)}%</text><text x="${x}" y="${y2(15)}" class="sub2">${esc(short(n.gr.short, 14))}</text></g>`;
+  if (n.type === 'group') {
+    const pc = gpct(n.g), c = 2 * Math.PI * n.r, cu = n.i === curGroup();
+    return `<g class="gn ph ${cu ? 'cur' : ''}" tabindex="0" role="button" data-id="${n.id}" data-group="${n.i}" aria-label="${esc(n.g.name)}, ${pc} persen"><title>${esc(n.g.name)}</title><circle cx="${x}" cy="${y}" r="${n.r}" class="base" style="stroke-width:8px"/>${pc ? `<circle cx="${x}" cy="${y}" r="${n.r}" class="arc" style="stroke-width:8px" stroke-dasharray="${(pc * c / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : ''}<text x="${x}" y="${y2(8)}" class="num" style="font-size:22px">${pc}%</text><text x="${x}" y="${y2(n.r + 20)}" class="lab">${esc(n.g.short)}</text></g>`;
+  }
+  if (n.type === 'mini') { const pc = pct(n.ph), st = pc === 100 ? 'done' : n.ph.n === S.now ? 'next' : 'todo'; return `<g class="gn ft ${st}" tabindex="0" role="button" data-id="${n.id}" data-group="${n.gi}" aria-label="Fase ${n.ph.n}, ${pc} persen"><title>Fase ${n.ph.n}: ${esc(n.ph.name)}</title><circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(4)}" class="fid">F${n.ph.n}</text></g>`; }
+  if (n.type === 'phase') {
+    const pc = pct(n.ph), cu = n.ph.n === S.now, nm = short(n.ph.name, 24), c = 2 * Math.PI * n.r, sw = n.big ? 9 : 6;
+    return `<g class="gn ph ${cu ? 'cur' : ''}" tabindex="0" role="button" data-id="${n.id}" data-phase="${n.ph.n}" aria-label="Fase ${n.ph.n}, ${esc(nm)}, ${pc} persen"><title>Fase ${n.ph.n}: ${esc(n.ph.name)}</title>
+      <circle cx="${x}" cy="${y}" r="${n.r}" class="base" style="stroke-width:${sw}px"/>${pc ? `<circle cx="${x}" cy="${y}" r="${n.r}" class="arc" style="stroke-width:${sw}px" stroke-dasharray="${(pc * c / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : ''}
+      <text x="${x}" y="${y2(n.big ? 9 : 7)}" class="num" ${n.big ? 'style="font-size:26px"' : ''}>${n.ph.n}</text><text x="${x}" y="${y2(n.r + 18)}" class="lab">${esc(nm)}${n.big ? ' ' + pc + '%' : ''}</text></g>`;
+  }
+  if (n.type === 'hub') return `<g class="gn hub ${n.cnt ? 'hot' : ''}" tabindex="0" role="button" data-id="${n.id}" data-tab="${n.tab}" aria-label="${n.name}, ${n.cnt} menunggu"><title>${n.name}</title><circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(7)}" class="num">${n.cnt}</text><text x="${x}" y="${y2(n.r + 16)}" class="lab">${n.name}</text></g>`;
+  if (n.type === 'step') return `<g class="gn stp ${n.t.done ? 'done' : ''}" tabindex="0" role="button" data-id="${n.id}" data-d="${reg({ kind: 'Langkah kerja', text: n.t.text, status: n.t.done ? 'Selesai' : 'Belum' })}"><title>${esc(short(n.t.text, 120))}</title><circle cx="${x}" cy="${y}" r="${n.r}"/>${n.t.done ? `<text x="${x}" y="${y2(4)}" class="fid">✓</text>` : ''}<text x="${x}" y="${y2(n.r + 13)}" class="lab sm">${esc(short(n.t.text, 22))}</text></g>`;
+  if (n.type === 'stat') return `<g class="gn ft ${n.st}" data-id="${n.id}"><circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(4)}" class="fid">${n.st === 'done' ? '✓' : n.st === 'next' ? '▶' : '○'}</text><text x="${x}" y="${y2(n.r + 15)}" class="lab">${STL[n.st]}</text></g>`;
+  if (n.type === 'doc') return `<g class="gn dnode" tabindex="0" role="button" data-id="${n.id}" data-doc="${esc(n.path)}"><title>${esc(short(n.tip, 140))}</title><circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(4)}" class="fid">doc</text><text x="${x}" y="${y2(n.r + 15)}" class="lab sm">${esc(short(TITLES[n.path] || n.path.replace(/^docs\//, ''), 24))}</text></g>`;
+  if (n.type === 'task') {
+    const t = n.t, tot = t.subs.length, dn = t.subs.filter((q) => q.done).length, c = 2 * Math.PI * (n.r + 4);
+    return `<g class="gn ft ${n.st}" tabindex="0" role="button" data-id="${n.id}" data-d="${reg({ kind: 'Task', id: t.id, text: t.text, status: STL[n.st] })}" aria-label="${esc(t.id)} ${esc(t.title)}, ${STL[n.st]}"><title>${esc(short(t.text, 140))}</title>
+      <circle cx="${x}" cy="${y}" r="${n.r}"/>${tot && !t.done && dn ? `<circle cx="${x}" cy="${y}" r="${n.r + 4}" class="tarc" stroke-dasharray="${(dn / tot * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${x} ${y})"/>` : ''}
+      <text x="${x}" y="${y2(n.big ? 5 : 3)}" class="fid" ${n.big ? 'style="font-size:16px"' : ''}>${esc(t.id || '·')}</text>${n.lbl ? `<text x="${x}" y="${y2(n.r + 17)}" class="lab sm">${esc(short(t.title, n.big ? 44 : 22))}</text>` : ''}${n.st === 'next' && !n.big ? `<text x="${x}" y="${y2(-n.r - 9)}" class="lab nxl">sedang dikerjakan</text>` : ''}</g>`;
+  }
+  if (n.type === 'sub') return `<g class="gn stp ${n.sb.done ? 'done' : ''}" tabindex="0" role="button" data-id="${n.id}" data-d="${reg({ kind: 'Sub-task', id: n.sb.id, text: n.sb.text, status: n.sb.done ? 'Selesai' : 'Belum' })}"><title>${esc(short(n.sb.text, 140))}</title><circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(4)}" class="fid">${n.sb.done ? '✓' : esc(n.sb.id || '○')}</text><text x="${x}" y="${y2(n.r + 14)}" class="lab sm">${esc(short(n.sb.title, 20))}</text></g>`;
+  const f = n.f, o = fid(f);
+  return `<g class="gn ft ${n.st} ${f.extra ? 'extra' : ''}" tabindex="0" role="button" data-id="${n.id}" data-d="${reg({ kind: f.extra ? 'Fitur tambahan' : 'Fitur', id: f.id, text: f.text, status: STL[n.st] })}" aria-label="${esc(f.id)}: ${esc(plain(f.text).slice(0, 80))}, ${STL[n.st]}"><title>${esc(short(f.text, 110))}</title>
+    <circle cx="${x}" cy="${y}" r="${n.r}"/><text x="${x}" y="${y2(n.big ? 5 : 3)}" class="fid" ${n.big ? 'style="font-size:15px"' : ''}>${esc(f.id || '+')}</text>${n.lbl ? `<text x="${x}" y="${y2(n.r + 15)}" class="lab sm">${esc(short(f.text, n.big ? 40 : 24))}</text>` : ''}${n.st === 'next' && !n.big ? `<text x="${x}" y="${y2(-n.r - 8)}" class="lab nxl">sedang dikerjakan</text>` : ''}</g>`;
+}
+function vBeranda() {
+  const key = JSON.stringify([S.phases.map((p) => p.items.length), S.tambahan.length, S.now, S.tes.posisi, S.progresSections.map((q) => q.tasks.map((t) => +t.done + '' + t.subs.filter((u) => u.done).length)), NAVG, !!HITS[NAVG.feat]]);
+  if (!LAY || LAYKEY !== key) {
+    LAY = buildGraph(); layout(LAY.nodes, LAY.edges); LAYKEY = key;
+    const xs = LAY.nodes.map((n) => n.x), ys = LAY.nodes.map((n) => n.y);
+    LAY.box = [Math.min(...xs) - 110, Math.min(...ys) - 110, Math.max(...xs) + 110, Math.max(...ys) + 110];
+  }
+  const { nodes, edges, box } = LAY, byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const vis = (n) => !(hideDone && (n.type === 'feat' || n.type === 'task') && !n.big && n.st === 'done');
+  let g = '';
+  for (const [s, t, , , kd] of edges) {
+    const p = byId[s], q = byId[t]; if (!p || !q || !vis(p) || !vis(q)) continue;
+    g += `<line class="ed ${q.type === 'feat' && q.st === 'done' ? 'done' : ''} ${kd || ''}" data-a="${s}" data-b="${t}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"/>`;
+  }
+  for (const n of nodes) if (vis(n)) g += nodeSvg(n);
+  const cur = S.phases.find((x) => x.n === S.now), nx = cur?.items.find((i) => !i.done), closed = S.tes.gateClosed;
+  const gsl = groups(), gr = NAVG.group != null ? gsl[NAVG.group] : null, ph = NAVG.phase != null ? S.phases.find((x) => x.n === NAVG.phase) : null;
+  const cf = NAVG.feat != null ? nodes.find((n) => n.id === 'cf')?.f : null, ct = NAVG.task != null ? nodes.find((n) => n.id === 'cf')?.t : null;
+  const crumbs = `<button class="crumb" data-crumb="root">StudyKids</button>${gr ? ` › <button class="crumb" data-crumb="group">${esc(gr.short)}</button>` : ''}${ph ? ` › <button class="crumb" data-crumb="phase">Fase ${ph.n} ${esc(PN[ph.n] || '')}</button>` : ''}${cf ? ` › <b>${esc(cf.id || '+')}</b>` : ''}${ct ? ` › <b>${esc(ct.id)}</b>` : ''}`;
+  return `<div class="gfull"><svg id="gsvg" class="${NAVG.group == null ? 'lvl0' : ''}" viewBox="${box[0]} ${box[1]} ${box[2] - box[0]} ${box[3] - box[1]}" role="group" aria-label="Graf project"><g id="vp" transform="translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})">${g}</g></svg>
+    <div class="chip" role="status"><span class="lamp2 ${closed ? 'closed' : 'open'}" title="${closed ? 'Ada yang menunggu kamu' : 'Siap lanjut'}"></span>${crumbs}${gr && !ph && nx ? ` <span class="id" title="Sedang dikerjakan">${esc(nx.id)}</span>` : ''}</div>
+    <div class="gctl">${NAVG.group != null && NAVG.phase == null ? `<button class="btn" id="gdone" aria-pressed="${hideDone}">${hideDone ? 'Tampilkan selesai' : 'Sembunyikan selesai'}</button>` : ''}${NAVG.group != null ? '<button class="btn" id="gback">Kembali</button>' : ''}<button class="btn" id="greset">Tengahkan</button></div>
+    ${cf ? `<div class="ftext"><b>${esc(cf.id || '')}</b> ${inline(cf.text)}</div>` : ''}${ct ? `<div class="ftext"><b>${esc(ct.id)}</b> ${inline(ct.text.length > 260 ? ct.text.slice(0, 259) + '…' : ct.text)}</div>` : ''}
+    <div class="axis" aria-hidden="true"><span>◀ sudah</span><span>berikutnya ▶</span></div><div class="legend glg"><span><i class="lg done"></i>Selesai</span><span><i class="lg next"></i>Sedang dikerjakan</span><span><i class="lg todo"></i>Belum</span><span><i class="lg extra"></i>Tambahan</span></div></div>`;
+}
+function gUp() { NAVG = { group: null, phase: null, feat: null, task: null }; VIEW = { x: 0, y: 0, k: 1 }; render(); }
+function initGraph() {
+  const svg = $('#gsvg'); if (!svg) return;
+  const vp = $('#vp'), apply = () => vp.setAttribute('transform', `translate(${VIEW.x} ${VIEW.y}) scale(${VIEW.k})`);
+  const pt = (e) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, s = Math.max(vb.width / r.width, vb.height / r.height); return { s, x: (e.clientX - r.left) * s, y: (e.clientY - r.top) * s }; };
+  svg.addEventListener('wheel', (e) => {
+    closePop();
+    e.preventDefault(); const p = pt(e), vb = svg.viewBox.baseVal, f = e.deltaY < 0 ? 1.15 : 1 / 1.15, k = Math.min(4, Math.max(0.4, VIEW.k * f));
+    const cx = vb.x + p.x, cy = vb.y + p.y; // titik di bawah kursor tetap
+    VIEW.x = cx - ((cx - VIEW.x) * k) / VIEW.k - 0; VIEW.y = cy - ((cy - VIEW.y) * k) / VIEW.k; VIEW.k = k; apply();
+  }, { passive: false });
+  let drag = null;
+  svg.addEventListener('pointerdown', (e) => { closePop(); if (e.target.closest('.gn')) return; drag = { x: e.clientX, y: e.clientY, vx: VIEW.x, vy: VIEW.y, s: pt(e).s }; svg.setPointerCapture(e.pointerId); svg.classList.add('pan'); });
+  svg.addEventListener('pointermove', (e) => { if (!drag) return; VIEW.x = drag.vx + (e.clientX - drag.x) * drag.s; VIEW.y = drag.vy + (e.clientY - drag.y) * drag.s; apply(); });
+  const end = () => { drag = null; svg.classList.remove('pan'); }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  // sorot tetangga saat kursor di atas simpul
+  const adj = {}; $$('line.ed', svg).forEach((l) => { (adj[l.dataset.a] ||= []).push(l.dataset.b); (adj[l.dataset.b] ||= []).push(l.dataset.a); });
+  const clear = () => { svg.classList.remove('dim'); $$('.hl', svg).forEach((x) => x.classList.remove('hl')); };
+  svg.addEventListener('mouseover', (e) => {
+    const g = e.target.closest('.gn'); clear(); if (!g) return;
+    const id = g.dataset.id, ns = new Set([id, ...(adj[id] || [])]); svg.classList.add('dim');
+    $$('.gn', svg).forEach((x) => ns.has(x.dataset.id) && x.classList.add('hl'));
+    $$('line.ed', svg).forEach((l) => (l.dataset.a === id || l.dataset.b === id) && l.classList.add('hl'));
+  });
+  svg.addEventListener('mouseleave', clear);
+}
+
+
+// ---------- Dropdown detail di dekat simpul ----------
+async function openPop(i, anchor) {
+  const o = REG[i]; if (!o) return;
+  const pop = $('#pop'), key = o.id || (o.text.split(/[(:.,]/)[0].trim().slice(0, 40));
+  pop.innerHTML = `<div class="ph2"><span class="muted">${esc(o.kind)}</span><button class="mini" id="pclose" aria-label="Tutup">tutup</button></div>
+    <h3>${o.id ? `<span class="id">${esc(o.id)}</span> ` : ''}${esc(o.status || '')}</h3><div class="dbody">${inline(o.text)}</div>
+    <h4>Dibahas di dokumen</h4><div id="pfound" class="muted">Mencari...</div>`;
+  pop.hidden = false;
+  const r = anchor.getBoundingClientRect(), w = Math.min(380, innerWidth - 16);
+  pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  const h = pop.offsetHeight, below = r.bottom + 10;
+  pop.style.top = (below + h > innerHeight - 8 ? Math.max(8, r.top - h - 10) : below) + 'px';
+  $('#pclose').focus();
+  try {
+    const hits = await api('/api/find?q=' + encodeURIComponent(key)), f = $('#pfound'); if (!f || pop.hidden) return;
+    f.innerHTML = hits.length ? hits.slice(0, 8).map((x) => `<button class="hit" data-doc="${esc(x.path)}"><b>${esc(TITLES[x.path] || x.path.replace(/^docs\//, ''))}</b><span>${esc(x.text.replace(/[*`#]/g, ''))}</span></button>`).join('') : 'Belum disebut di dokumen lain.';
+  } catch { const f = $('#pfound'); if (f) f.textContent = 'Tidak bisa mencari.'; }
+}
+function closePop() { const p = $('#pop'); if (p) p.hidden = true; }
+function listRow(o, label, extra = '') {
+  return `<div class="row">${extra}${clk(o, inline(o.text)).replace('class="clamp"', 'class="clamp tx"')}</div>`;
+}
+function vBug() {
+  const t = S.tes;
+  return gateStrip() + `<h2>Tes dan bug</h2>
+    <div class="card"><h3>Tulis bug atau catatan tes</h3><textarea id="newtext" placeholder="Sebut nama mainan dan kelasnya. Contoh: Color Lab kelas 2, warna campuran sulit dibedakan." aria-label="Isi"></textarea>
+      <div class="tools" style="margin:.5rem 0 0"><select id="bugkind" aria-label="Jenis"><option value="Bug: ">Bug</option><option value="">Catatan tes</option></select><button class="btn pri" id="addbug">Simpan</button></div></div>
+    <div class="card"><h3>Perbaikan menunggu kamu coba</h3>      ${t.perbaikan.length ? t.perbaikan.map((i) => `<div class="row">${i.box ? `<button class="chk ${i.done ? 'on' : ''}" data-tes="${i.line}" aria-label="${i.done ? 'Batalkan centang' : 'Centang OK'}">${i.done ? '✓' : ''}</button>` : '<span class="chk"></span>'}${clk({ kind: 'Perbaikan', text: i.text, status: i.done ? 'Sudah di-OK Bimo' : 'Menunggu dicoba' }, inline(i.text)).replace('class="clamp"', 'class="clamp tx"')}</div>`).join('') : '<div class="empty">Tidak ada yang menunggu dicoba.</div>'}
+      <p class="muted" style="margin:.5rem 0 0">Centang hanya kalau kamu sudah mencoba dan hasilnya bagus.</p></div>
+    <div class="card"><h3>Bug dan catatan terbuka</h3>${t.catatan.length ? t.catatan.map((c) => `<div class="row"><span class="tag ${c.blocking ? 'block' : 'hold'}">${c.blocking ? 'harus dibereskan' : 'ditunda'}</span>${clk({ kind: 'Bug / catatan', text: c.text, status: c.blocking ? 'Terbuka, menahan task baru' : 'Ditunda' }, inline(c.text)).replace('class="clamp"', 'class="clamp tx"')}<button class="mini" data-delnote="${c.line}" data-text="${esc(c.text.slice(0, 40))}">sudah beres</button></div>`).join('') : '<div class="empty">Tidak ada bug terbuka.</div>'}</div>`;
+}
+function vIde() {
+  const f = S.feedback;
+  const frow = (i, k, st) => `<div class="row">${clk({ kind: 'Masukan pengguna', text: i.text, status: st }, inline(i.text)).replace('class="clamp"', 'class="clamp tx"')}<button class="mini" data-delfb="${i.line}" data-text="${esc(i.text.slice(0, 40))}">${k}</button></div>`;
+  return `<h2>Ide dan masukan</h2>
+    <div class="card"><h3>Tulis sesuatu</h3><div class="tools" style="margin-bottom:.5rem"><div class="seg" role="group" aria-label="Jenis">${[['ide', 'Ide'], ['feedback', 'Masukan pengguna'], ['fitur', 'Usul fitur']].map(([k, n]) => `<button data-kind="${k}" aria-pressed="${(kind === 'bug' ? 'ide' : kind) === k}">${n}</button>`).join('')}</div></div>
+      <textarea id="newtext" placeholder="${{ ide: 'Ide untuk StudyKids. Masuk ke daftar ide.', feedback: 'Apa kata pengguna asli, satu poin per catatan.', fitur: 'Fitur yang kamu mau. Masuk ke daftar fitur bagian Tambahan, Claude minta persetujuanmu dulu.' }[kind === 'bug' ? 'ide' : kind]}" aria-label="Isi"></textarea>
+      <div style="margin-top:.5rem"><button class="btn pri" id="addtext">Simpan</button></div></div>
+    <div class="card"><h3>Masukan pengguna baru <span class="muted" style="font-size:.9rem">(${f.fresh.length})</span></h3>${f.fresh.length ? f.fresh.map((i) => frow(i, 'hapus', 'Baru')).join('') : '<div class="empty">Belum ada masukan baru.</div>'}
+      ${f.busy.length ? `<details style="margin-top:.6rem"><summary class="muted">Sudah dibaca dan sedang diproses (${f.busy.length})</summary>${f.busy.map((i) => frow(i, 'sudah selesai', 'Sedang diproses')).join('')}</details>` : ''}</div>
+    <div class="card"><h3>Daftar ide <span class="muted" style="font-size:.9rem">(${S.ideas.length})</span></h3>
+      <div class="tools"><button class="btn" data-open-doc="docs/MINDMAP-IDE-FITUR.html">Lihat mind map</button></div>
+      ${S.ideas.map((i) => `<div class="row"><span class="dot2"></span>${clk({ kind: 'Ide', text: i.text, status: 'Keputusan atau ide' }, inline(i.text)).replace('class="clamp"', 'class="clamp tx"')}</div>`).join('')}</div>`;
+}
+const TECH = /^(docs\/(karpathy|Rules_|REVERT|Repo_Pilihan|PROMPTS|superpowers\/)|CLAUDE\.md|CREDITS)/;
+const TITLES = { 'docs/PRD.md': 'Rancangan produk (PRD)', 'docs/FITUR.md': 'Daftar fitur', 'docs/Ideas.md': 'Daftar ide', 'docs/PROGRES.md': 'Catatan progres', 'docs/TES-BIMO.md': 'Tes dan catatan Bimo', 'docs/END-USER-FEEDBACK.md': 'Masukan pengguna', 'docs/VARIASI.md': 'Variasi mainan per kelas', 'docs/MINDMAP-IDE-FITUR.html': 'Mind map ide dan fitur', 'docs/PROGRES-GRAPH.html': 'Grafik alur kerja', 'PANDUAN.md': 'Panduan' };
+async function vDokumen() {
+  const nice = (d) => TITLES[d] || d.replace(/^docs\//, '');
+  const btn = (d) => `<button data-doc="${esc(d)}" ${d === docPath ? 'class="sel"' : ''}>${esc(nice(d))}</button>`;
+  const main = S.docs.filter((d) => !TECH.test(d)), tech = S.docs.filter((d) => TECH.test(d));
+  const list = `<div class="dlist">${main.map(btn).join('')}</div><details style="margin-top:1rem"><summary class="muted">Dokumen teknis (biasanya tidak perlu dibuka)</summary><div class="dlist" style="margin-top:.5rem">${tech.map(btn).join('')}</div></details>`;
+  if (!docPath) return `<h2>Dokumen</h2>${list}`;
+  let body;
+  try {
+    const d = await api('/api/doc?path=' + encodeURIComponent(docPath));
+    body = d.html ? `<iframe src="/api/raw?path=${encodeURIComponent(docPath)}" title="${esc(docPath)}"></iframe>` : `<div class="doc">${md(d.text)}</div>`;
+  } catch (e) { body = `<div class="empty">${esc(e.message)}</div>`; }
+  return `<h2>Dokumen</h2><div class="tools"><button class="btn" data-doc="">Semua dokumen</button><b>${esc(nice(docPath))}</b></div>${body}`;
+}
+// ---------- Panel detail ----------
+async function openDetail(i) {
+  const o = REG[i]; if (!o) return;
+  const key = o.id || (o.text.split(/[(:.,]/)[0].trim().slice(0, 40));
+  $('#drawer').innerHTML = `<div class="dh"><span class="muted">${esc(o.kind)}</span><button class="mini" id="dclose" aria-label="Tutup">tutup</button></div>
+    <h3>${o.id ? `<span class="id">${esc(o.id)}</span> ` : ''}${esc(o.status || '')}</h3><div class="dbody">${inline(o.text)}</div>
+    <h4>Dibahas di dokumen</h4><div id="found" class="muted">Mencari...</div>`;
+  $('#veil').hidden = false; $('#drawer').classList.add('on'); $('#dclose').focus();
+  try {
+    const hits = (await api('/api/find?q=' + encodeURIComponent(key))).filter((h) => !h.text.includes(o.text.slice(0, 60)) || true);
+    $('#found').innerHTML = hits.length ? hits.slice(0, 12).map((h) => `<button class="hit" data-doc="${esc(h.path)}"><b>${esc(TITLES[h.path] || h.path.replace(/^docs\//, ''))}</b><span>${esc(h.text.replace(/[*`#]/g, ''))}</span></button>`).join('') : 'Belum disebut di dokumen lain.';
+  } catch { $('#found').textContent = 'Tidak bisa mencari.'; }
+}
+function closeDetail() { $('#drawer').classList.remove('on'); $('#veil').hidden = true; }
+async function render() {
+  renderNav(); REG = []; closePop();
+  const h = tab === 'beranda' ? vBeranda() : tab === 'bug' ? vBug() : tab === 'ide' ? vIde() : await vDokumen();
+  const y = scrollY, keep = $('#newtext')?.value; $('#main').className = tab === 'beranda' ? 'full' : ''; $('#main').innerHTML = h; if ($('#newtext') && keep) $('#newtext').value = keep;
+  scrollTo(0, y); if (tab === 'beranda') initGraph();
+}
+async function load() { S = await api('/api/state'); await render(); }
+function go(t) { tab = t; location.hash = t; render(); scrollTo(0, 0); }
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#pop')) closePop();
+  const c = e.target.closest('[data-d]'); if (c && !e.target.closest('a')) return c.closest('.gn') ? openPop(+c.dataset.d, c.querySelector('circle') || c) : openDetail(+c.dataset.d);
+  if (e.target.closest('#pclose')) return closePop();
+  if (e.target.id === 'veil') return closeDetail();
+  const t = e.target.closest('button,a,[data-phase],[data-tab],[data-feat],[data-task],[data-doc],[data-group]'); if (!t) return;
+  const d = t.dataset;
+  if (d.cmd) { navigator.clipboard?.writeText(d.cmd).then(() => toast(`Disalin: ${d.cmd}. Tempel di Claude Code lalu Enter.`), () => toast('Tidak bisa menyalin. Ketik sendiri: ' + d.cmd, true)); return; }
+  if (t.id === 'dclose') return closeDetail();
+  if (d.tab) return go(d.tab);
+  if (d.group !== undefined) { NAVG = { group: +d.group, phase: null, feat: null, task: null }; VIEW = { x: 0, y: 0, k: 1 }; return render(); }
+  if (d.crumb) {
+  return gUp(); }
+  if (t.id === 'gback') return gUp();
+  if (t.id === 'gdone') { hideDone = !hideDone; return render(); }
+  if (t.id === 'greset') { VIEW = { x: 0, y: 0, k: 1 }; return render(); }
+  if (d.kind) { kind = d.kind; return render(); }
+  if (d.doc !== undefined) { e.preventDefault(); closeDetail(); docPath = d.doc || null; return go('dokumen'); }
+  if (d.openDoc) { docPath = d.openDoc; return go('dokumen'); }
+  if (d.tes) return act(() => api('/api/tes/toggle', { line: +d.tes }), 'Disimpan.');
+  if (d.delnote) { if (confirm('Tandai sudah beres? Catatan ini dihapus dari daftar terbuka.')) act(() => api('/api/catatan/remove', { line: +d.delnote, text: d.text }), 'Dihapus dari daftar.'); return; }
+  if (d.delfb) { if (confirm('Hapus poin ini dari berkas masukan?')) act(() => api('/api/feedback/remove', { line: +d.delfb, text: d.text }), 'Dihapus.'); return; }
+  if (t.id === 'addbug') return act(async () => { const v = $('#newtext').value; await api('/api/catatan/add', { text: $('#bugkind').value + v }); $('#newtext').value = ''; }, 'Tersimpan.');
+  if (t.id === 'addtext') {
+    const k = kind === 'bug' ? 'ide' : kind, route = { ide: '/api/idea/add', feedback: '/api/feedback/add', fitur: '/api/fitur/add' }[k];
+    return act(async () => { await api(route, { text: $('#newtext').value }); $('#newtext').value = ''; }, 'Tersimpan.');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (!$('#pop').hidden) closePop(); else if ($('#drawer').classList.contains('on')) closeDetail(); else if (tab === 'beranda' && NAVG.group != null) gUp(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g.gn')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+// ---------- tombol jalankan web app ----------
+
+let appState = 'stopped', appUrl = '';
+async function fabUpdate(a) {
+  const b = $('#fab'); appState = a.state; appUrl = a.url;
+  b.disabled = a.state === 'starting';
+  b.innerHTML = a.state === 'running' ? '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Buka web app</span>' : a.state === 'starting' ? '<span>Menyalakan…</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Jalankan web app</span>';
+  b.title = a.lan ? `Di HP (satu Wi-Fi): ${a.lan}` : '';
+  $('#fabstop').hidden = a.state === 'stopped';
+  if (a.state === 'running' && appWin) { appWin.location = a.url; appWin = null; }
+  if (a.state === 'starting') setTimeout(pollApp, 800);
+}
+let appWin = null;
+async function pollApp() { try { fabUpdate(await api('/api/app')); } catch { /* server mati */ } }
+$('#fab').addEventListener('click', async () => {
+  if (appState === 'running' && appUrl) return window.open(appUrl, 'studykids-app');
+  appWin = window.open('', '_blank');
+  if (appWin) appWin.document.title = 'Menyalakan…';
+  try { fabUpdate(await api('/api/app/start', {})); } catch (e) { toast(e.message, true); appWin?.close(); appWin = null; }
+});
+$('#fabstop').addEventListener('click', async () => {
+  try { fabUpdate(await api('/api/app/stop', {})); toast('Web app dihentikan.'); } catch (e) { toast(e.message === 'tidak ada' ? 'Dashboard ini versi lama. Tutup lalu jalankan ulang npm run dashboard.' : e.message, true); }
+});
+pollApp();
+addEventListener('hashchange', () => { const t = OLD[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some((x) => x[0] === t) && t !== tab) { tab = t; render(); } });
+load();
+</script>
+</body>
+</html>

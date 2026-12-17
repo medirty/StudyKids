@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyKids: Alur kerja dan progres</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1f2328;--mut:#656d76;--line:#d8dee4;--ok:#1a7f4b;--okb:#e3f4ea;--wt:#9a6700;--wtb:#fff3d1;--bl:#0b5cad;--blb:#ddeeff;--gr:#8c959f}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--ink:#e6e8eb;--mut:#9aa3ad;--line:#333941;--ok:#56d18a;--okb:#16301f;--wt:#e3b341;--wtb:#33290f;--bl:#6cb6ff;--blb:#14283d;--gr:#7d8590}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:20px;max-width:1100px;margin:auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 10px}.sub{color:var(--mut);font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{flex:1 1 200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.stat b{font-size:30px;min-width:46px}.stat span{font-size:14px;color:var(--mut)}
+.stat.warn{border-color:var(--wt);background:var(--wtb)}.stat.ok b{color:var(--ok)}.stat.warn b{color:var(--wt)}
+.pipe{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:6px}
+.arr{color:var(--gr);align-self:center;font-size:20px}.arr.s{text-align:center;display:none}
+.ph{flex:1 0 140px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}
+.ph.done{border-color:var(--ok);background:var(--okb)}.ph.now{border-color:var(--bl);background:var(--blb)}.ph.todo{opacity:.75}
+.phn{font-weight:700;font-size:15px}.phname{font-size:14px;margin:2px 0 8px;min-height:20px}.phc{font-size:12px;color:var(--mut);margin-top:4px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}.ph.now .bar i{background:var(--bl)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tk{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.tk.done{border-color:var(--ok);background:var(--okb)}.tk.wait{border-color:var(--wt);background:var(--wtb)}
+.tk.part{border-color:var(--bl);background:var(--blb)}.tk.next{border:2px dashed var(--bl)}.tk.todo{opacity:.8}
+.tkh{display:flex;justify-content:space-between;align-items:center}.tkt{font-size:14px;margin-top:2px}
+.tag{font-size:11px;background:var(--bl);color:var(--card);border-radius:8px;padding:1px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font-size:12px;border-radius:8px;padding:2px 7px;border:1px solid var(--line);background:var(--card)}
+.chip.done{color:var(--ok);border-color:var(--ok)}.chip.wait{color:var(--wt);border-color:var(--wt)}.chip.todo{color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.pos{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.pipe{flex-direction:column}.pipe .arr{transform:rotate(90deg)}.ph{flex:none}}
+</style></head><body>
+<h1>StudyKids: alur kerja dan progres</h1>
+<div class="sub">Dibuat otomatis dari PROGRES.md, FITUR.md, TES-BIMO.md. Terakhir diperbarui: 17 Desember 2026 pukul 13.57</div>
+<div class="stats">
+  <div class="stat ok"><b>23%</b><span>seluruh fitur selesai (16 dari 71)</span></div>
+  <div class="stat ok"><b>0</b><span>kotak [ ] menunggu Bimo</span></div>
+  <div class="stat warn"><b>2</b><span>catatan Bimo terbuka</span></div>
+  <div class="stat ok"><b>0</b><span>mainan menunggu dicoba</span></div>
+</div>
+<h2>1. Enam fase, satu per satu</h2>
+<div class="pipe">
+  <div class="ph done">
+    <div class="phn">✓ Fase 1</div>
+    <div class="phname">Math</div>
+    <div class="bar"><i style="width:100%"></i></div>
+    <div class="phc">15 dari 15 fitur</div>
+  </div><div class="arr">→</div>
+  <div class="ph now">
+    <div class="phn">▶ Fase 2</div>
+    <div class="phname">Global Persp. + Art</div>
+    <div class="bar"><i style="width:17%"></i></div>
+    <div class="phc">1 dari 6 fitur</div>
+  </div><div class="arr">→</div>
+  <div class="ph todo">
+    <div class="phn">○ Fase 3</div>
+    <div class="phname">Akun &amp; laporan</div>
+    <div class="bar"><i style="width:0%"></i></div>
+    <div class="phc">0 dari 17 fitur</div>
+  </div><div class="arr">→</div>
+  <div class="ph todo">
+    <div class="phn">○ Fase 4</div>
+    <div class="phname">Langganan</div>
+    <div class="bar"><i style="width:0%"></i></div>
+    <div class="phc">0 dari 13 fitur</div>
+  </div><div class="arr">→</div>
+  <div class="ph todo">
+    <div class="phn">○ Fase 5</div>
+    <div class="phname">5 mapel sisa</div>
+    <div class="bar"><i style="width:0%"></i></div>
+    <div class="phc">0 dari 5 fitur</div>
+  </div><div class="arr">→</div>
+  <div class="ph todo">
+    <div class="phn">○ Fase 6</div>
+    <div class="phname">Admin &amp; marketing</div>
+    <div class="bar"><i style="width:0%"></i></div>
+    <div class="phc">0 dari 15 fitur</div>
+  </div></div>
+<div class="legend"><span>✓ selesai</span><span>▶ fase sekarang</span><span>○ belum dimulai</span><span>Fase baru boleh mulai setelah Bimo menyetujui fase sebelumnya (gerbang fase)</span></div>
+<h2>2. Fase 2: tugas berurutan</h2>
+<div class="sub">Fase 2: Global Perspectives dan Art &amp; Design</div>
+<div class="flow" style="margin-top:10px"><div class="tk done"><div class="tkh"><b>✓ T1</b></div>
+    <div class="tkt">Peta cakupan</div></div><div class="arr s">↓</div><div class="tk done"><div class="tkh"><b>✓ T2</b></div>
+    <div class="tkt">Dasar multi-mapel</div></div><div class="arr s">↓</div><div class="tk done"><div class="tkh"><b>✓ T3</b></div>
+    <div class="tkt">GP</div><div class="phc">6 dari 6</div><div class="chips"><span class="chip done" title="G1 Question Quest">✓ G1 Question Quest</span><span class="chip done" title="G2 Source Sleuth">✓ G2 Source Sleuth</span><span class="chip done" title="G3 Whose View?">✓ G3 Whose View?</span><span class="chip done" title="G4 Cause Chain">✓ G4 Cause Chain</span><span class="chip done" title="G5 My Planet">✓ G5 My Planet</span><span class="chip done" title="G6 Team Up">✓ G6 Team Up</span></div></div><div class="arr s">↓</div><div class="tk part"><div class="tkh"><b>◐ T3b</b></div>
+    <div class="tkt">Variasi Explore dan Challenge</div><div class="phc">2 dari 9</div><div class="chips"><span class="chip done" title="GP">✓ GP</span><span class="chip done" title="Math Time Trip">✓ Math Time Trip</span><span class="chip todo" title="Math Number Line Hops">○ Math Number Line Hops</span><span class="chip todo" title="Math Times Tables">○ Math Times Tables</span><span class="chip todo" title="Math Measure It">○ Math Measure It</span><span class="chip todo" title="Math Mirror Move">○ Math Mirror Move</span><span class="chip todo" title="Math Graph Builder">○ Math Graph Builder</span><span class="chip todo" title="Math Chance Spinner">○ Math Chance Spinner</span><span class="chip todo" title="Math Angles &amp; Turns">○ Math Angles &amp; Turns</span></div></div><div class="arr s">↓</div><div class="tk part"><div class="tkh"><b>◐ T4</b></div>
+    <div class="tkt">Art &amp; Design</div><div class="phc">2 dari 5</div><div class="chips"><span class="chip done" title="A1 Color Lab">✓ A1 Color Lab</span><span class="chip done" title="A2 Line Texture">✓ A2 Line Texture</span><span class="chip todo" title="A3 Pattern Maker">○ A3 Pattern Maker</span><span class="chip todo" title="A4 Mood Board">○ A4 Mood Board</span><span class="chip todo" title="A5 Art Detective">○ A5 Art Detective</span></div></div><div class="arr s">↓</div><div class="tk todo"><div class="tkh"><b>○ T5</b></div>
+    <div class="tkt">Mockup pemilih mapel, homepage, ka</div></div><div class="arr s">↓</div><div class="tk todo"><div class="tkh"><b>○ T6</b></div>
+    <div class="tkt">Pemilih mapel</div></div><div class="arr s">↓</div><div class="tk todo"><div class="tkh"><b>○ T7</b></div>
+    <div class="tkt">Halaman depan</div></div><div class="arr s">↓</div><div class="tk todo"><div class="tkh"><b>○ T8</b></div>
+    <div class="tkt">Karakter dan logo</div></div><div class="arr s">↓</div><div class="tk todo"><div class="tkh"><b>○ T9</b></div>
+    <div class="tkt">/gate 2</div></div></div>
+<div class="legend"><span>✓ selesai dan disetujui</span><span>⏳ sudah dibuat, menunggu dicoba Bimo</span><span>◐ sebagian jalan</span><span>○ belum</span><span>garis putus = tugas berikutnya</span></div>
+<h2>3. Posisi sekarang</h2>
+<div class="pos">Fase 2, T4 (Art &amp; Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker</div>
+<h2>Alur satu tugas</h2>
+<div class="pipe">
+  <div class="ph"><div class="phn">1 · /next</div><div class="phname">Claude membuat satu tugas</div></div><div class="arr">→</div>
+  <div class="ph"><div class="phn">2 · Bimo coba</div><div class="phname">Ada baris di TES-BIMO.md</div></div><div class="arr">→</div>
+  <div class="ph"><div class="phn">3 · Masukan</div><div class="phname">Claude perbaiki, ulang 2</div></div><div class="arr">→</div>
+  <div class="ph"><div class="phn">4 · "OK bagus, lanjut"</div><div class="phname">Dicentang, /close, commit</div></div><div class="arr">→</div>
+  <div class="ph"><div class="phn">5 · /gate</div><div class="phname">Akhir fase: tes, build, e2e</div></div><div class="arr">→</div>
+  <div class="ph"><div class="phn">6 · /phase</div><div class="phname">Bimo setuju, tag Git, fase baru</div></div>
+</div>
+</body></html>
