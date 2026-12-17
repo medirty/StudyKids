@@ -24,6 +24,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   whoseView: () => import('../packs/gp/whoseView').then(m => m.whoseViewPack),
   causeChain: () => import('../packs/gp/causeChain').then(m => m.causeChainPack),
   myPlanet: () => import('../packs/gp/myPlanet').then(m => m.myPlanetPack),
+  teamUp: () => import('../packs/gp/teamUp').then(m => m.teamUpPack),
   questionQuest: () => import('../packs/gp/questionQuest').then(m => m.questionQuestPack),
   patterns: () => import('../packs/math/patterns').then(m => m.patternsPack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),

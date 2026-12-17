@@ -30,15 +30,15 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | 2Rf.02 | link what I learned to my own life | myPlanet | 2 | G5 | done |
 | 3Rf.01 | say how my view changed | myPlanet | 3 | G5 | done |
 | 3Rf.02 | choose one action to care for my world | myPlanet | 3 | G5 | done |
-| 1Co.01 | take turns and listen in a group | teamUp | 1 | G6 | planned |
-| 1Co.02 | share jobs in a team | teamUp | 1 | G6 | planned |
-| 2Co.01 | say why listening to others helps | teamUp | 2 | G6 | planned |
-| 2Co.02 | solve a team problem kindly | teamUp | 2 | G6 | planned |
-| 3Co.01 | agree on a plan together | teamUp | 3 | G6 | planned |
-| 3Co.02 | give and accept ideas politely | teamUp | 3 | G6 | planned |
-| 1Cm.01 | share what I found out in a few words | teamUp | 1 | G6 | planned |
-| 1Cm.02 | pick a way to share (poster, talk, drawing) | teamUp | 1 | G6 | planned |
-| 2Cm.01 | order ideas so others can follow | teamUp | 2 | G6 | planned |
-| 2Cm.02 | match the message to the listener | teamUp | 2 | G6 | planned |
-| 3Cm.01 | use facts to support what I say | teamUp | 3 | G6 | planned |
-| 3Cm.02 | give a short, clear summary | teamUp | 3 | G6 | planned |
+| 1Co.01 | take turns and listen in a group | teamUp | 1 | G6 | done |
+| 1Co.02 | share jobs in a team | teamUp | 1 | G6 | done |
+| 2Co.01 | say why listening to others helps | teamUp | 2 | G6 | done |
+| 2Co.02 | solve a team problem kindly | teamUp | 2 | G6 | done |
+| 3Co.01 | agree on a plan together | teamUp | 3 | G6 | done |
+| 3Co.02 | give and accept ideas politely | teamUp | 3 | G6 | done |
+| 1Cm.01 | share what I found out in a few words | teamUp | 1 | G6 | done |
+| 1Cm.02 | pick a way to share (poster, talk, drawing) | teamUp | 1 | G6 | done |
+| 2Cm.01 | order ideas so others can follow | teamUp | 2 | G6 | done |
+| 2Cm.02 | match the message to the listener | teamUp | 2 | G6 | done |
+| 3Cm.01 | use facts to support what I say | teamUp | 3 | G6 | done |
+| 3Cm.02 | give a short, clear summary | teamUp | 3 | G6 | done |

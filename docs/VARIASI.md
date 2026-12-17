@@ -109,6 +109,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | My Planet | 1 | adegan, tebak wajah perasaan (😊 😢 💪), lalu pelajaran muncul | SD (kalimat ke Learned/Felt, atau Did well/Try differently) |
 | My Planet | 2 | ketuk teman, lihat apa yang diajarkan, pilih cara memakainya di hidupku | centang 2 dari 4 (dipelajari dari orang lain, atau cara memakai di rumah) |
 | My Planet | 3 | pilih topik, lihat pandangan Before, ketuk After learning, pilih satu aksi | PK (pandangan yang berubah, atau satu aksi untuk dunia) |
+| Team Up | 1 | ketuk teman sesuai giliran bintang ⭐ (salah urutan: lembut), tiap teman dapat tugas | PK (satu kartu: giliran, bagi tugas, kata singkat, cara berbagi) |
+| Team Up | 2 | pilih pendengar (adik kecil atau guru), ketuk kata yang cocok untuknya | SD (mengapa mendengar menolong, cara baik, urutan, kata untuk pendengar) |
+| Team Up | 3 | ketuk ide teman, balasan sopan muncul, ide masuk papan rencana | centang 2 dari 4 (setuju rencana, sopan, fakta, ringkasan) |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 
