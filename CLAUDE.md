@@ -7,6 +7,7 @@ StudyKids adalah web app belajar SD kelas 1-6 (terinspirasi Cambridge Primary), 
 - `docs/FITUR.md`: daftar fitur. `[x]` selesai, `[ ]` belum. Baca bagian "Tambahan" untuk permintaan baru dari Bimo.
 - `docs/PROGRES.md`: ringkasan per fase dan rincian langkah. Perbarui (centang `[x]`, hitungan ringkasan) setiap task selesai, sebelum commit. `FITUR.md` tetap bersih, jangan diisi rincian.
 - `docs/VARIASI.md`: matriks bentuk Explore dan Challenge per mainan dan kelas, plus aturan variasi. Wajib dibaca dan diperbarui setiap membuat atau mengubah Explore atau Challenge.
+- `docs/END-USER-FEEDBACK.md`: masukan pengguna asli, ditulis bebas oleh Bimo di "Masukan baru". **Wajib dibaca di awal setiap sesi kerja** (`/start`, `/next`, `/cont`), file kecil, pengecualian dari "baca hanya yang dibutuhkan". Poin yang sudah dibaca dipindah ke "Sedang diproses" dengan keputusan Claude: fitur (usulkan ke Bimo dulu, baru masuk "Tambahan" `docs/FITUR.md`), perbaikan (Catatan `docs/TES-BIMO.md`), ditunda, atau ditolak. Setelah selesai, hapus dari "Sedang diproses". Lapor jumlah poin di kedua bagian.
 - Prompt harian Bimo ada di `docs/PROMPTS.md`. Cara kembali ke versi lama ada di `docs/REVERT.md`.
 - Baca hanya file yang dibutuhkan tugas. Jangan membaca seluruh repo.
 
