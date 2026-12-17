@@ -26,6 +26,7 @@ const LOADERS: Record<string, () => Promise<AnyPack>> = {
   myPlanet: () => import('../packs/gp/myPlanet').then(m => m.myPlanetPack),
   teamUp: () => import('../packs/gp/teamUp').then(m => m.teamUpPack),
   colorLab: () => import('../packs/art/colorLab').then(m => m.colorLabPack),
+  lineTexture: () => import('../packs/art/lineTexture').then(m => m.lineTexturePack),
   questionQuest: () => import('../packs/gp/questionQuest').then(m => m.questionQuestPack),
   patterns: () => import('../packs/math/patterns').then(m => m.patternsPack),
   placeValue: () => import('../packs/math/placeValue').then(m => m.placeValuePack),

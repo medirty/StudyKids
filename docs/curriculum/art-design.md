@@ -7,9 +7,9 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | code | summary | toyId | stage | wave | status |
 |---|---|---|---|---|---|
 | 1Mk.01 | mix colours to make new colours | colorLab | 1 | A1 | done |
-| 1Mk.02 | make marks with different lines | lineTexture | 1 | A2 | planned |
+| 1Mk.02 | make marks with different lines | lineTexture | 1 | A2 | done |
 | 2Mk.01 | tell light and dark tones | colorLab | 2 | A1 | done |
-| 2Mk.02 | show texture with marks | lineTexture | 2 | A2 | planned |
+| 2Mk.02 | show texture with marks | lineTexture | 2 | A2 | done |
 | 3Mk.01 | use shapes to build a picture | patternMaker | 3 | A3 | planned |
 | 3Mk.02 | print and repeat to make a pattern | patternMaker | 3 | A3 | planned |
 | 1Id.01 | choose colours to show a feeling | moodBoard | 1 | A4 | planned |

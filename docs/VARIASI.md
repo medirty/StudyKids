@@ -118,6 +118,8 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 |---|---|---|---|
 | Color Lab | 1 | tiga pot cat (ketuk dua), mangkuk menampilkan warna baru; kelas 1 hampir tanpa baca (emoji bulat) | PK (campur dua warna jadi apa, atau dua warna apa yang membuat warna ini; kartu emoji) |
 | Color Lab | 2 | pilih warna, tombol Add white / Add black menggeser nada terang ke gelap (lima nada) | pilih satu petak warna (nada tergelap, tergelap, atau hasil setelah tambah putih/hitam). Ini PK dengan petak warna, bukan bentuk kit baru; Explore dan Challenge beda dari kelas 1 (ketuk dua pot vs geser nada) |
+| Line Texture | 1 | ketuk satu dari enam jenis garis (lurus, lengkung, bergelombang, zigzag, titik-titik, putus-putus), garis tergambar di kertas | PK dengan gambar (ketuk garis yang disebut, atau pilih nama garis yang terlihat) |
+| Line Texture | 2 | pilih tanda (titik, garis panjang, ujung runcing, bukit), ketuk kertas untuk menstempel; nama tekstur muncul | PK dengan gambar (pilih tanda yang menunjukkan tekstur, atau pilih tekstur dari tanda). Explore beda dari kelas 1 (menggambar garis vs menstempel bebas) |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 
