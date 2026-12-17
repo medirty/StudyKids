@@ -95,3 +95,4 @@ Rules:
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
 - StudyKids: graf mencakup kode DAN dokumen (ide, PRD, fitur, rencana, perubahan). Sebelum mengerjakan task apa pun, tanyakan graf dulu (`graphify query` atau `explain`) untuk konteks, baru baca file yang ditunjuk. Setelah mengubah dokumen di `docs/`, jalankan `/graphify . --update` (hook hanya memperbarui kode).
+- Mind map ide dan fitur: `docs/MINDMAP-IDE-FITUR.html` (dibuat tangan dari `docs/Ideas.md` dan `docs/FITUR.md`). Wajib diperbarui setiap `docs/FITUR.md` atau `docs/Ideas.md` berubah (fitur dicentang, fitur baru, keputusan baru), dalam commit yang sama. Warna hijau = `[x]`, oranye = `[ ]`, biru = ide atau keputusan.

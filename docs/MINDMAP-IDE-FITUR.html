@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind Map Ide dan Fitur StudyKids</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#fffaf3;color:#2b2b2b}
+header{padding:12px 18px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #eadfcf;background:#fff}
+h1{font-size:18px;margin:0}.lg span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 12px;vertical-align:-1px}
+button{font:inherit;padding:4px 10px;border:1px solid #d9c9b0;background:#fff;border-radius:6px;cursor:pointer}
+#w{overflow:auto;height:calc(100vh - 56px)}svg{display:block}
+.n rect{rx:8;stroke-width:1.5}.n text{font-size:13px;dominant-baseline:central;pointer-events:none}.n{cursor:pointer}
+.e{fill:none;stroke:#cdbba0;stroke-width:1.5}
+</style></head><body>
+<header><h1>StudyKids: mind map ide dan fitur</h1>
+<span class="lg"><span style="background:#bfe8c4"></span>fitur selesai<span style="background:#ffe3b3"></span>fitur belum<span style="background:#dfe8ff"></span>ide / keputusan</span>
+<button id="ex">Buka semua</button><button id="co">Tutup ke cabang utama</button>
+<small>Klik kotak untuk buka/tutup. Sumber: docs/Ideas.md dan docs/FITUR.md.</small></header>
+<div id="w"><svg id="s"></svg></div>
+<script>
+const D=1,T=0; // done / todo
+const tree={t:"StudyKids",c:[
+{t:"Produk",c:[
+ {t:"Kurikulum terinspirasi Cambridge Primary"},{t:"Kelas 1-6 SD (kelas 4-6 ditunda, disembunyikan)"},
+ {t:"8 mapel",c:[{t:"Math"},{t:"English"},{t:"Science"},{t:"Global Perspectives"},{t:"Wellbeing"},{t:"Art & Design"},{t:"Music"},{t:"Computing"}]},
+ {t:"1 materi = 1 mainan (Explore + Challenge), maks 4 per kelas per mapel"},
+ {t:"Full English, ringan dan cepat"},{t:"Logo simpel dan mudah diingat",f:0}]},
+{t:"Cara belajar",c:[
+ {t:"Mini games interaktif (referensi Khan Academy Kids)"},{t:"Soal selalu beda (generator seed)",f:1},
+ {t:"Penjelasan lembut saat salah, tanpa bocor jawaban",f:1},{t:"Penjelasan visual di Explore",f:1},
+ {t:"Laporan kuat dan perlu ditingkatkan",f:0},{t:"Karakter pendamping",f:0},{t:"Animasi, UI ramah anak tapi tidak ramai"},
+ {t:"Suara bacaan bawaan perangkat",f:1}]},
+{t:"Bisnis",c:[
+ {t:"Demo gratis tanpa akun, 3 mapel: Math, GP, Art"},
+ {t:"Langganan bulanan",c:[{t:"Early bird Rp49.900 (100 pertama)"},{t:"Setelah itu Rp99.900"},{t:"Berhenti >3 bulan: harga normal"},{t:"Berhenti <3 bulan: tetap early bird"},{t:"Perpanjang manual + pengingat email"}]},
+ {t:"Midtrans Snap + webhook idempoten",f:0},{t:"Promo diskon berkode dan berkuota",f:0},{t:"Langganan habis: kembali ke demo, data aman",f:0},
+ {t:"Satu akun orang tua maks 4 anak",f:0}]},
+{t:"Akun dan data",c:[
+ {t:"Login/daftar berupa pop up",f:0},{t:"Progres tersimpan otomatis",f:0},{t:"Lanjut di gadget lain",f:0},
+ {t:"Data anak cukup nama dan kelas"},{t:"Hapus otomatis 12 bulan, email peringatan 30 hari",f:0},
+ {t:"Orang tua bisa hapus akun, transaksi jadi anonim",f:0},{t:"Gerbang orang tua",f:0}]},
+{t:"Admin dan marketing",c:[
+ {t:"Admin: analytics, kritik saran, finance cocok Midtrans",f:0},{t:"Saklar kunci/buka mapel demo",f:0},
+ {t:"Agent marketing (Claude API), 2-3 hari/minggu",c:[{t:"Jadwal, teks, gambar templat",f:0},{t:"IG, TikTok, Facebook"},{t:"Selalu butuh persetujuan Bimo"},{t:"Batas biaya bulanan",f:0}]},
+ {t:"Harga dan promo diatur dari admin",f:0}]},
+{t:"Teknis",c:[
+ {t:"Vite + TypeScript + Tailwind"},{t:"Backend PHP 8 + MySQL",f:0},{t:"Develop lokal dulu, hosting setelah demo siap"},
+ {t:"Suara Piper (tambahan 2026-12-16)",f:0},{t:"PWA",f:1},{t:"Responsif 360px ke laptop",f:1}]},
+{t:"Urutan fase",c:[
+ {t:"Fase 1: Math 1-3 (15 fitur)",f:1,c:[{t:"22 mainan prototipe",f:1},{t:"Math 1-3 semua tujuan Cambridge",f:1},{t:"Kelas 4-6 disembunyikan",f:1}]},
+ {t:"Fase 2: GP + Art & Design (6 fitur)",f:0,c:[{t:"F-2.1 GP 1-3",f:0},{t:"F-2.2 Art 1-3",f:0},{t:"F-2.3 Homepage",f:0},{t:"F-2.4 Pemilih mapel",f:0},{t:"F-2.5 Karakter",f:0},{t:"F-2.6 Logo",f:0}]},
+ {t:"Fase 3: Akun, progres, laporan (17)",f:0},{t:"Fase 4: Midtrans, langganan (13)",f:0},
+ {t:"Fase 5: 5 mapel sisanya (5)",f:0},{t:"Fase 6: Admin + agent marketing (15)",f:0}]}
+]};
+const W=250,H=34,GX=40,GY=8,svg=document.getElementById('s');
+function col(n){return n.f===1?'#bfe8c4':n.f===0?'#ffe3b3':'#dfe8ff'}
+function vis(n){return n.o?(n.c||[]):[]}
+let y;
+function lay(n,d){n.d=d;const k=vis(n);if(!k.length){n.y=y;y+=H+GY;return}k.forEach(c=>lay(c,d+1));n.y=(k[0].y+k[k.length-1].y)/2}
+function draw(){
+ y=20;lay(tree,0);let m=0,out='';
+ (function w(n){const x=20+n.d*(W+GX);m=Math.max(m,x+W);
+  vis(n).forEach(c=>{const cx=20+c.d*(W+GX);out+=`<path class="e" d="M${x+W} ${n.y+H/2}C${x+W+GX/2} ${n.y+H/2} ${cx-GX/2} ${c.y+H/2} ${cx} ${c.y+H/2}"/>`;w(c)});
+ })(tree);
+ (function w(n){const x=20+n.d*(W+GX);
+  const lab=n.t.length>34?n.t.slice(0,33)+'…':n.t, has=n.c&&n.c.length;
+  out+=`<g class="n" data-p="${n.p}"><title>${n.t}</title><rect x="${x}" y="${n.y}" width="${W}" height="${H}" fill="${n.d==0?'#ffb347':col(n)}" stroke="${has?'#b08850':'#d9c9b0'}"/><text x="${x+10}" y="${n.y+H/2}">${has?(n.o?'− ':'+ '):''}${lab}</text></g>`;
+  vis(n).forEach(w)})(tree);
+ svg.setAttribute('width',m+40);svg.setAttribute('height',y+20);svg.innerHTML=out;
+ const g=svg.querySelectorAll('.n');let i=0;(function w(n){n.i=i;vis(n).forEach(c=>{});})(tree);
+ const flat=[];(function w(n){flat.push(n);vis(n).forEach(w)})(tree);
+ g.forEach((el,j)=>el.onclick=()=>{if(flat[j].c){flat[j].o=!flat[j].o;draw()}});
+}
+function all(n,v){if(n.c){n.o=v;n.c.forEach(c=>all(c,v))}}
+tree.o=true;tree.c.forEach(c=>c.o=false);
+document.getElementById('ex').onclick=()=>{all(tree,true);draw()};
+document.getElementById('co').onclick=()=>{all(tree,false);tree.o=true;draw()};
+draw();
+</script></body></html>
