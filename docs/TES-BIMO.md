@@ -20,4 +20,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Dashboard Task 6 (tampilan baru). Jalankan `npm run dashboard` (kalau sudah jalan, muat ulang halaman), lalu coba: bar menu atas hilang; bubble kiri bawah "Tes & bug", "Masukan", "Dokumen" membuka panel (tutup dengan "Tutup" atau Esc); peringatan di pojok kiri atas; kursor diam di bubble memunculkan penjelasan; zoom saat buka dan kembali; warna baru; di HP atau jendela sempit (360px) bisa digeser dan dicubit dua jari. Belum dicek Claude di browser.
