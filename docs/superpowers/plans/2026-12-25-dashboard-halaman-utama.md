@@ -41,9 +41,9 @@
 **Interfaces:**
 - Produces: bentuk bubble, posisi, warna, dan animasi yang ditiru Task 3-6.
 
-- [ ] **Step 1:** Buat satu berkas mandiri dengan data contoh: bubble tengah berlingkaran persen, buka-tutup Backend dan Progres, sub-jaringan Backend, pohon Progres, pop up, bubble perintah, hover 0,5 detik, zoom dan cubit.
-- [ ] **Step 2:** Cek skripnya tidak error. Catat di `docs/TES-BIMO.md` sebagai `[ ]`, jalankan `npm run progres`, commit `docs: mockup halaman utama dashboard`.
-- [ ] **Step 3:** Bimo membuka berkas dan mencoba. Task 2 baru dimulai setelah Bimo OK.
+- [x] **Step 1:** Buat satu berkas mandiri dengan data contoh: bubble tengah berlingkaran persen, buka-tutup Backend dan Progres, sub-jaringan Backend, pohon Progres, pop up, bubble perintah, hover 0,5 detik, zoom dan cubit.
+- [x] **Step 2:** Cek skripnya tidak error. Catat di `docs/TES-BIMO.md` sebagai `[ ]`, jalankan `npm run progres`, commit `docs: mockup halaman utama dashboard`.
+- [x] **Step 3:** Bimo membuka berkas dan mencoba. Task 2 baru dimulai setelah Bimo OK.
 
 ### Task 2: Data Backend dan status fase
 
@@ -59,7 +59,7 @@
   - `state()` mendapat `backend` (hasil `readBackend`) dan `complete: boolean` di tiap anggota `phases`.
 - `own` benar untuk: skills `studykids-*`, agents `opus-worker` dan `toy-tester`, semua commands.
 
-- [ ] **Step 1: Tulis tes**
+- [x] **Step 1: Tulis tes**
 
 ```ts
 it('reads CRLF frontmatter with BOM', () => {
@@ -81,9 +81,9 @@ it('ignores the gate task itself', () => {
 });
 ```
 
-- [ ] **Step 2:** Implementasi. Task gate dikenali dari `/gate` di teksnya; cek bahwa baris gate di `docs/PROGRES.md` Fase 2 memang menyebut `/gate`.
-- [ ] **Step 3:** `npx vitest run tests/dashboard` → PASS (hanya berkas ini). `npm run dashboard`, buka `/api/state`: ada `backend` dan `complete`.
-- [ ] **Step 4:** Commit `feat: data backend dashboard`.
+- [x] **Step 2:** Implementasi. Task gate dikenali dari awal judulnya (`/gate` atau `Gerbang`), karena task lain juga menyebut "/gate" di rinciannya; cek bahwa baris gate di `docs/PROGRES.md` Fase 2 memang menyebut `/gate`.
+- [x] **Step 3:** `npx vitest run tests/dashboard` → PASS (hanya berkas ini). `npm run dashboard`, buka `/api/state`: ada `backend` dan `complete`.
+- [x] **Step 4:** Commit `feat: data backend dashboard`.
 
 ### Task 3: Peta utama dan pohon Progres
 

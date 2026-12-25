@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { phaseComplete, readBackend } from './dashboard-data.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT) || 4321;
@@ -97,6 +98,10 @@ function state() {
       }
       return { title: s.title, tasks };
     });
+  for (const p of phases) {
+    const tasks = progresSections.find((s) => s.title.startsWith(`Fase ${p.n}`))?.tasks ?? [];
+    p.complete = phaseComplete(p.items, tasks);
+  }
 
   const tes = readDoc('docs/TES-BIMO.md');
   const posisi = (tes.lines.find((l) => /Posisi sekarang/.test(l)) || '').replace(/\*\*/g, '').replace(/^Posisi sekarang:\s*/, '');
@@ -136,6 +141,7 @@ function state() {
     tes: { posisi, catatan, perbaikan, waiting, openNotes, gateClosed: waiting + openNotes > 0 },
     feedback: { fresh: feedbackNew, busy: feedbackBusy },
     ideas,
+    backend: readBackend(ROOT),
     docs: docs.sort(),
   };
 }
