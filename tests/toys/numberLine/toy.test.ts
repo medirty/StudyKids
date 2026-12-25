@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { numberLineToy, type NumberLineQuestion } from '../../../src/toys/math/numberLine';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
-import { TICKS, fmt, lineScale, lineHi, round } from '../../../src/toys/math/numberLine/scale';
+import { JUMPS, TICKS, fmt, jumpsFor, lineScale, lineHi, round } from '../../../src/toys/math/numberLine/scale';
 import type { ToyContext } from '../../../src/core/types';
 
 const q = (a: number, op: '+' | '−', b: number): NumberLineQuestion => {
@@ -204,7 +204,8 @@ describe('demonstrate without autoRead (R13)', () => {
 
 // Grades 2-6 (F-1.6): the same frog on other lines. A question carries its own line (lo, tick) and hop size (unit).
 const STAGES = [1, 2, 3, 4, 5, 6] as const;
-describe.each(STAGES)('grade %i questions', stage => {
+const FROG_STAGES = [1, 4, 5, 6] as const; // grades 2 and 3 have their own games
+describe.each(FROG_STAGES)('grade %i questions', stage => {
   const qs = numberLineToy.generateQuestions(stage, 300, mulberry32(30 + stage));
   it('every start and landing spot is on the line, and the hops fit', () => {
     for (const x of qs) {
@@ -221,7 +222,7 @@ describe.each(STAGES)('grade %i questions', stage => {
   });
   it('uses every kind of question this grade promises', () => {
     const kinds = new Set(qs.map(x => x.kind));
-    const promised = { 1: ['hop', 'skip', 'double', 'complement'], 2: ['hop', 'skip', 'link', 'complement'], 3: ['hop', 'skip', 'swap', 'complement'], 4: ['hop', 'skip', 'estimate'], 5: ['hop', 'skip', 'estimate'], 6: ['hop', 'skip', 'estimate'] }[stage];
+    const promised = { 1: ['hop', 'skip', 'double', 'complement'], 4: ['hop', 'skip', 'estimate'], 5: ['hop', 'skip', 'estimate'], 6: ['hop', 'skip', 'estimate'] }[stage];
     for (const k of promised) expect(kinds.has(k as never), k).toBe(true);
   });
 });
@@ -242,17 +243,25 @@ describe('grade-specific content', () => {
     for (const x of by(2, () => true)) { expect(Math.max(x.a, x.answer)).toBeLessThanOrEqual(100); expect(Math.min(x.a, x.answer)).toBeGreaterThanOrEqual(0); }
     for (const x of by(3, () => true)) { expect(Math.max(x.a, x.answer)).toBeLessThanOrEqual(1000); expect(Math.min(x.a, x.answer)).toBeGreaterThanOrEqual(0); }
   });
-  it('grade 2 counts in 2s, 5s and 10s; grade 3 in 100s', () => {
-    expect(new Set(by(2, x => x.kind === 'skip').map(x => x.unit))).toEqual(new Set([2, 5, 10]));
-    expect(by(3, x => x.kind === 'skip').some(x => x.unit === 100)).toBe(true);
+  it('grade 2 asks only the bridge length, between two different numbers', () => {
+    for (const x of by(2, () => true)) {
+      expect(x.kind).toBe('bridge');
+      expect(x.answer).toBe(x.b);
+      expect(x.b).toBeGreaterThan(10);
+      expect(x.a + x.b).toBeLessThanOrEqual(100);
+      expect(x.prompt).toBe(`How long is the bridge from ${x.a} to ${x.a + x.b}?`);
+    }
   });
-  it('grade 3 additions with ones cross a ten', () => {
-    const ones = by(3, x => x.kind === 'hop' && x.tick === 1);
-    expect(ones.length).toBeGreaterThan(20);
-    for (const x of ones) expect(Math.floor(x.a / 10) !== Math.floor(x.answer / 10), x.prompt).toBe(true);
-  });
-  it('grade 3 swap shows the small number first', () => {
-    for (const x of by(3, x => x.kind === 'swap')) expect(x.prompt).toBe(`${x.b} + ${x.a} = ?`);
+  it('grade 3 trips are 3-digit and the jump buttons can fly them', () => {
+    for (const x of by(3, () => true)) {
+      expect(x.kind).toBe('rocket');
+      expect(x.answer).toBe(x.op === '+' ? x.a + x.b : x.a - x.b);
+      expect(Math.min(x.a, x.answer)).toBeGreaterThanOrEqual(100);
+      const jumps = jumpsFor(x);
+      expect(jumps.every(v => JUMPS.includes(v)), x.prompt).toBe(true);
+      expect(jumps.length).toBeLessThanOrEqual(10);
+      expect(x.a + jumps.reduce((s, v) => s + v, 0), x.prompt).toBe(x.answer);
+    }
   });
   it('grade 4 to 6 cross zero', () => {
     for (const stage of [4, 5, 6] as const) expect(by(stage, x => x.answer < 0 || x.a < 0).length, `grade ${stage}`).toBeGreaterThan(10);
@@ -304,7 +313,7 @@ describe('hints and explanations for new kinds', () => {
 });
 
 describe('the line on other grades', () => {
-  it.each([[2, '100'], [3, '1000'], [4, '100'], [6, '10']] as const)('explore grade %i shows the last tick %s', (stage, last) => {
+  it.each([[4, '100'], [6, '10']] as const)('explore grade %i shows the last tick %s', (stage, last) => {
     const el = document.createElement('div');
     numberLineToy.explore(el, mkCtx(false, stage));
     const ticks = [...el.querySelectorAll<HTMLElement>('[data-role="tick"]')];
@@ -349,5 +358,32 @@ describe('the line on other grades', () => {
     v.destroy();
     el.remove();
     vi.useRealTimers();
+  });
+});
+
+describe('grade 2 bridge and grade 3 rocket', () => {
+  const click = (el: HTMLElement, sel: string, n = 1) => { for (let i = 0; i < n; i++) (el.querySelector(sel) as HTMLElement).click(); };
+  it('the bridge answer is the length of the planks laid, with no numbers on them', () => {
+    const el = document.createElement('div');
+    const [x] = numberLineToy.generateQuestions(2, 1, mulberry32(1));
+    const v = numberLineToy.renderChallenge(el, x, mkCtx(false, 2));
+    expect(v.hasAnswer!()).toBe(false);
+    click(el, '[data-role="plank-10"]');
+    click(el, '[data-role="plank-1"]', 2);
+    click(el, '[data-role="undo"]');
+    expect(v.getAnswer()).toBe(11);
+    expect(el.querySelector('.nl-plank span')).toBeNull();
+    v.reset();
+    expect(v.hasAnswer!()).toBe(false);
+  });
+  it('the rocket answer is where the planned jumps end', () => {
+    const el = document.createElement('div');
+    const [x] = numberLineToy.generateQuestions(3, 1, mulberry32(1));
+    const v = numberLineToy.renderChallenge(el, x, mkCtx(false, 3));
+    expect(v.hasAnswer!()).toBe(false);
+    for (const j of jumpsFor(x)) click(el, `[data-jump="${j}"]`);
+    expect(el.querySelector('[data-role="rocket-number"]')!.textContent).toBe(String(x.a)); // not flown yet
+    expect(v.getAnswer()).toBe(x.answer);
+    expect(numberLineToy.check(x, x.answer)).toEqual({ correct: true });
   });
 });

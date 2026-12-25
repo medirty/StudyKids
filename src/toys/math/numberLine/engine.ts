@@ -1,39 +1,25 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { numberLinePack, NumberLineQuestion } from '../../../packs/math/numberLine';
 import { packOf } from '../../../core/contentPack';
-import { scaled } from '../../../core/demoSpeed';
 import { button, h } from '../../../ui/dom';
 import { highlight, pop } from '../../../ui/motion';
 import { EXPLORE_SCALE, TICKS, fmt, hopPath, lineHi, lineScale, round, spokenNum, type LineScale } from './scale';
 import { TRICKS, trickAnswer, trickSum, type Trick } from './tricks';
+import { bridgeChallenge, bridgeExplore, gameDemonstrate, narrator, rocketChallenge, rocketExplore, sleep } from './games';
 
 export type { NumberLineQuestion };
 
 const LAST = TICKS - 1; // ticks 0..20
 const ROW_BREAK = 10; // row 1 holds ticks 0..10, row 2 holds ticks 11..20
-const DEMO_STEP_MS = 450; // quick pace via scaled()
-const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
-
-const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const DEMO_STEP_MS = 450;
 
 function say(ctx: ToyContext, n: number): void {
   void ctx.speech.speak(spokenNum(n)).catch(() => {});
 }
 
-/** Speech is awaited so the next hop never cuts the current words off. */
-function narrator(ctx: ToyContext, alive: () => boolean) {
-  let talking: Promise<unknown> = Promise.resolve();
-  return {
-    speak(text: string) {
-      if (!ctx.autoRead) return;
-      talking = Promise.race([ctx.speech.speak(text).catch(() => {}), sleep(SPEECH_WAIT_MS)]);
-    },
-    async beat() { await Promise.all([sleep(scaled(DEMO_STEP_MS)), talking]); return alive(); },
-  };
-}
-
 /** The frog hops along the line one stop at a time, each number said aloud, then the way it works is told. */
 async function demonstrate(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): Promise<View> {
+  if (q.kind === 'bridge' || q.kind === 'rocket') return gameDemonstrate(el, q, ctx, packOf<typeof numberLinePack>(ctx).explain(q, q.answer).how);
   const line = createLine(q.a, lineScale(q));
   const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: packOf<typeof numberLinePack>(ctx).explain(q, q.answer).how });
@@ -154,6 +140,8 @@ function makeDraggable(line: Line, scale: LineScale, onMove: () => void, onRest:
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage === 2) return bridgeExplore(el, ctx);
+  if (ctx.stage === 3) return rocketExplore(el, ctx);
   const scale = lineScale(EXPLORE_SCALE[ctx.stage]);
   const line = createLine(0, scale);
   const countEl = h('div', { class: 'font-display text-7xl font-bold text-coral leading-none', role: 'count', text: '0' });
@@ -184,7 +172,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     }
     if (ctx.autoRead && mine === run) say(ctx, trickAnswer(t));
   };
-  const trickBtns = TRICKS[ctx.stage].map(t => {
+  const trickBtns = TRICKS[ctx.stage]!.map(t => {
     const b = button(t.label, () => { void showTrick(t); }, 'bg-white border-2 border-slate-300 text-slate-700 text-sm min-h-11', 'trick');
     b.dataset.trick = t.label;
     return b;
@@ -203,6 +191,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
+  if (q.kind === 'bridge') return bridgeChallenge(el, q, ctx);
+  if (q.kind === 'rocket') return rocketChallenge(el, q, ctx);
   const scale = lineScale(q);
   const line = createLine(q.a, scale);
   const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
@@ -226,8 +216,8 @@ export const numberLineEngine: ToyEngine<NumberLineQuestion, number> = {
     id: 'numberLine', subject: 'math', strand: 'number', stages: [1, 2, 3, 4, 5, 6], title: 'Number Line Hops', icon: '🐸',
     objective: {
       1: 'Add and subtract small numbers by hopping forwards and backwards along a number line up to 20.',
-      2: 'Count in 2s, 5s and 10s and add or subtract 2-digit numbers by hopping along a number line up to 100.',
-      3: 'Hop in steps up to 100 and add or subtract 3-digit numbers, including across a ten or a hundred.',
+      2: 'Find the difference between two 2-digit numbers by building a bridge in tens and ones.',
+      3: 'Add and subtract with 3-digit numbers by planning jumps of 100, 10 and 1 to reach a number.',
       4: 'Hop in thousands, cross zero on the number line and estimate sums by rounding first.',
       5: 'Add and subtract with negative numbers and estimate with thousands on a number line.',
       6: 'Hop in decimal steps, cross zero and estimate with big numbers on a number line.',

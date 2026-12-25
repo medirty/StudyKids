@@ -1,21 +1,22 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt } from '../../core/rng';
 import { mixKinds } from '../../core/mix';
-import { fmt, hopPath, round, type ScaleFields } from '../../toys/math/numberLine/scale';
+import { fmt, hopPath, jumpsFor, planksFor, round, fmtJump, type ScaleFields } from '../../toys/math/numberLine/scale';
 
 /**
  * a: where the frog starts. b: how far it hops (a multiple of `unit`). answer: where it lands.
- * kind only changes the wording of hints. tick/unit/lo describe the line (default: 0-20, hop 1).
+ * 'bridge' (grade 2): a and a + b are the two banks, and the answer is the length b.
+ * 'rocket' (grade 3): fly from a to the planet at answer. For the others kind only changes the hints. tick/unit/lo describe the line (default: 0-20, hop 1).
  * exact: for 'estimate', the real numbers shown while the frog works with the rounded ones (a and b).
  */
-export type NumberLineKind = 'hop' | 'skip' | 'double' | 'complement' | 'link' | 'swap' | 'estimate';
+export type NumberLineKind = 'hop' | 'skip' | 'double' | 'complement' | 'estimate' | 'bridge' | 'rocket';
 export type NumberLineQuestion = Question & ScaleFields & {
   a: number; op: '+' | '−'; b: number; answer: number; target: number;
   kind?: NumberLineKind; exact?: [number, number];
 };
 
 type Op = '+' | '−';
-interface Draft { kind: NumberLineKind; a: number; op: Op; b: number; tick: number; lo: number; unit?: number; exact?: [number, number]; flip?: boolean }
+interface Draft { kind: NumberLineKind; a: number; op: Op; b: number; tick: number; lo: number; unit?: number; exact?: [number, number] }
 
 const MAX = 20;
 const sign = (op: Op) => (op === '+' ? 1 : -1);
@@ -29,9 +30,9 @@ function windowLo(a: number, answer: number, tick: number, floor?: number): numb
   return round(base - tick * Math.min(2, room));
 }
 
-function draft(kind: NumberLineKind, a: number, op: Op, b: number, tick: number, o: { unit?: number; floor?: number; lo?: number; exact?: [number, number]; flip?: boolean } = {}): Draft {
+function draft(kind: NumberLineKind, a: number, op: Op, b: number, tick: number, o: { unit?: number; floor?: number; lo?: number; exact?: [number, number] } = {}): Draft {
   const answer = round(a + sign(op) * b);
-  return { kind, a, op, b, tick, lo: o.lo ?? windowLo(a, answer, tick, o.floor), unit: o.unit, exact: o.exact, flip: o.flip };
+  return { kind, a, op, b, tick, lo: o.lo ?? windowLo(a, answer, tick, o.floor), unit: o.unit, exact: o.exact };
 }
 
 // Each maker builds one question for its grade. A line is 20 ticks wide, so hops are at most 15 ticks.
@@ -42,33 +43,6 @@ const hop1 = (rng: Rng): Draft => {
   return draft('hop', a, op, randInt(rng, 1, a), 1, { lo: 0 });
 };
 const double1 = (rng: Rng): Draft => { const a = randInt(rng, 1, 10); return draft('double', a, '+', a, 1, { lo: 0 }); };
-const hop2 = (rng: Rng): Draft => { // 2-digit, ones only, no regrouping
-  const a = 10 * randInt(rng, 1, 9) + randInt(rng, 0, 9);
-  const u = a % 10;
-  const op: Op = u === 0 ? '+' : u === 9 ? '−' : coin(rng);
-  return draft('hop', a, op, op === '+' ? randInt(rng, 1, 9 - u) : randInt(rng, 1, u), 1, { floor: 0 });
-};
-const tens2 = (rng: Rng): Draft => {
-  const a = randInt(rng, 10, 79);
-  const op: Op = a < 20 ? '+' : coin(rng);
-  const k = op === '+' ? randInt(rng, 1, Math.min(5, Math.floor((99 - a) / 10))) : randInt(rng, 1, Math.min(5, Math.floor((a - 10) / 10)));
-  return draft('hop', a, op, 10 * k, 10, { floor: 0 });
-};
-const link2 = (rng: Rng): Draft => { const a = randInt(rng, 10, 89); const b = randInt(rng, 1, 9); return draft('link', a + b, '−', b, 1, { floor: 0 }); };
-const regroup3 = (rng: Rng): Draft => { // 3-digit, ones that cross a ten
-  const tens = 10 * randInt(rng, 0, 9);
-  if (rng() < 0.5) { const u = randInt(rng, 1, 9); return draft('hop', 100 * randInt(rng, 1, 8) + tens + u, '+', randInt(rng, 10 - u, 9), 1, { floor: 0 }); }
-  const u = randInt(rng, 0, 8);
-  return draft('hop', 100 * randInt(rng, 1, 9) + tens + u, '−', randInt(rng, u + 1, 9), 1, { floor: 0 });
-};
-const tens3 = (rng: Rng): Draft => { // tens that cross a hundred
-  const t = randInt(rng, 0, 9);
-  if (rng() < 0.5) { const a = 100 * randInt(rng, 1, 7) + 10 * t + randInt(rng, 0, 9); return draft('hop', a, '+', 10 * randInt(rng, 10 - t, 15), 10, { floor: 0 }); }
-  const a = 100 * randInt(rng, 1, 9) + 10 * t + randInt(rng, 0, 9);
-  return draft('hop', a, '−', 10 * randInt(rng, t + 1, Math.min(15, t + 10)), 10, { floor: 0 });
-};
-const swap3 = (rng: Rng): Draft => draft('swap', randInt(rng, 100, 990), '+', randInt(rng, 2, 9), 1, { floor: 0, flip: true });
-
 /** Count in steps of `unit`, `n` hops (1 to 5), the start on a multiple of `unit` inside [min, max]. */
 function skipFrom(rng: Rng, unit: number, min: number, max: number): Draft {
   const n = randInt(rng, 1, 5);
@@ -81,8 +55,6 @@ function skipFrom(rng: Rng, unit: number, min: number, max: number): Draft {
 const skip = (stage: Stage) => (rng: Rng): Draft => {
   switch (stage) {
     case 1: { const unit = pick(rng, [2, 10]); return skipFrom(rng, unit, 0, MAX); }
-    case 2: return skipFrom(rng, pick(rng, [2, 5, 10]), 0, 100);
-    case 3: { const unit = pick(rng, [3, 4, 6, 7, 9, 10, 100]); return skipFrom(rng, unit, 0, 1000); }
     case 4: { const unit = pick(rng, [2, 5, 10, 100, 1000]); return unit === 1000 ? skipFrom(rng, unit, 0, 10000) : skipFrom(rng, unit, unit === 100 ? 0 : -50, unit === 100 ? 1000 : 100); }
     case 5: { const unit = pick(rng, [3, 4, 6, 7, 9, 25, 50, 100, 1000]); return unit === 1000 ? skipFrom(rng, unit, -2000, 10000) : skipFrom(rng, unit, -10 * unit, 20 * unit); }
     default: return skipFrom(rng, pick(rng, [0.1, 0.2, 0.25, 0.5]), -2, 5);
@@ -90,8 +62,6 @@ const skip = (stage: Stage) => (rng: Rng): Draft => {
 };
 const complement = (stage: Stage) => (rng: Rng): Draft => {
   if (stage === 1) return draft('complement', 10, '−', randInt(rng, 1, 9), 1, { lo: 0 });
-  if (stage === 2 && rng() < 0.5) return draft('complement', 20, '−', randInt(rng, 1, 19), 1, { lo: 0 });
-  if (stage === 3 && rng() < 0.5) return draft('complement', 1000, '−', 100 * randInt(rng, 1, 9), 100, { floor: 0 });
   return draft('complement', 100, '−', 10 * randInt(rng, 1, 9), 10, { floor: 0 });
 };
 /** Estimate by rounding both numbers to `place` first; the frog hops with the rounded numbers. */
@@ -128,11 +98,22 @@ const decimal6 = (rng: Rng): Draft => {
   return draft('hop', round(a / 10), op, round(tenths / 10), 0.1, { floor: 0 });
 };
 
-type MakerName = 'hop1' | 'double1' | 'hop2' | 'tens2' | 'link2' | 'regroup3' | 'tens3' | 'swap3' | 'skip' | 'complement' | 'estimate' | 'neg' | 'big' | 'decimal6';
+const bridge2 = (rng: Rng): Draft => { // both banks are 2-digit numbers (up to 100)
+  const gap = 10 * randInt(rng, 1, 3) + randInt(rng, 1, 9);
+  return draft('bridge', randInt(rng, 11, 100 - gap), '+', gap, 1);
+};
+const rocket3 = (rng: Rng): Draft => { // there is no -100 jump, so a trip back stays under 100
+  const op: Op = rng() < 2 / 3 ? '+' : '−';
+  const b = (op === '+' ? 100 * randInt(rng, 0, 2) : 0) + 10 * randInt(rng, 1, 4) + randInt(rng, 0, 9);
+  if (jumpsFor({ op, b }).length > 10) return rocket3(rng);
+  return draft('rocket', op === '+' ? randInt(rng, 100, 999 - b) : randInt(rng, 100 + b, 999), op, b, 1);
+};
+
+type MakerName = 'hop1' | 'double1' | 'bridge2' | 'rocket3' | 'skip' | 'complement' | 'estimate' | 'neg' | 'big' | 'decimal6';
 const WEIGHTS: Record<Stage, Partial<Record<MakerName, number>>> = {
   1: { hop1: 5, skip: 2, double1: 1, complement: 1 },
-  2: { hop2: 3, tens2: 2, skip: 2, link2: 1, complement: 1 },
-  3: { regroup3: 3, tens3: 1, skip: 2, swap3: 1, complement: 1 },
+  2: { bridge2: 1 },
+  3: { rocket3: 1 },
   4: { estimate: 2, big: 1, skip: 2, neg: 2 },
   5: { neg: 2, skip: 2, estimate: 2, big: 1 },
   6: { decimal6: 2, skip: 2, neg: 1, estimate: 1 },
@@ -141,12 +122,8 @@ function maker(name: MakerName, stage: Stage): (rng: Rng) => Draft {
   switch (name) {
     case 'hop1': return hop1;
     case 'double1': return double1;
-    case 'hop2': return hop2;
-    case 'tens2': return tens2;
-    case 'link2': return link2;
-    case 'regroup3': return regroup3;
-    case 'tens3': return tens3;
-    case 'swap3': return swap3;
+    case 'bridge2': return bridge2;
+    case 'rocket3': return rocket3;
     case 'skip': return skip(stage);
     case 'complement': return complement(stage);
     case 'estimate': return estimate(stage);
@@ -160,7 +137,7 @@ function toQuestion(d: Draft, i: number): NumberLineQuestion {
   const answer = round(d.a + sign(d.op) * d.b);
   const plain = d.op === '+' ? 'plus' : 'take away';
   const spokenNum = (n: number) => (n < 0 ? `negative ${-n}` : String(n));
-  const [x, y] = d.exact ?? (d.flip ? [d.b, d.a] : [d.a, d.b]);
+  const [x, y] = d.exact ?? [d.a, d.b];
   const q: NumberLineQuestion = {
     id: `q${i + 1}`,
     prompt: `${fmt(x)} ${d.op} ${fmt(y)} ${d.kind === 'estimate' ? '≈' : '='} ?`,
@@ -170,6 +147,11 @@ function toQuestion(d: Draft, i: number): NumberLineQuestion {
   };
   if (d.unit !== undefined) q.unit = d.unit;
   if (d.exact) q.exact = d.exact;
+  if (d.kind === 'bridge') {
+    q.prompt = q.spoken = `How long is the bridge from ${d.a} to ${answer}?`;
+    q.answer = q.target = d.b;
+  }
+  if (d.kind === 'rocket') q.prompt = q.spoken = `Fly from ${d.a} to the planet at ${answer}.`;
   return q;
 }
 
@@ -189,7 +171,6 @@ function hintFor(q: NumberLineQuestion): string {
   const hops = `hop ${fmt(q.b)} ${dirWord(q.op)}${unit === 1 ? '' : ' in equal steps'}`;
   if (q.kind === 'estimate') return 'Round each number first. Then start at the first one and hop along the line.';
   if (q.kind === 'complement') return `What do you add to ${fmt(q.b)} to make ${fmt(q.a)}? Start at ${fmt(q.a)} and ${hops}.`;
-  if (q.kind === 'link') return `Adding and taking away undo each other. Start at ${fmt(q.a)} and ${hops}.`;
   return `Start at ${fmt(q.a)} and ${hops}.`;
 }
 
@@ -200,9 +181,19 @@ export const numberLinePack: ContentPack<NumberLineQuestion, number> = {
   generateQuestions,
   check(q, answer) {
     if (round(answer) === round(q.answer)) return { correct: true };
+    if (q.kind === 'bridge') return { correct: false, hint: answer < q.answer ? 'The bridge does not reach the fish yet.' : 'The bridge goes past the fish. Try Undo.' };
+    if (q.kind === 'rocket') return { correct: false, hint: `Your number is ${answer < q.answer ? 'smaller' : 'bigger'} than the planet number. Change your jumps.` };
     return { correct: false, hint: hintFor(q) };
   },
   explain(q, answer) {
+    if (q.kind === 'bridge') {
+      let at = q.a;
+      const stops = planksFor(q.b).map(v => (at += v));
+      return { why: `Your bridge was ${answer} long.`, how: `Tens first, then ones: ${q.a}, ${stops.join(', ')}. The bridge is ${q.b} long.` };
+    }
+    if (q.kind === 'rocket') {
+      return { why: `You landed on ${answer}.`, how: `Start at ${q.a}, jump ${jumpsFor(q).map(fmtJump).join(' ')}. You land on ${q.answer}.` };
+    }
     const unit = q.unit ?? q.tick ?? 1;
     const how = unit === 1 ? `hop ${fmt(q.b)} ${dirWord(q.op)}` : `hop ${fmt(q.b)} ${dirWord(q.op)}, ${fmt(unit)} at a time`;
     const lead = q.kind === 'estimate' && q.exact ? `Round to ${fmt(q.a)} and ${fmt(q.b)}. ` : '';

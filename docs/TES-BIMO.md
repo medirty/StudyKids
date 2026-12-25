@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b Number Line Hops: mockup permainan kelas 2 dan 3 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b Number Line Hops: jembatan (kelas 2) dan roket (kelas 3) menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Number Line Hops: Bangun Jembatan (kelas 2) dan Roket ke Planet (kelas 3), Explore dan Challenge. Buka `docs/superpowers/mockups/phase2-numberline-games.html`. Kelas 1 tetap geser katak.
+- [ ] Number Line Hops kelas 2 (Bangun Jembatan): Explore (ketuk ikan) dan Challenge (susun papan, lalu Check). Cek juga di HP.
+- [ ] Number Line Hops kelas 3 (Roket ke Planet): Explore (ketuk lompatan) dan Challenge (pilih lompatan, lalu Check, roket terbang). Cek juga di HP.
 

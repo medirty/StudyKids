@@ -153,3 +153,30 @@ span.body-hot { pointer-events: none; cursor: default; }
 /* Subject colour (T2 Phase 2): the toy screen sets --subject-color; Math keeps its amber look */
 .subject-accent-bg { background-color: var(--subject-color, #F59E0B); }
 [data-subject]:not([data-subject='math']) .stage-box { border-color: color-mix(in srgb, var(--subject-color) 30%, white); }
+
+/* Number Line Hops: grade 2 bridge and grade 3 rocket */
+.nl-river { position: relative; height: 190px; border-radius: 18px; overflow: hidden; background: linear-gradient(#DBF1FF 0 56%, #38BDF8 56% 100%); }
+.nl-river::after { content: ""; position: absolute; left: 0; right: 0; bottom: 12px; height: 34px; background: repeating-radial-gradient(circle at 12px 0, transparent 0 9px, rgba(255,255,255,.45) 10px 12px, transparent 13px 24px) 0 0/24px 17px; }
+.nl-bank { position: absolute; bottom: 0; width: 17%; height: 44%; background: #65A30D; border-top: 8px solid #4D7C0F; z-index: 1; }
+.nl-bank.nl-left { left: 0; border-radius: 0 14px 0 0; }
+.nl-bank.nl-right { right: 0; border-radius: 14px 0 0 0; }
+.nl-bank b { position: absolute; top: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: 22px; }
+.nl-who { position: absolute; bottom: 44%; width: 17%; font-size: 40px; line-height: 1; text-align: center; z-index: 3; }
+.nl-fish { right: 0; }
+.nl-cat { left: 0; transition: left 1s cubic-bezier(.22,1,.36,1); }
+.nl-deck { position: absolute; left: 17%; width: 66%; bottom: calc(44% - 18px); height: 18px; display: flex; z-index: 2; }
+.nl-plank { flex: none; position: relative; height: 18px; border: 2px solid #7C2D12; border-radius: 4px; background: #D97706; animation: nl-drop .28s cubic-bezier(.22,1,.36,1); }
+.nl-plank.nl-ten { background: repeating-linear-gradient(90deg, #D97706 0 calc(10% - 1px), #7C2D12 calc(10% - 1px) 10%); }
+.nl-plank span { position: absolute; top: 20px; left: 50%; translate: -50% 0; font-size: 13px; font-weight: 700; background: #fff; border-radius: 6px; padding: 0 4px; white-space: nowrap; }
+@keyframes nl-drop { from { translate: 0 -26px; } }
+.nl-space { position: relative; height: 200px; border-radius: 18px; overflow: hidden; background: #172554; color: #fff; }
+.nl-space::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#93C5FD 1px, transparent 1.5px); background-size: 61px 47px, 89px 71px; background-position: 7px 11px, 33px 29px; opacity: .55; }
+.nl-axis { position: absolute; left: 8%; right: 8%; bottom: 58px; height: 4px; border-radius: 2px; background: #93C5FD; }
+.nl-mark { position: absolute; bottom: -34px; translate: -50% 0; text-align: center; font-weight: 700; font-size: 18px; }
+.nl-mark::before { content: ""; display: block; width: 4px; height: 14px; background: #93C5FD; margin: -12px auto 4px; }
+.nl-planet { position: absolute; bottom: 126px; translate: -50% 0; font-size: 44px; line-height: 1; }
+.nl-rocket { position: absolute; bottom: 62px; translate: -50% 0; text-align: center; transition: left .45s cubic-bezier(.22,1,.36,1), bottom .45s cubic-bezier(.22,1,.36,1); }
+.nl-rocket i { display: block; font-style: normal; font-size: 40px; line-height: 1; rotate: 45deg; }
+.nl-rocket.nl-back i { rotate: 225deg; }
+.nl-rocket b { display: inline-block; background: #fff; color: #172554; border-radius: 8px; padding: 0 6px; font-size: 16px; margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { .nl-plank { animation: none; } .nl-cat, .nl-rocket { transition: none; } }

@@ -108,11 +108,11 @@ describe('Place Value Blocks Explore differs for grades 1-3', () => {
 });
 
 describe('Number Line Hops Explore has frog tricks that differ per grade', () => {
-  const labels = (g: Stage) => TRICKS[g].map(t => t.label);
+  const labels = (g: Stage) => (TRICKS[g] ?? []).map(t => t.label);
 
   it('every trick fits on its line and lands on a tick', () => {
     for (const g of [1, 2, 3, 4, 5, 6] as Stage[]) {
-      for (const t of TRICKS[g]) {
+      for (const t of TRICKS[g] ?? []) {
         const sc = lineScale(t);
         const ans = trickAnswer(t);
         for (const n of [t.a, ans]) {
@@ -126,8 +126,8 @@ describe('Number Line Hops Explore has frog tricks that differ per grade', () =>
   });
 
   it('no two grades share the same set of tricks', () => {
-    const sets = [1, 2, 3, 4, 5, 6].map(g => labels(g as Stage).join('|'));
-    expect(new Set(sets).size).toBe(6);
+    const sets = [1, 4, 5, 6].map(g => labels(g as Stage).join('|'));
+    expect(new Set(sets).size).toBe(4);
   });
 
   it('tapping a trick shows its sum and note', () => {
@@ -140,13 +140,15 @@ describe('Number Line Hops Explore has frog tricks that differ per grade', () =>
     v.destroy();
   });
 
-  it('grade 1 teaches double and make 10, grade 3 teaches swap', () => {
+  it('grade 1 teaches double and make 10; grades 2 and 3 are their own games', () => {
     expect(labels(1)).toEqual(expect.arrayContaining(['Double', 'Make 10']));
-    expect(labels(3)).toContain('Swap it');
-    const { el, v } = open(numberLineToy, 3);
-    (el.querySelector('[data-trick="Swap it"]') as HTMLElement).click();
-    expect(el.querySelector('[data-role="trick-sum"]')!.textContent).toBe('3 + 245 = 248');
-    v.destroy();
+    const g2 = open(numberLineToy, 2);
+    expect(g2.el.querySelectorAll('[data-role="fish"]')).toHaveLength(3);
+    g2.v.destroy();
+    const g3 = open(numberLineToy, 3);
+    (g3.el.querySelector('[data-jump="100"]') as HTMLElement).click();
+    expect(g3.el.querySelector('[data-role="say"]')!.textContent).toBe('358 + 100 = 458');
+    g3.v.destroy();
   });
 });
 

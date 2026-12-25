@@ -1,13 +1,12 @@
 import type { Stage } from '../../../core/types';
 import { fmt, round, type ScaleFields } from './scale';
 
-/** One worked example the frog acts out in Explore. Each one matches a kind of Challenge question for that grade. */
+/** One worked example the frog acts out in Explore (grades 2 and 3 have their own games). Each one matches a kind of Challenge question for that grade. */
 export interface Trick extends ScaleFields {
   label: string;
   a: number; op: '+' | '−'; b: number;
   tick: number; lo: number;
   exact?: [number, number]; // estimate: the real numbers, while the frog hops with a and b
-  flip?: boolean; // swap: show the small number first
   note: string;
 }
 
@@ -15,12 +14,12 @@ export const trickAnswer = (t: Trick): number => round(t.op === '+' ? t.a + t.b 
 
 /** The sum shown above the worked example. */
 export function trickSum(t: Trick): string {
-  const [x, y] = t.exact ?? (t.flip ? [t.b, t.a] : [t.a, t.b]);
+  const [x, y] = t.exact ?? [t.a, t.b];
   const r = fmt(trickAnswer(t));
   return t.exact ? `${fmt(x)} ${t.op} ${fmt(y)} ≈ ${fmt(t.a)} ${t.op} ${fmt(t.b)} ≈ ${r}` : `${fmt(x)} ${t.op} ${fmt(y)} = ${r}`;
 }
 
-export const TRICKS: Record<Stage, Trick[]> = {
+export const TRICKS: Partial<Record<Stage, Trick[]>> = {
   1: [
     { label: 'Add', a: 3, op: '+', b: 4, tick: 1, lo: 0, note: 'Plus hops forward. Start at 3 and hop 4 times.' },
     { label: 'Take away', a: 9, op: '−', b: 5, tick: 1, lo: 0, note: 'Take away hops back. Start at 9 and hop back 5 times.' },
@@ -28,22 +27,6 @@ export const TRICKS: Record<Stage, Trick[]> = {
     { label: 'Make 10', a: 10, op: '−', b: 7, tick: 1, lo: 0, note: 'Start at 10 and hop back 7. You land on what you add to 7 to make 10.' },
     { label: 'Count in 2s', a: 0, op: '+', b: 10, tick: 1, lo: 0, unit: 2, note: 'Skip counting: each hop is 2. 0, 2, 4, 6, 8, 10.' },
     { label: 'Count in 10s', a: 0, op: '+', b: 20, tick: 1, lo: 0, unit: 10, note: 'Each hop is 10, so you only need two hops to reach 20.' },
-  ],
-  2: [
-    { label: 'Hop in ones', a: 52, op: '+', b: 4, tick: 1, lo: 50, note: 'Ones only change the last digit. 52 + 4: the tens stay the same.' },
-    { label: 'Hop in tens', a: 34, op: '+', b: 30, tick: 10, lo: 14, unit: 10, note: 'Each hop is 10. Only the tens digit changes: 34, 44, 54, 64.' },
-    { label: 'Count in 2s', a: 0, op: '+', b: 12, tick: 2, lo: 0, unit: 2, note: 'Each hop is 2. You say the 2 times table: 2, 4, 6, 8, 10, 12.' },
-    { label: 'Count in 5s', a: 0, op: '+', b: 25, tick: 5, lo: 0, unit: 5, note: 'Each hop is 5. Every number ends in 5 or 0.' },
-    { label: 'Undo it', a: 51, op: '−', b: 6, tick: 1, lo: 45, note: '45 + 6 = 51, so 51 − 6 = 45. Taking away undoes adding.' },
-    { label: 'Make 100', a: 100, op: '−', b: 70, tick: 10, lo: 0, unit: 10, note: 'Start at 100 and hop back 70. You land on what you add to 70 to make 100.' },
-  ],
-  3: [
-    { label: 'Cross a ten', a: 187, op: '+', b: 5, tick: 1, lo: 185, note: 'Hop 3 to reach 190, then 2 more. Crossing a ten changes the tens digit.' },
-    { label: 'Cross a hundred', a: 283, op: '+', b: 40, tick: 10, lo: 263, unit: 10, note: 'Hop in tens: 293, 303, 313, 323. You pass 300, so the hundreds digit changes.' },
-    { label: 'Swap it', a: 245, op: '+', b: 3, tick: 1, lo: 243, flip: true, note: '3 + 245 is the same as 245 + 3. Start at the big number and hop the small one.' },
-    { label: 'Count in 4s', a: 0, op: '+', b: 20, tick: 4, lo: 0, unit: 4, note: 'Each hop is 4, so five hops reach 20. This is the 4 times table.' },
-    { label: 'Count in 100s', a: 300, op: '+', b: 400, tick: 100, lo: 100, unit: 100, note: 'Each hop is 100. Only the hundreds digit changes.' },
-    { label: 'Make 1000', a: 1000, op: '−', b: 300, tick: 100, lo: 0, unit: 100, note: 'Start at 1000 and hop back 300. You land on what you add to 300 to make 1000.' },
   ],
   4: [
     { label: 'Round first', a: 300, op: '+', b: 500, tick: 100, lo: 100, unit: 100, exact: [296, 512], note: 'To estimate, round each number to the nearest 100: 296 is about 300 and 512 is about 500. Then hop.' },
