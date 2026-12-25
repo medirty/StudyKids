@@ -9,7 +9,7 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 | Fase | Isi | Selesai |
 |---|---|---|
 | 1 | Math kelas 1-3 | 15 dari 15 fitur |
-| 2 | Global Perspectives + Art & Design | 4 dari 6 |
+| 2 | Global Perspectives + Art & Design | 6 dari 6 |
 | 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
 | 5 | Lima mapel sisanya | 0 dari 5 |
