@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Fase 2: halaman depan (**Intip per kelas**) dan logo (**K tiga warna**) sudah dipilih. Sekarang pilih tokoh di `docs/superpowers/mockups/phase2-characters.html` dan cek pemilih mapel di `docs/superpowers/mockups/phase2-subjects.html`.
+- [ ] Mockup Fase 2: halaman depan (**Intip per kelas**), logo (**K tiga warna**), dan tokoh (**Hoho si burung hantu**) sudah dipilih. Tinggal cek pemilih mapel di `docs/superpowers/mockups/phase2-subjects.html`.
 

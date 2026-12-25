@@ -102,10 +102,10 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] A3 Pattern Maker kelas 2-3 (3 kode: 2Cx.01 pola dan tempat asalnya, 3Mk.01 bentuk jadi gambar, 3Mk.02 cetak berulang; Explore koper per tempat dan bengkel cetak; Challenge seret pola ke tempat, susun ubin). Tes ditunda ke /gate
   - [x] A4 Mood Board kelas 1-3 (6 kode: 1Id.01 warna untuk perasaan, 1Id.02 pilih subjek, 2Id.01 rencana, 2Id.02 cara lain, 3Id.01 gabung dua ide, 3Id.02 perbaiki sketsa; Explore beda tiap kelas; Challenge seret, susun ubin, centang). Perbaikan masukan Bimo kelas 1: suara membacakan nama warna, bukan "red circle". Tes ditunda ke /gate. Disetujui Bimo
   - [x] A5 Art Detective kelas 1-3 (11 kode: 1Ev.01, 1Ev.02, 1Cx.01, 1Cx.02, 2Ev.01, 2Ev.02, 2Cx.02, 3Ev.01, 3Ev.02, 3Cx.01, 3Cx.02; Explore balik kartu, lensa, mesin waktu; Challenge centang, ketuk bagian gambar, seret). Tes ditunda ke /gate. Disetujui Bimo
-- [ ] T5 Mockup pemilih mapel, homepage, karakter, logo (halaman depan: Intip per kelas, dipilih Bimo; logo: K tiga warna, dipilih Bimo; menunggu pilihan tokoh dan persetujuan pemilih mapel; pakai skill impeccable)
+- [ ] T5 Mockup pemilih mapel, homepage, karakter, logo (halaman depan: Intip per kelas, dipilih Bimo; logo: K tiga warna, dipilih Bimo; tokoh: Hoho si burung hantu, dipilih Bimo; menunggu persetujuan pemilih mapel; pakai skill impeccable)
 - [ ] T6 Pemilih mapel
 - [ ] T7 Halaman depan
-- [ ] T8 Karakter dan logo
+- [ ] T8 Karakter dan logo (gambar tokoh disimpan di satu tempat dengan 3 pose, supaya bisa diganti atau diperbagus tanpa mengubah halaman, permintaan Bimo)
 - [ ] T9 /gate 2
 
 ## Fase 3 sampai 6
