@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Fase 2 (halaman depan, pemilih mapel, tokoh, logo): buka `docs/superpowers/mockups/phase2-home-mockup.html` di browser, pilih satu halaman depan, satu tokoh, satu logo.
+- [ ] Mockup Fase 2: halaman depan sudah dipilih (**Intip per kelas**, `docs/superpowers/mockups/phase2-home-grade-preview.html`). Sekarang pilih logo di `docs/superpowers/mockups/phase2-logos.html`. Menyusul: tokoh dan pemilih mapel.
 
