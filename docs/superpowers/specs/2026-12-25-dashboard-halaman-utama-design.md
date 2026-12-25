@@ -38,6 +38,7 @@ Tombol perintah: **menyalin teks** (dipilih Bimo). Menjalankan langsung ditolak 
 - Anak: Ide, Fitur, Skills, Agents, Alur kerja, Commands.
 - Klik salah satu: peta "masuk" ke bagian itu (tampilan fokus, masukan Bimo): bubble bagian itu pindah ke tengah, isinya mengelilingi seperti graphify, bagian lain disembunyikan, tanpa memuat halaman baru. Klik bubble tengah, tombol "Kembali", atau Esc: kembali ke Backend.
 - Klik satu isi: pop up detail.
+- Fitur dikelompokkan dulu per fase ditambah "Tambahan" (diminta Bimo setelah mencoba); klik kelompok untuk melihat fiturnya.
 - Bubble **+** melayang hanya ada di Ide dan Fitur (menyimpan ke `docs/Ideas.md` dan bagian "Tambahan" `docs/FITUR.md`). Skills, Agents, Alur kerja, Commands hanya dibaca.
 - Sumber: Ide dari `docs/Ideas.md`; Fitur dari `docs/FITUR.md`; Skills dari `.claude/skills/*/SKILL.md`; Agents dari `.claude/agents/*.md`; Commands dari `.claude/commands/*.md` (nama dan keterangan saja, hanya milik project ini).
 - Alur kerja: urutan tetap `/next` → Bimo mencoba (`/tes`) → OK → `/close`, dan di akhir fase `/gate` → `/phase`.

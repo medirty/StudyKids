@@ -175,8 +175,9 @@ svg text{text-anchor:middle;font-family:Nunito,sans-serif;font-weight:700;font-s
 .chip{position:absolute;top:.9rem;left:.9rem;display:flex;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:.3rem .9rem}
 .lamp2{width:12px;height:12px;border-radius:50%}.lamp2.closed{background:var(--mark);box-shadow:0 0 0 4px rgba(246,185,59,.3)}.lamp2.open{background:var(--done);box-shadow:0 0 0 4px rgba(29,136,88,.2)}
 .gctl{position:absolute;top:.9rem;right:.9rem;display:flex;gap:.4rem}.gctl .btn{padding:.3rem .75rem;font-size:.85rem;box-shadow:var(--sh)}
-.plus{position:absolute;left:1.1rem;bottom:1.1rem;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 30px/1 Fredoka,sans-serif;cursor:pointer;box-shadow:var(--sh-lg)}.plus:hover{background:var(--acc-2)}
+.plus{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 30px/1 Fredoka,sans-serif;cursor:pointer;box-shadow:var(--sh-lg)}.plus:hover{background:var(--acc-2)}
 #pop textarea{margin-bottom:.6rem}
+@media(max-width:820px){.plus{bottom:126px}}
 .crumb{all:unset;cursor:pointer;color:var(--acc);font-weight:700}.crumb:hover{text-decoration:underline;text-underline-offset:3px}.crumb:focus-visible{outline:3px solid var(--acc)}
 [hidden]{display:none!important}
 .chip{flex-wrap:wrap;max-width:calc(100% - 1.8rem)}
@@ -354,6 +355,9 @@ const BRANCHES = {
   skills2: { label: 'Skill lain', tip: 'Skill dari luar project', up: 'skills' },
   agents2: { label: 'Agent lain', tip: 'Agent dari luar project', up: 'agents' },
 };
+// Fitur dikelompokkan per fase, plus Tambahan (usulan baru)
+for (const n in CONFIG.phases) BRANCHES['fitur' + n] = { label: 'Fase ' + n, tip: 'Fitur ' + CONFIG.phases[n], up: 'fitur' };
+BRANCHES.fiturT = { label: 'Tambahan', tip: 'Fitur usulan baru', up: 'fitur', add: BRANCHES.fitur.add };
 let cam = null, raf = 0;
 const live = new Map(); // bubble yang sudah tergambar, supaya bisa dianimasikan
 const plain = (t) => String(t).replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
@@ -398,9 +402,10 @@ function toolLeaf(type, kind, it, prefix = '') {
 }
 function branchItems(id) {
   if (id === 'ide') return S.ideas.map((i) => leaf('Ide', short(i.text, 70), i.text));
-  if (id === 'fitur') {
-    const feat = (where) => (f) => leaf('Fitur · ' + where, short(f.text, 70), f.text, { mid: f.id || '·', st: f.done ? 'done' : 'todo', note: STL[f.done ? 'done' : 'todo'] });
-    return [...S.phases.flatMap((p) => p.items.map(feat('Fase ' + p.n))), ...S.tambahan.map(feat('Tambahan'))];
+  if (id.startsWith('fitur')) {
+    const groups = [...S.phases.map((p) => ({ branch: 'fitur' + p.n, label: phaseName(p), list: p.items, now: p.n === S.now })), { branch: 'fiturT', label: 'Tambahan', list: S.tambahan }];
+    if (id === 'fitur') return groups.map((g) => ({ branch: g.branch, label: g.label, count: g.list.length, cls: g.list.length && g.list.every((f) => f.done) ? 'done' : g.now ? 'now' : 'todo' }));
+    return groups.find((g) => g.branch === id).list.map((f) => leaf('Fitur · ' + BRANCHES[id].label, short(f.text, 70), f.text, { mid: f.id || '·', st: f.done ? 'done' : 'todo', note: STL[f.done ? 'done' : 'todo'] }));
   }
   if (id === 'alur') return CONFIG.flow.map(([c, d]) => leaf('Alur kerja', c, d));
   // urutan mengikuti CONFIG.titles (urutan kerja), yang belum berjudul di belakang
@@ -424,7 +429,7 @@ function buildBranch(nodes) {
     const a = -Math.PI / 2 + ((k - first) * 2 * Math.PI) / Math.min(cap(), items.length - first) + ring * 0.3;
     const at = b.chain ? { x: 0, y: 140 + k * 92 } : { x: Math.cos(a) * R(), y: Math.sin(a) * R() * 0.85 };
     const p = b.chain && k ? `${FOCUS}.${k - 1}` : FOCUS;
-    if (it.branch) nodes.push({ id: it.branch, p, ...at, r: 30, cls: 'back', mid: String(it.count), label: BRANCHES[it.branch].label, tip: BRANCHES[it.branch].tip });
+    if (it.branch) nodes.push({ id: it.branch, p, ...at, r: 30, cls: it.cls ?? 'back', mid: String(it.count), label: it.label ?? BRANCHES[it.branch].label, tip: BRANCHES[it.branch].tip });
     else nodes.push({ id: `${FOCUS}.${k}`, p, ...at, r: 30, cls: it.st, mid: it.mid === '·' ? (b.chain ? String(k + 1) : '·') : it.mid, label: short(it.title, 18), tip: it.title, info: info(it) });
   });
 }
@@ -525,7 +530,7 @@ function draw(target = null) {
   if (instant) step(t0); else raf = requestAnimationFrame(step);
   const fp = FOCUS && S.phases.find((p) => 'p' + p.n === FOCUS), b = BRANCHES[FOCUS];
   const where = fp ? ` › Progres › <b>Fase ${fp.n} ${esc(phaseName(fp))}</b>` : b ? ` › Backend${b.up ? ' › ' + BRANCHES[b.up].label : ''} › <b>${b.label}</b>` : '';
-  $('#gwhere').innerHTML = `<button class="crumb" data-crumb="root">${esc(CONFIG.name)}</button>${where}`;
+  $('#gwhere').innerHTML = where ? `<button class="crumb" data-crumb="root">${esc(CONFIG.name)}</button>${where}` : S.tes.gateClosed ? 'Ada yang menunggu kamu' : 'Tidak ada yang menunggu kamu';
   $('#gback').hidden = !FOCUS;
   $('#gplus').hidden = !b?.add;
 }
