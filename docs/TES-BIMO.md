@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, semua 6 task selesai dan disetujui**
+**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. A3 Pattern Maker kelas 2 dan 3 menunggu dicoba Bimo. Sampingan: dashboard halaman utama, semua 6 task selesai dan disetujui**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -19,4 +19,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA sampai setelah T4 Art & Design, sebelum /gate 2) Number Line Hops, Challenge: ganti tombol pilihan (+2 dst) dengan anak menggeser loncatan sendiri di garis bilangan (disetujui Bimo 2026-12-17, masukan pengguna).
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Pattern Maker (Art & Design) kelas 2: di Explore ketuk empat tempat; di Challenge seret empat gambar pola ke tempat asalnya (coba di HP, pakai jari).
+- [ ] Pattern Maker (Art & Design) kelas 3: di Explore pilih cap lalu Print, dan ketuk gambar sampai bentuknya terpisah; di Challenge susun ubin (blok berikutnya, atau bentuk dari atas ke bawah).
 

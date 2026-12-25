@@ -42,12 +42,13 @@ import { myPlanetEngine } from '../toys/gp/myPlanet/engine';
 import { teamUpEngine } from '../toys/gp/teamUp/engine';
 import { colorLabEngine } from '../toys/art/colorLab/engine';
 import { lineTextureEngine } from '../toys/art/lineTexture/engine';
+import { patternMakerEngine } from '../toys/art/patternMaker/engine';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyToyEntry = ToyEngine<any, any> | Toy<any, any>;
 
 // Toys are listed here explicitly. The order is the order kids see: easiest first (Cambridge progression), left to right, then down.
-export const TOYS: AnyToyEntry[] = [count20Engine, placeValueEngine, numberLineEngine, moneyShopEngine, patternsEngine, fractionsEngine, multiplyEngine, shareGroupEngine, bigMultiplyEngine, shapesEngine, clockEngine, timeTripEngine, measureItEngine, areaPerimeterEngine, treasureMapEngine, mirrorMoveEngine, anglesEngine, graphBuilderEngine, chanceSpinnerEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy, questionQuestEngine, sourceSleuthEngine, whoseViewEngine, causeChainEngine, myPlanetEngine, teamUpEngine, colorLabEngine, lineTextureEngine];
+export const TOYS: AnyToyEntry[] = [count20Engine, placeValueEngine, numberLineEngine, moneyShopEngine, patternsEngine, fractionsEngine, multiplyEngine, shareGroupEngine, bigMultiplyEngine, shapesEngine, clockEngine, timeTripEngine, measureItEngine, areaPerimeterEngine, treasureMapEngine, mirrorMoveEngine, anglesEngine, graphBuilderEngine, chanceSpinnerEngine, sentenceFixerToy, soundBuilderToy, trickyWordsToy, wordSorterToy, pastTenseToy, affixLabToy, storyTimeToy, bodySensesToy, aliveOrNotToy, materialsToy, pushPullToy, growPlantToy, magnetsToy, shadowsToy, skeletonToy, questionQuestEngine, sourceSleuthEngine, whoseViewEngine, causeChainEngine, myPlanetEngine, teamUpEngine, colorLabEngine, lineTextureEngine, patternMakerEngine];
 
 export function toysFor(subject: SubjectId, stage: Stage): AnyToyEntry[] {
   return TOYS.filter(t => t.meta.subject === subject && t.meta.stages.includes(stage));

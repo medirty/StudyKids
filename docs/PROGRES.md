@@ -99,7 +99,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 berjalan: 2 dari 5
 - [ ] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
   - [x] A2 Line Texture kelas 1-2 (2 kode: 1Mk.02 jenis garis, 2Mk.02 tanda untuk tekstur; Explore gambar garis di kertas dan stempel tanda; Challenge kartu gambar). Tes ditunda ke /gate. Disetujui Bimo
-  - [ ] A3 Pattern Maker kelas 2-3
+  - [x] A3 Pattern Maker kelas 2-3 (3 kode: 2Cx.01 pola dan tempat asalnya, 3Mk.01 bentuk jadi gambar, 3Mk.02 cetak berulang; Explore koper per tempat dan bengkel cetak; Challenge seret pola ke tempat, susun ubin). Tes ditunda ke /gate
   - [ ] A4 Mood Board kelas 1-3
   - [ ] A5 Art Detective kelas 1-3
 - [ ] T5 Mockup pemilih mapel, homepage, karakter, logo
