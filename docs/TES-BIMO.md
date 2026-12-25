@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). A1 sampai A4 disetujui Bimo. A5 Art Detective kelas 1, 2, 3 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T4 (Art & Design) selesai dan disetujui Bimo. Task berikutnya menunggu pilihan Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -19,6 +19,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA sampai setelah T4 Art & Design, sebelum /gate 2) Number Line Hops, Challenge: ganti tombol pilihan (+2 dst) dengan anak menggeser loncatan sendiri di garis bilangan (disetujui Bimo 2026-12-17, masukan pengguna).
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Art Detective (Art & Design) kelas 1: di Explore balik 4 kartu; di Challenge centang 2 kartu bergambar (coba di HP).
-- [ ] Art Detective (Art & Design) kelas 2: di Explore tekan Colours, Lines, Shapes, "Change one thing", dan 4 jenis karya; di Challenge ketuk satu benda di dalam gambar.
-- [ ] Art Detective (Art & Design) kelas 3: di Explore geser mesin waktu lalu pilih ⭐ dan 💡; di Challenge seret 4 kartu ke 2 kotak.

@@ -9,7 +9,7 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 | Fase | Isi | Selesai |
 |---|---|---|
 | 1 | Math kelas 1-3 | 15 dari 15 fitur |
-| 2 | Global Perspectives + Art & Design | 0 dari 6 |
+| 2 | Global Perspectives + Art & Design | 2 dari 6 |
 | 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
 | 5 | Lima mapel sisanya | 0 dari 5 |
@@ -76,7 +76,7 @@ Tabel cakupan: 160 kode selesai, 128 belum (dari `docs/curriculum/math-0096.md`)
   - [x] Cek semua kode kelas 1-3 tertutup (137 baris `done`, 0 `planned`; dijaga tes di `coverage-math.test.ts`)
 
 ## Fase 2: Global Perspectives dan Art & Design (berjalan, cabang phase-2-gp-art)
-Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 berjalan: 5 dari 5 mainan Art & Design dibuat, 4 disetujui Bimo (A1 sampai A4). T3 dihitung selesai, jadi 3 dari 9 task. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
+Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 mainan Art & Design disetujui Bimo). 4 dari 9 task. Rencana: `docs/superpowers/plans/2026-12-16-phase2-gp-art.md`.
 - [x] T1 Peta cakupan: `docs/curriculum/global-perspectives.md` (36 baris, 6 mainan), `art-design.md` (24 baris, 5 mainan), tes `tests/content/coverage-gp-art.test.ts`. Disetujui Bimo
 - [x] T2 Dasar multi-mapel (disetujui Bimo): `subject` dan loader paket per mapel sudah ada dari Fase 1 (folder `src/packs/gp` dan `art` dibuat saat T3 dan T4). Ditambah warna per mapel di layar mainan (`--subject-color`, tombol mode dan bingkai). Tes ditunda ke /gate
 - [x] T3 GP kelas 1-3 (6 mainan, satu gelombang per sesi; skill `studykids-gp-art-questions` dibuat)
@@ -96,12 +96,12 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 berjalan: 5 dari 5
   - [ ] Math Graph Builder
   - [ ] Math Chance Spinner
   - [ ] Math Angles & Turns
-- [ ] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
+- [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
   - [x] A2 Line Texture kelas 1-2 (2 kode: 1Mk.02 jenis garis, 2Mk.02 tanda untuk tekstur; Explore gambar garis di kertas dan stempel tanda; Challenge kartu gambar). Tes ditunda ke /gate. Disetujui Bimo
   - [x] A3 Pattern Maker kelas 2-3 (3 kode: 2Cx.01 pola dan tempat asalnya, 3Mk.01 bentuk jadi gambar, 3Mk.02 cetak berulang; Explore koper per tempat dan bengkel cetak; Challenge seret pola ke tempat, susun ubin). Tes ditunda ke /gate
   - [x] A4 Mood Board kelas 1-3 (6 kode: 1Id.01 warna untuk perasaan, 1Id.02 pilih subjek, 2Id.01 rencana, 2Id.02 cara lain, 3Id.01 gabung dua ide, 3Id.02 perbaiki sketsa; Explore beda tiap kelas; Challenge seret, susun ubin, centang). Perbaikan masukan Bimo kelas 1: suara membacakan nama warna, bukan "red circle". Tes ditunda ke /gate. Disetujui Bimo
-  - [x] A5 Art Detective kelas 1-3 (11 kode: 1Ev.01, 1Ev.02, 1Cx.01, 1Cx.02, 2Ev.01, 2Ev.02, 2Cx.02, 3Ev.01, 3Ev.02, 3Cx.01, 3Cx.02; Explore balik kartu, lensa, mesin waktu; Challenge centang, ketuk bagian gambar, seret). Tes ditunda ke /gate. Menunggu dicoba Bimo
+  - [x] A5 Art Detective kelas 1-3 (11 kode: 1Ev.01, 1Ev.02, 1Cx.01, 1Cx.02, 2Ev.01, 2Ev.02, 2Cx.02, 3Ev.01, 3Ev.02, 3Cx.01, 3Cx.02; Explore balik kartu, lensa, mesin waktu; Challenge centang, ketuk bagian gambar, seret). Tes ditunda ke /gate. Disetujui Bimo
 - [ ] T5 Mockup pemilih mapel, homepage, karakter, logo
 - [ ] T6 Pemilih mapel
 - [ ] T7 Halaman depan
