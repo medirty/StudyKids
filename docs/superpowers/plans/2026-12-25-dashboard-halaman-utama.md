@@ -94,10 +94,10 @@ it('ignores the gate task itself', () => {
 - Consumes: `state().phases[].complete`.
 - Produces: `CONFIG` (objek di atas skrip); `OPEN: Set<string>` berisi id bubble yang terbuka (`root`, `progres`, `backend`, `p2`, `t:2:3`); `buildGraph(): {nodes, edges}` membaca `OPEN`.
 
-- [ ] **Step 1:** Bubble tengah `root`, lingkaran = `Math.round(fitur selesai / semua fitur Fase 1-6 * 100)`. Klik membuka dan menutup `progres` dan `backend`.
-- [ ] **Step 2:** Progres → Fase → task → sub-task ke bawah. Fase tanpa task menampilkan fiturnya. Klik fase mengisi `FOCUS: string | null` (misal `p2`): hanya fase itu, task ke bawah, sub-task di samping; klik bubble fase, "Kembali", atau Esc mengosongkannya (Task 4 memakai `FOCUS` yang sama). Task berjalan (`curTaskIdx`) bergaris tepi dan "sedang dikerjakan". Judul pendek; pop up: judul, status, tombol "detail" untuk teks lengkap.
-- [ ] **Step 3:** `load()` ulang tidak mengosongkan `OPEN`.
-- [ ] **Step 4:** Cek di browser: persen, buka-tutup, pop up, outline. Commit `feat: peta utama dan progres di dashboard`.
+- [x] **Step 1:** Bubble tengah `root`, lingkaran = `Math.round(fitur selesai / semua fitur Fase 1-6 * 100)`. Klik membuka dan menutup `progres` dan `backend`.
+- [x] **Step 2:** Progres → Fase → task → sub-task ke bawah. Fase tanpa task menampilkan fiturnya. Klik fase mengisi `FOCUS: string | null` (misal `p2`): hanya fase itu, task ke bawah, sub-task di samping; klik bubble fase, "Kembali", atau Esc mengosongkannya (Task 4 memakai `FOCUS` yang sama). Task berjalan (`curTaskIdx`) bergaris tepi dan "sedang dikerjakan". Judul pendek; pop up: judul, status, tombol "detail" untuk teks lengkap.
+- [x] **Step 3:** `load()` ulang tidak mengosongkan `OPEN`.
+- [x] **Step 4:** Cek di browser: persen, buka-tutup, pop up, outline. Commit `feat: peta utama dan progres di dashboard`.
 
 ### Task 4: Pohon Backend
 
