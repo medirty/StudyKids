@@ -28,8 +28,8 @@ Fitur baru? Tulis di bagian paling bawah ("Tambahan"). Claude akan membacanya. R
 - [x] F-2.2 Art & Design kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
 - [x] F-2.3 Halaman depan (homepage)
 - [x] F-2.4 Pemilih mapel dengan penanda terbuka atau terkunci untuk demo
-- [ ] F-2.5 Karakter pendamping anak
-- [ ] F-2.6 Logo StudyKids terpasang di aplikasi
+- [x] F-2.5 Karakter pendamping anak
+- [x] F-2.6 Logo StudyKids terpasang di aplikasi
 
 ## Fase 3: Akun, progres, laporan
 

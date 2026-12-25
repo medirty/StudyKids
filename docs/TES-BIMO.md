@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T8 (karakter dan logo) menunggu dicoba Bimo. Berikutnya /gate 2.**
+**Posisi sekarang: Fase 2, T8 (karakter dan logo) disetujui Bimo. Menunggu keputusan Bimo: T3b (variasi Math) dulu atau langsung /gate 2.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Logo K tiga warna: terlihat di kiri atas semua halaman (HP 360px: tombol Home dan suara tidak terpotong) dan di ikon tab browser.
-- [ ] Hoho kelas 1: buka satu permainan kelas 1 di Explore (Math, GP, dan Art), Hoho dengan "Try it!" muncul di atas permainan dan tidak mengganggu. Kelas 2 dan 3 tidak ada.
-- [ ] Hoho di Challenge (kelas 1 dan 2): jawab benar (Hoho senang), jawab salah pertama (Hoho memberi petunjuk), salah kedua (Hoho berpikir). Di HP, tombol Check/Next tetap terlihat.
