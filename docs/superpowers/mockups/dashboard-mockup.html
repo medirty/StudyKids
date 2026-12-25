@@ -69,7 +69,7 @@ input{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10p
 </head>
 <body>
 <svg id="map" role="group" aria-label="Peta project"><g id="vp"><g id="eg"></g><g id="ng"></g></g></svg>
-<div class="chip" role="status"><span class="lamp"></span><span>Tidak ada yang menunggu kamu <span class="pill">data contoh</span></span></div>
+<div class="chip" role="status"><span class="lamp"></span><span id="status">Tidak ada yang menunggu kamu <span class="pill">data contoh</span></span><span id="crumb" hidden><button id="back" class="x" style="float:none">← Kembali</button> <span id="where"></span></span></div>
 <div class="cmds" id="cmds"></div>
 <div class="side">
   <button class="bub" data-panel="tes" data-tip="Bug dan hal yang harus kamu coba">Tes &amp; bug</button>
@@ -112,7 +112,23 @@ const BACK = [
 // ---------- susunan pohon ----------
 const open = new Set();
 let cat = null; // cabang Backend yang terbuka
+// masuk ke satu cabang: cabang itu di tengah, isinya mengelilingi
+function buildFocus(c) {
+  const nodes = [{ id: c.id, x: 0, y: 0, r: 54, cls: 'back', label: c.label, inside: true, tip: 'Klik untuk kembali ke Backend', cat: c }];
+  c.items.forEach((it, k) => {
+    let x, y;
+    if (c.chain) { x = 0; y = 140 + k * 84; }
+    else {
+      const ring = k < 8 ? 0 : 1, count = ring ? Math.max(1, c.items.length - 8) : Math.min(8, c.items.length);
+      const a = -Math.PI / 2 + ((k - ring * 8) * 2 * Math.PI) / count + ring * 0.4;
+      x = Math.cos(a) * (170 + ring * 120); y = Math.sin(a) * (150 + ring * 110);
+    }
+    nodes.push({ id: `${c.id}.${k}`, p: c.chain && k ? `${c.id}.${k - 1}` : c.id, x, y, r: 30, cls: it.st, label: it.title, info: { kind: c.label, title: it.title, desc: it.desc } });
+  });
+  return nodes;
+}
 function build() {
+  if (cat) return buildFocus(BACK.find((c) => c.id === cat));
   const nodes = [{ id: 'root', x: 0, y: 0, r: 58, cls: 'root', label: 'StudyKids', inside: true, pct: PCT, tip: `Project kamu, ${PCT}% selesai. Klik untuk buka atau tutup.` }];
   if (!open.has('root')) return nodes;
   const add = (o) => (nodes.push(o), o);
@@ -123,13 +139,6 @@ function build() {
   if (open.has('backend')) BACK.forEach((c, i) => {
     const x = bx + (i - (BACK.length - 1) / 2) * 100;
     add({ id: c.id, p: 'backend', x, y: 300, r: 30, cls: 'back', label: c.label, tip: c.tip, cat: c });
-    if (cat !== c.id) return;
-    c.items.forEach((it, k) => {
-      let ix, iy;
-      if (c.chain) { ix = x; iy = 410 + k * 78; }
-      else { const cols = 3, row = Math.floor(k / cols); ix = x + ((k % cols) - 1) * 110 + (row % 2) * 30; iy = 420 + row * 100 + (k % 2) * 16; }
-      add({ id: `${c.id}.${k}`, p: c.chain && k ? `${c.id}.${k - 1}` : c.id, x: ix, y: iy, r: 24, cls: it.st, label: it.title, info: { kind: c.label, title: it.title, desc: it.desc } });
-    });
   });
   if (open.has('progres')) PHASES.forEach((ph, i) => {
     const x = px + (i - (PHASES.length - 1) / 2) * 160;
@@ -181,6 +190,8 @@ function draw(focus) {
       o = { x: start.x, y: start.y, g: make(n), e: n.p ? svg('line', { class: 'ed' }) : null };
       live.set(n.id, o); $('#ng').append(o.g); if (o.e) $('#eg').append(o.e);
     }
+    if (o.n && o.n.r !== n.r) { const g = make(n); o.g.replaceWith(g); o.g = g; }
+    if (!n.p) { o.e?.remove(); o.e = null; } else if (!o.e) { o.e = svg('line', { class: 'ed' }); $('#eg').append(o.e); }
     Object.assign(o, { n, sx: o.x, sy: o.y, tx: n.x, ty: n.y, leave: false });
     o.g.classList.remove('done', 'now', 'back', 'prog', 'root', 'open', 'todo');
     if (n.cls) o.g.classList.add(n.cls);
@@ -207,6 +218,8 @@ function draw(focus) {
   raf = requestAnimationFrame(step);
   const c = BACK.find((b) => b.id === cat);
   $('#plus').hidden = !(c && c.add);
+  $('#status').hidden = !!c; $('#crumb').hidden = !c;
+  if (c) $('#where').textContent = 'StudyKids › Backend › ' + c.label;
 }
 
 // ---------- klik bubble ----------
@@ -312,11 +325,13 @@ const up = (e) => {
 };
 map.addEventListener('pointerup', up); map.addEventListener('pointercancel', up);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { $('#pop').hidden = true; $('#panel').hidden = true; hideTip(); }
+  if (e.key === 'Escape') { if (cat && $('#pop').hidden && $('#panel').hidden) goBack(); $('#pop').hidden = true; $('#panel').hidden = true; hideTip(); }
   const g = e.target.closest?.('.n');
   if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(g.dataset.id, g); }
 });
 $('#home').onclick = () => draw(null);
+function goBack() { cat = null; $('#pop').hidden = true; draw('backend'); }
+$('#back').onclick = goBack;
 addEventListener('resize', () => draw(null));
 cmds();
 Object.assign(cam, fit(build()));

@@ -108,7 +108,7 @@ it('ignores the gate task itself', () => {
 - Consumes: `state().backend`, `state().ideas`, `state().phases`, `state().tambahan`, `OPEN`.
 - Produces: `CONFIG.titles: Record<string, {title: string; desc: string}>`, kunci `skill:studykids-toy`, `agent:toy-tester`, `command:next`, dan seterusnya.
 
-- [ ] **Step 1:** Anak Backend: Ide, Fitur, Skills, Agents, Alur kerja, Commands. Tiap anak membuka jaringan bubble (memakai `layout()` yang ada); klik induk menutup.
+- [ ] **Step 1:** Anak Backend: Ide, Fitur, Skills, Agents, Alur kerja, Commands. Klik anak masuk ke tampilan fokus: `FOCUS: string | null` (id cabang); `buildGraph()` mengembalikan hanya cabang itu di tengah dan isinya (memakai `layout()` yang ada). Klik bubble tengah, "Kembali", atau Esc mengosongkan `FOCUS`.
 - [ ] **Step 2:** Isi `CONFIG.titles` untuk 4 skill `studykids-*`, 2 agent, 7 command. Tanpa judul: nama asli. Item `own:false` masuk bubble "Skill lain" / "Agent lain".
 - [ ] **Step 3:** Alur kerja: urutan tetap `/next` → `/tes` → OK → `/close` → (akhir fase) `/gate` → `/phase`.
 - [ ] **Step 4:** Bubble **+** di Ide (`POST /api/idea/add`) dan Fitur (`POST /api/fitur/add`) dengan kotak tulis di pop up.
