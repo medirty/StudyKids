@@ -36,11 +36,11 @@ button[aria-pressed=true]{background:#1E293B;border-color:#1E293B;color:#fff}
 .piece{display:grid;gap:2px;padding:4px;border-radius:8px;background:#451A03}
 .piece i{width:min(26px,6vw);aspect-ratio:1;border-radius:4px;background:#92400E;box-shadow:inset 0 2px 2px rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.35)}
 .bar.cut{gap:16px}
-.lock{display:grid;gap:10px;justify-items:center;border-radius:18px;background:#172554;color:#fff;padding:14px}
+.lock{display:grid;gap:10px;justify-items:center;border-radius:18px;background:#451A03;color:#fff;padding:14px}
 .chest{font-size:64px;line-height:1}
 .wheels{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
 .wheel{display:grid;gap:6px;text-align:center}
-.wheel output{font:700 40px Fredoka,sans-serif;color:#172554;background:#fff;border-radius:12px;padding:6px 0}
+.wheel output{font:700 40px Fredoka,sans-serif;color:#451A03;background:#fff;border-radius:12px;padding:6px 0}
 .q{text-align:center;font:700 26px Fredoka,sans-serif;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.box{animation:none}.bar{transition:none}}
 </style></head><body><main>
@@ -76,12 +76,14 @@ button[aria-pressed=true]{background:#1E293B;border-color:#1E293B;color:#fff}
 </section>
 
 <section id="g3p" class="card">
-  <h2 class="ask">Open the treasure chest!</h2>
+  <h2 class="ask">Open the chocolate box!</h2>
   <p class="q" id="lAsk"></p>
+  <div class="table" id="lTable"><div class="bar" id="lBar"></div></div>
+  <div class="row" id="lTools"><button id="lTurn">Turn it</button><button id="lCut">Break it</button></div>
   <div class="lock"><div class="chest" id="chest">🔒</div><div class="wheels" id="wheels"></div></div>
   <p class="say" id="lSay" role="status"></p>
   <button id="lGo" class="primary">Open</button>
-  <button id="lNext">Next chest</button>
+  <button id="lNext">Next box</button>
 </section>
 </main>
 <script>
@@ -149,7 +151,17 @@ $('cTurn').onclick=()=>{[r,c]=[c,r];cut=false;drawBar();$('cSay').textContent='T
 $('cCut').onclick=()=>{cut=!cut;drawBar();$('cSay').textContent=cut?'Two small parts make the whole bar.':''};
 
 /* Grade 3 Challenge: number lock */
-const locks=[['6 × 8 = ?',48],['4 × 7 = 7 × ?',4],['3 × 9 = 3 × 5 + 3 × ?',4],['Count on in 5s: 135, 140, 145, ?',150]];
+const locks=[['6 × 8 = ?',48,[6,8]],['4 × 7 = 7 × ?',4,[4,7]],['3 × 9 = 3 × 5 + 3 × ?',4,[3,9]],['Count on in 5s: 135, 140, 145, ?',150]];
+let lr=0,lc=0,lcut=false;
+/* same chocolate bar as Explore, without the sum under it */
+function drawLockBar(){
+  const p=Math.min(5,lc-1);
+  $('lBar').className=lcut?'bar cut':'bar';
+  $('lBar').replaceChildren(...(lcut?[piece(lr,p),piece(lr,lc-p)]:[piece(lr,lc)]));
+  $('lCut').textContent=lcut?'Join it':'Break it';
+}
+$('lTurn').onclick=()=>{[lr,lc]=[lc,lr];lcut=false;drawLockBar()};
+$('lCut').onclick=()=>{lcut=!lcut;drawLockBar()};
 let li=0,digits=[0,0,0],open=false;
 function drawWheels(){[...$('wheels').querySelectorAll('output')].forEach((o,i)=>o.textContent=digits[i])}
 $('wheels').append(...['hundreds','tens','ones'].map((name,i)=>{
@@ -157,11 +169,11 @@ $('wheels').append(...['hundreds','tens','ones'].map((name,i)=>{
   const turn=n=>()=>{if(open)return;digits[i]=(digits[i]+n+10)%10;drawWheels();$('lSay').textContent=''};
   const up=btn('▲',turn(1)),down=btn('▼',turn(-1));up.setAttribute('aria-label',name+' up');down.setAttribute('aria-label',name+' down');
   d.append(up,document.createElement('output'),down);return d}));
-function resetLock(){digits=[0,0,0];open=false;drawWheels();$('lAsk').textContent=locks[li][0];$('chest').textContent='🔒';$('lSay').textContent='Turn the wheels to your answer. For 8, show 008.'}
+function resetLock(){digits=[0,0,0];open=false;drawWheels();$('lAsk').textContent=locks[li][0];$('chest').textContent='🔒';const bar=locks[li][2];$('lTable').hidden=$('lTools').hidden=!bar;if(bar){[lr,lc]=bar;lcut=false;drawLockBar()}$('lSay').textContent='Turn the wheels to your answer. For 8, show 008.'}
 $('lGo').onclick=()=>{
   open=+digits.join('')===locks[li][1];
-  $('chest').textContent=open?'💰':'🔒';
-  $('lSay').textContent=open?'🎉 The chest is open!':'The lock did not open yet. Check your wheels.';
+  $('chest').textContent=open?'🍫':'🔒';
+  $('lSay').textContent=open?'🎉 The box is open!':'The lock did not open yet. Check your wheels.';
 };
 $('lNext').onclick=()=>{li=(li+1)%locks.length;resetLock()};
 

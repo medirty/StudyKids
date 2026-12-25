@@ -166,8 +166,14 @@ function createSpace(from: number, to: number) {
     rocket.classList.toggle('nl-back', back);
     num.textContent = String(n);
   };
+  // a small shake: the jump is loaded, the rocket has not left yet
+  const nudge = () => {
+    icon.classList.remove('nl-ready');
+    void icon.offsetWidth; // restart the animation
+    icon.classList.add('nl-ready');
+  };
   place(from);
-  return { root, place };
+  return { root, place, nudge };
 }
 
 const jumpGrid = (onJump: (v: number) => void) =>
@@ -208,16 +214,17 @@ export function rocketChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: Toy
   const draw = () => {
     space.place(q.a);
     trail.replaceChildren(...(plan.length ? plan.map(v => chip(fmtJump(v))) : [chip('No jumps yet')]));
-    say.textContent = 'Pick your jumps, then Check.';
+    say.textContent = plan.length ? 'Jump saved! Press Check to fly.' : 'Plan your jumps. The rocket flies when you press Check.';
   };
   const jumps = jumpGrid(v => {
     if (plan.length >= MAX_JUMPS) { say.textContent = 'That is a lot of jumps. Tap Undo.'; return; }
     plan.push(v);
     ctx.sfx.tick();
     draw();
+    space.nudge();
   });
   draw();
-  const root = card(space.root, trail, jumps, button('Undo', () => { plan.pop(); draw(); }, PLAIN, 'undo'), say);
+  const root = card(space.root, say, trail, jumps, button('Undo', () => { plan.pop(); draw(); }, PLAIN, 'undo'));
   el.append(root);
   return {
     // Check calls this: the rocket flies to where the plan ends.

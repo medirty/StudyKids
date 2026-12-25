@@ -178,5 +178,7 @@ span.body-hot { pointer-events: none; cursor: default; }
 .nl-rocket { position: absolute; bottom: 62px; translate: -50% 0; text-align: center; transition: left .45s cubic-bezier(.22,1,.36,1), bottom .45s cubic-bezier(.22,1,.36,1); }
 .nl-rocket i { display: block; font-style: normal; font-size: 40px; line-height: 1; rotate: 45deg; }
 .nl-rocket.nl-back i { rotate: 225deg; }
+.nl-rocket i.nl-ready { animation: nl-ready .4s ease-in-out; }
+@keyframes nl-ready { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
 .nl-rocket b { display: inline-block; background: #fff; color: #172554; border-radius: 8px; padding: 0 6px; font-size: 16px; margin-bottom: 4px; }
-@media (prefers-reduced-motion: reduce) { .nl-plank { animation: none; } .nl-cat, .nl-rocket { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nl-plank, .nl-rocket i.nl-ready { animation: none; } .nl-cat, .nl-rocket { transition: none; } }
