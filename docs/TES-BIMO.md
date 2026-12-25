@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T5 (mockup halaman depan, pemilih mapel, tokoh, logo) menunggu pilihan Bimo.**
+**Posisi sekarang: Fase 2, T5 (mockup) disetujui Bimo. Berikutnya T6 (pemilih mapel).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Fase 2: halaman depan (**Intip per kelas**), logo (**K tiga warna**), dan tokoh (**Hoho si burung hantu**) sudah dipilih. Tinggal cek pemilih mapel di `docs/superpowers/mockups/phase2-subjects.html`.
 

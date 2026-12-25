@@ -336,7 +336,7 @@ Sonnet adalah standar. Opus hanya untuk enam kasus di atas. Ragu: pakai Sonnet d
 - Hosting: IDwebhost atau Hostinger (setelah demo siap), nama domain, dan cara menjalankan cron dan email di sana.
 - Pendaftaran Midtrans dan metode bayar yang diaktifkan.
 - Penyedia WhatsApp untuk pengingat (opsional, "mungkin") dan alamat email pengirim.
-- Logo, karakter pendamping, dan halaman depan (lewat mockup).
+- Diputuskan Bimo 2026-12-25 (mockup di `docs/superpowers/mockups/phase2-*.html`): halaman depan "Intip per kelas" (orang tua membuka lebih dulu), logo huruf K tiga warna, tokoh pendamping Hoho si burung hantu (gambar bisa diganti nanti), pemilih mapel dengan tiga mapel demo dan lima "Coming soon".
 - Persetujuan API Instagram, Facebook, dan TikTok untuk posting otomatis. Selama belum ada, Bimo menyalin dan mengunggah dari draf.
 - Promo diskon diatur Bimo lewat kode di admin (§5, F-4.11, F-6.14). Agent marketing hanya menyebutkannya di konten. Masih terbuka: apakah pembeli berkode promo yang masuk 100 pertama tetap dihitung sebagai early bird.
 - Penulisan konten lima mapel baru. Daftar mainan per mapel dan tabel cakupan tujuan belajar dibuat di rencana fasenya.
