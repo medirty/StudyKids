@@ -18,15 +18,15 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | 2Id.02 | try an idea in more than one way | moodBoard | 2 | A4 | done |
 | 3Id.01 | combine two ideas into one design | moodBoard | 3 | A4 | done |
 | 3Id.02 | improve a design from a sketch | moodBoard | 3 | A4 | done |
-| 1Ev.01 | say what I like in my art | artDetective | 1 | A5 | planned |
-| 1Ev.02 | say what I like in an artwork | artDetective | 1 | A5 | planned |
-| 2Ev.01 | name colours, lines and shapes in an artwork | artDetective | 2 | A5 | planned |
-| 2Ev.02 | say what I would change | artDetective | 2 | A5 | planned |
-| 3Ev.01 | compare two artworks | artDetective | 3 | A5 | planned |
-| 3Ev.02 | give kind feedback on a friend's art | artDetective | 3 | A5 | planned |
-| 1Cx.01 | know that artists make art for many reasons | artDetective | 1 | A5 | planned |
-| 1Cx.02 | spot art in the world around me | artDetective | 1 | A5 | planned |
+| 1Ev.01 | say what I like in my art | artDetective | 1 | A5 | done |
+| 1Ev.02 | say what I like in an artwork | artDetective | 1 | A5 | done |
+| 2Ev.01 | name colours, lines and shapes in an artwork | artDetective | 2 | A5 | done |
+| 2Ev.02 | say what I would change | artDetective | 2 | A5 | done |
+| 3Ev.01 | compare two artworks | artDetective | 3 | A5 | done |
+| 3Ev.02 | give kind feedback on a friend's art | artDetective | 3 | A5 | done |
+| 1Cx.01 | know that artists make art for many reasons | artDetective | 1 | A5 | done |
+| 1Cx.02 | spot art in the world around me | artDetective | 1 | A5 | done |
 | 2Cx.01 | link art to a place or culture | patternMaker | 2 | A3 | done |
-| 2Cx.02 | know different kinds of art (painting, sculpture, print) | artDetective | 2 | A5 | planned |
-| 3Cx.01 | link an artwork to the time it was made | artDetective | 3 | A5 | planned |
-| 3Cx.02 | describe how art tells a story | artDetective | 3 | A5 | planned |
+| 2Cx.02 | know different kinds of art (painting, sculpture, print) | artDetective | 2 | A5 | done |
+| 3Cx.01 | link an artwork to the time it was made | artDetective | 3 | A5 | done |
+| 3Cx.02 | describe how art tells a story | artDetective | 3 | A5 | done |

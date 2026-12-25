@@ -125,6 +125,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Mood Board | 1 | pilih subjek lalu pilih perasaan, gambar di kertas berubah warna hangat atau dingin | SD (warna ke 😄/😌, atau benda ke gambar tempatnya); kartu emoji. Bukan PK karena dua mainan Art kelas 1 sebelumnya PK |
 | Mood Board | 2 | satu tombol Next: rencana (ide, sketsa, warna, tunjukkan) lalu ide yang sama dengan cara baru | UB (urutkan langkah rencana, atau pilih 3 cara untuk ide yang sama) |
 | Mood Board | 3 | lab desain: gabungkan satu hewan dan satu mesin, lalu saklar Bigger, Colour, Background pada sketsa | centang 2 dari 4 (dua ide untuk digabung, atau dua perbaikan sketsa). Bentuk di dalam mainan, bukan UB karena Pattern Maker kelas 3 UB |
+| Art Detective | 1 | balik 4 kartu galeri (seni di sekitar, hadiah, cerita, hiasan) | centang 2 dari 4 kartu emoji (yang disukai, alasan membuat seni, karya buatan orang). Bukan PK atau SD karena dua mainan Art kelas 1 sebelumnya memakainya |
+| Art Detective | 2 | lensa Colours, Lines, Shapes pada satu gambar, tombol ubah satu hal, empat jenis karya | ketuk satu benda di dalam gambar (SV dalam mainan): sebut bentuk atau garis, benda yang mau diubah, jenis karya |
+| Art Detective | 3 | slider mesin waktu, lalu rakit komentar baik (⭐ + 💡) | SD (bandingkan dua karya, komentar baik, dulu atau sekarang, siapa atau apa yang terjadi). Bukan UB atau centang karena dua mainan Art kelas 3 sebelumnya memakainya |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 
