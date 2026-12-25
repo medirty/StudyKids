@@ -122,9 +122,9 @@ it('ignores the gate task itself', () => {
 **Interfaces:**
 - Consumes: `state().phases[].complete`, `state().tags`, `state().tes`; `/api/app`, `/api/app/start`, `/api/app/stop`.
 
-- [ ] **Step 1:** Kolom bubble di kanan: run (▶ mati, ■ hidup, "menyalakan"), bubble kecil "buka" saat hidup, lalu `/tes` (hanya kalau ada yang menunggu), `/next`, `/cont`, `/gate N`, `/phase N`, `/close`. Klik menyalin teks.
-- [ ] **Step 2:** Aturan abu-abu, dengan `wait = tes.gateClosed`, `closing` = fase pertama `complete` tanpa tag `phase-N-done`: `/next` mati jika `wait || closing`; `/cont` mati jika `wait`; `/gate` dan `/phase` mati jika tidak `closing`.
-- [ ] **Step 3:** Cek salin tiap perintah, run lalu stop. Commit `feat: bubble perintah dashboard`.
+- [x] **Step 1:** Kolom bubble di kanan: run (▶ mati, ■ hidup, "menyalakan"), bubble kecil "buka" saat hidup, lalu `/tes` (hanya kalau ada yang menunggu), `/next`, `/cont`, `/gate N`, `/phase N`, `/close`. Klik menyalin teks.
+- [x] **Step 2:** Aturan abu-abu, dengan `wait = tes.gateClosed`, `closing` = fase pertama `complete` tanpa tag `phase-N-done`: `/next` mati jika `wait || closing`; `/cont` mati jika `wait`; `/gate` dan `/phase` mati jika tidak `closing`.
+- [x] **Step 3:** Cek salin tiap perintah, run lalu stop. Commit `feat: bubble perintah dashboard`.
 
 ### Task 6: Panel, hover, zoom, warna, responsif
 

@@ -174,26 +174,18 @@ svg text{text-anchor:middle;font-family:Nunito,sans-serif;font-weight:700;font-s
 #gsvg{width:100%;height:100%;cursor:grab;touch-action:none}#gsvg.pan{cursor:grabbing}
 .chip{position:absolute;top:.9rem;left:.9rem;display:flex;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:.3rem .9rem}
 .lamp2{width:12px;height:12px;border-radius:50%}.lamp2.closed{background:var(--mark);box-shadow:0 0 0 4px rgba(246,185,59,.3)}.lamp2.open{background:var(--done);box-shadow:0 0 0 4px rgba(29,136,88,.2)}
-.gctl{position:absolute;top:.9rem;right:.9rem;display:flex;gap:.4rem}.gctl .btn{padding:.3rem .75rem;font-size:.85rem;box-shadow:var(--sh)}
+.gctl{position:absolute;top:.9rem;right:6rem;display:flex;gap:.4rem}.gctl .btn{padding:.3rem .75rem;font-size:.85rem;box-shadow:var(--sh)}
 .plus{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 30px/1 Fredoka,sans-serif;cursor:pointer;box-shadow:var(--sh-lg)}.plus:hover{background:var(--acc-2)}
 #pop textarea{margin-bottom:.6rem}
-@media(max-width:820px){.plus{bottom:126px}}
 .crumb{all:unset;cursor:pointer;color:var(--acc);font-weight:700}.crumb:hover{text-decoration:underline;text-underline-offset:3px}.crumb:focus-visible{outline:3px solid var(--acc)}
 [hidden]{display:none!important}
 .chip{flex-wrap:wrap;max-width:calc(100% - 1.8rem)}
-.fabs{position:fixed;right:1.1rem;bottom:1.1rem;z-index:6;display:flex;gap:.5rem}
-.fab.stop{background:#fff;color:var(--bad);border:1px solid var(--bad);box-shadow:var(--sh)}.fab.stop:hover{background:var(--bad);color:#fff}
-.fab[hidden]{display:none}
-.fab{border:0;background:var(--acc);color:#fff;border-radius:99px;padding:.65rem 1.25rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px -4px rgba(69,71,212,.55);display:flex;gap:.5rem;align-items:center;transition:background .15s var(--ease),transform .15s var(--ease)}
-.fab svg{width:14px;height:14px;min-width:0;flex:none}
-.fab:hover{background:var(--acc-2)}.fab:active{transform:translateY(1px)}
-.fab:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
 .nowcard{border:1px solid var(--line)}.nowcard h4{margin:.4rem 0 .1rem}.nextstep{margin-top:.7rem;padding:.55rem .8rem;background:var(--paper);border-radius:var(--r-s)}
 .legend{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:0 0 .6rem;font-size:.9rem}
 .lg{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid #a4abc4;vertical-align:-2px;margin-right:.3rem;background:#fff}
 .lg.done{background:var(--done);border-color:var(--done)}.lg.next{background:var(--mark);border-color:var(--todo)}.lg.extra{border:3px dashed var(--acc)}
 @media(max-width:820px){
-  nav .brand small{display:none}.gctl{top:auto;bottom:4.6rem;right:.6rem}
+  nav .brand small{display:none}.gctl{top:auto;bottom:.6rem;right:auto;left:.6rem}
   .node .nm{font-size:.7rem}.node .ring{width:42px;height:42px}.node .ring b{width:32px;height:32px}.node:not(:last-child)::after{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s var(--ease)}}
@@ -203,20 +195,24 @@ svg text{text-anchor:middle;font-family:Nunito,sans-serif;font-weight:700;font-s
 #pop h4{margin:0 0 .4rem;font-family:Fredoka}
 #pop .dbody{background:var(--paper);border-radius:var(--r-s);padding:.7rem .9rem;margin:.5rem 0 .9rem;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){#pop{animation:popin .16s var(--ease)}@keyframes popin{from{opacity:0;transform:translateY(-4px)}}}
-nav .cmds{margin-left:auto;display:flex;align-items:center;gap:.35rem;padding-left:1rem}
-nav .cmds button{all:unset;box-sizing:border-box;cursor:pointer;font:700 .82rem Consolas,monospace;padding:.28rem .65rem;border:1px solid #b7bcd1;border-radius:var(--r-s);color:var(--ink-2);background:#fff;white-space:nowrap;margin:0;transition:background .15s var(--ease),border-color .15s var(--ease)}
-nav .cmds button:hover:not(:disabled){background:var(--acc-soft);border-color:var(--acc);color:var(--ink)}
-nav .cmds button.hot{background:var(--acc);border-color:var(--acc);color:#fff}
-nav .cmds button.hot:hover:not(:disabled){background:var(--acc-2);color:#fff}
-nav .cmds button:disabled{opacity:.4;cursor:not-allowed}
-nav .cmds button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cmds{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:9px;align-items:center;max-height:calc(100% - 16px);overflow:hidden auto;padding:5px}
+.bub{width:58px;height:58px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:3px solid var(--acc);background:#fff;box-shadow:var(--sh);font-size:12px;font-weight:800;line-height:1.1;text-align:center;cursor:pointer}
+.bub:hover:not(:disabled){background:var(--acc-soft)}
+.bub:disabled{border-color:var(--line);background:var(--line-2);color:var(--mute);cursor:not-allowed}
+.bub.run{width:68px;height:68px;border-color:var(--done);background:var(--done);color:#fff;font-size:24px}
+.bub.run.on{border-color:var(--bad);background:var(--bad)}
+.bub.run.wait{font-size:10px}.bub.run:hover:not(:disabled){background:var(--done);filter:brightness(1.1)}.bub.run.on:hover:not(:disabled){background:var(--bad)}
+.bub.app{width:44px;height:44px;border-color:var(--done)}
+main:not(.full){padding-right:88px}
+@media(prefers-reduced-motion:no-preference){.bub{transition:transform .15s var(--ease)}.bub:hover:not(:disabled){transform:scale(1.08)}}
+@media(max-width:820px),(max-height:700px){.cmds{right:2px;gap:5px}.bub{width:48px;height:48px;font-size:10.5px}.bub.run{width:54px;height:54px;font-size:20px}.bub.run.wait{font-size:8.5px}main:not(.full){padding-right:64px}}
 </style>
 </head>
 <body>
 <div class="layout">
   <nav id="nav" aria-label="Menu utama"></nav>
   <main id="main" tabindex="-1"></main>
-<div class="fabs"><button id="fabstop" class="fab stop" type="button" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg><span>Stop</span></button><button id="fab" class="fab" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Jalankan web app</span></button></div>
+<div id="cmds" class="cmds" role="group" aria-label="Perintah"></div>
 <div id="pop" role="dialog" aria-label="Detail" hidden></div><div id="veil" hidden></div><aside id="drawer" aria-label="Detail"></aside>
 </div>
 <script>
@@ -315,23 +311,35 @@ const OLD = { ringkasan: 'beranda', fitur: 'beranda', progres: 'beranda', tes: '
 let selPhase = null, REG = [], kind = 'bug';
 const reg = (o) => REG.push(o) - 1;
 function badge(k) { return !S ? 0 : k === 'bug' ? S.tes.waiting + S.tes.openNotes : k === 'ide' ? S.feedback.fresh.length : 0; }
-// Tombol perintah Claude Code sesuai tahap. Menyalin teks perintah, Bimo menempelnya di Claude Code.
+// Kolom bubble di kanan: run web app, lalu perintah Claude Code sesuai tahap (klik = salin teksnya)
 function cmdBar() {
-  const tagged = new Set((S.tags || []).map((t) => +(t.match(/^phase-(\d+)-done$/)?.[1] ?? NaN)).filter((n) => !isNaN(n)));
-  const closing = !Array.isArray(S.tags) ? undefined : S.phases.find((p) => p.items.length && p.items.every((i) => i.done) && !tagged.has(p.n))?.n, wait = S.tes.gateClosed;
-  const n = closing ?? S.now;
-  const list = [
-    wait && ['/tes', 'Uji yang menunggu kamu', true],
-    ['/next', wait ? 'Selesaikan tes dan bug dulu' : closing ? `Fase ${closing} sudah selesai, jalankan /gate dulu` : 'Kerjakan task berikutnya', !wait && !closing, wait || closing],
-    ['/gate ' + n, closing ? `Periksa Fase ${n} sebelum ditutup` : `Fase ${n} belum selesai`, !!closing && !wait, !closing],
-    ['/phase ' + n, closing ? `Tutup Fase ${n} (setelah kamu setuju hasil /gate)` : `Fase ${n} belum selesai`, false, !closing],
-    ['/close', 'Tutup hari kerja', false],
-  ].filter(Boolean);
-  return `<div class="cmds" role="group" aria-label="Perintah Claude Code">${list.map(([c, tip, hot, off]) => `<button class="${hot ? 'hot' : ''}" data-cmd="${esc(c)}" title="${esc(tip)}" ${off ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>`;
+  const list = [];
+  if (S) {
+    const tagged = new Set(S.tags), wait = S.tes.gateClosed;
+    const closing = S.phases.find((p) => p.items.length && p.complete && !tagged.has(`phase-${p.n}-done`))?.n;
+    const n = closing ?? S.now, notYet = `Belum bisa: Fase ${n} belum selesai`;
+    if (wait) list.push(['/tes', 'Uji yang menunggu kamu']);
+    list.push(
+      ['/next', wait ? 'Selesaikan tes dan bug dulu' : closing ? `Fase ${closing} sudah selesai, jalankan /gate dulu` : 'Claude mengerjakan task berikutnya', wait || !!closing],
+      ['/cont', wait ? 'Selesaikan tes dan bug dulu' : 'Lanjutkan task kemarin', wait],
+      ['/gate ' + n, closing ? `Periksa Fase ${n} sebelum ditutup` : notYet, !closing],
+      ['/phase ' + n, closing ? `Tutup Fase ${n}, setelah kamu setuju hasil /gate` : notYet, !closing],
+      ['/close', 'Tutup hari kerja'],
+    );
+  }
+  const on = appState === 'running', starting = appState === 'starting';
+  const runTip = on ? 'Hentikan web app' : starting ? 'Sedang menyalakan. Klik untuk membatalkan' : 'Jalankan web app';
+  const lan = appLan ? `. Di HP (satu Wi-Fi): ${appLan}` : '';
+  const had = document.activeElement?.id;
+  $('#cmds').innerHTML = `<button type="button" id="run" class="bub run${on ? ' on' : starting ? ' wait' : ''}" title="${runTip}" aria-label="${runTip}">${on ? '■' : starting ? 'menya&shy;lakan' : '▶'}</button>` +
+    (on ? `<button type="button" id="openapp" class="bub app" title="${esc('Buka web app' + lan)}">buka</button>` : '') +
+    list.map(([c, tip, off]) => `<button type="button" class="bub" data-cmd="${esc(c)}" title="${esc(tip)}" ${off ? 'disabled' : ''}>${esc(c)}</button>`).join('');
+  if (had === 'run') $('#run').focus();
 }
 function renderNav() {
   $('#nav').innerHTML = `<div class="brand">StudyKids<small>Pusat kendali</small></div>` +
-    TABS.map(([k, n]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="true"' : ''}>${n}${badge(k) ? `<span class="n">${badge(k)}</span>` : ''}</button>`).join('') + (S ? cmdBar() : '');
+    TABS.map(([k, n]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="true"' : ''}>${n}${badge(k) ? `<span class="n">${badge(k)}</span>` : ''}</button>`).join('');
+  cmdBar();
 }
 function gateStrip() {
   const t = S.tes, closed = t.gateClosed;
@@ -675,6 +683,8 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button,a,[data-tab],[data-doc]'); if (!t) return;
   const d = t.dataset;
   if (d.cmd) { navigator.clipboard?.writeText(d.cmd).then(() => toast(`Disalin: ${d.cmd}. Tempel di Claude Code lalu Enter.`), () => toast('Tidak bisa menyalin. Ketik sendiri: ' + d.cmd, true)); return; }
+  if (t.id === 'run') return toggleApp();
+  if (t.id === 'openapp') return window.open(appUrl, 'studykids-app');
   if (t.id === 'dclose') return closeDetail();
   if (t.id === 'gplus') return openAdd(t);
   if (t.id === 'psave') { const route = BRANCHES[FOCUS]?.add?.route, text = $('#addinput').value; return route && act(async () => { await api(route, { text }); closePop(); }, 'Tersimpan.'); }
@@ -697,29 +707,25 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (!$('#pop').hidden) closePop(); else if ($('#drawer').classList.contains('on')) closeDetail(); else if (tab === 'beranda' && FOCUS) leaveFocus(); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g.gn')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
-// ---------- tombol jalankan web app ----------
-
-let appState = 'stopped', appUrl = '';
-async function fabUpdate(a) {
-  const b = $('#fab'); appState = a.state; appUrl = a.url;
-  b.disabled = a.state === 'starting';
-  b.innerHTML = a.state === 'running' ? '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Buka web app</span>' : a.state === 'starting' ? '<span>Menyalakan…</span>' : '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Jalankan web app</span>';
-  b.title = a.lan ? `Di HP (satu Wi-Fi): ${a.lan}` : '';
-  $('#fabstop').hidden = a.state === 'stopped';
+// ---------- run dan stop web app ----------
+let appState = 'stopped', appUrl = '', appLan = '', appWin = null;
+function appUpdate(a) {
+  appState = a.state; appUrl = a.url; appLan = a.lan;
   if (a.state === 'running' && appWin) { appWin.location = a.url; appWin = null; }
+  if (a.state === 'stopped') { appWin?.close(); appWin = null; }
   if (a.state === 'starting') setTimeout(pollApp, 800);
+  cmdBar();
 }
-let appWin = null;
-async function pollApp() { try { fabUpdate(await api('/api/app')); } catch { /* server mati */ } }
-$('#fab').addEventListener('click', async () => {
-  if (appState === 'running' && appUrl) return window.open(appUrl, 'studykids-app');
+async function pollApp() { try { appUpdate(await api('/api/app')); } catch { /* server mati */ } }
+async function toggleApp() {
+  if (appState !== 'stopped') {
+    try { appUpdate(await api('/api/app/stop', {})); toast('Web app dihentikan.'); } catch (e) { toast(e.message === 'tidak ada' ? 'Dashboard ini versi lama. Tutup lalu jalankan ulang npm run dashboard.' : e.message, true); }
+    return;
+  }
   appWin = window.open('', '_blank');
   if (appWin) appWin.document.title = 'Menyalakan…';
-  try { fabUpdate(await api('/api/app/start', {})); } catch (e) { toast(e.message, true); appWin?.close(); appWin = null; }
-});
-$('#fabstop').addEventListener('click', async () => {
-  try { fabUpdate(await api('/api/app/stop', {})); toast('Web app dihentikan.'); } catch (e) { toast(e.message === 'tidak ada' ? 'Dashboard ini versi lama. Tutup lalu jalankan ulang npm run dashboard.' : e.message, true); }
-});
+  try { appUpdate(await api('/api/app/start', {})); } catch (e) { toast(e.message, true); appWin?.close(); appWin = null; }
+}
 pollApp();
 addEventListener('resize', () => { if (tab === 'beranda' && S) { if (!$('#addinput')) closePop(); draw(null); } });
 addEventListener('hashchange', () => { const t = OLD[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some((x) => x[0] === t) && t !== tab) { tab = t; render(); } });
