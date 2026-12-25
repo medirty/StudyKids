@@ -160,8 +160,9 @@ describe('app shell', () => {
     expect(locked.length).toBe(7);
     for (const l of locked) {
       expect(l.tagName).not.toBe('A');
-      expect(l.textContent).toContain('🔒 Soon');
+      expect(l.textContent).toContain('🔒');
     }
+    expect(root.textContent).toContain('Coming soon');
   });
 
   it('toy route with unknown id redirects to toy list', () => {

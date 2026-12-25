@@ -103,7 +103,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] A4 Mood Board kelas 1-3 (6 kode: 1Id.01 warna untuk perasaan, 1Id.02 pilih subjek, 2Id.01 rencana, 2Id.02 cara lain, 3Id.01 gabung dua ide, 3Id.02 perbaiki sketsa; Explore beda tiap kelas; Challenge seret, susun ubin, centang). Perbaikan masukan Bimo kelas 1: suara membacakan nama warna, bukan "red circle". Tes ditunda ke /gate. Disetujui Bimo
   - [x] A5 Art Detective kelas 1-3 (11 kode: 1Ev.01, 1Ev.02, 1Cx.01, 1Cx.02, 2Ev.01, 2Ev.02, 2Cx.02, 3Ev.01, 3Ev.02, 3Cx.01, 3Cx.02; Explore balik kartu, lensa, mesin waktu; Challenge centang, ketuk bagian gambar, seret). Tes ditunda ke /gate. Disetujui Bimo
 - [x] T5 Mockup pemilih mapel, homepage, karakter, logo (`docs/superpowers/mockups/phase2-*.html`, dibuat dengan skill impeccable): halaman depan Intip per kelas, logo K tiga warna, tokoh Hoho, pemilih mapel. Disetujui Bimo
-- [ ] T6 Pemilih mapel
+- [x] T6 Pemilih mapel (F-2.4): tiga mapel demo terbuka dengan teks per kelas, lima "Coming soon". Tes ditunda ke /gate
 - [ ] T7 Halaman depan
 - [ ] T8 Karakter dan logo (gambar tokoh disimpan di satu tempat dengan 3 pose, supaya bisa diganti atau diperbagus tanpa mengubah halaman, permintaan Bimo)
 - [ ] T9 /gate 2

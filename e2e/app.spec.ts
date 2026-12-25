@@ -192,15 +192,15 @@ test.describe('phase 2 toys at 360px', () => {
   }
 
   for (const grade of [1, 3]) {
-    test(`Grade ${grade} subject map: English and Science unlocked, others Soon`, async ({ page }) => {
+    test(`Grade ${grade} subject map: three demo subjects open, five coming soon`, async ({ page }) => {
       await page.goto(`/#/k/${grade}`);
       await expect(page.locator('[data-role="grade-title"]')).toHaveText(`Grade ${grade}`);
       const unlocked = page.locator('[data-role="subject"]');
       await expect(unlocked).toHaveCount(3);
-      await expect(unlocked).toContainText(['Maths', 'English', 'Science']);
+      await expect(unlocked).toContainText(['Maths', 'Global Perspectives', 'Art & Design']);
       const locked = page.locator('[data-role="subject-locked"]');
       await expect(locked).toHaveCount(5);
-      for (const l of await locked.all()) await expect(l).toContainText('🔒 Soon');
+      for (const l of await locked.all()) await expect(l).toContainText('🔒');
       expect(await overflow(page)).toBeLessThanOrEqual(360);
     });
   }
