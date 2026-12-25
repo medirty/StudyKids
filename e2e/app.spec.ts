@@ -11,7 +11,6 @@ test('no external requests', async ({ page }) => {
 
   await page.goto('/');
   await page.locator('[data-role="grade-card"][data-grade="3"]').click();
-  await page.locator('[data-role="play-grade"]').click();
   await page.locator('[data-role="subject"]').first().click();
   await page.locator('[data-role="toy-card"]', { hasText: 'Tick-Tock Time' }).click();
   await page.locator('[data-role="mode"][data-mode="explore"]').click();
@@ -138,7 +137,6 @@ test.describe('grade menu', () => {
   test('picking a grade shows it, and a reload remembers it', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-role="grade-card"][data-grade="2"]').click();
-    await page.locator('[data-role="play-grade"]').click();
     await expect(page).toHaveURL(/#\/k\/2$/);
     await page.goto('/');
     await expect(page).toHaveURL(/#\/k\/2$/);
@@ -197,7 +195,7 @@ test.describe('phase 2 toys at 360px', () => {
   for (const grade of [1, 3]) {
     test(`Grade ${grade} subject map: three demo subjects open, five coming soon`, async ({ page }) => {
       await page.goto(`/#/k/${grade}`);
-      await expect(page.locator('[data-role="grade-title"]')).toHaveText(`Grade ${grade}`);
+      await expect(page.locator(`[data-role="grade-card"][data-grade="${grade}"]`)).toHaveAttribute('aria-pressed', 'true');
       const unlocked = page.locator('[data-role="subject"]');
       await expect(unlocked).toHaveCount(3);
       await expect(unlocked).toContainText(['Maths', 'Global Perspectives', 'Art & Design']);

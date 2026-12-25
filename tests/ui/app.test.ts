@@ -63,24 +63,29 @@ describe('app shell', () => {
     cards[1].click();
     expect(location.hash).toBe(before);
     expect(qa('[data-role="grade-card"]').length).toBe(3);
-    expect(q('[data-role="autoread-toggle"]')).toBeNull();
+    expect(q('[data-role="autoread-toggle"]')).not.toBeNull();
     expect(q('[data-role="home-grades"]')).toBeNull();
   });
 
-  it('picking Grade 1 opens its subject map and remembers it', () => {
+  it('picking a grade tab keeps the home page and remembers the grade', () => {
     boot();
-    qa('[data-role="grade-card"]')[0].click();
-    q<HTMLButtonElement>('[data-role="play-grade"]')!.click();
-    expect(location.hash).toBe('#/k/1');
-    expect(localStorage.getItem('studykids.lastGrade')).toBe('1');
+    qa('[data-role="grade-card"]')[2].click();
+    expect(location.hash).toBe('#/k/3');
+    expect(localStorage.getItem('studykids.lastGrade')).toBe('3');
     expect(qa('[data-role="subject"], [data-role="subject-locked"]').length).toBe(8);
     expect(q('[data-role="stage-toggle"]')).toBeNull();
   });
 
-  it('grade cards have no 🔊 button and tapping one is silent', () => {
+  it('tapping a subject on the home page opens its games', () => {
+    boot();
+    q<HTMLElement>('[data-role="subject"]')!.click();
+    expect(location.hash).toBe('#/k/1/math');
+    expect(qa('[data-role="toy-card"]').length).toBe(1);
+  });
+
+  it('grade tabs have no 🔊 button and nothing speaks by itself', () => {
     boot();
     expect(qa('[data-role="grade-card"] [data-role="speak"], [data-role="grade-card"] + [data-role="speak"]').length).toBe(0);
-    expect(q('main [data-role="speak"]')).toBeNull();
     expect(speech.calls).toEqual([]);
   });
 
@@ -89,7 +94,7 @@ describe('app shell', () => {
     boot();
     expect(location.hash).toBe('#/k/1');
     expect(qa('[data-role="subject"], [data-role="subject-locked"]').length).toBe(8);
-    expect(q('[data-role="home-grades"]')).not.toBeNull();
+    expect(q('[data-role="home-grades"]')).toBeNull();
   });
 
   it('a remembered grade without toys falls back to the grade menu', () => {
@@ -98,12 +103,12 @@ describe('app shell', () => {
     expect(qa('[data-role="grade-card"]').length).toBe(3);
   });
 
-  it('🏠 Grades returns to the menu', () => {
+  it('🏠 Home returns to the home page of the same grade', () => {
     localStorage.setItem('studykids.lastGrade', '3');
     goto('#/k/3/math');
     boot();
     q<HTMLButtonElement>('[data-role="home-grades"]')!.click();
-    expect(location.hash).toBe('#/');
+    expect(location.hash).toBe('#/k/3');
     expect(qa('[data-role="grade-card"]').length).toBe(3);
   });
 
@@ -147,7 +152,6 @@ describe('app shell', () => {
     const check = () => expect(root.textContent).not.toMatch(/Adik|Kakak|Hi,/);
     check();
     qa('[data-role="grade-card"]')[0].click();
-    q<HTMLButtonElement>('[data-role="play-grade"]')!.click();
     check();
   });
 

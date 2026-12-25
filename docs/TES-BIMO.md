@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Halaman depan, kelas 1, 2, 3 (di HP dan layar lebar): tekan 🏠 Grades dari mana saja. Ganti tab kelas (isi tiga mapel berubah), lalu tekan "Play Grade ..." dan pastikan masuk ke kelas yang dipilih.
+- [ ] Halaman depan jadi satu dengan pemilih mapel, kelas 1, 2, 3 (di HP dan layar lebar): ganti tab kelas (keterangan kartu berubah), ketuk kartu mapel (langsung daftar permainan kelas itu), tekan 🔊 di kartu, lalu tekan 🏠 Home dari dalam permainan (kembali ke halaman ini dengan kelas yang sama).

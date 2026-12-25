@@ -1,18 +1,23 @@
-import type { Stage, SubjectId, View } from '../../core/types';
+import type { Speech, Stage, SubjectId, ToyEngine, View } from '../../core/types';
 import { VISIBLE_GRADES } from '../../core/grades';
 import { DEMO_SUBJECTS, SUBJECTS } from '../../content/subjects';
-import { BTN, button, h } from '../dom';
+import { BTN, h } from '../dom';
 import { HOHO_SVG } from '../hoho';
+import { speakButton } from '../speakButton';
 
 export interface GradeMenuProps {
   openGrades: Stage[];
-  /** Grade whose preview shows first; the first open grade if omitted. */
+  /** Grade selected first; the first open grade if omitted. */
   initial?: Stage | null;
-  onPick(grade: Stage): void;
+  toys: ToyEngine<any, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  speech: Speech;
+  onGrade(grade: Stage): void;
+  hrefFor(grade: Stage, subject: SubjectId): string;
+  onOpen(grade: Stage, subject: SubjectId): void;
 }
 
 const stroke = (paths: string) =>
-  `<svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  `<svg width="44" height="44" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const SUBJECT_ICONS: Partial<Record<SubjectId, string>> = {
   math: stroke('<path d="M5 9h8M9 5v8M15 17h6M5 17l6 6M11 17l-6 6M15 9h6"/>'),
   gp: stroke('<circle cx="14" cy="14" r="10"/><path d="M4 14h20M14 4c-7 6-7 14 0 20M14 4c7 6 7 14 0 20"/>'),
@@ -25,12 +30,29 @@ function svg(markup: string): HTMLElement {
   return box;
 }
 
-/** Home page: parents see what each grade practises, then start playing. */
+/** Home page: pick a grade, then tap a subject to see its games. */
 export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
-  const tabs = h('div', { class: 'grid grid-cols-3 gap-2' });
-  const sheet = h('div', { class: 'bg-white border-2 border-slate-200 rounded-3xl p-3 grid auto-rows-fr gap-2', role: 'grade-preview' });
+  const tabs = h('div', { class: 'grid grid-cols-3 gap-2 w-full max-w-md mx-auto' });
+  const open = h('div', { class: 'grid grid-cols-1 md:grid-cols-3 auto-rows-fr gap-4' });
+  const soon = h('div', { class: 'grid grid-cols-2 md:grid-cols-5 gap-2' });
   let selected = props.initial && props.openGrades.includes(props.initial) ? props.initial : props.openGrades[0];
-  const play = button('', () => props.onPick(selected), 'bg-emerald-700 text-white text-2xl min-h-16', 'play-grade');
+
+  function subjectCard(demo: (typeof DEMO_SUBJECTS)[number], grade: Stage): HTMLElement {
+    const title = SUBJECTS.find(s => s.id === demo.id)!.title;
+    const card = h('a', {
+      class: 'toy-btn toy-card rounded-3xl p-4 pr-20 md:px-3 md:pt-6 md:pb-20 flex md:flex-col items-center md:justify-center md:text-center gap-3 text-white min-h-28 md:min-h-64 h-full no-underline cursor-pointer',
+      style: { backgroundColor: demo.color },
+      role: 'subject',
+      attrs: { href: props.hrefFor(grade, demo.id) },
+    },
+      svg(SUBJECT_ICONS[demo.id] ?? ''),
+      h('span', { class: 'flex flex-col gap-1 min-w-0' },
+        h('span', { class: 'font-display font-semibold text-2xl leading-tight', text: title }),
+        h('span', { class: 'text-base leading-snug', text: demo.blurbs[grade] ?? '' })));
+    card.addEventListener('click', e => { e.preventDefault(); props.onOpen(grade, demo.id); });
+    return h('div', { class: 'relative' }, card,
+      speakButton(title, props.speech, 'absolute right-4 top-1/2 -translate-y-1/2 md:right-auto md:left-1/2 md:-translate-x-1/2 md:top-auto md:bottom-4 md:translate-y-0 !w-12 !h-12'));
+  }
 
   function paint() {
     for (const t of tabs.querySelectorAll<HTMLElement>('[data-grade]')) {
@@ -41,35 +63,37 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
       t.classList.toggle('bg-white', !on);
       t.classList.toggle('text-slate-700', !on);
     }
-    sheet.replaceChildren(...DEMO_SUBJECTS.map(demo => h('div', {
-      class: 'flex items-center gap-3 rounded-2xl p-4 min-h-24 text-white',
-      style: { backgroundColor: demo.color },
-      role: 'preview-subject',
+    const playable = DEMO_SUBJECTS.filter(d => props.toys.some(t => t.meta.subject === d.id && t.meta.stages.includes(selected)));
+    open.replaceChildren(...playable.map(d => subjectCard(d, selected)));
+    soon.replaceChildren(...SUBJECTS.filter(s => !playable.some(d => d.id === s.id)).map(s => h('div', {
+      class: 'rounded-2xl px-3 flex items-center md:justify-center gap-2 min-h-14 h-full text-slate-600 border-2 border-dashed border-slate-400',
+      style: { backgroundColor: '#F5EFE0' },
+      role: 'subject-locked',
+      attrs: { 'aria-disabled': 'true' },
     },
-      svg(SUBJECT_ICONS[demo.id] ?? ''),
-      h('div', { class: 'min-w-0' },
-        h('h2', { class: 'font-display font-semibold text-xl leading-tight', text: SUBJECTS.find(s => s.id === demo.id)!.title }),
-        h('p', { class: 'text-base leading-snug', text: demo.blurbs[selected] ?? '' })))));
-    play.textContent = `Play Grade ${selected}`;
+      h('span', { text: '🔒', attrs: { 'aria-hidden': 'true' } }),
+      h('span', { class: 'font-bold leading-tight', text: s.title }))));
   }
 
   for (const g of VISIBLE_GRADES) {
-    const open = props.openGrades.includes(g);
+    const isOpen = props.openGrades.includes(g);
     const tab = h('button', {
-      class: `${BTN} !flex-col !gap-0 !px-2 text-lg border-2 ${open ? 'border-slate-300' : 'border-dashed border-slate-400 opacity-60 !cursor-default'}`,
+      class: `${BTN} !flex-col !gap-0 !px-2 text-lg border-2 ${isOpen ? 'border-slate-300' : 'border-dashed border-slate-400 opacity-60 !cursor-default'}`,
       role: 'grade-card',
-      attrs: { type: 'button', 'data-grade': String(g), ...(open ? {} : { 'aria-disabled': 'true' }) },
-    }, h('span', { class: 'whitespace-nowrap', text: `Grade ${g}` }), !open && h('span', { class: 'text-sm', text: '🔒 Soon' }));
-    if (open) tab.addEventListener('click', () => { selected = g; paint(); });
+      attrs: { type: 'button', 'data-grade': String(g), ...(isOpen ? {} : { 'aria-disabled': 'true' }) },
+    }, h('span', { class: 'whitespace-nowrap', text: `Grade ${g}` }), !isOpen && h('span', { class: 'text-sm', text: '🔒 Soon' }));
+    if (isOpen) tab.addEventListener('click', () => { selected = g; paint(); props.onGrade(g); });
     tabs.append(tab);
   }
   paint();
 
-  const wrap = h('section', { class: 'flex flex-col gap-4 w-full max-w-md mx-auto' },
-    h('div', { class: 'flex items-center gap-3' },
+  const wrap = h('section', { class: 'flex flex-col gap-4 w-full' },
+    h('div', { class: 'flex items-center justify-center gap-3' },
       svg(HOHO_SVG),
-      h('h1', { class: 'font-display font-bold text-3xl leading-tight text-slate-700', text: 'See what your child will practise' })),
-    tabs, sheet, play,
+      h('h1', { class: 'font-display font-bold text-3xl md:text-4xl leading-tight text-slate-700', text: 'What do you want to play?' })),
+    tabs, open,
+    h('h2', { class: 'font-display font-semibold text-lg text-slate-700 mt-2 -mb-2', text: 'Coming soon' }),
+    soon,
     h('p', { class: 'text-center text-slate-600', text: 'Free demo. No sign-up needed.' }));
   el.append(wrap);
   return { destroy: () => wrap.remove() };

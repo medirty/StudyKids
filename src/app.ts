@@ -9,7 +9,6 @@ import { TOYS, type AnyToyEntry } from './content/registry';
 import { isPlayable, resolveToy } from './content/packs';
 import { button, h } from './ui/dom';
 import { renderGradeMenu } from './ui/screens/gradeMenu';
-import { renderSubjectMap } from './ui/screens/subjectMap';
 import { renderToyList } from './ui/screens/toyList';
 import { renderToyScreen } from './ui/screens/toyScreen';
 
@@ -37,9 +36,8 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
   header.append(h('span', { class: 'font-display font-bold text-xl sm:text-2xl text-amber-toy whitespace-nowrap shrink-0', text: '🌟 StudyKids' }), actions);
   root.append(header, main);
 
-  function renderActions(grade: Stage | null) {
+  function renderActions(grade: Stage, atHome: boolean) {
     actions.replaceChildren();
-    if (grade === null) return;
     const toggle = h('button', {
       class: 'toy-btn font-display font-bold rounded-2xl min-h-12 min-w-12 px-3 py-2 text-base sm:text-lg inline-flex items-center justify-center gap-1 cursor-pointer select-none border-2',
       role: 'autoread-toggle', attrs: { type: 'button' },
@@ -63,7 +61,8 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
       paint();
     });
     paint();
-    actions.append(button('🏠 Grades', () => go({ name: 'grades' }), 'bg-white border-2 border-slate-200 text-slate-700 !px-3 text-base sm:text-lg', 'home-grades'), toggle);
+    if (!atHome) actions.append(button('🏠 Home', () => go({ name: 'subjects', grade }), 'bg-white border-2 border-slate-200 text-slate-700 !px-3 text-base sm:text-lg', 'home-grades'));
+    actions.append(toggle);
   }
 
   let current: View | null = null;
@@ -102,26 +101,30 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
     main.replaceChildren();
     document.documentElement.scrollTop = 0;
     // The toy screen uses the full width of large screens (big clock face, side-by-side challenge).
-    renderActions(route.name === 'grades' ? null : route.grade);
+    if (route.name === 'toys' || route.name === 'toy') renderActions(route.grade, false);
     for (const el of [main, header]) el.classList.toggle('lg:max-w-6xl', route.name === 'toy');
 
     switch (route.name) {
       case 'grades':
-        current = renderGradeMenu(main, {
-          openGrades: GRADES.filter(isOpen),
-          initial: getLastGrade(),
-          onPick(g) {
-            setLastGrade(g);
-            go({ name: 'subjects', grade: g });
-          },
-        });
-        break;
       case 'subjects': {
-        const r = route;
-        current = renderSubjectMap(main, {
-          stage: r.grade, toys, speech,
-          hrefFor: s => toHash({ name: 'toys', grade: r.grade, subject: s as never }),
-          onOpen: s => go({ name: 'toys', grade: r.grade, subject: s as never }),
+        const openGrades = GRADES.filter(isOpen);
+        const wanted = route.name === 'subjects' ? route.grade : getLastGrade();
+        const grade = wanted !== null && openGrades.includes(wanted) ? wanted : openGrades[0];
+        renderActions(grade, true);
+        current = renderGradeMenu(main, {
+          openGrades, initial: grade, toys, speech,
+          onGrade(g) {
+            setLastGrade(g);
+            speech.stop();
+            history.replaceState(null, '', toHash({ name: 'subjects', grade: g }));
+            renderedHash = location.hash;
+            renderActions(g, true);
+          },
+          hrefFor: (g, s) => toHash({ name: 'toys', grade: g, subject: s as never }),
+          onOpen(g, s) {
+            setLastGrade(g);
+            go({ name: 'toys', grade: g, subject: s as never });
+          },
         });
         break;
       }
