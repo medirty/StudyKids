@@ -20,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(tidak ada perbaikan yang menunggu)
+- [ ] Mockup halaman utama dashboard: buka `docs/superpowers/mockups/dashboard-mockup.html` (klik dua kali), klik bubble StudyKids, Backend, Progres, satu task, tombol run dan perintah. Cek juga bentuk dan warnanya.

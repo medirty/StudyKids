@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup dashboard StudyKids</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(../../../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(../../../node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2) format('woff2')}
+:root{--cream:#FFFDF7;--sand:#F5EFE0;--coral:#FF6B6B;--ocean:#3B82F6;--mint:#10B981;--amber:#F59E0B;--violet:#8B5CF6;--ink:#2b2a33;--mute:#6b6675;--line:#e6dcc4;--sh:0 8px 24px -10px rgba(70,50,20,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:700 15px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream) radial-gradient(var(--line) 1.3px,transparent 1.5px) 0 0/24px 24px}
+h3,h4{font-family:Fredoka,sans-serif;font-weight:600;margin:0 0 .4rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ocean);outline-offset:2px}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#map.pan{cursor:grabbing}
+.ed{stroke:#d5c8a8;stroke-width:2.5;fill:none}
+.n{cursor:pointer;outline:none}
+.n circle.b{fill:#fff;stroke:#cbbf9f;stroke-width:3}
+.n:hover circle.b,.n:focus-visible circle.b{stroke:var(--ocean);stroke-width:5}
+.n text{text-anchor:middle;fill:var(--ink);font-family:Nunito,sans-serif;font-weight:700;font-size:12px}
+.n .in{font-family:Fredoka,sans-serif;font-size:13px}
+.n .sm{font-size:10.5px}
+.n.root .in{font-size:19px}
+.n.root circle.b{fill:var(--sand);stroke:#fff;stroke-width:10}
+.n .arc{fill:none;stroke:var(--coral);stroke-width:10;stroke-linecap:round}
+.n.back circle.b{fill:#efe9fe;stroke:var(--violet)}
+.n.prog circle.b{fill:#e4eefe;stroke:var(--ocean)}
+.n.done circle.b{fill:#d5f3e8;stroke:var(--mint)}
+.n.now circle.b{fill:#fdeccb;stroke:var(--amber);stroke-width:5}
+.n.now circle.ring{fill:none;stroke:var(--amber);stroke-width:2;stroke-dasharray:4 4}
+.n .nowtx{fill:#8a5300;font-size:10.5px}
+.n.open circle.b{stroke:var(--ink)}
+.chip{position:fixed;top:12px;left:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:6px 14px;display:flex;gap:8px;align-items:center;max-width:calc(100% - 100px)}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--mint);flex:none}
+.cmds{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;align-items:center;z-index:3}
+.bub{width:58px;height:58px;border-radius:50%;border:3px solid var(--ocean);background:#fff;box-shadow:var(--sh);font-size:12px;display:grid;place-items:center;padding:0;line-height:1.1;text-align:center;transition:transform .15s}
+.bub:hover:not(:disabled){transform:scale(1.1)}
+.bub:disabled{border-color:#cfc8ba;background:var(--sand);color:#9a94a0;cursor:not-allowed}
+.bub.run{width:68px;height:68px;border-color:var(--mint);background:var(--mint);color:#fff;font-size:24px}
+.bub.run.on{background:var(--coral);border-color:var(--coral)}
+.bub.open{width:44px;height:44px;border-color:var(--mint)}
+.side{position:fixed;left:12px;bottom:12px;display:flex;gap:10px;z-index:3}
+.side .bub{border-color:var(--violet);width:62px;height:62px;font-size:11.5px}
+.zoom{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:3}
+.zoom button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;box-shadow:var(--sh)}
+#plus{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-size:30px;box-shadow:var(--sh);z-index:3}
+#tip,#pop,#panel,#toast{position:fixed;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:16px;z-index:6}
+#tip{padding:7px 12px;max-width:230px;font-size:13px;pointer-events:none}
+#pop{padding:14px 16px;width:min(340px,calc(100% - 20px));max-height:70vh;overflow:auto}
+#panel{top:12px;bottom:12px;right:12px;width:min(440px,calc(100% - 24px));padding:18px;overflow:auto;z-index:7}
+#toast{left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:#fff;z-index:9;width:max-content;max-width:90%}
+[hidden]{display:none!important}
+.x{float:right;border:0;background:none;color:var(--mute);text-decoration:underline}
+.pill{display:inline-block;background:var(--sand);border-radius:99px;padding:1px 10px;font-size:13px}
+.det{background:var(--cream);border-radius:10px;padding:8px 10px;margin-top:8px}
+.btn{border:2px solid var(--ocean);background:#fff;border-radius:99px;padding:5px 14px;margin-top:8px}
+input{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.row{border-top:1px solid var(--sand);padding:8px 0}
+@media(max-width:700px){
+  .cmds{gap:6px;right:6px}.bub{width:48px;height:48px;font-size:10.5px}.bub.run{width:54px;height:54px;font-size:20px}
+  .side{left:6px;bottom:6px;gap:6px}.side .bub{width:52px;height:52px;font-size:10px}.zoom{right:6px;bottom:66px}#plus{bottom:126px}
+}
+@media(prefers-reduced-motion:reduce){.bub{transition:none}}
+</style>
+</head>
+<body>
+<svg id="map" role="group" aria-label="Peta project"><g id="vp"><g id="eg"></g><g id="ng"></g></g></svg>
+<div class="chip" role="status"><span class="lamp"></span><span>Tidak ada yang menunggu kamu <span class="pill">data contoh</span></span></div>
+<div class="cmds" id="cmds"></div>
+<div class="side">
+  <button class="bub" data-panel="tes" data-tip="Bug dan hal yang harus kamu coba">Tes &amp; bug</button>
+  <button class="bub" data-panel="masukan" data-tip="Masukan dari pengguna asli">Masukan</button>
+  <button class="bub" data-panel="dokumen" data-tip="Baca dokumen project">Dokumen</button>
+</div>
+<div class="zoom"><button id="home">Tengahkan</button></div>
+<button id="plus" hidden aria-label="Tambah">+</button>
+<div id="tip" hidden></div><div id="pop" role="dialog" hidden></div><aside id="panel" hidden></aside><div id="toast" role="status" hidden></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); Object.assign(e, attrs); if (text !== undefined) e.textContent = text; return e; };
+const svg = (tag, attrs = {}, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- data contoh ----------
+const T = (id, title, st, detail, subs = []) => ({ id, title, st, detail, subs });
+const S = (id, title, st) => T(id, title, st, 'Rincian teknis ' + title + ' dari catatan progres.');
+const PHASES = [
+  { n: 1, name: 'Math', st: 'done', tasks: [S('T1', 'Mesin ronde', 'done'), S('T2', 'Mainan angka', 'done'), S('T3', 'Bentuk dan ukur', 'done'), S('T4', 'Data dan grafik', 'done'), S('T5', 'Gate Math', 'done')] },
+  { n: 2, name: 'Global + Art', st: 'now', tasks: [S('T1', 'Kerangka mapel', 'done'), S('T2', 'Halaman mapel', 'done'), S('T3', 'Global Perspectives', 'done'),
+    T('T4', 'Art & Design', 'now', 'Explore dan Challenge beda tiap kelas. Color Lab dan Line Texture sudah disetujui.', [S('A1', 'Color Lab', 'done'), S('A2', 'Line Texture', 'done'), S('A3', 'Pattern Maker', 'now')]),
+    S('T5', 'Gate Fase 2', 'todo')] },
+  { n: 3, name: 'Akun & laporan', st: 'todo', tasks: [S('F3.1', 'Akun orang tua', 'todo'), S('F3.2', 'Simpan progres', 'todo'), S('F3.3', 'Laporan', 'todo')] },
+  { n: 4, name: 'Langganan', st: 'todo', tasks: [S('F4.1', 'Pembayaran', 'todo'), S('F4.2', 'Buka mapel', 'todo')] },
+  { n: 5, name: '5 mapel sisa', st: 'todo', tasks: [S('F5.1', 'English', 'todo'), S('F5.2', 'Science', 'todo'), S('F5.3', 'Wellbeing', 'todo'), S('F5.4', 'Music', 'todo'), S('F5.5', 'Computing', 'todo')] },
+  { n: 6, name: 'Admin & marketing', st: 'todo', tasks: [S('F6.1', 'Halaman admin', 'todo'), S('F6.2', 'Agent marketing', 'todo')] },
+];
+const PCT = 38;
+const I = (title, desc, st = '') => ({ title, desc, st });
+const BACK = [
+  { id: 'ide', label: 'Ide', tip: 'Ide dan keputusan', add: true, items: [I('Mind map', 'Semua ide dalam satu peta.'), I('Suara bacaan', 'Teks dibacakan untuk anak kecil.'), I('Demo gratis', 'Coba dulu sebelum langganan.'), I('Stiker hadiah', 'Hadiah setelah satu ronde.')] },
+  { id: 'fitur', label: 'Fitur', tip: 'Daftar fitur yang dibuat', add: true, items: [I('Math 1-3', 'Sudah jadi.', 'done'), I('Global Persp.', 'Sudah jadi.', 'done'), I('Art & Design', 'Sedang dibuat.', 'now'), I('Akun', 'Belum.'), I('Langganan', 'Belum.'), I('Laporan', 'Belum.')] },
+  { id: 'skills', label: 'Skills', tip: 'Keahlian khusus yang dipakai Claude', items: [I('Membuat mainan', 'Membuat satu mainan baru sesuai aturan project.'), I('Soal Math', 'Membuat dan memeriksa soal Math.'), I('Soal GP & Art', 'Membuat soal Global Perspectives dan Art.'), I('Cek tampilan', 'Memeriksa tampilan sesuai aturan.'), I('Skill lain', '13 skill marketing dan desain dari luar.')] },
+  { id: 'agents', label: 'Agents', tip: 'Asisten Claude untuk tugas tertentu', items: [I('Pekerja berat', 'Menangani tugas sulit dan keamanan.'), I('Penguji mainan', 'Mencoba mainan sebelum kamu.'), I('Agent lain', '5 agent desain dari luar.')] },
+  { id: 'alur', label: 'Alur kerja', tip: 'Urutan kerja harian', chain: true, items: [I('/next', 'Claude mengerjakan task berikutnya.'), I('/tes', 'Kamu mencoba hasilnya.'), I('OK', 'Kamu setuju.'), I('/close', 'Tutup hari kerja.'), I('/gate', 'Akhir fase: periksa semuanya.'), I('/phase', 'Tutup fase, siapkan berikutnya.')] },
+  { id: 'commands', label: 'Commands', tip: 'Perintah yang bisa kamu jalankan', items: [I('/start', 'Mulai project.'), I('/next', 'Task berikutnya.'), I('/cont', 'Lanjutkan task kemarin.'), I('/tes', 'Uji yang menunggu kamu.'), I('/gate', 'Periksa fase.'), I('/phase', 'Tutup fase.'), I('/close', 'Tutup hari.')] },
+];
+
+// ---------- susunan pohon ----------
+const open = new Set();
+let cat = null; // cabang Backend yang terbuka
+function build() {
+  const nodes = [{ id: 'root', x: 0, y: 0, r: 58, cls: 'root', label: 'StudyKids', inside: true, pct: PCT, tip: `Project kamu, ${PCT}% selesai. Klik untuk buka atau tutup.` }];
+  if (!open.has('root')) return nodes;
+  const add = (o) => (nodes.push(o), o);
+  const bw = open.has('backend') ? BACK.length * 100 : 150, pw = open.has('progres') ? PHASES.length * 160 : 150;
+  const bx = -(bw / 2 + 30), px = pw / 2 + 30;
+  add({ id: 'backend', p: 'root', x: bx, y: 165, r: 42, cls: 'back', label: 'Backend', inside: true, tip: 'Isi mesin project: ide, fitur, skills, agents, alur, perintah' });
+  add({ id: 'progres', p: 'root', x: px, y: 165, r: 42, cls: 'prog', label: 'Progres', inside: true, tip: 'Fase dan task yang dikerjakan' });
+  if (open.has('backend')) BACK.forEach((c, i) => {
+    const x = bx + (i - (BACK.length - 1) / 2) * 100;
+    add({ id: c.id, p: 'backend', x, y: 300, r: 30, cls: 'back', label: c.label, tip: c.tip, cat: c });
+    if (cat !== c.id) return;
+    c.items.forEach((it, k) => {
+      let ix, iy;
+      if (c.chain) { ix = x; iy = 410 + k * 78; }
+      else { const cols = 3, row = Math.floor(k / cols); ix = x + ((k % cols) - 1) * 110 + (row % 2) * 30; iy = 420 + row * 100 + (k % 2) * 16; }
+      add({ id: `${c.id}.${k}`, p: c.chain && k ? `${c.id}.${k - 1}` : c.id, x: ix, y: iy, r: 24, cls: it.st, label: it.title, info: { kind: c.label, title: it.title, desc: it.desc } });
+    });
+  });
+  if (open.has('progres')) PHASES.forEach((ph, i) => {
+    const x = px + (i - (PHASES.length - 1) / 2) * 160;
+    add({ id: 'p' + ph.n, p: 'progres', x, y: 305, r: 32, cls: ph.st, label: ph.name, mid: 'F' + ph.n, tip: `Fase ${ph.n}: ${ph.name}` });
+    let y = 405, prev = 'p' + ph.n;
+    ph.tasks.forEach((t) => {
+      const id = `p${ph.n}.${t.id}`;
+      add({ id, p: prev, x: x - 24, y, r: 22, cls: t.st, mid: t.id, label: t.title, ring: t.st === 'now', info: { kind: 'Task', title: t.title, st: t.st, detail: t.detail } });
+      t.subs.forEach((s, j) => add({ id: `${id}.${s.id}`, p: id, x: x + 52, y: y + 8 + j * 66, r: 15, cls: s.st, mid: s.id, label: s.title, small: true, info: { kind: 'Sub-task', title: s.title, st: s.st, detail: s.detail } }));
+      y += Math.max(84, t.subs.length * 66 + 30); prev = id;
+    });
+  });
+  return nodes;
+}
+
+// ---------- gambar dan animasi ----------
+const live = new Map(), cam = { x: 0, y: 0, k: 1 };
+let raf = 0;
+function make(n) {
+  const g = svg('g', { class: 'n', tabindex: '0', role: 'button', 'data-id': n.id, 'aria-label': n.label });
+  if (n.ring) g.append(svg('circle', { class: 'ring', r: n.r + 7 }));
+  g.append(svg('circle', { class: 'b', r: n.r }));
+  if (n.pct !== undefined) { const c = 2 * Math.PI * n.r; g.append(svg('circle', { class: 'arc', r: n.r, 'stroke-dasharray': `${(n.pct * c) / 100} ${c}`, transform: 'rotate(-90)' })); }
+  if (n.inside) { g.append(svg('text', { class: 'in', y: n.pct === undefined ? 5 : 2 }, n.label)); if (n.pct !== undefined) g.append(svg('text', { y: 20 }, n.pct + '%')); }
+  else {
+    g.append(svg('text', { class: 'in', y: 5 }, n.mid ?? (n.cls === 'done' ? '✓' : '')));
+    g.append(svg('text', { class: n.small ? 'sm' : '', y: n.r + 15 }, n.label));
+    if (n.ring) g.append(svg('text', { class: 'nowtx', y: -n.r - 12 }, 'sedang dikerjakan'));
+  }
+  return g;
+}
+function fit(list) {
+  const xs = list.map((n) => n.x), ys = list.map((n) => n.y);
+  const x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 90, y0 = Math.min(...ys) - 90, y1 = Math.max(...ys) + 70;
+  const W = innerWidth - (innerWidth > 700 ? 170 : 70), H = innerHeight - 110;
+  const k = Math.max(0.5, Math.min(1.35, W / (x1 - x0), H / (y1 - y0)));
+  // kalau tidak muat, tampilkan dari atas; sisanya digeser
+  return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: (y1 - y0) * k > H ? 70 - y0 * k : 55 + H / 2 - ((y0 + y1) / 2) * k };
+}
+const applyCam = () => $('#vp').setAttribute('transform', `translate(${cam.x} ${cam.y}) scale(${cam.k})`);
+function draw(focus) {
+  const nodes = build(), want = new Map(nodes.map((n) => [n.id, n])), from = { ...cam };
+  const focusSet = focus && want.has(focus) ? nodes.filter((n) => { for (let a = n; a; a = want.get(a.p)) if (a.id === focus) return true; return false; }) : nodes;
+  const to = fit(focusSet.length ? focusSet : nodes);
+  for (const n of nodes) {
+    let o = live.get(n.id);
+    if (!o) {
+      const start = live.get(n.p) ?? { x: n.x, y: n.y };
+      o = { x: start.x, y: start.y, g: make(n), e: n.p ? svg('line', { class: 'ed' }) : null };
+      live.set(n.id, o); $('#ng').append(o.g); if (o.e) $('#eg').append(o.e);
+    }
+    Object.assign(o, { n, sx: o.x, sy: o.y, tx: n.x, ty: n.y, leave: false });
+    o.g.classList.remove('done', 'now', 'back', 'prog', 'root', 'open', 'todo');
+    if (n.cls) o.g.classList.add(n.cls);
+    if (open.has(n.id) || cat === n.id) o.g.classList.add('open');
+  }
+  for (const [id, o] of live) if (!want.has(id)) {
+    let a = o.n; while (a.p && !want.has(a.p)) a = live.get(a.p)?.n ?? {};
+    const home = want.get(a.p) ?? nodes[0];
+    Object.assign(o, { sx: o.x, sy: o.y, tx: home.x, ty: home.y, leave: true });
+  }
+  cancelAnimationFrame(raf);
+  const t0 = performance.now(), dur = still ? 1 : 380;
+  const step = (t) => {
+    const q = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - (1 - q) ** 3;
+    for (const o of live.values()) {
+      o.x = o.sx + (o.tx - o.sx) * e; o.y = o.sy + (o.ty - o.sy) * e;
+      o.g.setAttribute('transform', `translate(${o.x} ${o.y})`); o.g.style.opacity = o.leave ? 1 - e : 1;
+    }
+    for (const o of live.values()) if (o.e) { const p = live.get(o.n.p); if (p) { o.e.setAttribute('x1', p.x); o.e.setAttribute('y1', p.y); o.e.setAttribute('x2', o.x); o.e.setAttribute('y2', o.y); o.e.style.opacity = o.leave ? 1 - e : 1; } }
+    cam.x = from.x + (to.x - from.x) * e; cam.y = from.y + (to.y - from.y) * e; cam.k = from.k + (to.k - from.k) * e; applyCam();
+    if (q < 1) raf = requestAnimationFrame(step);
+    else for (const [id, o] of live) if (o.leave) { o.g.remove(); o.e?.remove(); live.delete(id); }
+  };
+  raf = requestAnimationFrame(step);
+  const c = BACK.find((b) => b.id === cat);
+  $('#plus').hidden = !(c && c.add);
+}
+
+// ---------- klik bubble ----------
+function press(id, g) {
+  hideTip(); $('#pop').hidden = true;
+  const n = live.get(id)?.n; if (!n) return;
+  if (n.info) return showPop(n.info, g);
+  let focus = id;
+  if (id === 'root') { if (open.has('root')) { open.clear(); cat = null; } else open.add('root'); }
+  else if (id === 'backend' || id === 'progres') { if (open.has(id)) { open.delete(id); if (id === 'backend') cat = null; focus = null; } else open.add(id); }
+  else if (n.cat) { if (cat === id) { cat = null; focus = 'backend'; } else cat = id; }
+  else if (/^p\d$/.test(id)) focus = id;
+  draw(focus === 'root' ? null : focus);
+}
+const STL = { done: 'Selesai', now: 'Sedang dikerjakan', todo: 'Belum dikerjakan' };
+function place(box, anchor) {
+  const r = anchor.getBoundingClientRect(); box.hidden = false;
+  const w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  box.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8)) + 'px';
+}
+function closer(box) { const b = el('button', { className: 'x' }, 'tutup'); b.onclick = () => (box.hidden = true); return b; }
+function showPop(i, anchor) {
+  const pop = $('#pop'); pop.replaceChildren(closer(pop), el('div', {}, i.kind), el('h3', {}, i.title));
+  if (i.st) pop.append(el('span', { className: 'pill' }, STL[i.st]));
+  if (i.desc) pop.append(el('div', { className: 'det' }, i.desc));
+  if (i.detail) {
+    const d = el('div', { className: 'det', hidden: true }, i.detail), b = el('button', { className: 'btn' }, 'detail');
+    b.onclick = () => (d.hidden = !d.hidden); pop.append(el('br'), b, d);
+  }
+  place(pop, anchor);
+}
+
+// ---------- tambah ide atau fitur ----------
+$('#plus').onclick = () => {
+  const c = BACK.find((b) => b.id === cat), pop = $('#pop'), input = el('input', { placeholder: `Tulis ${c.label.toLowerCase()} baru` }), b = el('button', { className: 'btn' }, 'Simpan');
+  b.onclick = () => { const v = input.value.trim(); if (!v) return; c.items.push(I(v.length > 16 ? v.slice(0, 15) + '…' : v, v)); pop.hidden = true; draw(c.id); toast('Tersimpan (hanya contoh, tidak ditulis ke file).'); };
+  pop.replaceChildren(closer(pop), el('h3', {}, 'Tambah ' + c.label), input, b);
+  place(pop, $('#plus')); input.focus();
+};
+
+// ---------- perintah, run, panel ----------
+let running = false, toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600); }
+function cmds() {
+  const box = $('#cmds'); box.replaceChildren();
+  const run = el('button', { className: 'bub run' + (running ? ' on' : '') }, running ? '■' : '▶');
+  run.setAttribute('aria-label', running ? 'Hentikan web app' : 'Jalankan web app');
+  run.dataset.tip = running ? 'Hentikan web app' : 'Jalankan web app';
+  run.onclick = () => { running = !running; cmds(); toast(running ? 'Web app menyala (contoh).' : 'Web app berhenti (contoh).'); };
+  box.append(run);
+  if (running) { const o = el('button', { className: 'bub open' }, 'buka'); o.onclick = () => toast('Di dashboard asli, ini membuka web app.'); box.append(o); }
+  [['/next', 'Claude mengerjakan task berikutnya'], ['/cont', 'Lanjutkan task kemarin'], ['/gate 2', 'Belum bisa: Fase 2 belum selesai', true], ['/phase 2', 'Belum bisa: Fase 2 belum selesai', true], ['/close', 'Tutup hari kerja']].forEach(([c, tip, off]) => {
+    const w = el('span'), b = el('button', { className: 'bub', disabled: !!off }, c); w.dataset.tip = tip; w.append(b);
+    b.onclick = () => { navigator.clipboard?.writeText(c).then(() => toast(`Disalin: ${c}. Tempel di Claude Code.`), () => toast('Ketik sendiri: ' + c)); };
+    box.append(w);
+  });
+}
+const PANELS = {
+  tes: ['Tes dan bug', ['Tidak ada yang menunggu dicoba.', 'Number Line Hops: soal besar (ditunda).', 'Di dashboard asli: kotak centang dan tulis bug seperti sekarang.']],
+  masukan: ['Masukan', ['Belum ada masukan baru.', 'Di dashboard asli: tulis masukan pengguna dan usul fitur.']],
+  dokumen: ['Dokumen', ['Rancangan produk (PRD)', 'Daftar fitur', 'Daftar ide', 'Catatan progres', 'Di dashboard asli: bisa dibaca di sini.']],
+};
+document.querySelectorAll('[data-panel]').forEach((b) => (b.onclick = () => {
+  const p = $('#panel'), [title, rows] = PANELS[b.dataset.panel];
+  hideTip(); p.replaceChildren(closer(p), el('h3', {}, title), ...rows.map((r) => el('div', { className: 'row' }, r))); p.hidden = false;
+}));
+
+// ---------- penjelasan setelah diam 0,5 detik ----------
+let tipT, tipFor = null;
+function hideTip() { clearTimeout(tipT); tipFor = null; $('#tip').hidden = true; }
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const t = e.target.closest('.n,[data-tip]'); if (t === tipFor) return;
+  hideTip(); if (!t) return; tipFor = t;
+  const n = t.dataset.id && live.get(t.dataset.id)?.n;
+  const text = t.dataset.tip ?? n?.tip ?? (n?.info && n.info.title + '. Klik untuk rincian.');
+  if (text) tipT = setTimeout(() => { $('#tip').textContent = text; place($('#tip'), t); }, 500);
+});
+
+// ---------- geser, zoom, cubit ----------
+const map = $('#map'), pts = new Map();
+let down = null, pinch = null;
+function zoomAt(x, y, f) { const k = Math.max(0.3, Math.min(3, cam.k * f)); cam.x = x - ((x - cam.x) * k) / cam.k; cam.y = y - ((y - cam.y) * k) / cam.k; cam.k = k; applyCam(); }
+const span = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+map.addEventListener('wheel', (e) => { e.preventDefault(); cancelAnimationFrame(raf); settle(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+function settle() { for (const [id, o] of live) { if (o.leave) { o.g.remove(); o.e?.remove(); live.delete(id); continue; } o.x = o.tx; o.y = o.ty; o.g.setAttribute('transform', `translate(${o.x} ${o.y})`); o.g.style.opacity = 1; } for (const o of live.values()) if (o.e) { const p = live.get(o.n.p); o.e.setAttribute('x1', p.x); o.e.setAttribute('y1', p.y); o.e.setAttribute('x2', o.x); o.e.setAttribute('y2', o.y); o.e.style.opacity = 1; } }
+map.addEventListener('pointerdown', (e) => {
+  map.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); hideTip(); $('#pop').hidden = true; $('#panel').hidden = true;
+  if (pts.size === 1) down = { x: e.clientX, y: e.clientY, g: e.target.closest('.n'), moved: false };
+  else { if (down) down.moved = true; pinch = span(); }
+});
+map.addEventListener('pointermove', (e) => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (pts.size > 1) { const s = span(); cancelAnimationFrame(raf); settle(); cam.x += s.x - pinch.x; cam.y += s.y - pinch.y; zoomAt(s.x, s.y, s.d / (pinch.d || s.d)); pinch = s; return; }
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true;
+  if (down?.moved) { cancelAnimationFrame(raf); settle(); cam.x += dx; cam.y += dy; applyCam(); map.classList.add('pan'); }
+});
+const up = (e) => {
+  pts.delete(e.pointerId); map.classList.remove('pan');
+  if (pts.size === 0) { if (down && !down.moved && down.g && e.type === 'pointerup') press(down.g.dataset.id, down.g); down = null; }
+};
+map.addEventListener('pointerup', up); map.addEventListener('pointercancel', up);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { $('#pop').hidden = true; $('#panel').hidden = true; hideTip(); }
+  const g = e.target.closest?.('.n');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(g.dataset.id, g); }
+});
+$('#home').onclick = () => draw(null);
+addEventListener('resize', () => draw(null));
+cmds();
+Object.assign(cam, fit(build()));
+draw(null);
+</script>
+</body>
+</html>
