@@ -175,6 +175,8 @@ svg text{text-anchor:middle;font-family:Nunito,sans-serif;font-weight:700;font-s
 .chip{position:absolute;top:.9rem;left:.9rem;display:flex;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:99px;padding:.3rem .9rem}
 .lamp2{width:12px;height:12px;border-radius:50%}.lamp2.closed{background:var(--mark);box-shadow:0 0 0 4px rgba(246,185,59,.3)}.lamp2.open{background:var(--done);box-shadow:0 0 0 4px rgba(29,136,88,.2)}
 .gctl{position:absolute;top:.9rem;right:.9rem;display:flex;gap:.4rem}.gctl .btn{padding:.3rem .75rem;font-size:.85rem;box-shadow:var(--sh)}
+.plus{position:absolute;left:1.1rem;bottom:1.1rem;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:700 30px/1 Fredoka,sans-serif;cursor:pointer;box-shadow:var(--sh-lg)}.plus:hover{background:var(--acc-2)}
+#pop textarea{margin-bottom:.6rem}
 .crumb{all:unset;cursor:pointer;color:var(--acc);font-weight:700}.crumb:hover{text-decoration:underline;text-underline-offset:3px}.crumb:focus-visible{outline:3px solid var(--acc)}
 [hidden]{display:none!important}
 .chip{flex-wrap:wrap;max-width:calc(100% - 1.8rem)}
@@ -222,6 +224,25 @@ const CONFIG = {
   name: 'StudyKids',
   phases: { 1: 'Math', 2: 'Global + Art', 3: 'Akun & laporan', 4: 'Langganan', 5: '5 mapel sisa', 6: 'Admin & marketing' },
   docs: { 'docs/PRD.md': 'Rancangan produk (PRD)', 'docs/FITUR.md': 'Daftar fitur', 'docs/Ideas.md': 'Daftar ide', 'docs/PROGRES.md': 'Catatan progres', 'docs/TES-BIMO.md': 'Tes dan catatan Bimo', 'docs/END-USER-FEEDBACK.md': 'Masukan pengguna', 'docs/VARIASI.md': 'Variasi mainan per kelas', 'docs/MINDMAP-IDE-FITUR.html': 'Mind map ide dan fitur', 'docs/PROGRES-GRAPH.html': 'Grafik alur kerja', 'PANDUAN.md': 'Panduan' },
+  titles: {
+    'skill:studykids-toy': { title: 'Buat mainan', desc: 'Membuat satu mainan baru sesuai aturan project.' },
+    'skill:studykids-math-questions': { title: 'Soal Math', desc: 'Membuat dan memeriksa soal Math.' },
+    'skill:studykids-gp-art-questions': { title: 'Soal GP & Art', desc: 'Membuat dan memeriksa soal Global Perspectives dan Art.' },
+    'skill:studykids-ui-check': { title: 'Cek tampilan', desc: 'Memeriksa tampilan sesuai aturan project.' },
+    'agent:opus-worker': { title: 'Pekerja berat', desc: 'Menangani tugas sulit: susunan sistem, pembayaran, keamanan.' },
+    'agent:toy-tester': { title: 'Penguji mainan', desc: 'Mencoba mainan sebelum kamu.' },
+    'command:start': { title: 'Mulai', desc: 'Mulai project: baca dokumen dan rencana fase.' },
+    'command:next': { title: 'Task berikutnya', desc: 'Claude mengerjakan task berikutnya.' },
+    'command:cont': { title: 'Lanjutkan', desc: 'Melanjutkan task dari hari sebelumnya.' },
+    'command:tes': { title: 'Uji mainan', desc: 'Menguji yang sedang menunggu kamu.' },
+    'command:gate': { title: 'Periksa fase', desc: 'Di akhir fase: semuanya diperiksa.' },
+    'command:phase': { title: 'Tutup fase', desc: 'Menutup fase dan menyiapkan yang berikutnya.' },
+    'command:close': { title: 'Tutup hari', desc: 'Simpan pekerjaan dan ringkasan hari ini.' },
+  },
+  flow: [
+    ['/next', 'Claude mengerjakan task berikutnya.'], ['/tes', 'Hasilnya kamu coba.'], ['OK', 'Kamu setuju: centang atau tulis "OK bagus, lanjut".'],
+    ['/close', 'Tutup hari kerja.'], ['/gate', 'Di akhir fase: semuanya diperiksa.'], ['/phase', 'Fase ditutup, fase berikutnya disiapkan.'],
+  ],
 };
 </script>
 <script>
@@ -322,7 +343,17 @@ function gateStrip() {
 const clk = (o, inner) => `<div class="clamp" role="button" tabindex="0" data-d="${reg(o)}">${inner}</div>`;
 // ---------- Peta bubble: StudyKids, lalu Backend dan Progres ----------
 const OPEN = new Set(); // bubble yang sedang terbuka; sengaja tidak dikosongkan saat muat ulang
-let FOCUS = null;       // id fase yang sedang dilihat sendirian, misal 'p2'
+let FOCUS = null;       // id yang sedang dilihat sendirian: fase ('p2') atau cabang Backend ('skills')
+const BRANCHES = {
+  ide: { label: 'Ide', tip: 'Ide dan keputusan', add: { route: '/api/idea/add', title: 'Tambah ide', hint: 'Ide untuk StudyKids. Masuk ke daftar ide.' } },
+  fitur: { label: 'Fitur', tip: 'Daftar fitur', add: { route: '/api/fitur/add', title: 'Usul fitur', hint: 'Fitur yang kamu mau. Claude minta persetujuanmu dulu.' } },
+  skills: { label: 'Skills', tip: 'Keahlian khusus yang dipakai Claude' },
+  agents: { label: 'Agents', tip: 'Asisten Claude untuk tugas tertentu' },
+  alur: { label: 'Alur kerja', tip: 'Urutan kerja harian', chain: true },
+  commands: { label: 'Commands', tip: 'Perintah yang bisa kamu jalankan' },
+  skills2: { label: 'Skill lain', tip: 'Skill dari luar project', up: 'skills' },
+  agents2: { label: 'Agent lain', tip: 'Agent dari luar project', up: 'agents' },
+};
 let cam = null, raf = 0;
 const live = new Map(); // bubble yang sudah tergambar, supaya bisa dianimasikan
 const plain = (t) => String(t).replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
@@ -348,7 +379,7 @@ function phaseItems(p) {
     };
   });
 }
-const info = (o) => ({ kind: o.kind, id: o.mid === '·' ? '' : o.mid, title: o.title, text: o.text, status: STL[o.st] });
+const info = (o) => ({ kind: o.kind, id: o.mid === '·' ? '' : o.mid, title: o.title, text: o.text, status: o.note ?? STL[o.st] });
 // Satu kolom: task ke bawah, sub-task di samping kanannya
 function column(nodes, p, x, y, subX, chars) {
   let prev = 'p' + p.n;
@@ -357,6 +388,44 @@ function column(nodes, p, x, y, subX, chars) {
     nodes.push({ id, p: prev, x, y, r: 22, cls: t.st, mid: t.mid, label: short(t.title, chars), ring: t.kind === 'Task' && t.st === 'now', tip: t.title, info: info(t) });
     t.subs.forEach((s, j) => nodes.push({ id: `${id}:${j}`, p: id, x: x + subX, y: y + j * 62, r: 15, cls: s.st, mid: s.mid, label: short(s.title, chars), side: true, tip: s.title, info: info(s) }));
     y += Math.max(88, t.subs.length * 62 + 30); prev = id;
+  });
+}
+// ---------- isi cabang Backend ----------
+const leaf = (kind, title, text, more = {}) => ({ kind, mid: '·', title, text, st: 'back', note: '', ...more });
+function toolLeaf(type, kind, it, prefix = '') {
+  const c = CONFIG.titles[`${type}:${it.name}`];
+  return leaf(kind, c?.title ?? prefix + it.name, `${prefix}${it.name}: ${it.description || 'Belum ada keterangan.'}`, { note: c?.desc ?? '' });
+}
+function branchItems(id) {
+  if (id === 'ide') return S.ideas.map((i) => leaf('Ide', short(i.text, 70), i.text));
+  if (id === 'fitur') {
+    const feat = (where) => (f) => leaf('Fitur · ' + where, short(f.text, 70), f.text, { mid: f.id || '·', st: f.done ? 'done' : 'todo', note: STL[f.done ? 'done' : 'todo'] });
+    return [...S.phases.flatMap((p) => p.items.map(feat('Fase ' + p.n))), ...S.tambahan.map(feat('Tambahan'))];
+  }
+  if (id === 'alur') return CONFIG.flow.map(([c, d]) => leaf('Alur kerja', c, d));
+  // urutan mengikuti CONFIG.titles (urutan kerja), yang belum berjudul di belakang
+  const rank = (c) => (Object.keys(CONFIG.titles).indexOf('command:' + c.name) + 1) || 999;
+  if (id === 'commands') return [...S.backend.commands].sort((x, y) => rank(x) - rank(y)).map((c) => toolLeaf('command', 'Command', c, '/'));
+  const [type, kind] = id.startsWith('skills') ? ['skill', 'Skill'] : ['agent', 'Agent'];
+  const list = S.backend[type + 's'];
+  if (BRANCHES[id].up) return list.filter((i) => !i.own).map((i) => toolLeaf(type, kind, i));
+  const out = list.filter((i) => i.own).map((i) => toolLeaf(type, kind, i)), other = list.length - out.length;
+  if (other) out.push({ branch: id + '2', count: other });
+  return out;
+}
+// Cabang di tengah, isinya melingkar berlapis (alur kerja: berurutan ke bawah)
+function buildBranch(nodes) {
+  const b = BRANCHES[FOCUS], items = branchItems(FOCUS);
+  nodes.push({ id: FOCUS, x: 0, y: 0, r: 54, cls: 'back', label: b.label, inside: true, center: !b.chain, tip: 'Klik untuk kembali' });
+  let ring = 0, first = 0;
+  items.forEach((it, k) => {
+    const R = () => 190 + ring * 120, cap = () => Math.floor((2 * Math.PI * R()) / 130);
+    if (k - first >= cap()) { first += cap(); ring++; }
+    const a = -Math.PI / 2 + ((k - first) * 2 * Math.PI) / Math.min(cap(), items.length - first) + ring * 0.3;
+    const at = b.chain ? { x: 0, y: 140 + k * 92 } : { x: Math.cos(a) * R(), y: Math.sin(a) * R() * 0.85 };
+    const p = b.chain && k ? `${FOCUS}.${k - 1}` : FOCUS;
+    if (it.branch) nodes.push({ id: it.branch, p, ...at, r: 30, cls: 'back', mid: String(it.count), label: BRANCHES[it.branch].label, tip: BRANCHES[it.branch].tip });
+    else nodes.push({ id: `${FOCUS}.${k}`, p, ...at, r: 30, cls: it.st, mid: it.mid === '·' ? (b.chain ? String(k + 1) : '·') : it.mid, label: short(it.title, 18), tip: it.title, info: info(it) });
   });
 }
 function buildGraph() {
@@ -368,13 +437,16 @@ function buildGraph() {
     column(nodes, fp, 0, 140, 190, 40);
     return done();
   }
+  if (BRANCHES[FOCUS]) { buildBranch(nodes); return done(); }
   const all = S.phases.flatMap((p) => p.items), pc = all.length ? Math.round((all.filter((i) => i.done).length / all.length) * 100) : 0;
   nodes.push({ id: 'root', x: 0, y: 0, r: 58, cls: 'root', label: CONFIG.name, inside: true, pct: pc, tip: `Project kamu, ${pc}% selesai. Klik untuk buka atau tutup.` });
   if (!OPEN.has('root')) return done();
   const cols = OPEN.has('progres') ? S.phases.map((p) => ({ p, w: phaseItems(p).some((t) => t.subs.length) ? 340 : 170 })) : [];
   const total = cols.reduce((a, c) => a + c.w, 0), px = (total || 150) / 2 + 30;
-  nodes.push({ id: 'backend', p: 'root', x: -105, y: 165, r: 42, cls: 'back', label: 'Backend', inside: true, tip: 'Isi mesin project: ide, fitur, skills, agents, alur, perintah' });
+  const keys = Object.keys(BRANCHES).filter((k) => !BRANCHES[k].up), bx = OPEN.has('backend') ? -(keys.length * 50 + 30) : -105;
+  nodes.push({ id: 'backend', p: 'root', x: bx, y: 165, r: 42, cls: 'back', label: 'Backend', inside: true, tip: 'Isi mesin project: ide, fitur, skills, agents, alur, perintah' });
   nodes.push({ id: 'progres', p: 'root', x: px, y: 165, r: 42, cls: 'prog', label: 'Progres', inside: true, tip: 'Fase dan task yang dikerjakan' });
+  if (OPEN.has('backend')) keys.forEach((k, i) => nodes.push({ id: k, p: 'backend', x: bx + (i - (keys.length - 1) / 2) * 100, y: 305, r: 32, cls: 'back', label: BRANCHES[k].label, tip: BRANCHES[k].tip }));
   let left = px - total / 2;
   cols.forEach(({ p, w }) => {
     const x = left + (w > 170 ? 90 : w / 2); left += w;
@@ -404,7 +476,7 @@ function fit(list) {
   const xs = list.map((n) => n.x), ys = list.map((n) => n.y);
   const x0 = Math.min(...xs) - 90, x1 = Math.max(...xs) + 150, y0 = Math.min(...ys) - 90, y1 = Math.max(...ys) + 70;
   const k = Math.max(0.5, Math.min(1.35, W / (x1 - x0), H / (y1 - y0)));
-  return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: (y1 - y0) * k > H ? 70 - y0 * k : H / 2 - ((y0 + y1) / 2) * k };
+  return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: (y1 - y0) * k > H && !list.some((n) => n.center) ? 70 - y0 * k : H / 2 - ((y0 + y1) / 2) * k };
 }
 const applyCam = () => $('#vp')?.setAttribute('transform', `translate(${cam.x} ${cam.y}) scale(${cam.k})`);
 function paint(o, e) {
@@ -451,11 +523,16 @@ function draw(target = null) {
     if (q < 1) raf = requestAnimationFrame(step); else drop();
   };
   if (instant) step(t0); else raf = requestAnimationFrame(step);
-  const fp = FOCUS && S.phases.find((p) => 'p' + p.n === FOCUS);
-  $('#gwhere').innerHTML = `<button class="crumb" data-crumb="root">${esc(CONFIG.name)}</button>${fp ? ` › Progres › <b>Fase ${fp.n} ${esc(phaseName(fp))}</b>` : ''}`;
-  $('#gback').hidden = !fp;
+  const fp = FOCUS && S.phases.find((p) => 'p' + p.n === FOCUS), b = BRANCHES[FOCUS];
+  const where = fp ? ` › Progres › <b>Fase ${fp.n} ${esc(phaseName(fp))}</b>` : b ? ` › Backend${b.up ? ' › ' + BRANCHES[b.up].label : ''} › <b>${b.label}</b>` : '';
+  $('#gwhere').innerHTML = `<button class="crumb" data-crumb="root">${esc(CONFIG.name)}</button>${where}`;
+  $('#gback').hidden = !FOCUS;
+  $('#gplus').hidden = !b?.add;
 }
-function leaveFocus() { FOCUS = null; closePop(); draw('progres'); }
+function leaveFocus() {
+  const b = BRANCHES[FOCUS], to = b ? 'backend' : 'progres';
+  closePop(); FOCUS = b?.up ?? null; draw(b?.up ? null : to);
+}
 function press(id, g) {
   const n = live.get(id)?.n; if (!n) return;
   if (n.info) return openPop(n.info, g.querySelector('circle.b'));
@@ -464,14 +541,15 @@ function press(id, g) {
   let target = id;
   if (id === 'root') { if (OPEN.has('root')) { OPEN.clear(); FOCUS = null; } else OPEN.add('root'); target = null; }
   else if (id === 'backend' || id === 'progres') { if (OPEN.has(id)) { OPEN.delete(id); target = null; } else OPEN.add(id); }
-  else if (/^p\d$/.test(id)) { FOCUS = id; target = null; }
+  else if (/^p\d$/.test(id) || BRANCHES[id]) { FOCUS = id; target = null; }
   draw(target);
 }
 function vBeranda() {
   const closed = S.tes.gateClosed;
   return `<div class="gfull"><svg id="gsvg" role="group" aria-label="Peta project"><g id="vp"><g id="eg"></g><g id="ng"></g></g></svg>
     <div class="chip" role="status"><span class="lamp2 ${closed ? 'closed' : 'open'}" title="${closed ? 'Ada yang menunggu kamu' : 'Siap lanjut'}"></span><span id="gwhere"></span></div>
-    <div class="gctl"><button class="btn" id="gback" hidden>Kembali</button><button class="btn" id="greset">Tengahkan</button></div></div>`;
+    <div class="gctl"><button class="btn" id="gback" hidden>Kembali</button><button class="btn" id="greset">Tengahkan</button></div>
+    <button class="plus" id="gplus" type="button" aria-label="Tambah" hidden>+</button></div>`;
 }
 function initGraph() {
   const svg = $('#gsvg'); if (!svg) return;
@@ -489,16 +567,26 @@ function initGraph() {
 }
 
 // ---------- Pop up di dekat bubble ----------
-function openPop(o, anchor) {
-  const pop = $('#pop');
-  pop.innerHTML = `<div class="ph2"><span class="muted">${esc(o.kind)}</span><button class="mini" id="pclose" aria-label="Tutup">tutup</button></div>
-    <h3>${o.id ? `<span class="id">${esc(o.id)}</span> ` : ''}${esc(plain(o.title))}</h3><p>${esc(o.status)}</p>
-    <button class="btn" id="pdetail" aria-expanded="false">detail</button><div class="dbody" hidden>${inline(o.text)}<h4>Dibahas di dokumen</h4><div id="pfound" class="muted">Mencari...</div></div>`;
-  pop.hidden = false;
+// Tampilkan pop up di dekat bubble; mengembalikan fungsi untuk menata ulang kalau isinya bertambah
+function placePop(anchor) {
+  const pop = $('#pop'); pop.hidden = false;
   const r = anchor.getBoundingClientRect(), w = Math.min(380, innerWidth - 16);
   pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   const place = () => { const h = pop.offsetHeight, below = r.bottom + 10; pop.style.top = Math.max(8, below + h > innerHeight - 8 ? Math.min(r.top - h - 10, innerHeight - h - 8) : below) + 'px'; };
-  place(); $('#pclose').focus();
+  place(); return place;
+}
+function openAdd(anchor) {
+  const a = BRANCHES[FOCUS]?.add; if (!a) return;
+  $('#pop').innerHTML = `<div class="ph2"><h4>${a.title}</h4><button class="mini" id="pclose" aria-label="Tutup">tutup</button></div>
+    <textarea id="addinput" placeholder="${a.hint}" aria-label="Isi"></textarea><button class="btn pri" id="psave">Simpan</button>`;
+  placePop(anchor); $('#addinput').focus();
+}
+function openPop(o, anchor) {
+  const pop = $('#pop');
+  pop.innerHTML = `<div class="ph2"><span class="muted">${esc(o.kind)}</span><button class="mini" id="pclose" aria-label="Tutup">tutup</button></div>
+    <h3>${o.id ? `<span class="id">${esc(o.id)}</span> ` : ''}${esc(plain(o.title))}</h3>${o.status ? `<p>${esc(o.status)}</p>` : ''}
+    <button class="btn" id="pdetail" aria-expanded="false">detail</button><div class="dbody" hidden>${inline(o.text)}<h4>Dibahas di dokumen</h4><div id="pfound" class="muted">Mencari...</div></div>`;
+  const place = placePop(anchor); $('#pclose').focus();
   $('#pdetail').onclick = async () => {
     const body = pop.querySelector('.dbody'); body.hidden = !body.hidden; $('#pdetail').setAttribute('aria-expanded', !body.hidden); place();
     const f = $('#pfound'); if (body.hidden || f.dataset.done) return;
@@ -510,7 +598,7 @@ function openPop(o, anchor) {
     place();
   };
 }
-function closePop() { const p = $('#pop'); if (p) p.hidden = true; }
+function closePop() { const p = $('#pop'); if (p) p.hidden = true; $('#addinput')?.remove(); }
 function listRow(o, label, extra = '') {
   return `<div class="row">${extra}${clk(o, inline(o.text)).replace('class="clamp"', 'class="clamp tx"')}</div>`;
 }
@@ -583,6 +671,8 @@ document.addEventListener('click', (e) => {
   const d = t.dataset;
   if (d.cmd) { navigator.clipboard?.writeText(d.cmd).then(() => toast(`Disalin: ${d.cmd}. Tempel di Claude Code lalu Enter.`), () => toast('Tidak bisa menyalin. Ketik sendiri: ' + d.cmd, true)); return; }
   if (t.id === 'dclose') return closeDetail();
+  if (t.id === 'gplus') return openAdd(t);
+  if (t.id === 'psave') { const route = BRANCHES[FOCUS]?.add?.route, text = $('#addinput').value; return route && act(async () => { await api(route, { text }); closePop(); }, 'Tersimpan.'); }
   if (d.tab) return go(d.tab);
   if (d.crumb || t.id === 'gback') return leaveFocus();
   if (t.id === 'greset') { closePop(); return draw(null); }
@@ -626,7 +716,7 @@ $('#fabstop').addEventListener('click', async () => {
   try { fabUpdate(await api('/api/app/stop', {})); toast('Web app dihentikan.'); } catch (e) { toast(e.message === 'tidak ada' ? 'Dashboard ini versi lama. Tutup lalu jalankan ulang npm run dashboard.' : e.message, true); }
 });
 pollApp();
-addEventListener('resize', () => { if (tab === 'beranda' && S) { closePop(); draw(null); } });
+addEventListener('resize', () => { if (tab === 'beranda' && S) { if (!$('#addinput')) closePop(); draw(null); } });
 addEventListener('hashchange', () => { const t = OLD[location.hash.slice(1)] || location.hash.slice(1); if (TABS.some((x) => x[0] === t) && t !== tab) { tab = t; render(); } });
 load();
 </script>

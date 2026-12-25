@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, Task 3 dari 6 selesai, menunggu dicoba**
+**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, Task 4 dari 6 selesai, Task 3 dan 4 menunggu dicoba**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -21,3 +21,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Dashboard, peta baru (Task 3): tutup dashboard lama lalu jalankan `npm run dashboard`, buka http://localhost:4321. Klik bubble StudyKids, Progres, satu task (tombol detail), satu fase, lalu Kembali. Cek teks tidak saling menimpa. Isi Backend, tombol perintah bubble, dan warna baru memang belum ada (Task 4-6).
+- [ ] Dashboard, pohon Backend (Task 4): tutup dashboard lama, jalankan `npm run dashboard`, buka http://localhost:4321. Klik StudyKids, Backend, lalu satu per satu Ide, Fitur, Skills (termasuk "Skill lain"), Agents, Alur kerja, Commands. Klik satu isi, lalu Kembali. Di Ide, coba tombol + dan simpan satu ide. Fitur ada 70 lebih, jadi perlu digeser atau di-zoom.
