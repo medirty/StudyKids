@@ -8,7 +8,10 @@ import { h } from '../../../ui/dom';
 export type { MoodBoardQuestion, MoodBoardAnswer };
 
 type Pack = typeof moodBoardPack;
-const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+// Voices read 🔴 as "red circle", so the voice gets the colour name only.
+const COLOURS: Record<string, string> = { '🔴': 'red', '🟠': 'orange', '🟡': 'yellow', '🔵': 'blue', '🟢': 'green', '🟣': 'purple' };
+const spoken = (text: string) => text.replace(/ ?([🔴🟠🟡🔵🟢🟣]+) ?/gu, (_, run: string) => `, ${[...run].map(c => COLOURS[c]).join(', ')}, `);
+const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(spoken(text)).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
 const CHIP = 'toy-btn font-display font-bold rounded-2xl min-h-14 w-full px-2 py-2 bg-white border-4 border-sand text-lg cursor-pointer';
@@ -202,7 +205,7 @@ export const moodBoardEngine: ToyEngine<MoodBoardQuestion, MoodBoardAnswer> = {
     if (answer === null) return 'nothing yet';
     if (Array.isArray(answer)) return answer.length ? answer.join(', ') : 'nothing yet';
     if (q.kind !== 'feel' && q.kind !== 'subject') return 'nothing yet';
-    const placed = q.cards.flatMap(c => (answer[c.id] ? [`${c.emoji} in ${q.bins.find(b => b.id === answer[c.id])!.label}`] : []));
+    const placed = q.cards.flatMap(c => (answer[c.id] ? [`${COLOURS[c.emoji] ?? c.emoji} in ${q.bins.find(b => b.id === answer[c.id])!.label}`] : []));
     return placed.length ? placed.join(', ') : 'nothing yet';
   },
   async demonstrate(el, q, ctx) {

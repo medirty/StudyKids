@@ -56,6 +56,17 @@ describe('Mood Board', () => {
     expect(el.textContent).toMatch(/chose subjects and feelings/);
     v.destroy();
   });
+  it('grade 1: the voice hears colour names, never "red circle" emojis', () => {
+    const said: string[] = [];
+    const el = document.createElement('div');
+    const ctx: ToyContext = { ...mkCtx(1), autoRead: true, speech: { speak: async t => { said.push(t); }, stop() {}, available: true } };
+    const v = moodBoardToy.explore(el, ctx);
+    el.querySelector<HTMLElement>('[data-role="tick"]')!.click();
+    expect(said.at(-1)).toBe('Warm colours, red, orange, yellow, feel happy.');
+    v.destroy();
+    const q = gen(1).find(x => x.kind === 'feel')!;
+    expect(moodBoardToy.describeAnswer(q, right(q))).not.toMatch(/[🔴🟠🟡🔵🟢🟣]/u);
+  });
   it('grade 2 Explore: all steps finish', () => {
     const el = document.createElement('div');
     const v = moodBoardToy.explore(el, mkCtx(2));
