@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, Task 5 dari 6 selesai, menunggu dicoba Bimo, berikutnya Task 6**
+**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, Task 5 dari 6 selesai dan disetujui, berikutnya Task 6**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -19,5 +19,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA sampai setelah T4 Art & Design, sebelum /gate 2) Number Line Hops, Challenge: ganti tombol pilihan (+2 dst) dengan anak menggeser loncatan sendiri di garis bilangan (disetujui Bimo 2026-12-17, masukan pengguna).
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-- [ ] Dashboard Task 5, bubble perintah (`npm run dashboard`, lalu muat ulang halaman): di kanan ada kolom bubble. Klik ▶ (web app terbuka sendiri, muncul bubble kecil "buka"), klik ■ untuk berhenti. Klik tiap perintah lalu tempel, teksnya harus sama. Selama baris ini belum dicentang, /next dan /cont memang abu-abu dan /tes muncul.
