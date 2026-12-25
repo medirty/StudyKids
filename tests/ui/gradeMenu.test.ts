@@ -12,7 +12,13 @@ describe('renderGradeMenu', () => {
     expect(onPick).not.toHaveBeenCalled();
     expect(cards[1].getAttribute('aria-disabled')).toBe('true');
     expect(cards[1].textContent).toContain('🔒 Soon');
+    const play = el.querySelector<HTMLButtonElement>('[data-role="play-grade"]')!;
+    expect(play.textContent).toBe('Play Grade 1');
     cards[2].click();
+    expect(onPick).not.toHaveBeenCalled();
+    expect(el.querySelectorAll('[data-role="preview-subject"]').length).toBe(3);
+    expect(el.querySelector('[data-role="grade-preview"]')!.textContent).toContain('area, angles');
+    play.click();
     expect(onPick).toHaveBeenCalledWith(3);
     expect(el.querySelectorAll('[data-role="speak"]').length).toBe(0);
     view.destroy();

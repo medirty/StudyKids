@@ -11,6 +11,7 @@ test('no external requests', async ({ page }) => {
 
   await page.goto('/');
   await page.locator('[data-role="grade-card"][data-grade="3"]').click();
+  await page.locator('[data-role="play-grade"]').click();
   await page.locator('[data-role="subject"]').first().click();
   await page.locator('[data-role="toy-card"]', { hasText: 'Tick-Tock Time' }).click();
   await page.locator('[data-role="mode"][data-mode="explore"]').click();
@@ -125,17 +126,19 @@ test.describe('grade menu', () => {
     await expect(page.locator('[data-role="grade-card"][data-grade="4"]')).toHaveCount(0);
   });
 
-  test('360px: cards stack top to bottom, centred', async ({ page }) => {
+  test('360px: grade tabs sit side by side', async ({ page }) => {
     await page.goto('/');
     const boxes = await page.locator('[data-role="grade-card"]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: r.top, mid: Math.round(r.left + r.width / 2) }; }));
-    expect(boxes[1].top).toBeGreaterThan(boxes[0].top);
-    expect(boxes[2].top).toBeGreaterThan(boxes[1].top);
-    for (const b of boxes) expect(Math.abs(b.mid - 180)).toBeLessThanOrEqual(2);
+    expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+    expect(boxes[1].mid).toBeGreaterThan(boxes[0].mid);
+    expect(boxes[2].mid).toBeGreaterThan(boxes[1].mid);
+    expect(Math.abs(boxes[1].mid - 180)).toBeLessThanOrEqual(2);
   });
 
   test('picking a grade shows it, and a reload remembers it', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-role="grade-card"][data-grade="2"]').click();
+    await page.locator('[data-role="play-grade"]').click();
     await expect(page).toHaveURL(/#\/k\/2$/);
     await page.goto('/');
     await expect(page).toHaveURL(/#\/k\/2$/);

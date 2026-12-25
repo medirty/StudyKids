@@ -70,6 +70,7 @@ describe('app shell', () => {
   it('picking Grade 1 opens its subject map and remembers it', () => {
     boot();
     qa('[data-role="grade-card"]')[0].click();
+    q<HTMLButtonElement>('[data-role="play-grade"]')!.click();
     expect(location.hash).toBe('#/k/1');
     expect(localStorage.getItem('studykids.lastGrade')).toBe('1');
     expect(qa('[data-role="subject"], [data-role="subject-locked"]').length).toBe(8);
@@ -146,6 +147,7 @@ describe('app shell', () => {
     const check = () => expect(root.textContent).not.toMatch(/Adik|Kakak|Hi,/);
     check();
     qa('[data-role="grade-card"]')[0].click();
+    q<HTMLButtonElement>('[data-role="play-grade"]')!.click();
     check();
   });
 

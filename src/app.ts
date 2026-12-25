@@ -109,6 +109,7 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
       case 'grades':
         current = renderGradeMenu(main, {
           openGrades: GRADES.filter(isOpen),
+          initial: getLastGrade(),
           onPick(g) {
             setLastGrade(g);
             go({ name: 'subjects', grade: g });

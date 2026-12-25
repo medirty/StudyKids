@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T6 (pemilih mapel) menunggu dicoba Bimo. Berikutnya T7 (halaman depan).**
+**Posisi sekarang: Fase 2, T7 (halaman depan) menunggu dicoba Bimo. Berikutnya T8 (karakter dan logo).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,7 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Halaman pemilih mapel, kelas 1, 2, 3 (di HP dan layar lebar): Maths, Global Perspectives, Art & Design bisa dibuka; lima mapel lain di bawah "Coming soon" tidak bisa diklik.
-- [ ] Pindah halaman di HP (tekan Grade 1, lalu satu mapel, lalu 🏠 Grades): layar tidak lagi berkedip.
-
-
+- [ ] Halaman depan, kelas 1, 2, 3 (di HP dan layar lebar): tekan 🏠 Grades dari mana saja. Ganti tab kelas (isi tiga mapel berubah), lalu tekan "Play Grade ..." dan pastikan masuk ke kelas yang dipilih.
