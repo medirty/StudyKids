@@ -131,9 +131,9 @@ it('ignores the gate task itself', () => {
 **Files:**
 - Modify: `scripts/dashboard.html`, `PRODUCT.md`
 
-- [ ] **Step 1:** Hapus bar menu atas. Bubble kecil Tes dan bug (dengan angka), Masukan, Dokumen membuka panel di atas peta berisi `vBug()`, `vIde()`, `vDokumen()`. Peringatan gerbang di pojok.
-- [ ] **Step 2:** Tooltip bubble setelah 500 ms diam (ganti `<title>` SVG).
-- [ ] **Step 3:** Zoom beranimasi ke bagian yang dibuka dan balik; cubit dua jari; hilangkan `min-width:640px` yang mengenai `#gsvg`; matikan animasi saat `prefers-reduced-motion`.
-- [ ] **Step 4:** Terapkan warna dari Global Constraints.
-- [ ] **Step 5:** Perbarui `PRODUCT.md`, `graphify update .` dan `/graphify . --update`, tambah baris `[ ]` di `docs/TES-BIMO.md`, `npm run progres`, commit `feat: tampilan baru dashboard`.
+- [x] **Step 1:** Hapus bar menu atas. Bubble kecil Tes dan bug (dengan angka), Masukan, Dokumen membuka panel di atas peta berisi `vBug()`, `vIde()`, `vDokumen()`. Peringatan gerbang di pojok.
+- [x] **Step 2:** Tooltip bubble setelah 500 ms diam (ganti `<title>` SVG).
+- [x] **Step 3:** Zoom beranimasi ke bagian yang dibuka dan balik; cubit dua jari; hilangkan `min-width:640px` yang mengenai `#gsvg`; matikan animasi saat `prefers-reduced-motion`.
+- [x] **Step 4:** Terapkan warna dari Global Constraints.
+- [x] **Step 5:** Perbarui `PRODUCT.md`, `graphify update .` dan `/graphify . --update`, tambah baris `[ ]` di `docs/TES-BIMO.md`, `npm run progres`, commit `feat: tampilan baru dashboard`. (`/graphify . --update` dilewati: 187 file berubah, butuh banyak subagent.)
 - [ ] **Step 6:** Bimo mencoba daftar "bukti selesai" di rancangan.
