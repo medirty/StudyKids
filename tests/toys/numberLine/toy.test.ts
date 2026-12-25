@@ -381,9 +381,13 @@ describe('grade 2 bridge and grade 3 rocket', () => {
     const [x] = numberLineToy.generateQuestions(3, 1, mulberry32(1));
     const v = numberLineToy.renderChallenge(el, x, mkCtx(false, 3));
     expect(v.hasAnswer!()).toBe(false);
+    const rocket = () => (el.querySelector('.nl-rocket') as HTMLElement).style.left;
+    const start = rocket();
     for (const j of jumpsFor(x)) click(el, `[data-jump="${j}"]`);
-    expect(el.querySelector('[data-role="rocket-number"]')!.textContent).toBe(String(x.a)); // not flown yet
+    expect(rocket()).not.toBe(start); // it flies with every tap
+    expect(el.querySelector('[data-role="rocket-number"]')!.textContent).toBe('?'); // no sum until Check
     expect(v.getAnswer()).toBe(x.answer);
+    expect(el.querySelector('[data-role="rocket-number"]')!.textContent).toBe(String(x.answer));
     expect(numberLineToy.check(x, x.answer)).toEqual({ correct: true });
   });
 });

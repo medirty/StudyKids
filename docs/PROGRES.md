@@ -90,7 +90,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] GP: Question Quest (centang 2 pertanyaan, pilih satu kartu, susun kata; Explore beda tiap kelas, direvisi jadi tebak dulu), Source Sleuth (pilih penolong, petunjuk kepercayaan, cocokkan fakta; seret kartu, centang dua sumber; kelas 2 ketuk petunjuk satu per satu), Whose View? (adegan tiga tokoh, tebak fakta/opini, dua kartu tempat; satu kartu, seret kartu, seret atau centang). Cause Chain, My Planet, Team Up dibuat beda tiap kelas sejak awal (G4 sampai G6). Disetujui Bimo
   - [x] Math Time Trip (urut tiles, seret kartu, ketuk tanggal/sel, hitung maju). Disetujui Bimo
   - [x] Math Number Line Hops (kelas 1 geser katak, kelas 2 Bangun Jembatan, kelas 3 Roket ke Planet; tes ditunda ke /gate). Disetujui Bimo
-  - [ ] Math Times Tables (Multiply): mockup kelas 2 dan 3 dibuat, menunggu disetujui Bimo
+  - [ ] Math Times Tables (Multiply): mockup kelas 2 dan 3 disetujui Bimo, mainan belum dibuat
   - [ ] Math Measure It
   - [ ] Math Mirror Move
   - [ ] Math Graph Builder

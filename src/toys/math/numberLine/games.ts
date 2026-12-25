@@ -156,24 +156,17 @@ function createSpace(from: number, to: number) {
   const planet = h('div', { class: 'nl-planet', text: '🪐' });
   planet.style.left = onSky(to);
   const num = h('b', { role: 'rocket-number' });
-  const icon = h('i', { text: '🚀' });
-  const rocket = h('div', { class: 'nl-rocket' }, num, icon);
+  const rocket = h('div', { class: 'nl-rocket' }, num, h('i', { text: '🚀' }));
   const root = h('div', { class: 'nl-space', role: 'space' },
     h('div', { class: 'nl-axis' }, mark(from), mark(to)), planet, rocket);
-  const place = (n: number, back = false, landed = false) => {
+  const place = (n: number, back = false, landed = false, label = String(n)) => {
     rocket.style.left = onSky(n);
     rocket.style.bottom = landed ? '104px' : '62px';
     rocket.classList.toggle('nl-back', back);
-    num.textContent = String(n);
-  };
-  // a small shake: the jump is loaded, the rocket has not left yet
-  const nudge = () => {
-    icon.classList.remove('nl-ready');
-    void icon.offsetWidth; // restart the animation
-    icon.classList.add('nl-ready');
+    num.textContent = label;
   };
   place(from);
-  return { root, place, nudge };
+  return { root, place };
 }
 
 const jumpGrid = (onJump: (v: number) => void) =>
@@ -212,22 +205,22 @@ export function rocketChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: Toy
   const say = sayBox();
   let plan: number[] = [];
   const draw = () => {
-    space.place(q.a);
+    // the rocket flies with every jump, but shows no sum until Check
+    space.place(q.a + sum(plan), (plan.at(-1) ?? 0) < 0, false, plan.length ? '?' : String(q.a));
     trail.replaceChildren(...(plan.length ? plan.map(v => chip(fmtJump(v))) : [chip('No jumps yet')]));
-    say.textContent = plan.length ? 'Jump saved! Press Check to fly.' : 'Plan your jumps. The rocket flies when you press Check.';
+    say.textContent = plan.length ? 'At the planet? Press Check.' : 'Tap a jump. The rocket flies!';
   };
   const jumps = jumpGrid(v => {
     if (plan.length >= MAX_JUMPS) { say.textContent = 'That is a lot of jumps. Tap Undo.'; return; }
     plan.push(v);
     ctx.sfx.tick();
     draw();
-    space.nudge();
   });
   draw();
   const root = card(space.root, say, trail, jumps, button('Undo', () => { plan.pop(); draw(); }, PLAIN, 'undo'));
   el.append(root);
   return {
-    // Check calls this: the rocket flies to where the plan ends.
+    // Check calls this: the rocket shows its number, and lands if it reached the planet.
     getAnswer: () => {
       const n = q.a + sum(plan);
       space.place(n, n < q.a, n === q.answer);

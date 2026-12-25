@@ -49,7 +49,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 |---|---|---|---|---|
 | Count20 | 1-3 | GR, FL, SL, ST | PK + SL + ST | ya |
 | Place Value | 1-6 | ST, ketuk tempat | ST (bangun) dan PK (kuis) | ya |
-| Number Line | 1-6 | 1: geser katak, trik katak. 2: ketuk ikan, jembatan tumbuh. 3: ketuk lompatan, roket bergerak | 1: geser katak. 2: susun papan 10 dan 1 (bangun jembatan). 3: rencanakan lompatan lalu roket terbang | 1-3 ya (Bimo 2026-12-25, mockup `phase2-numberline-games.html`); kelas 1 Explore dan Challenge sama-sama geser (pengecualian aturan 5) |
+| Number Line | 1-6 | 1: geser katak, trik katak. 2: ketuk ikan, jembatan tumbuh. 3: ketuk lompatan, roket bergerak | 1: geser katak. 2: susun papan 10 dan 1 (bangun jembatan). 3: ketuk lompatan sampai ke planet, roket bergerak tapi angkanya baru muncul saat Check (permintaan Bimo) | 1-3 ya (Bimo 2026-12-25, mockup `phase2-numberline-games.html`); kelas 1 Explore dan Challenge sama-sama geser (pengecualian aturan 5) |
 | Fractions | 1-6 | GR (pizza) | GR (pizza) dan KP | ? |
 | Multiply | 2-4 | ? | KP | ? |
 | Big Multiply | 3 | pecah puluhan dan satuan | KP | 1 kelas |
