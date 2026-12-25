@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, Task 6 dari 6 selesai, menunggu dicoba**
+**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. Berikutnya A3 Pattern Maker. Sampingan: dashboard halaman utama, semua 6 task selesai dan disetujui**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Dashboard Task 6 (tampilan baru). Jalankan `npm run dashboard` (kalau sudah jalan, muat ulang halaman), lalu coba: bar menu atas hilang; bubble kiri bawah "Tes & bug", "Masukan", "Dokumen" membuka panel (tutup dengan "Tutup" atau Esc); peringatan di pojok kiri atas; kursor diam di bubble memunculkan penjelasan; zoom saat buka dan kembali; warna baru; di HP atau jendela sempit (360px) bisa digeser dan dicubit dua jari. Belum dicek Claude di browser.
+- [x] Dashboard Task 6 (tampilan baru). Jalankan `npm run dashboard` (kalau sudah jalan, muat ulang halaman), lalu coba: bar menu atas hilang; bubble kiri bawah "Tes & bug", "Masukan", "Dokumen" membuka panel (tutup dengan "Tutup" atau Esc); peringatan di pojok kiri atas; kursor diam di bubble memunculkan penjelasan; zoom saat buka dan kembali; warna baru; di HP atau jendela sempit (360px) bisa digeser dan dicubit dua jari. Belum dicek Claude di browser.

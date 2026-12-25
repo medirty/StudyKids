@@ -136,4 +136,4 @@ it('ignores the gate task itself', () => {
 - [x] **Step 3:** Zoom beranimasi ke bagian yang dibuka dan balik; cubit dua jari; hilangkan `min-width:640px` yang mengenai `#gsvg`; matikan animasi saat `prefers-reduced-motion`.
 - [x] **Step 4:** Terapkan warna dari Global Constraints.
 - [x] **Step 5:** Perbarui `PRODUCT.md`, `graphify update .` dan `/graphify . --update`, tambah baris `[ ]` di `docs/TES-BIMO.md`, `npm run progres`, commit `feat: tampilan baru dashboard`. (`/graphify . --update` dilewati: 187 file berubah, butuh banyak subagent.)
-- [ ] **Step 6:** Bimo mencoba daftar "bukti selesai" di rancangan.
+- [x] **Step 6:** Bimo mencoba daftar "bukti selesai" di rancangan.
