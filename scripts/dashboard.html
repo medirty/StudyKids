@@ -721,11 +721,34 @@ async function render() {
   if (tab === 'beranda') { panel.hidden = true; body.innerHTML = ''; return; }
   const want = tab, h = want === 'bug' ? vBug() : want === 'ide' ? vIde() : await vDokumen();
   if (want !== tab) return;
-  const y = panel.scrollTop, keep = $('#newtext')?.value;
-  panel.hidden = false; body.innerHTML = h; if ($('#newtext') && keep) $('#newtext').value = keep;
+  const y = panel.scrollTop, keep = $('#newtext')?.value, jenis = $('#bugkind')?.value;
+  panel.hidden = false; body.innerHTML = h; if ($('#newtext') && keep) $('#newtext').value = keep; if ($('#bugkind') && jenis !== undefined) $('#bugkind').value = jenis;
   panel.scrollTop = y;
 }
-async function load() { S = await api('/api/state'); await render(); }
+let seen = {}; // isi terakhir yang sudah digambar
+const snapshot = async () => {
+  const state = await api('/api/state');
+  const doc = tab === 'dokumen' && docPath ? await api('/api/doc?path=' + encodeURIComponent(docPath)).catch(() => null) : null;
+  return { state, key: JSON.stringify(state), view: tab + docPath, doc: JSON.stringify(doc) };
+};
+async function load() { const n = await snapshot(); S = n.state; seen = n; await render(); }
+// Berkas bisa berubah dari luar (misalnya Claude mencentang). Ditunda selagi ada yang sedang diketik atau dibuka.
+const busy = () => !$('#pop').hidden || $('#drawer').classList.contains('on') || document.activeElement?.matches('textarea, select');
+let checking = false;
+async function autoLoad() {
+  if (checking || document.hidden || busy()) return;
+  checking = true;
+  try {
+    const n = await snapshot();
+    // pindah tab atau dokumen sudah digambar sendiri, jadi isi dokumen hanya dibandingkan di tampilan yang sama
+    const changed = n.key !== seen.key || (n.view === seen.view && n.doc !== seen.doc);
+    if (!busy()) { S = n.state; seen = n; if (changed) await render(); }
+  } catch { /* server mati, coba lagi nanti */ }
+  checking = false;
+}
+setInterval(autoLoad, 5000);
+addEventListener('focus', autoLoad);
+document.addEventListener('visibilitychange', autoLoad);
 function go(t) { tab = t; location.hash = t; render(); $('#panel').scrollTop = 0; }
 
 document.addEventListener('click', (e) => {
