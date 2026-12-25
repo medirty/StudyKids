@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design). T3 GP selesai dan disetujui. A1 Color Lab dan A2 Line Texture disetujui. A3 Pattern Maker kelas 2 dan 3 menunggu dicoba Bimo. Sampingan: dashboard halaman utama, semua 6 task selesai dan disetujui; pembaruan otomatis menunggu dicoba**
+**Posisi sekarang: Fase 2, T4 (Art & Design). A1 sampai A3 disetujui Bimo, dashboard selesai dan disetujui. A4 Mood Board kelas 1, 2, 3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,6 +20,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Pattern Maker (Art & Design) kelas 2: di Explore ketuk empat tempat; di Challenge seret empat gambar pola ke tempat asalnya (coba di HP, pakai jari).
-- [ ] Pattern Maker (Art & Design) kelas 3: di Explore pilih cap lalu Print, dan ketuk gambar sampai bentuknya terpisah; di Challenge susun ubin (blok berikutnya, atau bentuk dari atas ke bawah).
-- [ ] Dashboard auto update: refresh sekali, biarkan terbuka, lalu tambah satu baris di docs/TES-BIMO.md (atau minta Claude mencentang sesuatu). Dalam kira-kira 5 detik tampilannya berubah sendiri. Tulisan yang sedang diketik di kotak tidak boleh hilang.
+- [ ] Mood Board (Art & Design) kelas 1: di Explore pilih tempat lalu perasaan; di Challenge seret warna ke 😄 atau 😌, atau benda ke gambarnya (coba di HP).
+- [ ] Mood Board (Art & Design) kelas 2: di Explore tekan Next step sampai habis; di Challenge susun ubin (urutan rencana, atau 3 cara untuk ide yang sama).
+- [ ] Mood Board (Art & Design) kelas 3: di Explore gabungkan hewan dan mesin lalu nyalakan 3 tombol; di Challenge centang 2 dari 4.

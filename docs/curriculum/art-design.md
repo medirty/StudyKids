@@ -12,12 +12,12 @@ Row: `| code | summary | toyId | stage | wave | status |`. Status `planned` atau
 | 2Mk.02 | show texture with marks | lineTexture | 2 | A2 | done |
 | 3Mk.01 | use shapes to build a picture | patternMaker | 3 | A3 | done |
 | 3Mk.02 | print and repeat to make a pattern | patternMaker | 3 | A3 | done |
-| 1Id.01 | choose colours to show a feeling | moodBoard | 1 | A4 | planned |
-| 1Id.02 | choose a subject for my own art | moodBoard | 1 | A4 | planned |
-| 2Id.01 | plan a picture before making it | moodBoard | 2 | A4 | planned |
-| 2Id.02 | try an idea in more than one way | moodBoard | 2 | A4 | planned |
-| 3Id.01 | combine two ideas into one design | moodBoard | 3 | A4 | planned |
-| 3Id.02 | improve a design from a sketch | moodBoard | 3 | A4 | planned |
+| 1Id.01 | choose colours to show a feeling | moodBoard | 1 | A4 | done |
+| 1Id.02 | choose a subject for my own art | moodBoard | 1 | A4 | done |
+| 2Id.01 | plan a picture before making it | moodBoard | 2 | A4 | done |
+| 2Id.02 | try an idea in more than one way | moodBoard | 2 | A4 | done |
+| 3Id.01 | combine two ideas into one design | moodBoard | 3 | A4 | done |
+| 3Id.02 | improve a design from a sketch | moodBoard | 3 | A4 | done |
 | 1Ev.01 | say what I like in my art | artDetective | 1 | A5 | planned |
 | 1Ev.02 | say what I like in an artwork | artDetective | 1 | A5 | planned |
 | 2Ev.01 | name colours, lines and shapes in an artwork | artDetective | 2 | A5 | planned |

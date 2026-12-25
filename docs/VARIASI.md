@@ -122,6 +122,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Line Texture | 2 | pilih tanda (titik, garis panjang, ujung runcing, bukit), ketuk kertas untuk menstempel; nama tekstur muncul | PK dengan gambar (pilih tanda yang menunjukkan tekstur, atau pilih tekstur dari tanda). Explore beda dari kelas 1 (menggambar garis vs menstempel bebas) |
 | Pattern Maker | 2 | ketuk empat tempat, koper terbuka memperlihatkan pola dan satu petunjuk | SD (seret empat gambar pola ke dua tempat). Bukan PK karena dua mainan Art kelas 2 sebelumnya sudah PK |
 | Pattern Maker | 3 | bengkel cetak: pilih 2-3 cap lalu Print (blok terulang), lalu ketuk gambar untuk memisahkan bentuknya | UB (cetak blok berikutnya, atau susun bentuk gambar dari atas ke bawah) |
+| Mood Board | 1 | pilih subjek lalu pilih perasaan, gambar di kertas berubah warna hangat atau dingin | SD (warna ke 😄/😌, atau benda ke gambar tempatnya); kartu emoji. Bukan PK karena dua mainan Art kelas 1 sebelumnya PK |
+| Mood Board | 2 | satu tombol Next: rencana (ide, sketsa, warna, tunjukkan) lalu ide yang sama dengan cara baru | UB (urutkan langkah rencana, atau pilih 3 cara untuk ide yang sama) |
+| Mood Board | 3 | lab desain: gabungkan satu hewan dan satu mesin, lalu saklar Bigger, Colour, Background pada sketsa | centang 2 dari 4 (dua ide untuk digabung, atau dua perbaikan sketsa). Bentuk di dalam mainan, bukan UB karena Pattern Maker kelas 3 UB |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 
