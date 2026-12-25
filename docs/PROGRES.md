@@ -89,7 +89,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
 - [ ] T3b Variasi Explore dan Challenge (catatan Bimo 2026-12-16, matriks di `docs/VARIASI.md`). GP selesai, lanjutan ke Math tinggal sebagian
   - [x] GP: Question Quest (centang 2 pertanyaan, pilih satu kartu, susun kata; Explore beda tiap kelas, direvisi jadi tebak dulu), Source Sleuth (pilih penolong, petunjuk kepercayaan, cocokkan fakta; seret kartu, centang dua sumber; kelas 2 ketuk petunjuk satu per satu), Whose View? (adegan tiga tokoh, tebak fakta/opini, dua kartu tempat; satu kartu, seret kartu, seret atau centang). Cause Chain, My Planet, Team Up dibuat beda tiap kelas sejak awal (G4 sampai G6). Disetujui Bimo
   - [x] Math Time Trip (urut tiles, seret kartu, ketuk tanggal/sel, hitung maju). Disetujui Bimo
-  - [ ] Math Number Line Hops (Explore dan Challenge sudah diganti geser katak 2026-12-25, menunggu dicoba Bimo, tes ditunda ke /gate; variasi per kelas belum)
+  - [ ] Math Number Line Hops (Explore dan Challenge sudah diganti geser katak 2026-12-25, disetujui Bimo, tes ditunda ke /gate; variasi per kelas belum)
   - [ ] Math Times Tables (Multiply)
   - [ ] Math Measure It
   - [ ] Math Mirror Move
@@ -102,7 +102,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] A3 Pattern Maker kelas 2-3 (3 kode: 2Cx.01 pola dan tempat asalnya, 3Mk.01 bentuk jadi gambar, 3Mk.02 cetak berulang; Explore koper per tempat dan bengkel cetak; Challenge seret pola ke tempat, susun ubin). Tes ditunda ke /gate
   - [x] A4 Mood Board kelas 1-3 (6 kode: 1Id.01 warna untuk perasaan, 1Id.02 pilih subjek, 2Id.01 rencana, 2Id.02 cara lain, 3Id.01 gabung dua ide, 3Id.02 perbaiki sketsa; Explore beda tiap kelas; Challenge seret, susun ubin, centang). Perbaikan masukan Bimo kelas 1: suara membacakan nama warna, bukan "red circle". Tes ditunda ke /gate. Disetujui Bimo
   - [x] A5 Art Detective kelas 1-3 (11 kode: 1Ev.01, 1Ev.02, 1Cx.01, 1Cx.02, 2Ev.01, 2Ev.02, 2Cx.02, 3Ev.01, 3Ev.02, 3Cx.01, 3Cx.02; Explore balik kartu, lensa, mesin waktu; Challenge centang, ketuk bagian gambar, seret). Tes ditunda ke /gate. Disetujui Bimo
-- [ ] T5 Mockup pemilih mapel, homepage, karakter, logo
+- [ ] T5 Mockup pemilih mapel, homepage, karakter, logo (`docs/superpowers/mockups/phase2-home-mockup.html`, menunggu pilihan Bimo)
 - [ ] T6 Pemilih mapel
 - [ ] T7 Halaman depan
 - [ ] T8 Karakter dan logo

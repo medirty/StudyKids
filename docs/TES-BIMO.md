@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T4 (Art & Design) selesai dan disetujui Bimo. Number Line Hops geser (Math) kelas 1-3 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T5 (mockup halaman depan, pemilih mapel, tokoh, logo) menunggu pilihan Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Number Line Hops (Math) kelas 1, 2, 3, Explore dan Challenge: geser katak (atau ketuk angkanya), coba di HP. Tombol +/− sudah diganti di keduanya.
+- [ ] Mockup Fase 2 (halaman depan, pemilih mapel, tokoh, logo): buka `docs/superpowers/mockups/phase2-home-mockup.html` di browser, pilih satu halaman depan, satu tokoh, satu logo.
 
