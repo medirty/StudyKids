@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b Number Line Hops: jembatan (kelas 2) dan roket (kelas 3) menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b Times Tables: mockup kelas 2 dan 3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,7 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-- [ ] Number Line Hops kelas 2 (Bangun Jembatan): Explore (ketuk ikan) dan Challenge (susun papan, lalu Check). Cek juga di HP.
-- [ ] Number Line Hops kelas 3 (Roket ke Planet): Explore (ketuk lompatan) dan Challenge (pilih lompatan, lalu Check, roket terbang). Cek juga di HP.
-
+- [ ] Mockup Times Tables kelas 2 (Bakery: isi kotak kue, susun loyang lalu hitung) dan kelas 3 (Chocolate: putar dan patahkan, buka peti dengan kunci angka). Buka `docs/superpowers/mockups/phase2-multiply-games.html`, cek juga di HP.

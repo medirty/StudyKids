@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Times Tables: Grade 2 and 3 mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:600 17px/1.45 Nunito,sans-serif;color:#1E293B;background:#FFFDF7 radial-gradient(#E8DEC8 1.5px,transparent 1.5px) 0 0/24px 24px;min-height:100vh;padding:12px 12px 32px;font-variant-numeric:tabular-nums}
+h1,h2,button,.num{font-family:Fredoka,sans-serif;line-height:1.15}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:24px;text-align:center;text-wrap:balance}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{min-height:52px;border-radius:16px;border:2px solid #CBD5E1;background:#fff;color:#334155;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px 10px}
+button:active{translate:0 3px;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #3B82F6;outline-offset:3px}
+button[aria-pressed=true]{background:#1E293B;border-color:#1E293B;color:#fff}
+.primary{background:#047857;border-color:#047857;color:#fff}
+.card{background:#fff;border:4px solid #E0F2FE;border-radius:24px;padding:12px;box-shadow:0 10px 25px -5px rgba(180,160,120,.18);display:flex;flex-direction:column;gap:10px}
+.ask{text-align:center;font-size:20px}
+.say{text-align:center;min-height:52px;font-weight:800}
+.sum{text-align:center;font:700 22px Fredoka,sans-serif;min-height:28px;overflow-wrap:anywhere}
+.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+
+/* Grade 2: boxes and tray */
+.shelf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;min-height:200px;border-radius:18px;background:#FEF3C7;padding:10px}
+.box{display:grid;gap:2px;padding:6px;border:3px solid #B45309;border-radius:12px;background:#fff;font-size:22px;line-height:1;align-content:center;animation:pop .28s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{scale:.6}}
+.tray{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:6px;border:4px solid #B45309;border-radius:16px;background:#FEF3C7;touch-action:none;max-width:420px;width:100%;margin:0 auto}
+.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:#fff;font-size:clamp(17px,5.5vw,26px);line-height:1;min-height:0;padding:0;border:0;box-shadow:none}
+.cell.on{background:#FBBF24}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;width:100%;margin:0 auto}
+.answer{text-align:center;font:700 44px Fredoka,sans-serif;color:#C2410C}
+
+/* Grade 3: chocolate and lock */
+.table{min-height:220px;display:grid;place-items:center;border-radius:18px;background:#DBF1FF;padding:10px}
+.bar{display:flex;gap:0;transition:gap .28s cubic-bezier(.22,1,.36,1);max-width:100%}
+.piece{display:grid;gap:2px;padding:4px;border-radius:8px;background:#451A03}
+.piece i{width:min(26px,6vw);aspect-ratio:1;border-radius:4px;background:#92400E;box-shadow:inset 0 2px 2px rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.35)}
+.bar.cut{gap:16px}
+.lock{display:grid;gap:10px;justify-items:center;border-radius:18px;background:#172554;color:#fff;padding:14px}
+.chest{font-size:64px;line-height:1}
+.wheels{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
+.wheel{display:grid;gap:6px;text-align:center}
+.wheel output{font:700 40px Fredoka,sans-serif;color:#172554;background:#fff;border-radius:12px;padding:6px 0}
+.q{text-align:center;font:700 26px Fredoka,sans-serif;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.box{animation:none}.bar{transition:none}}
+</style></head><body><main>
+<h1>Times Tables</h1>
+<div class="tabs"><button data-grade="2">Grade 2: Bakery</button><button data-grade="3">Grade 3: Chocolate</button></div>
+<div class="tabs"><button data-mode="explore">Explore</button><button data-mode="play">Challenge</button></div>
+
+<section id="g2e" class="card">
+  <h2 class="ask">Fill the boxes. Watch the cookies add up!</h2>
+  <div class="row" id="sizes"></div>
+  <div class="shelf" id="shelf"></div>
+  <p class="sum" id="eSum"></p>
+  <div class="row"><button id="eLess">Take a box</button><button id="eMore" class="primary">Add a box</button></div>
+  <p class="say" id="eSay" role="status"></p>
+</section>
+
+<section id="g2p" class="card">
+  <h2 class="ask" id="pAsk"></h2>
+  <div class="tray" id="tray"></div>
+  <div id="count" hidden><p class="ask">How many cookies?</p><div class="answer" id="ans">?</div><div class="pad" id="pad"></div></div>
+  <p class="say" id="pSay" role="status"></p>
+  <button id="pGo" class="primary">Bake</button>
+  <button id="pNext">Next order</button>
+</section>
+
+<section id="g3e" class="card">
+  <h2 class="ask">Turn it or break it. Is it still the same?</h2>
+  <div class="table"><div class="bar" id="bar"></div></div>
+  <p class="sum" id="cSum"></p>
+  <div class="row"><button id="cLess">Take a row</button><button id="cMore">Add a row</button></div>
+  <div class="row"><button id="cTurn">Turn it</button><button id="cCut" class="primary">Break it</button></div>
+  <p class="say" id="cSay" role="status"></p>
+</section>
+
+<section id="g3p" class="card">
+  <h2 class="ask">Open the treasure chest!</h2>
+  <p class="q" id="lAsk"></p>
+  <div class="lock"><div class="chest" id="chest">🔒</div><div class="wheels" id="wheels"></div></div>
+  <p class="say" id="lSay" role="status"></p>
+  <button id="lGo" class="primary">Open</button>
+  <button id="lNext">Next chest</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const btn=(text,fn,cls='')=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;return b};
+let grade=2,mode='play';
+
+/* Grade 2 Explore: equal groups */
+let size=5,boxes=2;
+function drawShelf(){
+  $('sizes').replaceChildren(...[2,5,10].map(n=>{const b=btn(n+' in a box',()=>{size=n;drawShelf()});b.setAttribute('aria-pressed',n===size);return b}));
+  $('shelf').replaceChildren(...Array.from({length:boxes},()=>{
+    const d=document.createElement('div');d.className='box';d.style.gridTemplateColumns='repeat('+(size===2?2:5)+',1fr)';d.textContent='';
+    for(let i=0;i<size;i++){const s=document.createElement('span');s.textContent='🍪';d.append(s)}return d}));
+  $('eSum').textContent=boxes?Array(boxes).fill(size).join(' + ')+' = '+boxes*size:'';
+  $('eSay').textContent=boxes?boxes+' boxes of '+size+'. '+boxes+' × '+size+' = '+boxes*size:'Add a box.';
+  $('eLess').disabled=!boxes;$('eMore').disabled=boxes>=10;
+}
+$('eMore').onclick=()=>{boxes++;drawShelf()};
+$('eLess').onclick=()=>{boxes--;drawShelf()};
+
+/* Grade 2 Challenge: build the tray, then count */
+const orders=[[3,5],[4,2],[2,10]];
+let oi=0,rows=0,cols=0,typed='',counting=false,drag=false;
+const cells=Array.from({length:100},(_,i)=>{
+  const b=btn('',()=>fill(i),'cell');b.dataset.i=i;b.setAttribute('aria-label','Row '+((i/10|0)+1)+', column '+(i%10+1));return b});
+$('tray').append(...cells);
+function paintTray(){cells.forEach((c,i)=>{const on=(i/10|0)<rows&&i%10<cols;c.classList.toggle('on',on);c.textContent=on?'🍪':''})}
+function fill(i){if(counting)return;rows=(i/10|0)+1;cols=i%10+1;paintTray();$('pSay').textContent=rows+' rows of '+cols}
+$('tray').onpointerdown=e=>{drag=true;e.target.releasePointerCapture?.(e.pointerId)};
+$('tray').onpointermove=e=>{if(!drag)return;const c=document.elementFromPoint(e.clientX,e.clientY);if(c?.dataset.i)fill(+c.dataset.i)};
+onpointerup=onpointercancel=()=>drag=false;
+function resetTray(){
+  const [a,b]=orders[oi];rows=cols=0;typed='';counting=false;paintTray();
+  $('pAsk').textContent='Order: '+a+' × '+b+'. Make '+a+' rows of '+b+'.';
+  $('count').hidden=true;$('pGo').textContent='Bake';$('ans').textContent='?';
+  $('pSay').textContent='Tap or drag on the tray.';
+}
+$('pad').append(...['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>btn(k,()=>{
+  typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,3);$('ans').textContent=typed||'?'})));
+$('pGo').onclick=()=>{
+  const [a,b]=orders[oi];
+  if(!counting){
+    if((rows===a&&cols===b)||(rows===b&&cols===a)){counting=true;$('count').hidden=false;$('pGo').textContent='Check';$('pSay').textContent='The tray is ready. Now count them.'}
+    else $('pSay').textContent='Look at the order again. How many rows? How many in each row?';
+  }else $('pSay').textContent=+typed===a*b?'🎉 '+a+' × '+b+' = '+a*b+'. Cookies are ready!':'Count one row, then count row by row.';
+};
+$('pNext').onclick=()=>{oi=(oi+1)%orders.length;resetTray()};
+
+/* Grade 3 Explore: chocolate bar (swap, split, multiples) */
+let r=3,c=7,cut=false;
+function piece(h,w){const d=document.createElement('div');d.className='piece';d.style.gridTemplateColumns='repeat('+w+',auto)';
+  for(let i=0;i<h*w;i++)d.append(document.createElement('i'));return d}
+function drawBar(){
+  const p=Math.min(5,c-1);
+  $('bar').className=cut?'bar cut':'bar';
+  $('bar').replaceChildren(...(cut?[piece(r,p),piece(r,c-p)]:[piece(r,c)]));
+  $('cSum').textContent=cut?r+' × '+p+' + '+r+' × '+(c-p)+' = '+r*p+' + '+r*(c-p)+' = '+r*c:r+' × '+c+' = '+r*c;
+  $('cCut').textContent=cut?'Join it':'Break it';$('cCut').disabled=c<2;
+  $('cLess').disabled=r<=1;$('cMore').disabled=r>=10;
+}
+$('cMore').onclick=()=>{r++;drawBar();$('cSay').textContent='One more row: count on '+c+'.'};
+$('cLess').onclick=()=>{r--;drawBar();$('cSay').textContent='One row less: count back '+c+'.'};
+$('cTurn').onclick=()=>{[r,c]=[c,r];cut=false;drawBar();$('cSay').textContent='Turned! '+r+' × '+c+' has the same pieces as '+c+' × '+r+'.'};
+$('cCut').onclick=()=>{cut=!cut;drawBar();$('cSay').textContent=cut?'Two small parts make the whole bar.':''};
+
+/* Grade 3 Challenge: number lock */
+const locks=[['6 × 8 = ?',48],['4 × 7 = 7 × ?',4],['3 × 9 = 3 × 5 + 3 × ?',4],['Count on in 5s: 135, 140, 145, ?',150]];
+let li=0,digits=[0,0,0],open=false;
+function drawWheels(){[...$('wheels').querySelectorAll('output')].forEach((o,i)=>o.textContent=digits[i])}
+$('wheels').append(...['hundreds','tens','ones'].map((name,i)=>{
+  const d=document.createElement('div');d.className='wheel';
+  const turn=n=>()=>{if(open)return;digits[i]=(digits[i]+n+10)%10;drawWheels();$('lSay').textContent=''};
+  const up=btn('▲',turn(1)),down=btn('▼',turn(-1));up.setAttribute('aria-label',name+' up');down.setAttribute('aria-label',name+' down');
+  d.append(up,document.createElement('output'),down);return d}));
+function resetLock(){digits=[0,0,0];open=false;drawWheels();$('lAsk').textContent=locks[li][0];$('chest').textContent='🔒';$('lSay').textContent='Turn the wheels to your answer. For 8, show 008.'}
+$('lGo').onclick=()=>{
+  open=+digits.join('')===locks[li][1];
+  $('chest').textContent=open?'💰':'🔒';
+  $('lSay').textContent=open?'🎉 The chest is open!':'The lock did not open yet. Check your wheels.';
+};
+$('lNext').onclick=()=>{li=(li+1)%locks.length;resetLock()};
+
+function paint(){
+  document.querySelectorAll('[data-grade]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grade===grade));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  for(const g of [2,3])for(const [m,k] of [['explore','e'],['play','p']])$('g'+g+k).hidden=!(g===grade&&m===mode);
+  if(grade===2)mode==='explore'?drawShelf():resetTray();else mode==='explore'?drawBar():resetLock();
+}
+document.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{grade=+b.dataset.grade;paint()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;paint()});
+paint();
+</script></body></html>
