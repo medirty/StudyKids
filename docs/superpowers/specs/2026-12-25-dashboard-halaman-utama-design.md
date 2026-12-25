@@ -51,6 +51,7 @@ Tombol perintah: **menyalin teks** (dipilih Bimo). Menjalankan langsung ditolak 
 ### Progres
 - Progres → Fase → task → sub-task, pohon ke bawah. Semua task tiap fase tampil.
 - Sumber task: `docs/PROGRES.md`. Fase yang belum punya task di sana menampilkan fiturnya.
+- Klik satu fase: masuk ke tampilan fokus fase itu (masukan Bimo): fase di atas, task ke bawah, sub-task di samping, bagian lain disembunyikan. Klik bubble fase, "Kembali", atau Esc: kembali ke Progres.
 - Klik task: pop up detail. Task yang sedang berjalan diberi garis tepi dan tulisan "sedang dikerjakan".
 - Klik bubble Progres lagi: kembali.
 

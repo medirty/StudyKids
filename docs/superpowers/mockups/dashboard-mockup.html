@@ -127,8 +127,22 @@ function buildFocus(c) {
   });
   return nodes;
 }
+// masuk ke satu fase: fase di atas, task ke bawah, sub-task di samping
+const isPhase = (id) => /^p\d$/.test(id);
+function buildPhase(ph) {
+  const root = 'p' + ph.n;
+  const nodes = [{ id: root, x: 0, y: 0, r: 54, cls: ph.st, label: 'Fase ' + ph.n, inside: true, tip: `${ph.name}. Klik untuk kembali ke Progres` }];
+  let y = 140, prev = root;
+  ph.tasks.forEach((t) => {
+    const id = `${root}.${t.id}`;
+    nodes.push({ id, p: prev, x: 0, y, r: 30, cls: t.st, mid: t.id, label: t.title, ring: t.st === 'now', info: { kind: 'Task', title: t.title, st: t.st, detail: t.detail } });
+    t.subs.forEach((s, j) => nodes.push({ id: `${id}.${s.id}`, p: id, x: 150, y: y + j * 78, r: 22, cls: s.st, mid: s.id, label: s.title, info: { kind: 'Sub-task', title: s.title, st: s.st, detail: s.detail } }));
+    y += Math.max(110, t.subs.length * 78 + 40); prev = id;
+  });
+  return nodes;
+}
 function build() {
-  if (cat) return buildFocus(BACK.find((c) => c.id === cat));
+  if (cat) return isPhase(cat) ? buildPhase(PHASES.find((p) => 'p' + p.n === cat)) : buildFocus(BACK.find((c) => c.id === cat));
   const nodes = [{ id: 'root', x: 0, y: 0, r: 58, cls: 'root', label: 'StudyKids', inside: true, pct: PCT, tip: `Project kamu, ${PCT}% selesai. Klik untuk buka atau tutup.` }];
   if (!open.has('root')) return nodes;
   const add = (o) => (nodes.push(o), o);
@@ -218,8 +232,8 @@ function draw(focus) {
   raf = requestAnimationFrame(step);
   const c = BACK.find((b) => b.id === cat);
   $('#plus').hidden = !(c && c.add);
-  $('#status').hidden = !!c; $('#crumb').hidden = !c;
-  if (c) $('#where').textContent = 'StudyKids › Backend › ' + c.label;
+  $('#status').hidden = !!cat; $('#crumb').hidden = !cat;
+  if (cat) $('#where').textContent = 'StudyKids › ' + (c ? 'Backend › ' + c.label : 'Progres › Fase ' + cat.slice(1));
 }
 
 // ---------- klik bubble ----------
@@ -231,7 +245,7 @@ function press(id, g) {
   if (id === 'root') { if (open.has('root')) { open.clear(); cat = null; } else open.add('root'); }
   else if (id === 'backend' || id === 'progres') { if (open.has(id)) { open.delete(id); if (id === 'backend') cat = null; focus = null; } else open.add(id); }
   else if (n.cat) { if (cat === id) { cat = null; focus = 'backend'; } else cat = id; }
-  else if (/^p\d$/.test(id)) focus = id;
+  else if (isPhase(id)) { if (cat === id) { cat = null; focus = 'progres'; } else cat = id; }
   draw(focus === 'root' ? null : focus);
 }
 const STL = { done: 'Selesai', now: 'Sedang dikerjakan', todo: 'Belum dikerjakan' };
@@ -330,7 +344,7 @@ document.addEventListener('keydown', (e) => {
   if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(g.dataset.id, g); }
 });
 $('#home').onclick = () => draw(null);
-function goBack() { cat = null; $('#pop').hidden = true; draw('backend'); }
+function goBack() { const to = isPhase(cat) ? 'progres' : 'backend'; cat = null; $('#pop').hidden = true; draw(to); }
 $('#back').onclick = goBack;
 addEventListener('resize', () => draw(null));
 cmds();
