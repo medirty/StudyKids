@@ -17,12 +17,14 @@ export interface GradeMenuProps {
 }
 
 const stroke = (paths: string) =>
-  `<svg width="44" height="44" viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  `<svg width="44" height="44" viewBox="0 0 28 28" fill="none" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const SUBJECT_ICONS: Partial<Record<SubjectId, string>> = {
   math: stroke('<path d="M5 9h8M9 5v8M15 17h6M5 17l6 6M11 17l-6 6M15 9h6"/>'),
   gp: stroke('<circle cx="14" cy="14" r="10"/><path d="M4 14h20M14 4c-7 6-7 14 0 20M14 4c7 6 7 14 0 20"/>'),
   art: stroke('<path d="M14 4a10 10 0 100 20c3 0 1-4 3-5s7 1 7-5C24 8 20 4 14 4z"/><path d="M9 12h0M13 9h0M18 10h0"/>'),
 };
+
+const SOON_TINTS = ['#FFE3EC', '#DDF7E3', '#FFF0B8', '#EADFFF', '#D6F4F4'];
 
 function svg(markup: string): HTMLElement {
   const box = h('span', { class: 'shrink-0 flex' });
@@ -40,7 +42,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
   function subjectCard(demo: (typeof DEMO_SUBJECTS)[number], grade: Stage): HTMLElement {
     const title = SUBJECTS.find(s => s.id === demo.id)!.title;
     const card = h('a', {
-      class: 'toy-btn toy-card rounded-3xl p-4 pr-20 md:px-3 md:pt-6 md:pb-20 flex md:flex-col items-center md:justify-center md:text-center gap-3 text-white min-h-28 md:min-h-64 h-full no-underline cursor-pointer',
+      class: 'toy-btn toy-card rounded-3xl p-4 pr-20 md:px-3 md:pt-6 md:pb-20 flex md:flex-col items-center md:justify-center md:text-center gap-3 text-slate-800 min-h-28 md:min-h-64 h-full no-underline cursor-pointer',
       style: { backgroundColor: demo.color },
       role: 'subject',
       attrs: { href: props.hrefFor(grade, demo.id) },
@@ -58,16 +60,18 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
     for (const t of tabs.querySelectorAll<HTMLElement>('[data-grade]')) {
       const on = t.dataset.grade === String(selected);
       t.setAttribute('aria-pressed', String(on));
-      t.classList.toggle('bg-slate-800', on);
+      t.classList.toggle('bg-[#7C3AED]', on);
+      t.classList.toggle('border-[#7C3AED]', on);
+      t.classList.toggle('border-slate-300', !on && t.getAttribute('aria-disabled') === null);
       t.classList.toggle('text-white', on);
       t.classList.toggle('bg-white', !on);
       t.classList.toggle('text-slate-700', !on);
     }
     const playable = DEMO_SUBJECTS.filter(d => props.toys.some(t => t.meta.subject === d.id && t.meta.stages.includes(selected)));
     open.replaceChildren(...playable.map(d => subjectCard(d, selected)));
-    soon.replaceChildren(...SUBJECTS.filter(s => !playable.some(d => d.id === s.id)).map(s => h('div', {
+    soon.replaceChildren(...SUBJECTS.filter(s => !playable.some(d => d.id === s.id)).map((s, i) => h('div', {
       class: 'rounded-2xl px-3 flex items-center md:justify-center gap-2 min-h-14 h-full text-slate-600 border-2 border-dashed border-slate-400',
-      style: { backgroundColor: '#F5EFE0' },
+      style: { backgroundColor: SOON_TINTS[i % SOON_TINTS.length] },
       role: 'subject-locked',
       attrs: { 'aria-disabled': 'true' },
     },
@@ -87,7 +91,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
   }
   paint();
 
-  const wrap = h('section', { class: 'flex flex-col gap-4 w-full' },
+  const wrap = h('section', { class: 'flex flex-col gap-4 w-full', role: 'home-page' },
     h('div', { class: 'flex items-center justify-center gap-3' },
       svg(HOHO_SVG),
       h('h1', { class: 'font-display font-bold text-3xl md:text-4xl leading-tight text-slate-700', text: 'What do you want to play?' })),

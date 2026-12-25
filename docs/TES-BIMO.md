@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Halaman depan jadi satu dengan pemilih mapel, kelas 1, 2, 3 (di HP dan layar lebar): ganti tab kelas (keterangan kartu berubah), ketuk kartu mapel (langsung daftar permainan kelas itu), tekan 🔊 di kartu, lalu tekan 🏠 Home dari dalam permainan (kembali ke halaman ini dengan kelas yang sama).
+- [ ] Halaman depan jadi satu dengan pemilih mapel, kelas 1, 2, 3 (di HP dan layar lebar): ganti tab kelas (keterangan kartu berubah), ketuk kartu mapel (langsung daftar permainan kelas itu), tekan 🔊 di kartu, lalu tekan 🏠 Home dari dalam permainan (kembali ke halaman ini dengan kelas yang sama). Sekalian cek warna Candy: ceria dan tulisan kartu mudah dibaca.
