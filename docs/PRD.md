@@ -76,6 +76,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-1.5 Kontrak Toy dipisah menjadi mesin (publik) dan data konten (bisa dikunci server)
 - F-1.6 Math kelas 1-3 mencakup semua tujuan belajar Cambridge Primary Mathematics 0096, tanpa batas jumlah mainan per kelas, mengikuti `2026-11-19-math-grades-1-6-design.md` dan tabel cakupannya
 - F-1.7 Soal selalu bervariasi (dibuat dari generator dengan seed)
+- Aturan untuk semua mapel, kelas 1-3 (keputusan Bimo 2026-12-25): dalam satu mainan, Explore dan Challenge harus beda **jenis permainan** di tiap kelas, bukan hanya angka atau soalnya. Kalau mainan terlalu sederhana untuk itu, alasannya ditulis di `docs/VARIASI.md`. Matriks dan aturan lengkap ada di file itu.
 - F-1.8 Penjelasan lembut saat jawaban salah, tanpa membocorkan jawaban
 - F-1.9 Pemilih kelas 1-3 (kelas 4-6 disembunyikan, lihat F-1.14)
 - F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
