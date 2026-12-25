@@ -2,7 +2,7 @@ import type { Speech, Stage, SubjectId, ToyEngine, View } from '../../core/types
 import { VISIBLE_GRADES } from '../../core/grades';
 import { DEMO_SUBJECTS, SUBJECTS } from '../../content/subjects';
 import { BTN, h } from '../dom';
-import { HOHO_SVG } from '../hoho';
+import { hoho } from '../hoho';
 import { speakButton } from '../speakButton';
 
 export interface GradeMenuProps {
@@ -93,7 +93,7 @@ export function renderGradeMenu(el: HTMLElement, props: GradeMenuProps): View {
 
   const wrap = h('section', { class: 'flex flex-col gap-4 w-full', role: 'home-page' },
     h('div', { class: 'flex items-center justify-center gap-3' },
-      svg(HOHO_SVG),
+      hoho(),
       h('h1', { class: 'font-display font-bold text-3xl md:text-4xl leading-tight text-slate-700', text: 'What do you want to play?' })),
     tabs, open,
     h('h2', { class: 'font-display font-semibold text-lg text-slate-700 mt-2 -mb-2', text: 'Coming soon' }),

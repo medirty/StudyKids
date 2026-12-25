@@ -33,7 +33,8 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
 
   const header = h('header', { class: 'w-full max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2' });
   const actions = h('div', { class: 'flex items-center gap-2' });
-  header.append(h('span', { class: 'font-display font-bold text-xl sm:text-2xl text-amber-toy whitespace-nowrap shrink-0', text: '🌟 StudyKids' }), actions);
+  header.append(h('span', { class: 'font-display font-bold text-xl sm:text-2xl whitespace-nowrap shrink-0 flex items-center gap-2' },
+    h('img', { class: 'w-7 h-7 sm:w-9 sm:h-9', attrs: { src: 'icon.svg', alt: '' } }), 'StudyKids'), actions);
   root.append(header, main);
 
   function renderActions(grade: Stage, atHome: boolean) {

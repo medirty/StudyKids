@@ -1,6 +1,7 @@
 import type { Mode, Question, Rng, Stage, Toy, ToyContext, View, ChallengeView } from '../../core/types';
 import { createRound, type Round } from '../../core/round';
 import { button, h } from '../dom';
+import { hoho } from '../hoho';
 import { readAloud } from '../readAloud';
 import { renderResults } from './results';
 import { SUBJECTS } from '../../content/subjects';
@@ -109,18 +110,21 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
           ctx.sfx.success();
           ctx.celebrate();
           if (ctx.autoRead) void ctx.speech.speak('Great job!').catch(() => {});
-          feedback.append(h('div', { class: 'bg-emerald-100 text-emerald-900 rounded-2xl p-4 font-display font-bold text-xl text-center', text: '🎉 Great job!' }));
+          feedback.append(h('div', { class: 'bg-emerald-100 text-emerald-900 rounded-2xl p-3 font-display font-bold text-xl flex items-center justify-center gap-3' },
+            hoho('happy', 52), h('span', { text: '🎉 Great job!' })));
           later(() => { round.advance(); showQuestion(); }, ADVANCE_MS);
         } else if (outcome === 'retry') {
           ctx.sfx.tryAgain();
           const hint = res.hint ?? 'Have another look';
-          feedback.append(h('div', { class: 'bg-amber-100 text-amber-900 rounded-2xl p-4 font-display font-bold text-xl', role: 'hint', text: `🤔 Almost! ${hint}` }));
+          feedback.append(h('div', { class: 'bg-amber-100 text-amber-900 rounded-2xl p-3 font-display font-bold text-xl flex items-center gap-3', role: 'hint' },
+            hoho('hint', 52), h('span', { text: `🤔 Almost! ${hint}` })));
           if (ctx.autoRead) void ctx.speech.speak(hint).catch(() => {});
           later(() => { busy = false; check.disabled = false; }, RETRY_LOCK_MS);
         } else {
           // Bimo 2026-12-15: no explanation here; the results screen explains the same thing at the end.
           ctx.sfx.tryAgain();
-          feedback.append(h('div', { class: 'bg-sky-100 text-sky-900 rounded-2xl p-4 font-display font-bold text-xl text-center', role: 'reveal', text: "Good try! Let's go on." }));
+          feedback.append(h('div', { class: 'bg-sky-100 text-sky-900 rounded-2xl p-3 font-display font-bold text-xl flex items-center justify-center gap-3', role: 'reveal' },
+            hoho('think', 52), h('span', { text: "Good try! Let's go on." })));
           if (ctx.autoRead) void ctx.speech.speak("Good try! Let's go on.").catch(() => {});
           check.remove();
           let advanced = false;
@@ -141,6 +145,11 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   }
 
   if (props.mode === 'explore') {
+    // Grade 1 cannot read much yet: Hoho points the way with very few words (T-2).
+    if (props.stage === 1) {
+      wrap.insertBefore(h('div', { class: 'flex items-center justify-center gap-3', role: 'guide' },
+        hoho('hint', 56), h('span', { class: 'bg-white rounded-2xl border-2 border-slate-200 px-4 py-2 font-display font-bold text-xl', text: '👆 Try it!' })), body);
+    }
     track(toy.explore(body, ctx));
   } else {
     startRound(toy.generateQuestions(props.stage, ROUND_SIZE, props.rng));

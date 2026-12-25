@@ -9,7 +9,7 @@ Diperbarui oleh Claude di akhir tiap task (`/close`).
 | Fase | Isi | Selesai |
 |---|---|---|
 | 1 | Math kelas 1-3 | 15 dari 15 fitur |
-| 2 | Global Perspectives + Art & Design | 3 dari 6 |
+| 2 | Global Perspectives + Art & Design | 4 dari 6 |
 | 3 | Akun, progres, laporan | 0 dari 17 |
 | 4 | Midtrans dan langganan | 0 dari 12 |
 | 5 | Lima mapel sisanya | 0 dari 5 |
@@ -104,8 +104,8 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] A5 Art Detective kelas 1-3 (11 kode: 1Ev.01, 1Ev.02, 1Cx.01, 1Cx.02, 2Ev.01, 2Ev.02, 2Cx.02, 3Ev.01, 3Ev.02, 3Cx.01, 3Cx.02; Explore balik kartu, lensa, mesin waktu; Challenge centang, ketuk bagian gambar, seret). Tes ditunda ke /gate. Disetujui Bimo
 - [x] T5 Mockup pemilih mapel, homepage, karakter, logo (`docs/superpowers/mockups/phase2-*.html`, dibuat dengan skill impeccable): halaman depan Intip per kelas, logo K tiga warna, tokoh Hoho, pemilih mapel. Disetujui Bimo
 - [x] T6 Pemilih mapel (F-2.4): tiga mapel demo terbuka dengan teks per kelas, lima "Coming soon". Tes ditunda ke /gate
-- [x] T7 Halaman depan (F-2.3): satu halaman untuk anak (tab kelas 1-3, kartu mapel langsung ke permainan, Coming soon), sesuai mockup `phase2-home-one-page.html` (diubah Bimo 2026-12-25 dari "Intip per kelas"). Tes ditunda ke /gate. Menunggu dicoba Bimo. Catatan untuk /gate: `tsc` sudah punya error lama di mainan Mood Board (`moodBoard`), bukan dari T7
-- [ ] T8 Karakter dan logo (gambar tokoh disimpan di satu tempat dengan 3 pose, supaya bisa diganti atau diperbagus tanpa mengubah halaman, permintaan Bimo)
+- [x] T7 Halaman depan (F-2.3): satu halaman untuk anak (tab kelas 1-3, kartu mapel langsung ke permainan, Coming soon), sesuai mockup `phase2-home-one-page.html` (diubah Bimo 2026-12-25 dari "Intip per kelas"). Tes ditunda ke /gate. Disetujui Bimo. Catatan untuk /gate: `tsc` sudah punya error lama di mainan Mood Board (`moodBoard`), bukan dari T7
+- [x] T8 Karakter dan logo (F-2.5, F-2.6, T-2 bagian B): gambar Hoho 3 pose di `src/ui/hoho.ts`, pemandu di Explore kelas 1 dan di umpan balik Challenge; logo K di header dan ikon aplikasi. Tes ditunda ke /gate. Menunggu dicoba Bimo
 - [ ] T9 /gate 2
 
 ## Fase 3 sampai 6

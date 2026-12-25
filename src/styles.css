@@ -44,6 +44,11 @@ h1, h2, h3 { letter-spacing: -0.01em; text-wrap: balance; }
 main > section { animation: screen-in 0.28s ease-out; }
 @media (prefers-reduced-motion: reduce) { main > section { animation: none; } }
 
+/* Hoho: one small hop when he appears */
+@keyframes hoho-hop { 40% { transform: translateY(-8px); } }
+.hoho { animation: hoho-hop 0.5s ease-out; }
+@media (prefers-reduced-motion: reduce) { .hoho { animation: none; } }
+
 /* Tactile 3D toy button */
 .toy-btn {
   transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
