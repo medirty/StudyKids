@@ -89,7 +89,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
 - [ ] T3b Variasi Explore dan Challenge (catatan Bimo 2026-12-16, matriks di `docs/VARIASI.md`). GP selesai, lanjutan ke Math tinggal sebagian
   - [x] GP: Question Quest (centang 2 pertanyaan, pilih satu kartu, susun kata; Explore beda tiap kelas, direvisi jadi tebak dulu), Source Sleuth (pilih penolong, petunjuk kepercayaan, cocokkan fakta; seret kartu, centang dua sumber; kelas 2 ketuk petunjuk satu per satu), Whose View? (adegan tiga tokoh, tebak fakta/opini, dua kartu tempat; satu kartu, seret kartu, seret atau centang). Cause Chain, My Planet, Team Up dibuat beda tiap kelas sejak awal (G4 sampai G6). Disetujui Bimo
   - [x] Math Time Trip (urut tiles, seret kartu, ketuk tanggal/sel, hitung maju). Disetujui Bimo
-  - [ ] Math Number Line Hops (Explore dan Challenge sudah diganti geser katak 2026-12-25, disetujui Bimo, tes ditunda ke /gate; variasi per kelas belum)
+  - [ ] Math Number Line Hops (Explore dan Challenge sudah diganti geser katak 2026-12-25, disetujui Bimo, tes ditunda ke /gate; variasi per kelas: Bimo minta permainan berbeda, mockup kelas 2 Bangun Jembatan dan kelas 3 Roket ke Planet menunggu dicoba)
   - [ ] Math Times Tables (Multiply)
   - [ ] Math Measure It
   - [ ] Math Mirror Move

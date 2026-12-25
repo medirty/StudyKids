@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Number Line Hops: Grade 2 and 3 mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:600 17px/1.45 Nunito,sans-serif;color:#1E293B;background:#FFFDF7 radial-gradient(#E8DEC8 1.5px,transparent 1.5px) 0 0/24px 24px;min-height:100vh;padding:12px 12px 32px;font-variant-numeric:tabular-nums}
+h1,h2,button,.num{font-family:Fredoka,sans-serif;line-height:1.15}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:24px;text-align:center;text-wrap:balance}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{min-height:52px;border-radius:16px;border:2px solid #CBD5E1;background:#fff;color:#334155;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px 10px}
+button:active{translate:0 3px;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #3B82F6;outline-offset:3px}
+button[aria-pressed=true]{background:#1E293B;border-color:#1E293B;color:#fff}
+.primary{background:#047857;border-color:#047857;color:#fff}
+.card{background:#fff;border:4px solid #E0F2FE;border-radius:24px;padding:12px;box-shadow:0 10px 25px -5px rgba(180,160,120,.18)}
+.ask{text-align:center;font-size:20px}
+.say{text-align:center;min-height:52px;font-weight:800}
+.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+.trail{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:36px;align-items:center}
+.chip{font-family:Fredoka,sans-serif;font-weight:700;border-radius:10px;padding:3px 10px;background:#F5EFE0}
+
+/* Bridge */
+.river{position:relative;height:190px;border-radius:18px;overflow:hidden;background:linear-gradient(#DBF1FF 0 56%,#38BDF8 56% 100%)}
+.river::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:34px;background:repeating-radial-gradient(circle at 12px 0,transparent 0 9px,rgba(255,255,255,.45) 10px 12px,transparent 13px 24px) 0 0/24px 17px}
+.bank{position:absolute;bottom:0;width:17%;height:44%;background:#65A30D;border-top:8px solid #4D7C0F;z-index:1}
+.bank.l{left:0;border-radius:0 14px 0 0}.bank.r{right:0;border-radius:14px 0 0 0}
+.bank b{position:absolute;top:14px;left:0;right:0;text-align:center;color:#fff;font:700 22px Fredoka,sans-serif}
+.who{position:absolute;bottom:44%;font-size:40px;line-height:1;z-index:3;width:17%;text-align:center}
+#fish{right:0}#cat{left:0;transition:left 1.4s cubic-bezier(.22,1,.36,1)}
+.deck{position:absolute;left:17%;width:66%;bottom:calc(44% - 18px);height:18px;display:flex;z-index:2}
+.plank{flex:none;height:18px;border:2px solid #7C2D12;border-radius:4px;background:#D97706;position:relative}
+.plank.ten{background:repeating-linear-gradient(90deg,#D97706 0 calc(10% - 1px),#7C2D12 calc(10% - 1px) 10%)}
+.plank span{position:absolute;top:20px;left:50%;translate:-50% 0;font:700 13px Fredoka,sans-serif;background:#fff;border-radius:6px;padding:0 4px;white-space:nowrap}
+@keyframes drop{from{translate:0 -26px}}
+.plank{animation:drop .28s cubic-bezier(.22,1,.36,1)}
+
+/* Rocket */
+.space{position:relative;height:200px;border-radius:18px;overflow:hidden;background:#172554;color:#fff}
+.space::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#93C5FD 1px,transparent 1.5px);background-size:61px 47px,89px 71px;background-position:7px 11px,33px 29px;opacity:.55}
+.axis{position:absolute;left:8%;right:8%;bottom:58px;height:4px;border-radius:2px;background:#93C5FD}
+.mark{position:absolute;bottom:-34px;translate:-50% 0;text-align:center;font:700 18px Fredoka,sans-serif}
+.mark::before{content:"";display:block;width:4px;height:14px;background:#93C5FD;margin:-12px auto 4px}
+#planet{position:absolute;bottom:126px;translate:-50% 0;font-size:44px;line-height:1}
+#rocket{position:absolute;bottom:62px;translate:-50% 0;transition:left .45s cubic-bezier(.22,1,.36,1),bottom .45s cubic-bezier(.22,1,.36,1);text-align:center}
+#rocket i{display:block;font-style:normal;font-size:40px;line-height:1;rotate:45deg}
+#rocket.back i{rotate:225deg}
+#rocket b{display:inline-block;background:#fff;color:#172554;border-radius:8px;padding:0 6px;font:700 16px Fredoka,sans-serif;margin-bottom:4px}
+.jumps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.jumps button{padding:4px 0;font-size:19px}
+.jumps .fwd{border-color:#60A5FA}.jumps .bwd{border-color:#F59E0B}
+@media(prefers-reduced-motion:reduce){.plank{animation:none}#cat,#rocket{transition:none}}
+</style></head><body><main>
+<h1>Number Line Hops</h1>
+<div class="tabs"><button data-grade="2">Grade 2: Bridge</button><button data-grade="3">Grade 3: Rocket</button></div>
+<div class="tabs"><button data-mode="explore">Explore</button><button data-mode="play">Challenge</button></div>
+
+<section id="bridge" class="card" style="display:flex;flex-direction:column;gap:10px">
+  <h2 class="ask" id="bAsk"></h2>
+  <div class="river">
+    <div class="bank l"><b id="bFrom"></b></div><div class="bank r"><b id="bTo"></b></div>
+    <div class="who" id="cat">🐱</div><div class="who" id="fish">🐟</div>
+    <div class="deck" id="deck"></div>
+  </div>
+  <div class="trail" id="bTrail"></div>
+  <div class="row" id="bPick"></div>
+  <div class="row" id="bBuild"><button data-plank="10">+ Plank 10</button><button data-plank="1">+ Plank 1</button></div>
+  <div class="row" id="bEnd"><button id="bUndo">Undo</button><button id="bGo" class="primary">Cross the river</button></div>
+  <p class="say" id="bSay" role="status"></p>
+  <button id="bNext">Next river</button>
+</section>
+
+<section id="space" class="card" style="display:flex;flex-direction:column;gap:10px">
+  <h2 class="ask" id="rAsk"></h2>
+  <div class="space">
+    <div class="axis" id="axis"><div class="mark" id="mStart"></div><div class="mark" id="mGoal"></div></div>
+    <div id="planet">🪐</div>
+    <div id="rocket"><b id="rNum"></b><i>🚀</i></div>
+  </div>
+  <div class="trail" id="rTrail"></div>
+  <div class="jumps" id="jumps"></div>
+  <div class="row" id="rEnd"><button id="rUndo">Undo</button><button id="rGo" class="primary">Launch</button></div>
+  <p class="say" id="rSay" role="status"></p>
+  <button id="rNext">Next planet</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sign=n=>(n>0?'+':'−')+Math.abs(n);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let grade=2,mode='play',run=0;
+
+/* Grade 2: build the bridge. The answer is how long the bridge is. */
+const rivers=[[34,57],[25,48],[52,86]];
+let bi=0,planks=[];
+function drawBridge(){
+  const [a,z]=rivers[bi],gap=z-a,explore=mode==='explore';
+  let at=a;
+  $('deck').replaceChildren(...planks.map(v=>{
+    const p=document.createElement('div');p.className='plank'+(v===10?' ten':'');p.style.width=(v/gap*100)+'%';
+    at+=v;if(explore)p.innerHTML='<span>'+at+'</span>';return p}));
+  $('bTrail').replaceChildren(...planks.map(v=>chip('+'+v)));
+}
+function chip(t){const s=document.createElement('span');s.className='chip';s.textContent=t;return s}
+function resetBridge(){
+  run++;planks=[];const [a,z]=rivers[bi],explore=mode==='explore';
+  $('bFrom').textContent=a;$('bTo').textContent=explore?'?':z;$('cat').style.left='0';
+  $('bAsk').textContent=explore?'Tap a fish. Watch the bridge grow!':'How long is the bridge from '+a+' to '+z+'?';
+  $('bSay').textContent='';
+  $('bBuild').hidden=$('bEnd').hidden=$('bNext').hidden=explore;$('bPick').hidden=!explore;
+  $('bPick').replaceChildren(...rivers.map((r,i)=>{const b=document.createElement('button');b.textContent='Fish at '+r[1];b.setAttribute('aria-pressed',i===bi);b.onclick=()=>show(i);return b}));
+  if(explore){$('bSay').textContent='Start at '+a+'. Tens first, then ones.';}
+  drawBridge();
+}
+async function show(i){
+  bi=i;resetBridge();const mine=run,[a,z]=rivers[bi],gap=z-a;$('bTo').textContent=z;
+  for(const v of [...Array(Math.floor(gap/10)).fill(10),...Array(gap%10).fill(1)]){
+    await sleep(600);if(mine!==run)return;planks.push(v);drawBridge();
+  }
+  await sleep(500);if(mine!==run)return;$('cat').style.left='83%';
+  $('bSay').textContent='From '+a+' to '+z+' is '+gap+'.';
+}
+document.querySelectorAll('[data-plank]').forEach(b=>b.onclick=()=>{
+  const v=+b.dataset.plank,[a,z]=rivers[bi];
+  if(sum(planks)+v>z-a+10){$('bSay').textContent='The bridge is very long now. Tap Undo.';return}
+  planks.push(v);$('bSay').textContent='';$('cat').style.left='0';drawBridge();
+});
+$('bUndo').onclick=()=>{planks.pop();$('bSay').textContent='';$('cat').style.left='0';drawBridge()};
+$('bGo').onclick=()=>{
+  const gap=rivers[bi][1]-rivers[bi][0],len=sum(planks);
+  if(len===gap){$('cat').style.left='83%';$('bSay').textContent='🎉 You made it! The bridge is '+len+' long.'}
+  else $('bSay').textContent=len<gap?'The bridge does not reach the fish yet.':'The bridge goes past the fish. Try Undo.';
+};
+$('bNext').onclick=()=>{bi=(bi+1)%rivers.length;resetBridge()};
+
+/* Grade 3: plan the jumps, then launch. The answer is where the rocket lands. */
+const trips=[[358,397],[245,362],[503,484]];
+const cards=[100,10,1,-10,-1];
+let ri=0,plan=[],flying=false;
+function scale(){const [a,z]=trips[ri],lo=Math.min(a,z),hi=Math.max(a,z),pad=(hi-lo)*.2;
+  return n=>Math.max(0,Math.min(1,(n-lo+pad)/(hi-lo+2*pad)))}
+function place(n,landed){
+  $('rocket').style.left=(8+84*scale()(n))+'%';$('rocket').style.bottom=(landed?104:62)+'px';
+  $('rNum').textContent=n;
+}
+function drawPlan(){$('rTrail').replaceChildren(...(plan.length?plan.map(v=>chip(sign(v))):[chip('No jumps yet')]))}
+function resetRocket(){
+  run++;flying=false;plan=[];const [a,z]=trips[ri],x=n=>scale()(n)*100+'%',explore=mode==='explore';
+  $('rAsk').textContent=explore?'Tap a jump. Watch the number change!':'Fly from '+a+' to the planet at '+z+'.';
+  $('mStart').textContent=a;$('mStart').style.left=x(a);$('mGoal').textContent=z;$('mGoal').style.left=x(z);
+  $('planet').style.left=(8+84*scale()(z))+'%';$('rocket').className='';
+  $('rEnd').hidden=$('rNext').hidden=explore;
+  $('rSay').textContent=explore?'Big jumps are 100. Small jumps are 1.':'Pick your jumps, then Launch.';
+  place(a);drawPlan();lock();
+}
+function lock(){document.querySelectorAll('#jumps button,#rGo,#rUndo').forEach(b=>b.disabled=flying)}
+$('jumps').replaceChildren(...cards.map(v=>{
+  const b=document.createElement('button');b.textContent=sign(v);b.className=v>0?'fwd':'bwd';
+  b.onclick=()=>{
+    if(mode==='explore'){
+      const before=trips[ri][0]+sum(plan),after=before+v;plan.push(v);if(plan.length>8)plan.shift();
+      $('rocket').className=v<0?'back':'';place(after);drawPlan();
+      $('rSay').textContent=before+' '+(v>0?'+':'−')+' '+Math.abs(v)+' = '+after;
+    }else{
+      if(plan.length>=12){$('rSay').textContent='That is a lot of jumps. Tap Undo.';return}
+      plan.push(v);drawPlan();$('rSay').textContent='Pick your jumps, then Launch.';
+    }
+  };return b}));
+$('rUndo').onclick=()=>{plan.pop();drawPlan()};
+$('rGo').onclick=async()=>{
+  if(!plan.length){$('rSay').textContent='Pick a jump first.';return}
+  flying=true;lock();const mine=++run,[a,z]=trips[ri];let n=a;place(a);
+  for(const v of plan){await sleep(650);if(mine!==run)return;n+=v;$('rocket').className=v<0?'back':'';place(n);$('rSay').textContent=sign(v)+' → '+n}
+  await sleep(600);if(mine!==run)return;flying=false;lock();
+  if(n===z){place(n,true);$('rSay').textContent='🎉 Landed on '+z+'!'}
+  else $('rSay').textContent='You are at '+n+'. The planet is at '+z+'. Change your jumps and try again.';
+};
+$('rNext').onclick=()=>{ri=(ri+1)%trips.length;resetRocket()};
+
+function paint(){
+  run++;
+  document.querySelectorAll('[data-grade]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grade===grade));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  $('bridge').style.display=grade===2?'flex':'none';$('space').style.display=grade===3?'flex':'none';
+  grade===2?resetBridge():resetRocket();
+}
+document.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{grade=+b.dataset.grade;paint()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;paint()});
+paint();
+</script></body></html>
