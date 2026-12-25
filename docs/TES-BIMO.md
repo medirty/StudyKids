@@ -19,5 +19,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Halaman pemilih mapel, kelas 1, 2, 3 (di HP dan layar lebar): Maths, Global Perspectives, Art & Design bisa dibuka; lima mapel lain di bawah "Coming soon" tidak bisa diklik.
+- [ ] Pindah halaman di HP (tekan Grade 1, lalu satu mapel, lalu 🏠 Grades): layar tidak lagi berkedip.
 
 
