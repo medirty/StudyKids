@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Number Line Hops (Math) kelas 1, 2, 3, Challenge: geser katak ke jawaban (atau ketuk angkanya), coba di HP. Tombol +/− sudah diganti; di Explore tombolnya tetap ada.
+- [ ] Number Line Hops (Math) kelas 1, 2, 3, Explore dan Challenge: geser katak (atau ketuk angkanya), coba di HP. Tombol +/− sudah diganti di keduanya.
 

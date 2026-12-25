@@ -28,7 +28,7 @@ Dibuat 2026-12-16 dari pemindaian kode `src/toys/` (bukan dari mencoba satu per 
 | GR | Kotak atau ten-frame yang bisa diketuk | Count20, Area Perimeter, Fractions |
 | ST | Tombol + dan − per kolom | Place Value, Count20 kelas 3 |
 | WK | Jalan di peta dengan tombol | Treasure Map |
-| GB | Geser penanda di garis bilangan | Number Line (Challenge) |
+| GB | Geser penanda di garis bilangan | Number Line (Explore dan Challenge) |
 | FL | Kilas cepat lalu tebak | Count20 kelas 1 |
 | DR | Taruh koin atau uang di nampan | Money Shop |
 
@@ -49,7 +49,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 |---|---|---|---|---|
 | Count20 | 1-3 | GR, FL, SL, ST | PK + SL + ST | ya |
 | Place Value | 1-6 | ST, ketuk tempat | ST (bangun) dan PK (kuis) | ya |
-| Number Line | 1-6 | lompat katak dengan tombol, trik katak | geser katak di garis bilangan (atau ketuk angka); bentuk dalam mainan | tidak (Bimo minta geser untuk semua kelas; variasi per kelas belum) |
+| Number Line | 1-6 | geser katak, trik katak | geser katak di garis bilangan (atau ketuk angka); bentuk dalam mainan | tidak (Bimo 2026-12-25: Explore dan Challenge sama-sama geser, pengecualian aturan 5; variasi per kelas belum) |
 | Fractions | 1-6 | GR (pizza) | GR (pizza) dan KP | ? |
 | Multiply | 2-4 | ? | KP | ? |
 | Big Multiply | 3 | pecah puluhan dan satuan | KP | 1 kelas |

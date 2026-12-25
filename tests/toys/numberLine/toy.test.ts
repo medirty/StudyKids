@@ -20,8 +20,6 @@ const mkCtx = (autoRead = false, stage: 1 | 2 | 3 | 4 | 5 | 6 = 1): ToyContext &
 };
 const frog = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-role="frog"]')!;
 const pos = (el: HTMLElement) => frog(el).dataset.position;
-const hop = (el: HTMLElement, label: string) =>
-  [...el.querySelectorAll<HTMLElement>('[data-role="hop"]')].find(b => b.textContent === label)!.click();
 
 const tickAt = (el: HTMLElement, n: string) => el.querySelector<HTMLElement>(`[data-role="tick"][data-n="${n}"]`)!;
 const point = (node: HTMLElement, type: string) => node.dispatchEvent(new MouseEvent(type, { bubbles: true }));
@@ -80,21 +78,18 @@ describe('check / describe / explain', () => {
 });
 
 describe('explore', () => {
-  it('frog hops with clamping, speaks when autoRead', () => {
+  it('the frog is dragged; the number is said where it comes to rest', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(true);
     const v = numberLineToy.explore(el, ctx);
     expect(pos(el)).toBe('0');
-    hop(el, '−1');
-    expect(pos(el)).toBe('0');
-    hop(el, '+5'); hop(el, '+1');
+    point(tickAt(el, '0'), 'pointerdown');
+    point(tickAt(el, '3'), 'pointermove');
+    point(tickAt(el, '6'), 'pointermove');
+    point(tickAt(el, '6'), 'pointerup');
     expect(pos(el)).toBe('6');
-    for (let i = 0; i < 5; i++) hop(el, '+5');
-    expect(pos(el)).toBe('20');
-    hop(el, '−5');
-    expect(pos(el)).toBe('15');
-    expect(el.querySelector('[data-role="count"]')!.textContent).toBe('15');
-    expect(ctx.spoken.slice(0, 4)).toEqual(['0', '0', '5', '6']); // start, clamped −1, +5, +1
+    expect(el.querySelector('[data-role="count"]')!.textContent).toBe('6');
+    expect(ctx.spoken).toEqual(['0', '6']); // start, then where the finger lifted
     expect(ctx.ticks).toBeGreaterThan(0);
     v.destroy();
     expect(el.children.length).toBe(0);
@@ -103,17 +98,17 @@ describe('explore', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(false);
     const v = numberLineToy.explore(el, ctx);
-    hop(el, '+5');
+    tap(el, '5');
     expect(ctx.spoken).toEqual([]);
     (el.querySelector('[data-role="speak"]') as HTMLElement).click();
     expect(ctx.spoken).toEqual(['5']);
     v.destroy();
   });
-  it('renders ticks 0..20 and hop buttons', () => {
+  it('renders ticks 0..20 and no hop buttons', () => {
     const el = document.createElement('div');
     numberLineToy.explore(el, mkCtx());
     expect(el.querySelectorAll('[data-role="tick"]').length).toBe(21);
-    expect(el.querySelectorAll('[data-role="hop"]').length).toBe(4);
+    expect(el.querySelectorAll('[data-role="hop"]').length).toBe(0);
   });
 });
 
@@ -316,20 +311,18 @@ describe('the line on other grades', () => {
     expect(ticks.length).toBe(21);
     expect(ticks[20].dataset.n).toBe(last);
   });
-  it('explore grade 4 hops in tens and starts at 0 in the middle of a line with negatives', () => {
+  it('explore grade 4 starts at 0 on a line with negatives', () => {
     const el = document.createElement('div');
     numberLineToy.explore(el, mkCtx(false, 4));
     expect(pos(el)).toBe('0');
-    hop(el, '−10'); hop(el, '−10');
+    tap(el, '−20');
     expect(pos(el)).toBe('−20');
     expect(el.querySelector('[data-role="count"]')!.textContent).toBe('−20');
-    hop(el, '−50');
-    expect(pos(el)).toBe('−70');
   });
-  it('explore grade 6 hops in halves', () => {
+  it('explore grade 6 stops on halves', () => {
     const el = document.createElement('div');
     numberLineToy.explore(el, mkCtx(false, 6));
-    hop(el, '+0.5'); hop(el, '+0.5'); hop(el, '+0.5');
+    tap(el, '1.5');
     expect(pos(el)).toBe('1.5');
   });
   it('challenge line uses the steps of the question and shows negatives', () => {
