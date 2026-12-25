@@ -23,6 +23,10 @@ const pos = (el: HTMLElement) => frog(el).dataset.position;
 const hop = (el: HTMLElement, label: string) =>
   [...el.querySelectorAll<HTMLElement>('[data-role="hop"]')].find(b => b.textContent === label)!.click();
 
+const tickAt = (el: HTMLElement, n: string) => el.querySelector<HTMLElement>(`[data-role="tick"][data-n="${n}"]`)!;
+const point = (node: HTMLElement, type: string) => node.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+const tap = (el: HTMLElement, n: string) => { point(tickAt(el, n), 'pointerdown'); point(tickAt(el, n), 'pointerup'); };
+
 describe('meta and registry', () => {
   it('has meta', () => {
     expect(numberLineToy.meta.id).toBe('numberLine');
@@ -114,15 +118,24 @@ describe('explore', () => {
 });
 
 describe('challenge', () => {
-  it('frog starts on a, answer = position, clamps, reset returns to a', () => {
+  it('frog starts on a, follows the finger, answer = position, reset returns to a', () => {
     const el = document.createElement('div');
     const v = numberLineToy.renderChallenge(el, q(7, '+', 5), mkCtx());
     expect(pos(el)).toBe('7');
     expect(v.getAnswer()).toBe(7);
-    hop(el, '+5'); hop(el, '+5');
-    expect(v.getAnswer()).toBe(17);
-    for (let i = 0; i < 4; i++) hop(el, '+5');
+    expect(el.querySelectorAll('[data-role="hop"]').length).toBe(0);
+    point(tickAt(el, '7'), 'pointerdown');
+    point(tickAt(el, '12'), 'pointermove');
+    expect(v.getAnswer()).toBe(12);
+    point(tickAt(el, '12'), 'pointerup');
+    point(tickAt(el, '15'), 'pointermove'); // finger lifted: the frog stays
+    expect(v.getAnswer()).toBe(12);
+    tap(el, '20');
     expect(v.getAnswer()).toBe(20);
+    const track = el.querySelector<HTMLElement>('[role="slider"]')!;
+    track.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    expect(v.getAnswer()).toBe(19);
+    expect(el.querySelector('[data-role="count"]')!.textContent).toBe('19');
     v.reset();
     expect(v.getAnswer()).toBe(7);
     expect(pos(el)).toBe('7');
@@ -133,7 +146,7 @@ describe('challenge', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(true);
     numberLineToy.renderChallenge(el, q(7, '+', 5), ctx);
-    hop(el, '+1');
+    tap(el, '8');
     expect(ctx.spoken).toEqual([]);
   });
 });
@@ -319,12 +332,12 @@ describe('the line on other grades', () => {
     hop(el, '+0.5'); hop(el, '+0.5'); hop(el, '+0.5');
     expect(pos(el)).toBe('1.5');
   });
-  it('challenge uses the hop size of the question and speaks negatives in words', () => {
+  it('challenge line uses the steps of the question and shows negatives', () => {
     const el = document.createElement('div');
     const x: NumberLineQuestion = { id: 'q', prompt: '5 − 10 = ?', a: 5, op: '−', b: 10, answer: -5, target: -5, kind: 'skip', tick: 5, unit: 5, lo: -5 };
     const v = numberLineToy.renderChallenge(el, x, mkCtx());
     expect(pos(el)).toBe('5');
-    hop(el, '−5'); hop(el, '−5'); hop(el, '−5');
+    tap(el, '−5');
     expect(v.getAnswer()).toBe(-5);
     expect(pos(el)).toBe('−5');
     expect(fmt(v.getAnswer())).toBe('−5');

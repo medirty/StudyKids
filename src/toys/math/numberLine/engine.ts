@@ -75,6 +75,7 @@ function createLine(start: number, scale: LineScale): Line {
   const hi = lineHi(scale);
   let pos = start;
   const frog = h('div', { class: 'frog-hop text-2xl sm:text-3xl leading-none select-none', role: 'frog', text: '🐸' });
+  frog.style.pointerEvents = 'none';
   frog.setAttribute('aria-hidden', 'true');
   const slots: HTMLElement[] = [];
 
@@ -88,7 +89,7 @@ function createLine(start: number, scale: LineScale): Line {
       slots[i] = slot;
       const mark = h('div', {
         class: `flex-1 min-w-0 flex flex-col items-center rounded-lg pt-1 ${i % 5 === 0 ? 'bg-sky-50' : ''}`,
-        role: 'tick', attrs: { 'data-n': label },
+        role: 'tick', attrs: { 'data-n': label, 'data-i': String(i) },
       }, slot,
         h('div', { class: 'w-0.5 h-2 bg-slate-400' }),
         h('div', { class: `font-display ${size} font-bold ${i % 5 === 0 ? 'text-ocean' : 'text-slate-500'}`, text: label }));
@@ -181,18 +182,56 @@ function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext
   const scale = lineScale(q);
   const line = createLine(q.a, scale);
   const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
-  const hop = (d: number) => {
-    line.setPosition(line.position() + d);
+  // The child drags the frog along the line; a tap on a number or the arrow keys move it too.
+  const track = line.root;
+  track.style.touchAction = 'none';
+  track.classList.add('cursor-pointer', 'select-none');
+  track.tabIndex = 0;
+  track.setAttribute('role', 'slider');
+  track.setAttribute('aria-label', 'Drag the frog along the number line');
+  track.setAttribute('aria-valuemin', String(scale.lo));
+  track.setAttribute('aria-valuemax', String(lineHi(scale)));
+  const show = () => {
     countEl.textContent = fmt(line.position());
+    track.setAttribute('aria-valuenow', String(line.position()));
+  };
+  const moveTo = (n: number) => {
+    const was = line.position();
+    line.setPosition(n);
+    if (line.position() === was) return;
+    show();
     ctx.sfx.tick();
   };
+  const follow = (e: PointerEvent) => {
+    // A finger keeps its first target while it moves, so look up what is under it now.
+    const under = document.elementFromPoint?.(e.clientX, e.clientY) ?? (e.target as Element);
+    const mark = under.closest<HTMLElement>('[data-role="tick"]');
+    if (mark && track.contains(mark)) moveTo(round(scale.lo + Number(mark.dataset.i) * scale.tick));
+  };
+  let held = false;
+  const release = () => { held = false; };
+  track.addEventListener('pointerdown', e => {
+    held = true;
+    try { track.setPointerCapture?.(e.pointerId); } catch { /* no capture support */ }
+    follow(e);
+  });
+  track.addEventListener('pointermove', e => { if (held) follow(e); });
+  track.addEventListener('pointerup', release);
+  track.addEventListener('pointercancel', release);
+  track.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    moveTo(round(line.position() + (e.key === 'ArrowRight' ? scale.tick : -scale.tick)));
+  });
+  show();
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl),
-    line.root, hopButtons(scale.unit, hop));
+    line.root,
+    h('p', { class: 'text-center text-sm font-bold text-slate-500', text: '👆 Drag the frog!' }));
   el.append(root);
   return {
     getAnswer: () => line.position(),
-    reset: () => { line.setPosition(q.a); countEl.textContent = fmt(q.a); },
+    reset: () => { line.setPosition(q.a); show(); },
     destroy: () => root.remove(),
   };
 }
