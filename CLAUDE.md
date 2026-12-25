@@ -39,6 +39,7 @@ Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, buil
 | Debug sulit setelah dua percobaan Sonnet gagal | Opus |
 | Verifikasi gerbang fase (`/gate`, sekali per fase) | Opus |
 Ragu: pakai Sonnet.
+- Subagent bawaan `general-purpose`: pakai `model: sonnet`, kecuali tugas Opus di tabel di atas.
 
 ## Hemat token
 - Satu task per sesi: setelah satu task selesai, berhenti dan minta Bimo `/clear` lalu `/next`. Juga `/clear` di antara fase.

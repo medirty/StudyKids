@@ -6,6 +6,11 @@ description: Membuat dan memeriksa soal Global Perspectives dan Art & Design kel
 
 Pakai Sonnet. Kelas 1-3 saja (4-6 ditunda).
 
+## Baca hemat
+- `docs/VARIASI.md`: baca hanya §2, tabel mapel yang dikerjakan di §3, dan §4 (`graphify section "<judul>"`).
+- Contoh kode: satu mainan yang bentuknya paling mirip, bukan beberapa.
+- Jangan `cat` banyak file sekaligus. Pakai `graphify outline <file>`, lalu baca bagian yang perlu.
+
 ## Aturan soal
 - Tujuan belajar ada di `docs/curriculum/global-perspectives.md` dan `art-design.md`. Kode di sana buatan sendiri, bukan kode resmi Cambridge.
 - Soal dibuat oleh kode (`generateQuestions(stage, count, rng)`) dari bank kalimat kecil, dengan `drawFresh` supaya tidak berulang dalam satu ronde.
