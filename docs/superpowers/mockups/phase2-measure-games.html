@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure It: Grade 1, 2 and 3 mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:600 17px/1.45 Nunito,sans-serif;color:#1E293B;background:#FFFDF7 radial-gradient(#E8DEC8 1.5px,transparent 1.5px) 0 0/24px 24px;min-height:100vh;padding:12px 12px 32px;font-variant-numeric:tabular-nums}
+h1,h2,button,.big{font-family:Fredoka,sans-serif;line-height:1.15}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:24px;text-align:center}
+.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+button{min-height:52px;border-radius:16px;border:2px solid #CBD5E1;background:#fff;color:#334155;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);padding:6px}
+button:active{translate:0 3px;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #3B82F6;outline-offset:3px}
+button[aria-pressed=true]{background:#1E293B;border-color:#1E293B;color:#fff}
+.primary{background:#047857;border-color:#047857;color:#fff}
+.card{background:#fff;border:4px solid #E0F2FE;border-radius:24px;padding:12px;box-shadow:0 10px 25px -5px rgba(180,160,120,.18);display:flex;flex-direction:column;gap:10px}
+.ask{text-align:center;font-size:20px;text-wrap:balance}
+.say{text-align:center;min-height:52px;font-weight:800}
+.stage{border-radius:18px;background:#DBF1FF;padding:10px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;overflow:hidden}
+.em{font-size:36px;line-height:1.1}
+
+/* seesaw */
+.beam{width:min(100%,380px);display:flex;justify-content:space-between;align-items:flex-end;border-bottom:10px solid #B45309;min-height:70px;padding:0 10px;transition:rotate .45s cubic-bezier(.22,1,.36,1);margin-top:36px}
+.pan{min-width:70px;min-height:56px;text-align:center;font-size:48px;line-height:1.1}
+.foot{width:0;height:0;border:26px solid transparent;border-top:0;border-bottom:34px solid #475569}
+/* blocks */
+.train{display:flex;gap:3px;align-self:flex-start;min-height:34px}
+.train i{width:min(30px,7vw);height:34px;border-radius:8px;background:#16A34A}
+.train.other i{background:#F59E0B}
+/* jug */
+.jug{width:110px;height:140px;border:5px solid #64748B;border-top:0;border-radius:0 0 22px 22px;background:#fff;position:relative;overflow:hidden}
+.jug b{position:absolute;bottom:0;left:0;right:0;background:#38BDF8;transition:height .35s cubic-bezier(.22,1,.36,1)}
+/* ruler */
+.ruler{width:100%;padding:0 14px}
+.wood{height:30px;border-radius:6px;background:#D97706;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15);transition:width .3s cubic-bezier(.22,1,.36,1)}
+.ticks{position:relative;height:36px;border-top:4px solid #475569}
+.ticks span{position:absolute;translate:-50% 0;font-size:14px;font-weight:800;text-align:center}
+.ticks span::before{content:"";display:block;width:2px;height:10px;background:#475569;margin:0 auto}
+input[type=range]{width:calc(100% - 4px);accent-color:#047857;height:48px}
+/* weights */
+.pile{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:48px;align-items:flex-end}
+.wt{background:#334155;color:#fff;border-radius:10px 10px 4px 4px;font:700 15px Fredoka,sans-serif;padding:10px 8px}
+.wt.cup{background:#0369A1;border-radius:4px 4px 14px 14px}
+.plate{width:min(100%,320px);height:14px;border-radius:8px;background:#94A3B8}
+.pieces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+.pieces button{font-size:15px}
+.big{font-size:26px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>Measure It</h1>
+<div class="row" id="grades"></div>
+<div class="row" id="modes"></div>
+<section class="card">
+  <h2 class="ask" id="ask"></h2>
+  <div class="row" id="topics"></div>
+  <div class="stage" id="stage"></div>
+  <p class="big" id="big" hidden></p>
+  <div id="tools" style="display:flex;flex-direction:column;gap:10px"></div>
+  <p class="say" id="say" role="status"></p>
+  <button id="go" class="primary">Check</button>
+  <button id="next">Next job</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls='',text='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
+const btn=(text,fn,cls='')=>{const b=el('button',cls,text);b.onclick=fn;return b};
+const row=(...k)=>{const d=el('div','row');d.append(...k);return d};
+const say=t=>$('say').textContent=t;
+const press=(b,on)=>{b.setAttribute('aria-pressed',on);return b};
+let grade=1,mode='play',topic=0,job=0;
+
+/* shared pictures */
+function seesaw(a,b,tilt){const beam=el('div','beam');beam.append(el('div','pan',a),el('div','pan',b));beam.style.rotate=tilt*9+'deg';$('stage').replaceChildren(beam,el('div','foot'))}
+const train=(n,cls='')=>{const t=el('div','train '+cls);for(let i=0;i<n;i++)t.append(el('i'));return t};
+function jug(frac){const j=el('div','jug'),w=el('b');w.style.height=frac*100+'%';j.append(w);return j}
+function ruler(len,max=12){const r=el('div','ruler'),w=el('div','wood'),t=el('div','ticks');w.style.width=len/max*100+'%';
+  for(let i=0;i<=max;i++){const s=el('span','',i);s.style.left=i/max*100+'%';t.append(s)}r.append(w,t);return r}
+
+/* Grade 1: Seesaw Park */
+const HEAVY=[['🪶','feather',1],['🍎','apple',2],['🐕','dog',3],['🚗','car',4],['🐘','elephant',5]];
+function g1Explore(){
+  $('ask').textContent='Seesaw Park. Try things and watch!';
+  const T=['Heavy','Long','Holds'];
+  $('topics').replaceChildren(...T.map((n,i)=>press(btn(n,()=>{topic=i;render()}),i===topic)));
+  if(topic===0){let on=[];seesaw('','',0);
+    $('tools').replaceChildren(row(...HEAVY.map(h=>btn(h[0],()=>{
+      on=on.length>1?[h]:[...on,h];
+      const [a,b]=on;seesaw(a[0],b?b[0]:'',b?Math.sign(b[2]-a[2]):-1);
+      say(!b?'Now tap another thing.':a[2]===b[2]?'They are the same.':'The '+(a[2]>b[2]?a:b)[1]+' is heavier. It goes down.')},'em'))));
+    say('Tap two things.');
+  }else if(topic===1){let a=3,b=6;
+    const draw=()=>{$('stage').replaceChildren(train(a),train(b,'other'));say(a===b?'They are the same length.':'The '+(a>b?'green':'orange')+' train is longer.')};
+    const set=(k,n)=>()=>{if(k)b=Math.max(1,Math.min(10,b+n));else a=Math.max(1,Math.min(10,a+n));draw()};
+    $('tools').replaceChildren(row(btn('Green −',set(0,-1)),btn('Green +',set(0,1))),row(btn('Orange −',set(1,-1)),btn('Orange +',set(1,1))));draw();
+  }else{let lv=0;
+    const draw=()=>{$('stage').replaceChildren(jug(lv/4));say(['The jug is empty.','There is a little water.','The jug is half full.','It is nearly full.','The jug is full.'][lv])};
+    $('tools').replaceChildren(row(btn('Tip out',()=>{lv=Math.max(0,lv-1);draw()}),btn('Pour in',()=>{lv=Math.min(4,lv+1);draw()},'primary')));draw();
+  }
+}
+const J1=['heavy','long','half','tool'];
+function g1Play(){
+  const j=J1[job%4];
+  if(j==='heavy'){let pick=null;$('ask').textContent='Make the dog go UP. Put something on the other side.';seesaw('','🐕',1);
+    $('tools').replaceChildren(row(...['🪶','🚗','🍎'].map(e=>btn(e,()=>{pick=e;seesaw(e,'🐕',0);say('Ready? Press Check.')},'em'))));
+    check=()=>{if(!pick)return say('Pick a thing first.');const ok=pick==='🚗';seesaw(pick,'🐕',ok?-1:1);say(ok?'🎉 The car is heavier than the dog.':'The dog is still down. Try something heavier.')};
+  }else if(j==='long'){let n=1;$('ask').textContent='Build a train longer than the orange one.';
+    const draw=()=>$('stage').replaceChildren(train(5,'other'),train(n));
+    $('tools').replaceChildren(row(btn('Take away',()=>{n=Math.max(1,n-1);draw()}),btn('Add a block',()=>{n=Math.min(10,n+1);draw()})));draw();
+    check=()=>say(n>5?'🎉 Your train is longer.':'Look at both ends. Is yours longer yet?');
+  }else if(j==='half'){let lv=0;$('ask').textContent='Make the jug half full.';
+    const draw=()=>$('stage').replaceChildren(jug(lv/4));
+    $('tools').replaceChildren(row(btn('Tip out',()=>{lv=Math.max(0,lv-1);draw();say('')}),btn('Pour in',()=>{lv=Math.min(4,lv+1);draw();say('')})));draw();
+    check=()=>say(lv===2?'🎉 Half full. Well done!':'Half is in the middle. Try again.');
+  }else{let pick='';$('ask').textContent='The cat wants to know how heavy it is. Give it a tool.';
+    const draw=()=>$('stage').replaceChildren(el('div','em','🐈'),el('div','em',pick));
+    $('tools').replaceChildren(row(...[['📏','ruler'],['⚖️','scales'],['🫗','jug']].map(([e,n])=>btn(e+' '+n,()=>{pick=e;draw();say('')}))));draw();
+    check=()=>say(pick==='⚖️'?'🎉 Scales tell how heavy it is.':'Think about what each tool does.');
+  }
+}
+
+/* Grade 2: Wood Workshop */
+function g2Explore(){
+  $('ask').textContent='Put a thing on the ruler. Where does it stop?';
+  $('stage').replaceChildren(ruler(0));say('Every line starts at 0.');
+  $('tools').replaceChildren(row(...[['🖍️',7,'crayon'],['🐛',4,'worm'],['🖌️',11,'brush']].map(([e,n,name])=>btn(e+' '+name,()=>{
+    $('stage').replaceChildren(el('div','em',e),ruler(n));say('The '+name+' starts at 0 and stops at '+n+'. It is '+n+' cm long.')}))));
+}
+function g2Play(){
+  const k=job%3;
+  if(k<2){const want=[8,5][k];let v=1;$('ask').textContent='Saw a plank '+want+' cm long.';
+    $('stage').replaceChildren(el('div','em','🪚'),ruler(12));
+    const r=el('input');r.type='range';r.min=0;r.max=12;r.value=12;r.setAttribute('aria-label','Move the saw');
+    r.oninput=()=>{v=+r.value;$('stage').replaceChildren(el('div','em','🪚'),ruler(v));say('')};
+    $('tools').replaceChildren(r);say('Slide to move the saw.');v=12;
+    check=()=>say(v===want?'🎉 '+want+' cm. A perfect cut!':'Start at 0. Count along to the end of your plank.');
+  }else{let ml=0;$('ask').textContent='Fill the jug to 70 ml.';
+    const draw=()=>{const scale=el('div','','100 ml');const wrap=el('div','');wrap.style.cssText='display:flex;gap:8px;align-items:flex-end';
+      const marks=el('div');marks.style.cssText='display:flex;flex-direction:column-reverse;justify-content:space-between;height:140px;font-size:13px;font-weight:800';
+      [0,20,40,60,80,100].forEach(n=>marks.append(el('span','','– '+n)));wrap.append(jug(ml/100),marks);$('stage').replaceChildren(wrap,el('div','','ml'))};
+    $('tools').replaceChildren(row(btn('Tip out',()=>{ml=Math.max(0,ml-10);draw();say('')}),btn('Pour in',()=>{ml=Math.min(100,ml+10);draw();say('')})));draw();
+    check=()=>say(ml===70?'🎉 70 ml. Just right!':'Find 60, then count one small step at a time.');
+  }
+}
+
+/* Grade 3: Market Kitchen */
+const BIG=[['1 kg',1000,100,'g'],['1 l',1000,100,'ml'],['1 m',100,10,'cm'],['1 km',1000,100,'m']];
+function g3Explore(){
+  $('ask').textContent='Break one big unit into ten pieces. Count them!';
+  $('topics').replaceChildren(...BIG.map((b,i)=>press(btn(b[0],()=>{topic=i;render()}),i===topic)));
+  const [name,total,step,u]=BIG[topic];let n=0;
+  const grid=el('div','pieces');
+  for(let i=0;i<10;i++)grid.append(btn('?',e=>{const b=e.target;if(b.dataset.on)return;b.dataset.on=1;n++;b.textContent=n*step;b.classList.add('primary');
+    say(n===10?'Ten pieces of '+step+' '+u+' make '+total+' '+u+'. '+name+' = '+total+' '+u+'.':n*step+' '+u)}));
+  $('stage').replaceChildren(el('div','big',name),grid);$('tools').replaceChildren(el('p','say','(The measuring staircase stays below this card.)'));
+  say('Tap the pieces one by one.');
+}
+const ORDERS=[{ask:'Order: 1 kg 300 g of rice.',want:1300,parts:[1000,500,100],cup:''},{ask:'Order: 1 l 250 ml of juice.',want:1250,parts:[1000,250,100],cup:'cup'}];
+function g3Play(){
+  const o=ORDERS[job%2],unit=o.cup?'ml':'g',bigU=o.cup?'l':'kg';let on=[];
+  const label=p=>p>=1000?'1 '+bigU:p+' '+unit;
+  $('ask').textContent=o.ask;
+  const draw=()=>{const pile=el('div','pile');on.forEach((p,i)=>{const w=btn(label(p),()=>{on.splice(i,1);draw();say('')},'wt '+o.cup);pile.append(w)});
+    $('stage').replaceChildren(el('div','em',o.cup?'🧃':'🍚'),pile,el('div','plate'))};
+  $('tools').replaceChildren(row(...o.parts.map(p=>btn('+ '+label(p),()=>{if(on.length<12)on.push(p);draw();say('')}))));draw();
+  say('The scale is covered. Add them up yourself. Tap one to take it off.');
+  check=()=>{const s=on.reduce((a,b)=>a+b,0);say(s===o.want?'🎉 '+s+' '+unit+'. Order ready!':'You have '+s+' '+unit+'. 1 '+bigU+' is 1000 '+unit+'. Try again.')};
+}
+
+let check=()=>{};
+function render(){
+  $('grades').replaceChildren(...['1: Seesaw Park','2: Workshop','3: Kitchen'].map((n,i)=>press(btn('Grade '+n,()=>{grade=i+1;topic=job=0;render()}),grade===i+1)));
+  $('modes').replaceChildren(...[['explore','Explore'],['play','Challenge']].map(([m,n])=>press(btn(n,()=>{mode=m;topic=job=0;render()}),mode===m)));
+  $('topics').replaceChildren();$('tools').replaceChildren();say('');
+  $('go').hidden=$('next').hidden=mode!=='play';
+  ({1:{explore:g1Explore,play:g1Play},2:{explore:g2Explore,play:g2Play},3:{explore:g3Explore,play:g3Play}})[grade][mode]();
+}
+$('go').onclick=()=>check();
+$('next').onclick=()=>{job++;render()};
+render();
+</script></body></html>
