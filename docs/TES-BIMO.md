@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3: karakter sudah di-OK; adegan Measure It gaya buku pop-up menunggu dicoba Bimo. Tes ditunda ke /gate.**
+**Posisi sekarang: Fase 2, T-3: mockup Measure It di-OK; berikutnya dipasang di aplikasi. Tes ditunda ke /gate.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It kelas 1-3 dengan Hoho, teman, dan latar gaya buku pop-up (mockup). Jalankan `start docs\superpowers\mockups\phase2-measure-anim.html`, coba Explore dan Challenge tiap kelas. Nilai: adegannya sudah pas, tidak ada gambar yang menutupi?
+(kosong)
