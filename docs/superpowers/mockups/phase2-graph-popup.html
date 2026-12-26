@@ -377,10 +377,10 @@ const TOPICS={1:{explore:[['Block towers',towerExplore],['Colour baskets',basket
 function render(){busy=false;check=()=>{};tools();turnPage();
   [['grades',[1,2,3],v=>'Grade '+v,grade,v=>{grade=v;topic=0}],['modes',['explore','play'],m=>m==='play'?'Challenge':'Explore',mode,v=>{mode=v;topic=0}],['topics',TOPICS[grade][mode].map((_,i)=>i),i=>TOPICS[grade][mode][i][0],topic,v=>{topic=v}]]
     .forEach(([id,list,label,cur,set])=>$(id).replaceChildren(...list.map(v=>press(btn(label(v),()=>{set(v);render()}),v===cur))));
-  const play=mode==='play';$('go').hidden=!play;$('next').hidden=false;
+  const play=mode==='play';$('go').hidden=!play;$('next').hidden=false;$('topics').hidden=play;
   TOPICS[grade][mode][topic][1]()}
 $('go').onclick=()=>{if(!busy)check()};
-$('next').onclick=()=>{if(!busy)render()};
+$('next').onclick=()=>{if(!busy){if(mode==='play')topic=(topic+1)%TOPICS[grade].play.length;render()}};
 $('hear').onclick=speak;
 render();
 </script></body></html>

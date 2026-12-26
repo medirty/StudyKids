@@ -340,7 +340,7 @@ function pondQuestion(){const axis=grade===3?pickOne(['v','h']):'v',dot=[Math.ra
 function render(){job++;busy=false;check=()=>{};tools();turnPage();
   [['grades',[1,2,3],n=>'Grade '+n,grade,n=>{grade=n;topic=0}],['modes',['explore','play'],m=>m==='play'?'Challenge':'Explore',mode,m=>{mode=m}],['topics',TOPICS[grade].map((_,i)=>i),i=>TOPICS[grade][i],topic,i=>{topic=i}]]
     .forEach(([id,list,label,cur,set])=>$(id).replaceChildren(...list.map(v=>press(btn(label(v),()=>{if(busy)return;set(v);render()}),v===cur))));
-  $('go').hidden=$('next').hidden=mode!=='play';
+  $('go').hidden=$('next').hidden=mode!=='play';$('topics').hidden=mode==='play';
   const t=TOPICS[grade][topic],play=mode==='play';count++;
   if(t==='Turn it')play?(count%2?fitQuestion:boxQuestion)():turnExplore();
   else if(t==='Fold it')play?(count%2?lineQuestion:whichQuestion)():foldExplore();
@@ -348,7 +348,7 @@ function render(){job++;busy=false;check=()=>{};tools();turnPage();
   else(play?pondQuestion:pondExplore)();
   S.querySelectorAll('.tap').forEach(e=>e.style.cursor='pointer')}
 $('go').onclick=()=>{if(!busy)check()};
-$('next').onclick=()=>{if(!busy)render()};
+$('next').onclick=()=>{if(!busy){if(mode==='play')topic=(topic+1)%TOPICS[grade].length;render()}};
 $('hear').onclick=speak;
 render();
 </script></body></html>

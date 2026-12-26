@@ -435,11 +435,11 @@ function render(){
   const list=TOPICS[grade].map((t,i)=>press(btn(t.name,()=>{topic=i;sub='';render()}),i===topic));
   $('topics').replaceChildren(...list);$('topics').style.gridAutoFlow='row';$('topics').style.gridTemplateColumns='repeat(auto-fit,minmax(140px,1fr))';
   $('subs').replaceChildren(...opts.map(([k,n])=>press(btn(n,()=>{sub=k;render()}),sub===k)));$('subs').hidden=!opts.length;
-  $('go').parentNode.hidden=mode!=='play';$('next').textContent='Next ➜';
+  $('go').parentNode.hidden=mode!=='play';$('topics').hidden=mode==='play';$('next').textContent='Next ➜';
   sc[mode]();
 }
 $('go').onclick=()=>check();
-$('next').onclick=()=>render();
+$('next').onclick=()=>{if(mode==='play'){topic=(topic+1)%TOPICS[grade].length;sub=''}render()};
 $('hear').onclick=speak;
 render();
 </script></body></html>

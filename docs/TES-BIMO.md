@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b/T-3: mockup Graph Builder kelas 1-3, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b/T-3: tombol topik di Challenge dihapus dari mockup, menunggu dicoba Bimo. Berikutnya: pasang Graph Builder kelas 1-3 di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Graph Builder kelas 1-3, contoh permainan baru (mockup, aplikasi belum diubah). Buka `docs/superpowers/mockups/phase2-graph-popup.html` di browser. Kelas 1: menara balok, keranjang warna, lalu cari yang paling banyak atau sedikit dan bangun grafik. Kelas 2: stiker dan tabel, rumah dua arah, lalu baca grafik, cari tabel, pilah dua cara. Kelas 3: turus dan gedung, lingkaran atau tabel pizza-pasta, lalu gedung berangka, pilih anak, buat turus.
+- [ ] Tombol topik di Challenge, 4 mockup di `docs/superpowers/mockups/`: `phase2-graph-popup.html`, `phase2-mirror-popup.html`, `phase2-mirror-grade3.html`, `phase2-measure-rest.html`. Buka, pilih Challenge: tidak ada tombol topik, dan Next berganti jenis soal. Di aplikasi (`npm run dev`) Challenge memang tidak punya tombol topik.
