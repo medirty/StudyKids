@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup Area & Perimeter kelas 3 disetujui Bimo. Berikutnya dipasang di aplikasi lewat /next.**
+**Posisi sekarang: Fase 2, T-3 Area & Perimeter pop-up kelas 3 sudah dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Area & Perimeter kelas 3 (klik dua kali `docs/superpowers/mockups/phase2-area-popup.html`): Explore tombol Fence, Grass, Shape, Stretch, lalu Challenge (tekan Next sampai 6 soal terlihat)
-
+- [ ] Area & Perimeter kelas 3 (`npm run dev`, Math, kelas 3): Explore tab Fence, Grass, Shape, Stretch, lalu Challenge sampai 6 bentuk soal terlihat (kata, hitung rumput, panjang pagar, ukuran cm, pilih kebun luas, pilih kebun pagar)

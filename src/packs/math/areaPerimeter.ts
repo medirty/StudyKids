@@ -6,7 +6,9 @@ export type AreaKind = 'word' | 'areaGrid' | 'perimGrid' | 'perimSides' | 'which
 /** A grid picture: `cells` are the shaded squares as "row,col". */
 export interface GridView { rows: number; cols: number; cells: string[] }
 /** Every question is a short list of choices. `tip` is a soft nudge (no new numbers), `note` the explanation. */
-export type AreaQuestion = Question & { kind: AreaKind; target: string; options: string[]; tip: string; note: string; grid?: GridView };
+export type AreaQuestion = Question & { kind: AreaKind; target: string; options: string[]; tip: string; note: string; grid?: GridView;
+  /** Side lengths in cm, long side first, for the picture of a plot. */
+  sides?: [number, number] };
 
 type Maker = (rng: Rng) => Omit<AreaQuestion, 'id'>;
 
@@ -35,17 +37,17 @@ const areaGrid: Maker = rng => {
     const a = randInt(rng, 1, cols - 1), b = randInt(rng, 1, rows - 1);
     cells = cells.filter(k => { const [r, c] = k.split(',').map(Number); return !(r < b && c >= cols - a); });
     area = cols * rows - a * b;
-    note = `The whole block is ${cols} × ${rows} = ${cols * rows}. Take away the ${a * b} empty squares. ${area} squares are shaded.`;
+    note = `The whole block is ${cols} × ${rows} = ${cols * rows}. Take away the ${a * b} missing squares. ${area} squares are grass.`;
   }
-  return { kind: 'areaGrid', grid: { rows, cols, cells }, prompt: 'How many squares does the shaded shape cover?', target: String(area),
+  return { kind: 'areaGrid', grid: { rows, cols, cells }, prompt: 'How many squares of grass are there?', target: String(area),
     options: numOptions(rng, area, [area + 1, area - 1, area + 2, area - 2, perimeterOf(cells)]),
-    tip: 'Count the shaded squares one by one. Do not miss any.', note: `${note} The area is ${area} squares.` };
+    tip: 'Count the grass squares one by one. Do not miss any.', note: `${note} The area is ${area} squares.` };
 };
 
 // 3Gg.03, 3Gg.04: perimeter on a grid.
 const perimGrid: Maker = rng => {
   const cols = randInt(rng, 2, 6), rows = randInt(rng, 2, 4), p = 2 * (cols + rows);
-  return { kind: 'perimGrid', grid: { rows, cols, cells: rectCells(cols, rows) }, prompt: 'Each square side is 1 unit. What is the perimeter of the shaded rectangle?', target: String(p),
+  return { kind: 'perimGrid', grid: { rows, cols, cells: rectCells(cols, rows) }, prompt: 'Each side of a square is 1 unit. How long is a fence all the way round this garden?', target: String(p),
     options: numOptions(rng, p, [cols * rows, cols + rows, p + 2, p - 2, p + 1]),
     tip: 'Walk around the edge and count every side of a square once.', note: `${cols} + ${rows} + ${cols} + ${rows} = ${p}. The perimeter is ${p} units.` };
 };
@@ -56,12 +58,12 @@ const ensure = (rng: Rng, answer: string, wrong: string[]): string[] => shuffle(
 const perimSides: Maker = rng => {
   if (rng() < 0.35) {
     const s = randInt(rng, 2, 9), p = 4 * s;
-    return { kind: 'perimSides', prompt: `A square has sides of ${s} cm. What is its perimeter?`, target: `${p} cm`,
+    return { kind: 'perimSides', sides: [s, s], prompt: `A square has sides of ${s} cm. What is its perimeter?`, target: `${p} cm`,
       options: ensure(rng, `${p} cm`, [2 * s, s * s, p + 2, p - 2].filter(v => v > 0 && v !== p).map(v => `${v} cm`)),
       tip: 'All the sides of a square are the same. Add every side.', note: `${s} + ${s} + ${s} + ${s} = ${p}. The perimeter is ${p} cm.` };
   }
   const l = randInt(rng, 3, 9), w = randInt(rng, 2, l - 1), p = 2 * (l + w);
-  return { kind: 'perimSides', prompt: `A rectangle is ${l} cm long and ${w} cm wide. What is its perimeter?`, target: `${p} cm`,
+  return { kind: 'perimSides', sides: [l, w], prompt: `A rectangle is ${l} cm long and ${w} cm wide. What is its perimeter?`, target: `${p} cm`,
     options: ensure(rng, `${p} cm`, [l + w, l * w, p + 2, p - 2].filter(v => v > 0 && v !== p).map(v => `${v} cm`)),
     tip: 'A rectangle has two long and two short sides. Add every side.', note: `${l} + ${w} + ${l} + ${w} = ${p}. The perimeter is ${p} cm.` };
 };
@@ -78,7 +80,7 @@ const which = (kind: 'whichArea' | 'whichPerim'): Maker => rng => {
     }
     if (wrong.length < 3) continue;
     const name = (a: number, b: number) => `${a} by ${b}`;
-    return { kind, prompt: kind === 'whichArea' ? `Which rectangle covers ${v} squares? (squares across by squares down)` : `Which rectangle has a perimeter of ${v} units? (squares across by squares down)`,
+    return { kind, prompt: kind === 'whichArea' ? `Which garden has ${v} squares of grass?` : `Which garden needs ${v} units of fence?`,
       target: name(w, h), options: shuffle(rng, [name(w, h), ...wrong.map(([a, b]) => name(a, b))]),
       tip: kind === 'whichArea' ? 'Try each one. Multiply across by down, or count the squares.' : 'Try each one. Add all four sides.',
       note: kind === 'whichArea' ? `${w} by ${h} means ${w} across and ${h} down: ${w} × ${h} = ${v} squares.` : `${w} + ${h} + ${w} + ${h} = ${v} units.` };
