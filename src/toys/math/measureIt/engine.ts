@@ -38,9 +38,9 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     button('−', onDown, 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0', `${role}-down`),
     button('+', onUp, 'bg-sky-100 text-sky-900 border-2 border-sky-200 text-2xl !px-0', `${role}-up`));
 
-  // Grades 2-3: what the letters mean.
-  if (stage >= 2) {
-    const units: Unit[] = stage >= 3 ? ['cm', 'm', 'km', 'g', 'kg', 'ml', 'l'] : ['cm', 'm', 'ml'];
+  // Grade 3: what the letters mean.
+  if (stage >= 3) {
+    const units: Unit[] = ['cm', 'm', 'km', 'g', 'kg', 'ml', 'l'];
     const out = outEl('unit-verdict', 'Tap a letter!');
     const c = chips(units, 'unit-chip', i => {
       const u = UNIT_NAME[units[i]];
@@ -50,8 +50,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     cards.push(h('div', { class: `${CARD} border-sky-100` }, h('div', { class: TITLE, text: 'What do the letters mean?' }), c.el, out));
   }
 
-  // Grades 2-3: the measuring staircase. Big units at the top, small units at the bottom. Each step down is x10.
-  if (stage >= 2) {
+  // Grade 3: the measuring staircase. Big units at the top, small units at the bottom. Each step down is x10.
+  if (stage >= 3) {
     let fam: Family = 'length', full = false, sel = 0, amount = 2;
     const box = h('div', { class: 'flex flex-col gap-1 min-w-0' });
     const out = outEl('stair-verdict', 'Tap a step to walk down!');
@@ -61,8 +61,8 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     const unitSpoken = (n: number, s: Step) => `${num(n)} ${s.name}${n === 1 ? '' : 's'}`;
     const stepsNow = (): Step[] => {
       const all = FULL_STAIRS[fam];
-      const used: string[] = stage >= 3 ? STAIRS[fam] : ['m', 'cm'];
-      return stage >= 3 && full ? all : all.filter(s => used.includes(s.sym));
+      const used: string[] = STAIRS[fam];
+      return full ? all : all.filter(s => used.includes(s.sym));
     };
     // Read the state at call time, so a tap speaks the step that was just chosen, not the one painted before.
     const spoken = () => {
@@ -95,15 +95,15 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
         ...(full ? [h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Every step down is × 10. The decimal point moves one place to the right.' })] : []));
     };
     const change = (by: number) => { amount = Math.min(5, Math.max(1, amount + by)); paint(false); ctx.sfx.tick(); if (sel > 0) speak(out.textContent!); };
-    const topic = stage >= 3 ? chips(FAMILIES.map(f => FAMILY_NAME[f]), 'stair-fam', i => { fam = FAMILIES[i]; sel = 0; out.textContent = 'Tap a step to walk down!'; paint(false); }) : null;
-    topic?.select(0);
-    const more = stage >= 3 ? button('Show all steps', () => {
-      full = !full; sel = 0; more!.textContent = full ? 'Show fewer steps' : 'Show all steps'; out.textContent = 'Tap a step to walk down!'; paint(false); ctx.sfx.tick();
-    }, `${CHIP} self-center`, 'stair-all') : null;
+    const topic = chips(FAMILIES.map(f => FAMILY_NAME[f]), 'stair-fam', i => { fam = FAMILIES[i]; sel = 0; out.textContent = 'Tap a step to walk down!'; paint(false); });
+    topic.select(0);
+    const more = button('Show all steps', () => {
+      full = !full; sel = 0; more.textContent = full ? 'Show fewer steps' : 'Show all steps'; out.textContent = 'Tap a step to walk down!'; paint(false); ctx.sfx.tick();
+    }, `${CHIP} self-center`, 'stair-all');
     paint(false);
     cards.push(h('div', { class: `${CARD} border-violet-100` }, h('div', { class: TITLE, text: 'The measuring staircase' }),
       h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'Big units are at the top. Tap a step to walk down. The units get smaller, so you need more of them.' }),
-      topic?.el ?? null, box, more, out));
+      topic.el, box, more, out));
   }
 
 

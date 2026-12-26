@@ -178,27 +178,24 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 2: ruler, scale, mass, a sensible size and the staircase', () => {
+  it('grade 2: ruler, scale, mass, a sensible size and the stairs, with no old cards', () => {
     const { el, v } = open(2);
     expect(said(el)).toContain('Hoho will walk along it');
+    for (const thing of ['crayon', 'worm', 'brush']) expect(el.querySelector(`.mi-tap[aria-label="${thing}"]`)).not.toBeNull();
+    expect(all(el, 'scene-pick')).toHaveLength(0);
     topic(el, 'Mass');
     tapOn(el, 'Pull the block');
     expect(said(el)).toContain('More mass');
     topic(el, 'Scales');
-    expect(all(el, 'scene-sub')).toHaveLength(2);
+    expect(all(el, 'scene-sub')).toHaveLength(0);
     expect(el.querySelector('.mi-tap[aria-label="➗ Half"]')).not.toBeNull();
     topic(el, 'How big');
     tapOn(el, 'pencil');
     expect(said(el)).toBe('The pencil is about 15 centimetres.');
-    all(el, 'unit-chip')[2].click();
-    expect($(el, 'unit-verdict').textContent).toContain('ml means millilitres');
-    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m', 'cm']);
-    expect($(el, 'stair-link').textContent).toBe('↓ 1 m = 100 cm');
-    all(el, 'stair-step')[1].click();
-    expect($(el, 'stair-verdict').textContent).toContain('2 m (metres) = 200 cm (centimetres)');
-    expect(all(el, 'stair-value').map(b => b.textContent)).toEqual(['2 m (metres)', '200 cm (centimetres)']);
-    $(el, 'stair-amount-up').click();
-    expect(all(el, 'stair-value')[1].textContent).toBe('300 cm (centimetres)');
+    topic(el, 'Stairs');
+    expect(el.querySelector('.mi-tap[aria-label="Step metre"]')).not.toBeNull();
+    expect(el.querySelector('.mi-tap[aria-label="Step kilometre"]')).toBeNull();
+    for (const old of ['unit-chip', 'stair-step']) expect(all(el, old)).toHaveLength(0);
     v.destroy();
   });
 

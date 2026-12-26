@@ -5,7 +5,7 @@ import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
 import { ART } from './art';
 import { CM, X0, cmx, ruler, seesaw, tank } from './props';
-import { REST_GAMES, REST_TOPICS, type Game } from './rest';
+import { REST_GAMES, REST_TOPICS, item, type Game } from './rest';
 import { createStage, type Piece, type Stage2D } from './stage';
 
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
@@ -124,11 +124,12 @@ function workshopTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
   st.scenery('#f5eedc', '#c9a88a');
   const nums = ruler(st, 214), pip = st.hohoAt(cmx(0), 208, 0.6);
   let thing: Piece | undefined, busy = false;
-  say('Pick a thing. Hoho will walk along it.');
-  const things: [string, number, string][] = [['crayon', 7, '#EF4444'], ['worm', 4, '#EC4899'], ['brush', 11, '#8B5CF6']];
-  return row(...things.map(([name, len, color]) => button(name, async () => {
+  say('Tap a thing. Hoho will walk along it.');
+  const things: [string, string, number, string][] = [['🖍️', 'crayon', 7, '#EF4444'], ['🐛', 'worm', 4, '#EC4899'], ['🖌️', 'brush', 11, '#8B5CF6']];
+  const picks = things.map(([ch, name, len, color], i) => item(st, 100 + i * 100, 78, ch, 44, name, async () => {
     if (busy) return;
     busy = true;
+    picks.forEach((p, j) => p.setAttribute('aria-pressed', String(j === i)));
     thing?.remove();
     nums.forEach(t => t.setAttribute('fill', '#78350F'));
     const bar = thing = st.g(X0, -40);
@@ -148,7 +149,8 @@ function workshopTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
     st.win(cmx(len), 130, pip);
     say(`The ${name} is ${len} centimetres long.`);
     busy = false;
-  }, PLAIN, 'scene-pick')));
+  }));
+  return h('div');
 }
 
 function kitchenTopic(st: Stage2D, topic: number, ctx: ToyContext, say: Say): HTMLElement {

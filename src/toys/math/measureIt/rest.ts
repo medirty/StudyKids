@@ -60,7 +60,7 @@ function tap(e: SVGElement, label: string, fn: (ev: Event) => void) {
   return e;
 }
 /** A drawing that bobs, with a ring under it and a finger-sized area over it. */
-function item(st: Stage2D, x: number, y: number, ch: string, size: number, label: string, fn: () => void, parent: Element = st.svg) {
+export function item(st: Stage2D, x: number, y: number, ch: string, size: number, label: string, fn: () => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   const w = Math.max(62, size + 10), ht = Math.max(62, size + 14);
   st.el('ellipse', { class: 'mi-ring', cy: 2, rx: w / 2, ry: 11 }, o);
@@ -319,12 +319,11 @@ const DIALS: Record<string, Dial> = {
   g: { max: 1000, step: 100, labelEvery: 2, u: 'g', ch: '⚖️', c: '#f9a23c' },
   ml3: { max: 500, step: 50, labelEvery: 2, u: 'ml', ch: '🫗', c: '#38BDF8' },
   ml2: { max: 100, step: 10, labelEvery: 2, u: 'ml', ch: '🫗', c: '#38BDF8' },
-  cm: { max: 20, step: 2, labelEvery: 5, u: 'cm', ch: '📏', c: '#f9a23c' },
 };
 const scaleTopic: Topic = {
   name: '🌡️ Scales',
   build({ st, say, ctx, stage }) {
-    const subs: [string, string][] = stage === 2 ? [['ml2', '🫗 Water'], ['cm', '📏 Ruler']] : [['t', '🌡️ Hot'], ['g', '⚖️ Grams'], ['ml3', '🫗 Water']];
+    const subs: [string, string][] = stage === 2 ? [['ml2', '🫗 Water']] : [['t', '🌡️ Hot'], ['g', '⚖️ Grams'], ['ml3', '🫗 Water']];
     let run = 0, row: HTMLElement | undefined;
     const open = (key: string) => {
       const mine = ++run, d = DIALS[key];
@@ -342,7 +341,7 @@ const scaleTopic: Topic = {
         await countUp(st, sc, d, v, pip, ctx, mark);
         if (!st.alive() || mine !== run) return;
         busy = false;
-        say(`${v} ${d.u === '°C' ? 'degrees' : UNIT_NAME[d.u as 'ml' | 'g' | 'cm'].name + 's'}`);
+        say(`${v} ${d.u === '°C' ? 'degrees' : UNIT_NAME[d.u as 'ml' | 'g'].name + 's'}`);
       };
       const hit = st.el('rect', { x: 120, y: 26, width: 150, height: 236, fill: 'transparent' });
       tap(hit, 'Gauge. Arrow keys move the level.', ev => {
@@ -356,7 +355,7 @@ const scaleTopic: Topic = {
     };
     row = h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...subs.map(([k, name]) => button(name, () => open(k), PLAIN, 'scene-sub')));
     open(subs[0][0]);
-    return row;
+    return subs.length > 1 ? row : h('div');
   },
 };
 const scaleReadGame: Maker = (st, q, ctx) => {
