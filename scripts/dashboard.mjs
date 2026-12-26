@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { phaseComplete, readBackend } from './dashboard-data.mjs';
+import { currentPhase, phaseComplete, readBackend } from './dashboard-data.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PORT = Number(process.env.PORT) || 4321;
@@ -76,8 +76,6 @@ function state() {
       });
     }
   }
-  const now = phases.find((p) => p.items.some((i) => !i.done))?.n ?? 6;
-
   const progres = readDoc('docs/PROGRES.md');
   // tugas "- [ ] T4 Judul: rincian" dan sub-tugas menjorok "  - [ ] A1 Nama ..."
   const cut = (t, n) => { const c = t.replace(/[*`]/g, '').split(/ \(|: |; |\. /)[0].trim(); return c.length > n ? c.slice(0, n - 1) + '…' : c; };
@@ -98,10 +96,9 @@ function state() {
       }
       return { title: s.title, tasks };
     });
-  for (const p of phases) {
-    const tasks = progresSections.find((s) => s.title.startsWith(`Fase ${p.n}`))?.tasks ?? [];
-    p.complete = phaseComplete(p.items, tasks);
-  }
+  const tasksFor = (p) => progresSections.find((s) => s.title.startsWith(`Fase ${p.n}`))?.tasks ?? [];
+  for (const p of phases) p.complete = phaseComplete(p.items, tasksFor(p));
+  const now = currentPhase(phases.map((p) => ({ n: p.n, features: p.items, tasks: tasksFor(p) })));
 
   const tes = readDoc('docs/TES-BIMO.md');
   const posisi = (tes.lines.find((l) => /Posisi sekarang/.test(l)) || '').replace(/\*\*/g, '').replace(/^Posisi sekarang:\s*/, '');

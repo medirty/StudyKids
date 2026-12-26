@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseFrontmatter, phaseComplete, readBackend } from '../../scripts/dashboard-data.mjs';
+import { currentPhase, parseFrontmatter, phaseComplete, readBackend } from '../../scripts/dashboard-data.mjs';
 
 describe('parseFrontmatter', () => {
   it('reads CRLF frontmatter with BOM', () => {
@@ -69,5 +69,21 @@ describe('phaseComplete', () => {
 
   it('keeps a normal task that only mentions /gate', () => {
     expect(phaseComplete(features, [task(false, 'T2 Dasar multi-mapel. Tes ditunda ke /gate')])).toBe(false);
+  });
+});
+
+describe('currentPhase', () => {
+  const phase = (n: number, featureDone: boolean, tasks: { done: boolean; subs: { done: boolean }[] }[]) =>
+    ({ n, features: [{ done: featureDone }], tasks });
+  const task = (done: boolean, subs: { done: boolean }[] = []) => ({ done, subs });
+
+  it('stays on a phase whose features are done but a task, sub-task or gate is open', () => {
+    const next = phase(3, false, []);
+    expect(currentPhase([phase(2, true, [task(false)]), next])).toBe(2);
+    expect(currentPhase([phase(2, true, [task(true, [{ done: false }])]), next])).toBe(2);
+  });
+
+  it('moves on once features and tasks are all done', () => {
+    expect(currentPhase([phase(2, true, [task(true)]), phase(3, false, [])])).toBe(3);
   });
 });

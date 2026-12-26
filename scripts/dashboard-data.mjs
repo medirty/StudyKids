@@ -37,3 +37,10 @@ export function phaseComplete(features, tasks) {
   return features.every((f) => f.done)
     && tasks.every((t) => isGate(t.text) || (t.done && t.subs.every((s) => s.done)));
 }
+
+// Fase sekarang: yang pertama masih punya fitur, task, atau sub-task terbuka.
+// Task gate ikut dihitung: fase berikutnya belum mulai sebelum gate dicentang.
+export function currentPhase(phases) {
+  return phases.find((p) => !p.features.every((f) => f.done)
+    || !p.tasks.every((t) => t.done && t.subs.every((s) => s.done)))?.n ?? 6;
+}

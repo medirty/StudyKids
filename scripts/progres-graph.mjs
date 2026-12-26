@@ -1,6 +1,7 @@
 // Membuat docs/PROGRES-GRAPH.html dari docs/PROGRES.md, docs/FITUR.md, docs/TES-BIMO.md.
 // Jalankan: npm run progres  (tanpa dependensi, hanya Node)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { currentPhase as findCurrentPhase } from './dashboard-data.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/^﻿/, '').replace(/\r/g, '');
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -19,20 +20,29 @@ const phases = {};
 let cur = 0;
 for (const line of fitur.split('\n')) {
   const h = line.match(/^## Fase (\d)/);
-  if (h) { cur = +h[1]; phases[cur] = { done: 0, total: 0 }; continue; }
+  if (h) { cur = +h[1]; phases[cur] = { done: 0, total: 0, features: [] }; continue; }
   if (/^## /.test(line)) { cur = 0; continue; }
   const c = line.match(/^\s*- \[( |x)\]/);
-  if (c && cur) { phases[cur].total++; if (c[1] === 'x') phases[cur].done++; }
+  if (c && cur) { phases[cur].total++; if (c[1] === 'x') phases[cur].done++; phases[cur].features.push({ done: c[1] === 'x' }); }
 }
 const phaseList = Object.keys(phaseNames).map((n) => {
-  const p = phases[n] || { done: 0, total: 0 };
+  const p = phases[n] || { done: 0, total: 0, features: [] };
   return { n: +n, name: phaseNames[n], ...p };
 });
-let currentPhase = phaseList.find((p) => p.done < p.total)?.n ?? 6;
+const progres = read('docs/PROGRES.md');
+const tasksOf = (n) => {
+  const body = (progres.split(/^## /m).find((s) => s.startsWith(`Fase ${n}:`)) || '').split(/^### /m)[0];
+  const list = [];
+  for (const m of body.matchAll(/^(\s*)- \[( |x)\] /gm)) {
+    const item = { done: m[2] === 'x', subs: [] };
+    if (m[1] && list.length) list.at(-1).subs.push(item); else list.push(item);
+  }
+  return list;
+};
+const currentPhase = findCurrentPhase(phaseList.map((p) => ({ n: p.n, features: p.features, tasks: tasksOf(p.n) })));
 for (const p of phaseList) p.state = p.n < currentPhase ? 'done' : p.n === currentPhase ? 'now' : 'todo';
 
 // ---------- PROGRES.md: tugas fase berjalan ----------
-const progres = read('docs/PROGRES.md');
 const sec = progres.split(/^## /m).find((s) => /^Fase \d.*berjalan/.test(s)) || '';
 const secTitle = sec.split('\n')[0];
 const tasks = [];

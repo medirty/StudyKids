@@ -5,3 +5,10 @@ export function phaseComplete(
   features: { done: boolean }[],
   tasks: { done: boolean; text: string; subs: { done: boolean }[] }[],
 ): boolean;
+export function currentPhase(
+  phases: {
+    n: number;
+    features: { done: boolean }[];
+    tasks: { done: boolean; subs: { done: boolean }[] }[];
+  }[],
+): number;
