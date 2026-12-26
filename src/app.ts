@@ -31,10 +31,13 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
   clearLegacyStorage();
   const isOpen = (g: Stage) => VISIBLE_GRADES.includes(g) && toys.some(t => t.meta.stages.includes(g));
 
+  // one colour per letter; a single span keeps the flex gap out of the word
+  const wordmark = () => h('span', {}, ...[...'StudyKids'].map((letter, i) =>
+    h('span', { class: ['text-coral', 'text-amber-toy', 'text-mint', 'text-ocean', 'text-violet-toy'][i % 5] }, letter)));
   const header = h('header', { class: 'w-full max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2' });
   const actions = h('div', { class: 'flex items-center gap-2' });
   header.append(h('span', { class: 'font-display font-bold text-xl sm:text-2xl whitespace-nowrap shrink-0 flex items-center gap-2' },
-    h('img', { class: 'w-7 h-7 sm:w-9 sm:h-9', attrs: { src: 'icon.svg', alt: '' } }), 'StudyKids'), actions);
+    h('img', { class: 'w-7 h-7 sm:w-9 sm:h-9', attrs: { src: 'icon.svg', alt: '' } }), wordmark()), actions);
   root.append(header, main);
 
   function renderActions(grade: Stage, atHome: boolean) {

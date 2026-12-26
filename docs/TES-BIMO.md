@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Logo baru (balok S dan K): lihat di header aplikasi, ikon tab browser, dan ikon di layar HP kalau aplikasi dipasang.
+- [ ] Logo baru (balok S dan K, tulisan StudyKids warna-warni): lihat di header aplikasi, ikon tab browser, dan ikon di layar HP kalau aplikasi dipasang.
