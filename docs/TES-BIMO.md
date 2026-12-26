@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b Times Tables: mockup kelas 2 dan 3 sudah disetujui Bimo, belum dibuat. Perbaikan roket Number Line Hops kelas 3 sudah di-OK Bimo. Logo baru balok S dan K sudah di-OK Bimo. Tes ditunda ke /gate.**
+**Posisi sekarang: Fase 2, T3b Times Tables kelas 2 dan 3 sudah dibuat, menunggu dicoba Bimo. Perbaikan roket Number Line Hops kelas 3 sudah di-OK Bimo. Logo baru balok S dan K sudah di-OK Bimo. Tes ditunda ke /gate.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Times Tables kelas 2 (Bakery). Explore: tambah dan ambil kotak kue. Challenge: isi nampan (ketuk dan seret, coba di HP atau iPad), tekan Bake, ketik jumlahnya.
+- [ ] Times Tables kelas 3 (Chocolate). Explore: tambah baris, Turn it, Break it. Challenge: putar roda angka, tekan Check, peti terbuka kalau benar.
 

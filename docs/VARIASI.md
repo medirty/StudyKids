@@ -51,7 +51,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Place Value | 1-6 | ST, ketuk tempat | ST (bangun) dan PK (kuis) | ya |
 | Number Line | 1-6 | 1: geser katak, trik katak. 2: ketuk ikan, jembatan tumbuh. 3: ketuk lompatan, roket bergerak | 1: geser katak. 2: susun papan 10 dan 1 (bangun jembatan). 3: ketuk lompatan sampai ke planet, roket bergerak tapi angkanya baru muncul saat Check (permintaan Bimo) | 1-3 ya (Bimo 2026-12-25, mockup `phase2-numberline-games.html`); kelas 1 Explore dan Challenge sama-sama geser (pengecualian aturan 5) |
 | Fractions | 1-6 | GR (pizza) | GR (pizza) dan KP | ? |
-| Multiply | 2-4 | ? | KP | ? |
+| Multiply | 2-4 | 2: tambah atau ambil kotak kue (toko roti). 3: cokelat diputar, dipatahkan, ditambah baris. 4: titik dengan alat swap, split, angka ketiga | 2: GR (isi nampan, ketuk atau seret) lalu KP. 3: ST (kunci angka 3 roda, peti cokelat). 4: KP | ya (2-3, mockup `phase2-multiply-games.html`) |
 | Big Multiply | 3 | pecah puluhan dan satuan | KP | 1 kelas |
 | Share Group | 2-3 | bagi rata, keluarga fakta | KP | ya |
 | Money Shop | 1-3 | DR; dua dompet; dua harga | DR | ya |

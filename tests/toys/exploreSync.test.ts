@@ -156,24 +156,28 @@ describe('Explore differs per grade: Times Tables, Shape Spotter, Tick-Tock, Tre
   const click = (el: HTMLElement, sel: string, n = 1) => { for (let i = 0; i < n; i++) (el.querySelector(sel) as HTMLElement).click(); };
   const text = (el: HTMLElement, sel: string) => el.querySelector(sel)?.textContent ?? '';
 
-  it('Times Tables: grade 2 has no tools, grade 3 swaps and splits, grade 4 also multiplies three numbers', () => {
+  it('Times Tables: grade 2 fills boxes, grade 3 turns and breaks chocolate, grade 4 swaps, splits and multiplies three numbers', () => {
     const g2 = open(multiplyToy, 2);
-    expect(g2.el.querySelector('[data-role="swap"]')).toBeNull();
-    expect(g2.el.querySelector('[data-role="split"]')).toBeNull();
+    expect(g2.el.querySelectorAll('[data-role="box"]')).toHaveLength(2);
+    expect(g2.el.querySelector('[data-role="turn"]')).toBeNull();
     g2.v.destroy();
 
-    const g3 = open(multiplyToy, 3); // starts at 3 rows x 4 columns
-    expect(g3.el.querySelector('[data-role="chain"]')).toBeNull();
-    click(g3.el, '[data-role="swap"]');
-    expect(text(g3.el, '[data-role="equation"]')).toBe('4 × 3 = 12');
-    click(g3.el, '[data-role="split"]'); // 4 rows x 3 columns, split at 2
-    expect(text(g3.el, '[data-role="split-line"]')).toBe('4 × 3 = 4 × 2 + 4 × 1 = 8 + 4 = 12');
-    expect(g3.el.querySelectorAll('[data-role="dot"].bg-ocean')).toHaveLength(4);
+    const g3 = open(multiplyToy, 3); // starts at 3 rows x 7 columns
+    expect(g3.el.querySelector('[data-role="box"]')).toBeNull();
+    click(g3.el, '[data-role="break"]');
+    expect(text(g3.el, '[data-role="sum"]')).toBe('3 × 5 + 3 × 2 = 15 + 6 = 21');
+    click(g3.el, '[data-role="turn"]');
+    expect(text(g3.el, '[data-role="sum"]')).toBe('7 × 3 = 21');
     g3.v.destroy();
 
-    const g4 = open(multiplyToy, 4);
+    const g4 = open(multiplyToy, 4); // starts at 3 rows x 4 columns
+    click(g4.el, '[data-role="swap"]');
+    expect(text(g4.el, '[data-role="equation"]')).toBe('4 × 3 = 12');
+    click(g4.el, '[data-role="split"]'); // 4 rows x 3 columns, split at 2
+    expect(text(g4.el, '[data-role="split-line"]')).toBe('4 × 3 = 4 × 2 + 4 × 1 = 8 + 4 = 12');
+    expect(g4.el.querySelectorAll('[data-role="dot"].bg-ocean')).toHaveLength(4);
     click(g4.el, '[data-role="chain"]');
-    expect(text(g4.el, '[data-role="chain-line"]')).toBe('3 × 4 × 2 = 12 × 2 = 24');
+    expect(text(g4.el, '[data-role="chain-line"]')).toBe('4 × 3 × 2 = 12 × 2 = 24');
     g4.v.destroy();
   });
 

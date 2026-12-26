@@ -5,9 +5,10 @@ import { mulberry32 } from '../../../src/core/rng';
 import type { ToyContext } from '../../../src/core/types';
 
 const q = (a: number, b: number): MultiplyQuestion => ({ id: 'q1', prompt: `${a} × ${b} = ?`, a, b, answer: a * b, target: a * b });
-const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
+// Grade 4 by default: it is the grade that shows the dot array and number pad. Grades 2 and 3 are their own games.
+const mkCtx = (autoRead = false, stage: ToyContext['stage'] = 4): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
-    stage: 3 as const, autoRead, spoken: [] as string[], ticks: 0,
+    stage, autoRead, spoken: [] as string[], ticks: 0,
     speech: { speak: async (t: string) => { c.spoken.push(t); }, stop() {}, available: true },
     sfx: { tick: () => { c.ticks++; }, success() {}, tryAgain() {} },
     celebrate() {},
@@ -361,5 +362,54 @@ describe('questions without an array', () => {
     v.destroy();
     el.remove();
     vi.useRealTimers();
+  });
+});
+
+describe('grade 2 bakery', () => {
+  const tap = (el: HTMLElement, i: number) => el.querySelectorAll<HTMLElement>('[data-role="cell"]')[i].click();
+
+  it('Explore adds boxes of cookies as repeated addition', () => {
+    const el = document.createElement('div');
+    const v = multiplyToy.explore(el, mkCtx(false, 2));
+    expect(text(el, 'sum')).toBe('5 + 5 = 10');
+    $(el, 'box-more').click();
+    expect(text(el, 'say')).toBe('3 boxes of 5. 3 × 5 = 15');
+    v.destroy();
+  });
+  it('the number pad opens only after the order is on the tray, turned is fine', () => {
+    const el = document.createElement('div');
+    const v = multiplyToy.renderChallenge(el, q(3, 5), mkCtx(false, 2));
+    $(el, 'bake').click();
+    expect($(el, 'count').hidden).toBe(true);
+    expect(v.hasAnswer!()).toBe(false);
+    tap(el, 42); // row 5, column 3
+    $(el, 'bake').click();
+    expect($(el, 'count').hidden).toBe(false);
+    key(el, '1'); key(el, '5');
+    expect(v.getAnswer()).toBe(15);
+    v.destroy();
+  });
+});
+
+describe('grade 3 chocolate', () => {
+  it('Challenge: the chest opens only for the right number', () => {
+    const el = document.createElement('div');
+    const v = multiplyToy.renderChallenge(el, q(6, 8), mkCtx(false, 3));
+    expect(v.hasAnswer!()).toBe(false);
+    expect(el.querySelectorAll('[data-role="square"]')).toHaveLength(48);
+    for (let i = 0; i < 4; i++) $(el, 'tens-up').click();
+    expect(v.getAnswer()).toBe(40);
+    expect(text(el, 'chest')).toBe('🔒');
+    for (let i = 0; i < 8; i++) $(el, 'ones-up').click();
+    expect(v.getAnswer()).toBe(48);
+    expect(text(el, 'chest')).toBe('🍫');
+    v.destroy();
+  });
+  it('count-on questions have no bar', () => {
+    const el = document.createElement('div');
+    const count = multiplyToy.generateQuestions(3, 200, mulberry32(3)).find(x => x.kind === 'multiples')!;
+    const v = multiplyToy.renderChallenge(el, count, mkCtx(false, 3));
+    expect(el.querySelector('[data-role="bar"]')).toBeNull();
+    v.destroy();
   });
 });
