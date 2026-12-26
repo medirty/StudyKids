@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Dashboard dan grafik progres: fase sekarang harus Fase 2 (lingkaran oranye di F2), bukan F3. Matikan dashboard, jalankan lagi `npm run dashboard`, lalu buka http://localhost:4321.
 
