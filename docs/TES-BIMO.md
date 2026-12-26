@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup pop-up Time Trip kelas 1-3 sudah dibuat, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Time Trip pop-up kelas 1-3 sudah dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Time Trip, kelas 1, 2, 3 (MOCKUP, belum dipasang di aplikasi): buka `docs/superpowers/mockups/phase2-timetrip-popup.html` di browser, coba tiap tab Explore dan beberapa soal Challenge per kelas. Dua tab baru yang perlu kamu putuskan: "Between" (kelas 2, soal bulan di antara) dan "When?" (kelas 3, waktu atau lama waktu).
+- [ ] Time Trip, kelas 1, 2, 3: Explore (tab My day, Week, Months, How long / Units, Calendar, Between / Units, Start end, Bus, When?) dan beberapa soal Challenge per kelas di aplikasi, termasuk "Show me" sesudah salah. Coba juga di HP dan iPad.

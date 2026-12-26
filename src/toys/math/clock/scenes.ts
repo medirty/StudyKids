@@ -20,7 +20,7 @@ const norm = (t: number) => ((t % 720) + 720) % 720;
 const phrase = (t: number) => spokenTime(t).phrase;
 
 // ---------- the page ----------
-function page(st: Stage2D, sky: string): { pip: Hoho; sky: SVGElement } {
+export function page(st: Stage2D, sky: string): { pip: Hoho; sky: SVGElement } {
   st.svg.setAttribute('viewBox', '0 0 400 400');
   const back = st.el('rect', { width: 400, height: 400, fill: sky });
   st.piece(`<path d="M-10 64 Q40 28 90 64 T190 64 T290 64 T410 64 V-10 H-10Z" fill="#f0a08a" ${L}/>`, 80);
@@ -30,28 +30,28 @@ function page(st: Stage2D, sky: string): { pip: Hoho; sky: SVGElement } {
 }
 const cut = (st: Stage2D, parent: Element = st.svg) => st.paper(st.el('g', {}, parent));
 /** A paper card, centred on x,y. */
-function paper(st: Stage2D, x: number, y: number, w: number, ht: number, fill = WHITE, parent: Element = st.svg, rx = 12) {
+export function paper(st: Stage2D, x: number, y: number, w: number, ht: number, fill = WHITE, parent: Element = st.svg, rx = 12) {
   const o = cut(st, parent);
   st.el('rect', { x: x - w / 2, y: y - ht / 2, width: w, height: ht, rx, fill, stroke: INK, 'stroke-width': 2.5 }, o);
   return o;
 }
-function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
+export function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
   const e = st.el('text', { x, y, 'font-size': size, fill }, parent, t);
   e.style.pointerEvents = 'none';
   return e;
 }
 /** The label across the top of the page. */
-function note(st: Stage2D, text: string, size = 22) {
+export function note(st: Stage2D, text: string, size = 22) {
   paper(st, 200, 62, 384, 40);
   return word(st, 200, 68, text, size);
 }
-const popUp = (st: Stage2D, e: Element) => {
+export const popUp = (st: Stage2D, e: Element) => {
   e.classList.add('mi-pop');
   st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 };
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
 /** A picture that is a button. */
-function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (parent: Element) => void, parent: Element = st.svg) {
+export function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (parent: Element) => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   o.classList.add('sh-pick');
   st.el('rect', { class: 'mi-ring', x: -w / 2 - 4, y: -ht / 2 - 4, width: w + 8, height: ht + 8, rx: 16 }, o);
@@ -67,8 +67,8 @@ function sector(from: number, to: number, r: number) {
   const end = Math.min(to, from + 359);
   return `M0 0L${pt(from, r)}A${r} ${r} 0 ${end - from > 180 ? 1 : 0} 1 ${pt(end, r)}Z`;
 }
-function clock(st: Stage2D, x: number, y: number, r: number) {
-  const o = st.g(x, y), c = cut(st, o);
+export function clock(st: Stage2D, x: number, y: number, r: number, parent: Element = st.svg) {
+  const o = st.g(x, y, parent), c = cut(st, o);
   o.dataset.role = 'clock-face';
   st.el('circle', { r, fill: GOLD, stroke: INK, 'stroke-width': 2.5 }, c);
   st.el('circle', { r: r * 0.88, fill: WHITE, stroke: INK, 'stroke-width': 1.5 }, c);
