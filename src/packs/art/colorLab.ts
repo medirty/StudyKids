@@ -61,6 +61,18 @@ function recipeMaker(rng: Rng): Made {
     note: `${PAINTS[r.a].name} and ${PAINTS[r.b].name} make ${PAINTS[r.result].name}.` };
 }
 
+/** Same recipes the other way round: one colour and the result are shown, find the missing colour. */
+function missingMaker(rng: Rng): Made {
+  const r = pick(rng, RECIPES);
+  const [known, missing] = shuffle(rng, [r.a, r.b]);
+  const pool = Object.values(PAINTS).filter(p => p.id !== r.result && p.id !== r.a && p.id !== r.b);
+  return { kind: 'mix', topic: `${r.result}-${known}`, emoji: '🧩', prompt: 'Which colour is missing?',
+    sum: `${PAINTS[known].emoji} + ❓ = ${PAINTS[r.result].emoji}`,
+    options: shuffle(rng, [PAINTS[missing], ...shuffle(rng, pool).slice(0, 2)]).map(opt), target: missing,
+    tip: 'Which paint pot do you add to get the colour at the end?',
+    note: `${PAINTS[known].name} and ${PAINTS[missing].name} make ${PAINTS[r.result].name}.` };
+}
+
 /** Five tones per hue, 0 = lightest, 4 = darkest. */
 export interface Hue { id: string; name: string; tones: string[] }
 export const HUES: Hue[] = [
@@ -99,7 +111,7 @@ function addMaker(kind: 'addWhite' | 'addBlack'): (rng: Rng) => Made {
 }
 
 const MAKERS: Partial<Record<Stage, ((rng: Rng) => Made)[]>> = {
-  1: [mixMaker, recipeMaker],
+  1: [mixMaker, recipeMaker, missingMaker],
   2: [extreme('darkest'), extreme('lightest'), addMaker('addWhite'), addMaker('addBlack')],
 };
 

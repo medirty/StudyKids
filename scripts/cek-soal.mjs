@@ -6,18 +6,29 @@ import { createServer } from 'vite';
 const ROUND = 10; // sama dengan ROUND_SIZE di src/ui/screens/toyScreen.ts
 const PLAYS = 200; // berapa kali "anak bermain dua ronde" disimulasikan
 
-// Daftar yang urutannya diacak: urutan berbeda tetap soal yang sama.
-const SHUFFLED = new Set(['options', 'tiles', 'cards', 'items', 'bins', 'spots', 'pics', 'swatches', 'words', 'letters', 'targets']);
+// Soal dianggap sama kalau yang ditanyakan sama, walau pilihan salahnya, urutannya, atau nomor kartunya berbeda.
+const IGNORE = new Set(['id', 'options', 'swatches', 'pics', 'variant', 'tip', 'note']);
+// Daftar yang urutannya diacak.
+const SHUFFLED = new Set(['tiles', 'cards', 'items', 'bins', 'spots', 'words', 'letters', 'targets', 'places']);
+const byText = (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b));
 
-const canon = (v, key) => {
+const canon = (v, key, names) => {
   if (Array.isArray(v)) {
-    const out = v.map(x => canon(x));
-    return SHUFFLED.has(key) ? out.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : out;
+    const out = v.map(x => canon(x, undefined, names));
+    return SHUFFLED.has(key) ? out.sort(byText) : out;
   }
-  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k], k)]));
-  return v;
+  if (v && typeof v === 'object') {
+    const entries = Object.entries(v).filter(([k]) => !IGNORE.has(k)).map(([k, x]) => [names.get(k) ?? k, canon(x, k, names)]);
+    return Object.fromEntries(entries.sort((a, b) => a[0].localeCompare(b[0])));
+  }
+  return names.get(v) ?? v;
 };
-const sig = q => JSON.stringify(canon({ ...q, id: undefined }));
+const sig = q => {
+  // Nomor kartu (c0, p1, ...) hanya penanda posisi: ganti dengan isi kartunya.
+  const names = new Map([...(q.items ?? []), ...(q.cards ?? [])].filter(c => c?.id).map(c => [c.id, JSON.stringify(canon(c, undefined, new Map()))]));
+  // Kalau ada urutan jawaban, tiles hanya tambahan pengecoh.
+  return JSON.stringify(canon(q.order ? { ...q, tiles: undefined } : q, undefined, names));
+};
 
 const server = await createServer({
   root: fileURLToPath(new URL('..', import.meta.url)),

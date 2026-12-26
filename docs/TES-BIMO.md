@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Patterns pop-up kelas 1-3 sudah dipasang, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, soal tambahan GP dan Art (hasil cek soal berulang), menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Patterns & Sequences kelas 1 (Math): Explore (Pairs, Every other, Repeat) dan Challenge di aplikasi.
-- [ ] Patterns & Sequences kelas 2 (Math): Explore (Pairs, Repeat, Jumps) dan Challenge.
-- [ ] Patterns & Sequences kelas 3 (Math): Explore (Last digit, Lift, Star box, Towers) dan Challenge.
+- [ ] My Planet kelas 1-3 (GP): kalimat soal Challenge baru, cek bahasanya mudah dan jawabannya jelas.
+- [ ] Cause Chain kelas 1 (GP) dan Source Sleuth kelas 2 (GP): soal Challenge baru.
+- [ ] Color Lab kelas 1 (Art): bentuk soal baru "Which colour is missing?".
+- [ ] Line Texture kelas 2 (Art): bentuk soal baru "Which marks would you use to draw ...?".

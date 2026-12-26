@@ -64,9 +64,27 @@ function feelOf(rng: Rng): Made {
     note: tex(t.id).feel };
 }
 
+/** Things that are not the examples in TEXTURES, so the child has to think how they feel. */
+const THINGS: Record<string, string[]> = {
+  rough: ['tree bark', 'sandpaper'],
+  smooth: ['a glass window', 'a balloon'],
+  spiky: ['a cactus', 'a holly leaf'],
+  bumpy: ['a toad', 'a stone path'],
+};
+
+function marksForThing(rng: Rng): Made {
+  const t = pick(rng, TEXTURES);
+  const thing = pick(rng, THINGS[t.id]);
+  const others = shuffle(rng, TEXTURES.filter(x => x.id !== t.id)).slice(0, 2);
+  return { kind: 'marks', topic: `${t.id}-${thing}`, emoji: '✏️', prompt: `Which marks would you use to draw ${thing}?`,
+    pics: shuffle(rng, [t, ...others]).map(x => ({ id: x.id, variant: vary(rng) })), target: t.id,
+    tip: 'Think how it feels to touch. Then look for marks that feel the same.',
+    note: `It feels ${t.name}. ${tex(t.id).feel}` };
+}
+
 const MAKERS: Partial<Record<Stage, ((rng: Rng) => Made)[]>> = {
   1: [findLine, nameLine],
-  2: [marksFor, feelOf],
+  2: [marksFor, marksForThing, feelOf],
 };
 
 const keyOf = (x: Made) => `${x.kind}|${x.topic}`;

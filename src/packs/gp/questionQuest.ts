@@ -74,7 +74,7 @@ const MAKERS: Record<Stage, Maker> = { 1: question, 2: fits, 3: open } as Record
 function generateQuestions(stage: Stage, count: number, rng: Rng): QuestQuestion[] {
   const seen: string[] = [];
   return Array.from({ length: count }, (_, i) => {
-    const q = drawFresh(seen, () => MAKERS[stage](rng), x => `${x.topic}|${x.kind === 'question' ? x.targets.join('|') : x.target}`);
+    const q = drawFresh(seen, () => MAKERS[stage](rng), x => `${x.topic}|${x.kind === 'question' ? [...x.targets].sort().join('|') : x.target}`);
     return { ...q, id: `qq${stage}-${i}` } as QuestQuestion;
   });
 }

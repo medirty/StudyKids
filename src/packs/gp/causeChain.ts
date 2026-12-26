@@ -28,6 +28,15 @@ const CHOICES: Choice[] = [
   { emoji: '🚲', choice: 'Ravi wears a helmet on his bike.', good: ['It protects his head.', 'It keeps him safe if he falls.'], poor: ['Helmets are fun to carry.', 'His shoes are red.'] },
   { emoji: '🤝', choice: 'Zoe shares her crayons.', good: ['Everyone can draw.', 'Sharing is kind.'], poor: ['Crayons are long.', 'She wants to keep them all.'] },
   { emoji: '🌱', choice: 'Ben waters the plants.', good: ['Plants need water to grow.', 'Dry plants can die.'], poor: ['Plants are green.', 'He likes the watering can colour.'] },
+  { emoji: '🧢', choice: 'Tia wears a hat in the sun.', good: ['It shades her face.', 'It helps stop sunburn.'], poor: ['The hat has a button.', 'Her chair is brown.'] },
+  { emoji: '😴', choice: 'Omar goes to bed early.', good: ['Sleep gives him energy.', 'He can wake up fresh.'], poor: ['His pillow is white.', 'The clock is round.'] },
+  { emoji: '🥦', choice: 'Lila eats vegetables.', good: ['They help her body grow.', 'They help keep her healthy.'], poor: ['Her plate is big.', 'Green is a short word.'] },
+  { emoji: '🚸', choice: 'Jon looks both ways before crossing.', good: ['He can see if a car is coming.', 'It keeps him safe.'], poor: ['The road is long.', 'His bag is new.'] },
+  { emoji: '🧼', choice: 'Nina washes her hands.', good: ['It removes germs.', 'It helps her not get sick.'], poor: ['The soap is pink.', 'Her sink is square.'] },
+  { emoji: '🧸', choice: 'Kai tidies his toys.', good: ['Nobody will trip over them.', 'He can find them next time.'], poor: ['Toys have names.', 'The door is open.'] },
+  { emoji: '🚶', choice: 'Eva walks to school.', good: ['It is good exercise.', 'It makes less smoke in the air.'], poor: ['Her shoes have laces.', 'The school has a bell.'] },
+  { emoji: '📚', choice: 'Raj returns his library book on time.', good: ['Others can read it too.', 'It is fair to the library.'], poor: ['The book has pages.', 'His desk is small.'] },
+  { emoji: '🌳', choice: 'The class plants a tree.', good: ['Trees give shade.', 'Birds can live in it.'], poor: ['Tree is a short word.', 'The class has a clock.'] }
 ];
 
 const reason: Maker = rng => {
@@ -116,7 +125,7 @@ const rank: Maker = rng => {
 
 const MAKERS: Record<Stage, Maker[]> = { 1: [reason], 2: [effect, weigh], 3: [chain, rank] } as Record<Stage, Maker[]>;
 
-const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? x.targets.join('|') : x.order.join('|')}`;
+const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? [...x.targets].sort().join('|') : x.order.join('|')}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): ChainQuestion[] {
   const seen: string[] = [];

@@ -175,7 +175,7 @@ const MAKERS: Record<Stage, Maker[]> = {
   ],
 } as Record<Stage, Maker[]>;
 
-const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? x.targets.join('|') : x.items.map(i => i.label).sort().join('|')}`;
+const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? [...x.targets].sort().join('|') : x.items.map(i => i.label).sort().join('|')}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): TeamQuestion[] {
   const seen: string[] = [];

@@ -29,6 +29,10 @@ const DAYS: Day[] = [
   { emoji: '🐢', scene: 'We visited the zoo.', learned: ['I learned that turtles live a long time.', 'I learned that turtles carry a shell.'], felt: ['I felt amazed.', 'I felt curious.'] },
   { emoji: '🍪', scene: 'We baked cookies.', learned: ['I learned to mix the dough.', 'I learned that ovens get hot.'], felt: ['I felt hungry.', 'I felt proud.'] },
   { emoji: '🎨', scene: 'We painted a big picture.', learned: ['I learned that blue and yellow make green.', 'I learned to wash my brush.'], felt: ['I felt calm.', 'I felt creative.'] },
+  { emoji: '📚', scene: 'We visited the library.', learned: ['I learned to borrow a book.', 'I learned to whisper inside.'], felt: ['I felt quiet.', 'I felt interested.'] },
+  { emoji: '🚒', scene: 'A firefighter came to class.', learned: ['I learned to stay low in smoke.', 'I learned what to do in a fire.'], felt: ['I felt safe.', 'I felt surprised.'] },
+  { emoji: '🐞', scene: 'We looked for bugs outside.', learned: ['I learned that a ladybird has six legs.', 'I learned to be gentle with bugs.'], felt: ['I felt happy.', 'I felt a bit shy.'] },
+  { emoji: '🎶', scene: 'We learned a new song.', learned: ['I learned to clap the beat.', 'I learned to sing softly.'], felt: ['I felt cheerful.', 'I felt proud.'] }
 ];
 
 const learnFeel: Maker = rng => {
@@ -49,6 +53,10 @@ const MOMENTS: Moment[] = [
   { emoji: '⚽', scene: 'We played a game at break.', well: ['I took turns.', 'I said well done.'], differ: ['I shouted at my friend.', 'I left the ball on the grass.'] },
   { emoji: '🧹', scene: 'We tidied the classroom.', well: ['I put the books on the shelf.', 'I helped a friend.'], differ: ['I left the paper on the floor.', 'I forgot the pens.'] },
   { emoji: '🥕', scene: 'We made a class snack.', well: ['I washed my hands.', 'I tried a new food.'], differ: ['I dropped food on the floor.', 'I did not say thank you.'] },
+  { emoji: '📖', scene: 'We read a story in a group.', well: ['We took turns to read.', 'We helped with hard words.'], differ: ['I talked while others read.', 'I grabbed the book.'] },
+  { emoji: '🎨', scene: 'We painted a class poster.', well: ['I washed my brush.', 'We shared the paint.'], differ: ['I spilled water and left it.', 'I painted on a friend\'s part.'] },
+  { emoji: '🌻', scene: 'We looked after the school garden.', well: ['I watered the plants gently.', 'I put the tools away.'], differ: ['I stepped on the flowers.', 'I left the tap running.'] },
+  { emoji: '🧩', scene: 'We did a puzzle with a friend.', well: ['I waited for my turn.', 'I said thank you for the help.'], differ: ['I hid a puzzle piece.', 'I gave up and walked away.'] }
 ];
 
 const again: Maker = rng => {
@@ -69,6 +77,10 @@ const OTHERS: Others[] = [
   { emoji: '🧑‍🏫', scene: 'My friend Ali taught me to fold a paper boat.', from: ['Ali showed me the first fold.', 'I learned the boat shape from Ali.'], own: ['I drew a cat yesterday.', 'I found a smooth stone.'] },
   { emoji: '👨‍🌾', scene: 'A farmer visited our class.', from: ['The farmer taught us how crops grow.', 'I learned from the farmer to save water.'], own: ['I tied my shoes alone.', 'I counted to twenty by myself.'] },
   { emoji: '👧', scene: 'My cousin Mei spoke a new language.', from: ['Mei taught me to say hello in her language.', 'I learned a new word from Mei.'], own: ['I jumped over a puddle.', 'I ate an apple at lunch.'] },
+  { emoji: '👨', scene: 'Dad showed me how to plant beans.', from: ['I learned to plant beans from Dad.', 'Dad taught me to water them gently.'], own: ['I chose my blue cup.', 'I hopped on one foot.'] },
+  { emoji: '🧑‍🚒', scene: 'A firefighter talked to us.', from: ['The firefighter showed us how to stay safe.', 'I learned an emergency number from the firefighter.'], own: ['I built a tower by myself.', 'I saw a yellow leaf.'] },
+  { emoji: '👵', scene: 'Our neighbour taught me a game.', from: ['Our neighbour showed me the rules.', 'I learned the game from our neighbour.'], own: ['I hummed my own tune.', 'I put on my socks.'] },
+  { emoji: '🧒', scene: 'My classmate Tom showed me sign language.', from: ['Tom taught me the sign for thank you.', 'I learned a new sign from Tom.'], own: ['I drank a glass of milk.', 'I counted my pencils.'] }
 ];
 
 const from: Maker = rng => {
@@ -87,6 +99,10 @@ const LIVES: Life[] = [
   { emoji: '🗑️', learned: 'I learned that rubbish hurts animals.', use: ['I will put my rubbish in the bin.', 'I will pick up litter with my family.'], odd: ['I will throw my wrapper in the river.', 'I will leave it in the park.'] },
   { emoji: '🤝', learned: 'I learned that sharing is kind.', use: ['I will share my snack with a friend.', 'I will let others have a turn.'], odd: ['I will keep all the toys.', 'I will hide the crayons.'] },
   { emoji: '🌳', learned: 'I learned that trees clean the air.', use: ['I will help plant a tree at home.', 'I will not break the branches.'], odd: ['I will cut down the garden tree.', 'I will paint the leaves grey.'] },
+  { emoji: '💡', learned: 'I learned that saving energy helps the Earth.', use: ['I will switch off the light when I leave.', 'I will turn off the TV after watching.'], odd: ['I will leave every light on.', 'I will keep the fridge door open.'] },
+  { emoji: '🧼', learned: 'I learned that germs can spread.', use: ['I will wash my hands before I eat.', 'I will cover my mouth when I cough.'], odd: ['I will share my toothbrush.', 'I will sneeze on the food.'] },
+  { emoji: '🐦', learned: 'I learned that birds need food and water.', use: ['I will put out water for birds.', 'I will watch birds quietly.'], odd: ['I will shout at the birds.', 'I will throw stones at a nest.'] },
+  { emoji: '👂', learned: 'I learned that listening is polite.', use: ['I will let my sister finish talking.', 'I will look at my teacher when they speak.'], odd: ['I will talk over everyone.', 'I will cover my ears and sing.'] }
 ];
 
 const life: Maker = rng => {
@@ -105,6 +121,10 @@ const SHIFTS: Shift[] = [
   { emoji: '🌍', before: 'I thought my small actions did not matter.', learn: 'Then our class cleaned a beach and saw it change.', right: 'Now I see that small actions add up.', wrong: ['I still think nothing I do matters.', 'Now I think beaches are boring.'] },
   { emoji: '🥬', before: 'I thought vegetables were boring.', learn: 'Then we grew our own and tasted them fresh.', right: 'Now I like vegetables because I grew them.', wrong: ['I still think vegetables are boring.', 'Now I think plants are made of sweets.'] },
   { emoji: '🦜', before: 'I thought people far away were very different.', learn: 'Then I wrote to a pen friend in another country.', right: 'Now I see that we like many of the same things.', wrong: ['I still think we have nothing in common.', 'Now I think nobody lives far away.'] },
+  { emoji: '🕷️', before: 'I thought all spiders were bad.', learn: 'Then we learned that spiders catch flies.', right: 'Now I think spiders can help us.', wrong: ['I still think all spiders are bad.', 'Now I think spiders are toys.'] },
+  { emoji: '♻️', before: 'I thought old jars were only rubbish.', learn: 'Then we turned them into pencil pots.', right: 'Now I see that old things can be used again.', wrong: ['I still think every old thing is rubbish.', 'Now I think jars grow on trees.'] },
+  { emoji: '🧓', before: 'I thought older people did not play games.', learn: 'Then my grandpa taught me a clever game.', right: 'Now I know older people can enjoy games too.', wrong: ['I still think they never play.', 'Now I think games are only for babies.'] },
+  { emoji: '🌧️', before: 'I thought rain was just annoying.', learn: 'Then a farmer told us crops need rain.', right: 'Now I see that rain helps food grow.', wrong: ['I still think rain helps nobody.', 'Now I think rain is made by farmers.'] }
 ];
 
 const changed: Maker = rng => {
@@ -122,6 +142,10 @@ const ACTS: Act[] = [
   { emoji: '💡', problem: 'The school lights stay on all day.', right: 'Ask my class to switch off lights we do not use', wrong: ['Turn on more lights', 'Say that nothing can change'] },
   { emoji: '🍎', problem: 'Lots of lunch food ends up in the bin.', right: 'Take only what I can eat and share the rest', wrong: ['Take double and throw half', 'Hide my food in my bag'] },
   { emoji: '🚗', problem: 'Cars make the air near school dirty.', right: 'Walk or cycle to school with a grown-up', wrong: ['Ask for a longer car ride', 'Leave the car engine running'] },
+  { emoji: '🚰', problem: 'A tap at school keeps dripping.', right: 'Tell a teacher so it can be fixed', wrong: ['Open the tap all the way', 'Walk past and say nothing'] },
+  { emoji: '🌷', problem: 'The flowers in our school garden are dry.', right: 'Make a watering plan with my class', wrong: ['Pick all the flowers', 'Wait for the flowers to fix it'] },
+  { emoji: '📄', problem: 'Our class throws away lots of paper.', right: 'Use both sides of each sheet', wrong: ['Take a new sheet for every word', 'Tear up the clean paper'] },
+  { emoji: '🐕', problem: 'A new child at school sits alone.', right: 'Ask the new child to play with us', wrong: ['Stare and walk away', 'Tell others not to talk to them'] }
 ];
 
 const action: Maker = rng => {
@@ -134,7 +158,7 @@ const action: Maker = rng => {
 
 const MAKERS: Record<Stage, Maker[]> = { 1: [learnFeel, again], 2: [from, life], 3: [changed, action] } as Record<Stage, Maker[]>;
 
-const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? x.targets.join('|') : x.items.map(i => i.label).sort().join('|')}`;
+const keyOf = (x: Made) => `${x.kind}|${x.topic}|${'target' in x ? x.target : 'targets' in x ? [...x.targets].sort().join('|') : x.items.map(i => i.label).sort().join('|')}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): PlanetQuestion[] {
   const seen: string[] = [];

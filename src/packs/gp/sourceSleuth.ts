@@ -53,6 +53,14 @@ const SUBJECTS: Subject[] = [
   { name: 'recycling', emoji: '♻️', trusted: ['The town recycling office', 'A book by a teacher of nature'], doubtful: ['A post with no author', 'A friend who has not checked', 'A rumor on a chat'] },
   { name: 'oceans', emoji: '🌊', trusted: ['A sea scientist', 'An ocean book from the library'], doubtful: ['A made-up story', 'A video with no facts', 'A rumor from a stranger'] },
   { name: 'bees', emoji: '🐝', trusted: ['A beekeeper', 'A nature book by an expert'], doubtful: ['A rumor from a friend', 'A funny cartoon', 'A post with no name'] },
+  { name: 'spiders', emoji: '🕷️', trusted: ['A scientist who studies spiders', 'A nature museum website'], doubtful: ['A scary story', 'A friend who is just guessing', 'A post with no name'] },
+  { name: 'teeth', emoji: '🦷', trusted: ['A dentist', 'A health book by a tooth expert'], doubtful: ['An advert for candy', 'A rumor from the playground', 'A joke video'] },
+  { name: 'farming', emoji: '🚜', trusted: ['A farmer who grows crops', 'A farming book from the library'], doubtful: ['A cartoon made for fun', 'A post that only says "trust me"', 'A friend who did not check'] },
+  { name: 'road safety', emoji: '🚦', trusted: ['A police officer', 'The town road safety website'], doubtful: ['A guess from a friend', 'A chain message with no name', 'A funny video'] },
+  { name: 'animals at the zoo', emoji: '🦒', trusted: ['A zoo keeper', 'A sign made by the zoo experts'], doubtful: ['A made-up story', 'A rumor from a stranger', 'A friend who has not checked'] },
+  { name: 'space rockets', emoji: '🚀', trusted: ['A space scientist', 'A science centre website'], doubtful: ['A comic book', 'A post with no author', 'A guess from a neighbour'] },
+  { name: 'plants', emoji: '🌱', trusted: ['A gardener who grows plants', 'A plant book by an expert'], doubtful: ['A rumor at school', 'A joke on a poster', 'A stranger\'s online post'] },
+  { name: 'first aid', emoji: '🩹', trusted: ['A nurse', 'A first aid book by a doctor'], doubtful: ['A friend who is just guessing', 'A video with no facts', 'A post with no name'] }
 ];
 
 const trust: Maker = rng => {
@@ -110,7 +118,7 @@ const proof: Maker = rng => {
 };
 
 const MAKERS: Record<Stage, Maker[]> = { 1: [where], 2: [trust], 3: [twoSources, proof] } as Record<Stage, Maker[]>;
-const keyOf = (x: Made) => `${x.kind}|${x.topic}|${x.kind === 'where' ? x.items.map(i => i.label).sort().join('|') : x.kind === 'trust' ? x.targets.join('|') : x.target}`;
+const keyOf = (x: Made) => `${x.kind}|${x.topic}|${x.kind === 'where' ? x.items.map(i => i.label).sort().join('|') : x.kind === 'trust' ? [...x.targets].sort().join('|') : x.target}`;
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): SleuthQuestion[] {
   const seen: string[] = [];
