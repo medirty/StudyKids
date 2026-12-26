@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Counting Jar kelas 1-3 disetujui. Mockup pop-up Place Value Blocks kelas 1-3 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b: mockup pop-up Place Value Blocks kelas 1-3 disetujui Bimo, belum dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Place Value Blocks kelas 1-3 (buka file `docs/superpowers/mockups/phase2-placevalue-popup.html` dengan klik dua kali, tidak perlu `npm run dev`). Kelas 1: Tie a ten, Tallest, The queue; Challenge geser pagar, bebek berbaris, teman di antrean. Kelas 2: Break a ten, Digit worth, Nearest ten; Challenge pecah puluhan, tanda layang-layang, kirim surat. Kelas 3: Number names, Unpack, The hill; Challenge susun pelat angka, balon, gulirkan bola.
