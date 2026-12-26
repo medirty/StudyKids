@@ -6,6 +6,7 @@ import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
 import { button, h } from '../../../ui/dom';
 import { DENOMINATORS, fractionWords } from './words';
+import { gameChallenge, gameDemonstrate, sceneExplore } from './scenes';
 
 export { fractionWords };
 export type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion };
@@ -13,8 +14,6 @@ export type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion };
 const DEMO_STEP_MS = 900; // quick pace via scaled()
 const SPEECH_WAIT_MS = 3500; // never hang on a speech engine that does not report the end
 
-// Explore only offers the cuts that Challenge asks about at that grade.
-const DENS_FOR: Record<number, number[]> = { 1: [2], 2: [2, 4], 3: DENOMINATORS, 4: DENOMINATORS, 5: DENOMINATORS, 6: DENOMINATORS };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -102,9 +101,10 @@ function createPizza(den: number, onToggle: ((count: number) => void) | null): P
 
 const WORD_NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
+/** Grades 4-6. Grades 1-3 are the pop-up scenes in scenes.ts. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  const dens = DENS_FOR[ctx.stage];
-  let den = dens.includes(4) && ctx.stage > 1 ? 4 : dens[0];
+  const dens = DENOMINATORS;
+  let den = 4;
   const canAddPizza = ctx.stage >= 5; // grades 5 and 6 go past one whole
   let pizzas = 1;
   let list: Pizza[] = [];
@@ -146,7 +146,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     fractionEl.textContent = `${pizza.count()}/${den}`;
     const n = pizza.count();
     const g = gcd(n, den);
-    const same = ctx.stage >= 2 && ctx.stage < 6 && n > 0 && n < den && g > 1 ? ` (same as ${n / g}/${den / g})` : '';
+    const same = ctx.stage < 6 && n > 0 && n < den && g > 1 ? ` (same as ${n / g}/${den / g})` : '';
     wordsEl.textContent = n === 0 ? 'Tap slices to colour them' : words() + same;
     extraEl.textContent = extra();
   };
@@ -184,7 +184,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
   const root = h('div', { class: 'flex flex-col gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'How many equal parts?' }),
-    h('div', { class: `grid ${dens.length > 4 ? 'grid-cols-4' : dens.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5` }, ...choosers),
+    h('div', { class: 'grid grid-cols-4 gap-1.5' }, ...choosers),
     stage,
     h('div', { class: 'bg-white rounded-3xl p-3 border-4 border-sky-100 toy-card flex items-center justify-center gap-4' },
       fractionEl, speakBtn),
@@ -309,8 +309,11 @@ export const fractionsEngine: ToyEngine<FractionQuestion, FractionResponse> = {
       6: 'Use improper fractions, write fractions in simplest form, and add, take away, multiply and divide fractions.',
     },
   },
-  explore,
-  renderChallenge: (el, q, ctx) => (isQuiz(q) ? renderQuiz(el, q, ctx) : renderPizza(el, q, ctx)),
+  explore: (el, ctx) => (ctx.stage <= 3 ? sceneExplore(el, ctx) : explore(el, ctx)),
+  renderChallenge: (el, q, ctx) => {
+    if (ctx.stage <= 3) return gameChallenge(el, q, ctx);
+    return isQuiz(q) ? renderQuiz(el, q, ctx) : renderPizza(el, q, ctx);
+  },
   describeAnswer(q, answer) {
     if (isQuiz(q)) return typeof answer === 'string' ? answer : 'nothing yet';
     return `${answer} out of ${q.den} slices coloured`;
@@ -319,6 +322,7 @@ export const fractionsEngine: ToyEngine<FractionQuestion, FractionResponse> = {
 };
 
 function demonstrate(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): Promise<View> {
+  if (ctx.stage <= 3) return gameDemonstrate(el, q, ctx);
   return isQuiz(q) ? demonstrateQuiz(el, q, ctx) : demonstratePizza(el, q, ctx);
 }
 

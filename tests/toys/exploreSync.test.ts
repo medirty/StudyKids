@@ -26,16 +26,16 @@ const open = (toy: ToyEngine<any, any>, stage: Stage) => {
 
 describe('Explore teaches what Challenge asks (grades 1-3)', () => {
 
-  it('Fraction Pizza offers only the cuts that grade asks about', () => {
-    const parts = (g: Stage) => {
+  it('Fraction Pizza has its own Explore pages for each grade', () => {
+    const tabs = (g: Stage) => {
       const { el, v } = open(fractionsToy, g);
-      const out = [...el.querySelectorAll<HTMLElement>('[data-role="parts"]')].map(b => b.dataset.parts);
+      const out = [...el.querySelectorAll('[data-role="scene-topic"]')].map(b => b.textContent);
       v.destroy();
       return out;
     };
-    expect(parts(1)).toEqual(['2']);
-    expect(parts(2)).toEqual(['2', '4']);
-    expect(parts(3)).toHaveLength(7);
+    expect(tabs(1)).toEqual(['Cut it', 'Share', 'Join']);
+    expect(tabs(2)).toEqual(['Fold it', 'Bowls', 'Same']);
+    expect(tabs(3)).toEqual(['Big, small', 'Group', 'Add', 'Share']);
   });
 
   it('Counting Jar grade 3 shows how many small jars fit in the jar', () => {

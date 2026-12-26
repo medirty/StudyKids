@@ -202,4 +202,5 @@ span.body-hot { pointer-events: none; cursor: default; }
 
 /* Money Shop: the chosen coin glows, the chosen card or purse turns soft yellow */
 .ms-coin[aria-pressed='true'] { filter: drop-shadow(0 0 6px #F59E0B) drop-shadow(0 0 3px #F59E0B); }
-.ms-card[aria-pressed='true'] > .mi-ring { fill: #FFE7B8; stroke: #F59E0B; stroke-width: 4; }
+.ms-card[aria-pressed='true'] > .mi-ring, .fp-card[aria-pressed='true'] > .mi-ring { fill: #FFE7B8; stroke: #F59E0B; stroke-width: 4; }
+.fp-slice:focus-visible { stroke: #3b82f6; stroke-width: 5; }

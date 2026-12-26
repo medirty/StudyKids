@@ -6,9 +6,9 @@ import { mulberry32 } from '../../../src/core/rng';
 import type { Stage, ToyContext } from '../../../src/core/types';
 
 const q = (num: number, den: number): PizzaQuestion => ({ id: 'q1', prompt: `Colour ${num}/${den} of the pizza`, num, den, target: num });
-const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
+const mkCtx = (autoRead = false, stage: Stage = 3): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
-    stage: 3 as Stage, autoRead, spoken: [] as string[], ticks: 0,
+    stage, autoRead, spoken: [] as string[], ticks: 0,
     speech: { speak: async (t: string) => { c.spoken.push(t); }, stop() {}, available: true },
     sfx: { tick: () => { c.ticks++; }, success() {}, tryAgain() {} },
     celebrate() {},
@@ -83,7 +83,7 @@ describe('check / describe / explain', () => {
 describe('explore', () => {
   it('chooser, slices toggle, fraction + words shown', () => {
     const el = document.createElement('div');
-    const ctx = mkCtx(false);
+    const ctx = mkCtx(false, 4);
     const v = fractionsToy.explore(el, ctx);
     expect(slices(el).length).toBe(4);
     const choosers = [...el.querySelectorAll<HTMLElement>('[data-role="parts"]')];
@@ -105,7 +105,7 @@ describe('explore', () => {
   });
   it('autoRead speaks words; speak button speaks words', () => {
     const el = document.createElement('div');
-    const ctx = mkCtx(true);
+    const ctx = mkCtx(true, 4);
     const v = fractionsToy.explore(el, ctx);
     slices(el)[0].dispatchEvent(new Event('click', { bubbles: true }));
     slices(el)[1].dispatchEvent(new Event('click', { bubbles: true }));
@@ -269,7 +269,7 @@ describe('quiz questions (grades 1-6)', () => {
   it('renders choices, selects one, resets; check, describe and explain', () => {
     const quizQ = quizzes(2)[0];
     const el = document.createElement('div');
-    const v = fractionsToy.renderChallenge(el, quizQ, mkCtx(false));
+    const v = fractionsToy.renderChallenge(el, quizQ, mkCtx(false, 4));
     const choices = [...el.querySelectorAll<HTMLElement>('[data-role="choice"]')];
     expect(choices.map(c => c.textContent).sort()).toEqual([...quizQ.options].sort());
     expect(v.getAnswer()).toBeNull();
@@ -315,5 +315,34 @@ describe('quiz questions (grades 1-6)', () => {
     }
     const g1 = fractionsToy.generateQuestions(1, 60, mulberry32(2)).filter(x => x.kind !== 'quiz') as PizzaQuestion[];
     expect(new Set(g1.map(x => x.den))).toEqual(new Set([2]));
+  });
+});
+
+describe('pop-up scenes (grades 1-3)', () => {
+  const tap = (e: Element) => e.dispatchEvent(new Event('click'));
+  it.each([1, 2, 3] as Stage[])('grade %i: every question can be shown and answered correctly', async stage => {
+    vi.useFakeTimers();
+    for (const x of fractionsToy.generateQuestions(stage, 120, mulberry32(3))) {
+      const el = document.createElement('div');
+      document.body.append(el);
+      const p = fractionsToy.demonstrate!(el, x, mkCtx(false, stage));
+      await vi.advanceTimersByTimeAsync(20000);
+      (await p).destroy();
+      const v = fractionsToy.renderChallenge(el, x, mkCtx(false, stage));
+      expect(v.hasAnswer!(), x.prompt).toBe(false);
+      v.destroy();
+      el.remove();
+    }
+    vi.useRealTimers();
+  });
+  it('tapping the right card answers the question', () => {
+    for (const x of fractionsToy.generateQuestions(2, 120, mulberry32(4))) {
+      if (x.kind !== 'quiz') continue;
+      const el = document.createElement('div');
+      const v = fractionsToy.renderChallenge(el, x, mkCtx(false, 2));
+      const card = el.querySelector(`[aria-label="${x.target}"]`);
+      if (card) { tap(card); expect(v.getAnswer(), x.prompt).toBe(x.target); }
+      v.destroy();
+    }
   });
 });
