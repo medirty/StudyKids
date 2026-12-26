@@ -99,7 +99,7 @@ async function demonstrate(el: HTMLElement, q: Count20Question, ctx: ToyContext)
   }
   note.textContent = `${numberWords(q.target)}: ${q.target} apples.`;
   highlight(note);
-  nar.speak(note.textContent);
+  nar.speak(`${q.target} apples.`); // the shown line starts with the same number in words
   await nar.beat();
   return view;
 }

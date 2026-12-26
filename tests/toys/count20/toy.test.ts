@@ -190,7 +190,8 @@ describe('explore', () => {
     expect(count(el)).toBe('2');
     press(el, 'Apple 4');
     expect(count(el)).toBe('1');
-    expect(ctx.spoken).toEqual(['1: one.', '2: two.', '1: one.']);
+    expect(ctx.spoken).toEqual(['one.', 'two.', 'one.']); // the number is said once
+    expect(said(el)).toBe('1: one.');
     press(el, 'Put all the apples back');
     expect(count(el)).toBe('0');
     v.destroy();
@@ -216,6 +217,15 @@ describe('explore', () => {
     expect(count(el)).toBe('21');
     press(el, 'Take apples out of the crate', 2);
     expect(count(el)).toBe('10');
+    v.destroy();
+  });
+  it('grade 2: the crate says the number once', () => {
+    const el = document.createElement('div');
+    const ctx = mkCtx(true, 2);
+    const v = count20Toy.explore(el, ctx);
+    press(el, 'Add a sack of ten');
+    expect(ctx.spoken).toEqual(['ten.']);
+    expect(said(el)).toBe('10: ten.');
     v.destroy();
   });
   it('grade 3: blocks pop up for a digit, and the jar is filled with arrow keys', () => {
@@ -274,7 +284,7 @@ describe('demonstrate', () => {
     const ctx = mkCtx(true);
     const { el, done } = await run(q(3), ctx);
     expect(count(el)).toBe('3');
-    expect(ctx.spoken).toEqual(['1', '2', '3', 'three: 3 apples.']);
+    expect(ctx.spoken).toEqual(['1', '2', '3', '3 apples.']);
     done();
     vi.useRealTimers();
   });
@@ -282,7 +292,7 @@ describe('demonstrate', () => {
     vi.useFakeTimers();
     const ctx = mkCtx(true, 2);
     const { el, done } = await run(q(23), ctx);
-    expect(ctx.spoken).toEqual(['Count in tens: one full wagon is 10.', '10', '20', 'Now 3 more, one at a time.', '21', '22', '23', 'twenty-three: 23 apples.']);
+    expect(ctx.spoken).toEqual(['Count in tens: one full wagon is 10.', '10', '20', 'Now 3 more, one at a time.', '21', '22', '23', '23 apples.']);
     expect(count(el)).toBe('23');
     done();
     vi.useRealTimers();

@@ -104,7 +104,8 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Math Count20: mockup pop-up kelas 1-3 (`phase2-count20-popup.html`) disetujui Bimo dan dipasang (`scenes.ts`), disetujui Bimo 2026-12-26. Tes ditunda ke /gate (cek tipe: Count20 bersih, Mood Board masih error)
   - [x] Math Place Value Blocks: mockup pop-up kelas 1-3 (`phase2-placevalue-popup.html`) disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Kelas 4-6 tidak diubah. Tes ditunda ke /gate (cek tipe: Place Value bersih, Mood Board masih error)
   - [x] Math Number Line Hops: mockup pop-up kelas 1-3 (`phase2-numberline-popup.html`) disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Check kelas 2-3 menunggu animasi selesai (`settle`). Kelas 4-6 tidak diubah. Tes ditunda ke /gate (cek tipe: Number Line bersih, Mood Board masih error)
-  - [ ] Math Money Shop: mockup pop-up kelas 1-3 dibuat (`phase2-money-popup.html`), menunggu persetujuan Bimo, lalu dipasang. Tes ditunda ke /gate
+  - [ ] Math Money Shop: mockup pop-up kelas 1-3 dibuat (`phase2-money-popup.html`), disetujui Bimo (2026-12-26), belum dipasang di aplikasi. Tes ditunda ke /gate
+  - [x] Perbaikan catatan Bimo: Counting Jar menyebut angka dua kali (Explore kelas 1 dan 2, akhir Show me). Menunggu dicoba Bimo. Tes ditunda ke /gate
   - [ ] Art Color Lab (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] Art Line Texture (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] GP Whose View? (Challenge kelas 2 dan 3 sama-sama seret ke kotak)

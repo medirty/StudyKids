@@ -12,7 +12,8 @@ const INK = '#3a2a24';
 const NIGHT = '#d9d3f2';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 const FLASH_MS = 1500;
-type Say = (text: string) => void;
+/** `spoken` is for lines where reading the shown text aloud would repeat a number ("1: one."). */
+type Say = (text: string, spoken?: string) => void;
 type Q<K extends Count20Question['kind']> = Extract<Count20Question, { kind: K }>;
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -213,7 +214,7 @@ type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void | (() => 
 function framesTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   meadow(st, BLUE_SKY);
   guide(st);
-  const num = counter(st, 200, 32), f = frames(st, ctx, n => { num.set(n); say(`${n}: ${numberWords(n)}.`); });
+  const num = counter(st, 200, 32), f = frames(st, ctx, n => { num.set(n); say(`${n}: ${numberWords(n)}.`, `${numberWords(n)}.`); });
   const basket = st.g(366, 34), b = cut(st, basket, 'mi-bob');
   st.el('path', { d: 'M-22 -6 H22 L15 20 H-15Z M-14 -6 Q0 -32 14 -6', fill: '#c98a4b', stroke: INK, 'stroke-width': 2.5 }, b);
   boxTap(st, basket, 58, 54, 'Put all the apples back', () => { f.clear(); say('All back in the basket. Zero.'); });
@@ -271,7 +272,7 @@ function crateTopic(st: Stage2D, ctx: ToyContext, say: Say) {
     n = v;
     num.set(n);
     ctx.sfx.tick();
-    if (n) say(`${n}: ${numberWords(n)}.`);
+    if (n) say(`${n}: ${numberWords(n)}.`, `${numberWords(n)}.`);
   };
   const sack = st.g(354, 116), sb = cut(st, sack, 'mi-bob');
   st.el('path', { d: 'M-30 30 Q-40 -8 -14 -22 L-20 -34 H20 L14 -22 Q40 -8 30 30Z', fill: '#ecd49a', stroke: INK, 'stroke-width': 2.5 }, sb);
@@ -396,7 +397,7 @@ const TOPICS: Record<number, Topic[]> = {
   3: [['Read a number', digitTopic], ['Fill the jar', pourTopic]],
 };
 
-export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
+export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
   const topics = TOPICS[ctx.stage] ?? TOPICS[1];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
@@ -408,7 +409,7 @@ export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; de
     close();
     const page = st = createStage();
     let ready = false; // the first line is shown, not spoken
-    const say: Say = text => { if (!page.alive()) return; out.textContent = text; if (ready) speak(text); };
+    const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; if (ready) speak(spoken); };
     holder.replaceChildren(page.root);
     stop = topics[topic][1](page, ctx, say);
     ready = true;
