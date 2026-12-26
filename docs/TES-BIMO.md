@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Number Line Hops kelas 1-3 versi pop-up disetujui Bimo. Warna tombol terpilih disetujui Bimo. Tidak ada yang menunggu dicoba.**
+**Posisi sekarang: Fase 2, T3b: Number Line Hops kelas 1-3 versi pop-up disetujui Bimo. Warna tombol terpilih disetujui Bimo. Mockup pop-up Money Shop kelas 1-3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,3 +17,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Mockup Money Shop kelas 1-3 (buku pop-up): buka file `docs/superpowers/mockups/phase2-money-popup.html` di browser (klik dua kali). Coba Explore dan Challenge kelas 1, 2, 3, Rupiah dan Dollar. Belum dipasang di aplikasi.
