@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b Times Tables: mockup kelas 2 dan 3 sudah disetujui Bimo, belum dibuat. Perbaikan roket Number Line Hops kelas 3 sudah di-OK Bimo. Tes ditunda ke /gate.**
+**Posisi sekarang: Fase 2, T3b Times Tables: mockup kelas 2 dan 3 sudah disetujui Bimo, belum dibuat. Perbaikan roket Number Line Hops kelas 3 sudah di-OK Bimo. Logo baru balok S dan K terpasang, menunggu dicoba. Tes ditunda ke /gate.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,3 +17,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Logo baru (balok S dan K): lihat di header aplikasi, ikon tab browser, dan ikon di layar HP kalau aplikasi dipasang.
