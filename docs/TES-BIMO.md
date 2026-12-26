@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Share & Group, pop-up kelas 2-3 dipasang di aplikasi, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Share & Group pop-up disetujui Bimo, tidak ada yang menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Share & Group kelas 2-3 di aplikasi (`npm run dev`, Math): coba semua tab Explore dan satu ronde Challenge. Soalnya sekarang menyebut kue, piring, kantong, kerang, peti, bebek, dan perahu, sesuai gambar.
