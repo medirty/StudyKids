@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: mockup pop-up Number Line Hops kelas 1-3 disetujui Bimo (2026-12-26), berikutnya dipasang di aplikasi lewat /next. Tombol reset Explore dan garis pilihan (T-5) menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b: mockup pop-up Number Line Hops kelas 1-3 disetujui Bimo (2026-12-26), berikutnya dipasang di aplikasi lewat /next. Tombol reset Explore dan garis pilihan (T-5) disetujui Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Semua Explore: ada tombol kecil "↻ Start again" di kiri atas, di dalam permainan (seperti mockup Number Line Hops). Mainkan sebentar, pindah ke tab kedua, ketuk tombol itu: permainan kembali ke awal, tab tetap. Coba Measure It kelas 1, Times Tables kelas 2, dan satu mainan GP atau Art.
-- [ ] Tanda pilihan di adegan kertas: garis cokelat tua mengikuti bentuk benda, bukan kotak atau lingkaran. Coba di Explore dan Challenge: Measure It kelas 1, Angles kelas 2, Graph Builder kelas 1, di HP dan iPad.
+(kosong)
