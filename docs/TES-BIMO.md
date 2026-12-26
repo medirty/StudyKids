@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Fraction Pizza pop-up kelas 1-3 (`docs/superpowers/mockups/phase2-fractions-popup.html`, buka dengan klik dua kali). Coba semua tab Explore tiap kelas, lalu beberapa soal Challenge tiap kelas (tombol Next), termasuk satu jawaban salah. Setujui, atau tulis yang kurang di Catatan. Permainan di aplikasi belum berubah.
+- [ ] Mockup Fraction Pizza pop-up kelas 1-3 (`docs/superpowers/mockups/phase2-fractions-popup.html`, buka dengan klik dua kali). Coba semua tab Explore tiap kelas, lalu beberapa soal Challenge tiap kelas (tombol Next), termasuk satu jawaban salah. Setujui, atau tulis yang kurang di Catatan. Permainan di aplikasi belum berubah. Perbaikan terbaru: kelas 3, Explore tab Share, tombol − sekarang di kiri pizza dan + di kanan pizza.

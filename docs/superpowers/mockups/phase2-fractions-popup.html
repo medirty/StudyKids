@@ -245,7 +245,7 @@ function pick_(ch,key,x,y,label,r=28,size=22){return ch.add(key,f=>{const o=g(x,
 /* a picture that is the answer */
 function picture(ch,key,x,y,w,h,label,draw){return ch.add(key,f=>{const o=g(x,y);svg('rect',{class:'ring',x:-w/2,y:-h/2,width:w,height:h,rx:h/2},o);draw(o);svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);return tap(o,label,f)})}
 const choose=(ch,want,yes,no,done)=>{check=()=>{const v=ch.get();if(v===null)return sad('Tap your answer first.');if(v===want){done?.();good(yes)}else sad(no)}};
-const stepper=(x,y,label,get,set)=>{[['−',-46],['+',46]].forEach(([t,dx])=>{const o=g(x+dx,y),b=svg('g',{class:'cut'},o);svg('circle',{class:'ring',r:30},o);o.append(b);svg('circle',{r:23,fill:'#047857',stroke:INK,'stroke-width':2.5},b);word(0,9,t,27,b,'#fffdf7');svg('circle',{r:28,fill:'transparent'},o);tap(o,label+' '+t,()=>{if(!busy){set(t==='+'?1:-1);beep(t==='+'?520:380)}})})};
+const stepper=(x,y,label,get,set,half=46)=>{[['−',-half],['+',half]].forEach(([t,dx])=>{const o=g(x+dx,y),b=svg('g',{class:'cut'},o);svg('circle',{class:'ring',r:30},o);o.append(b);svg('circle',{r:23,fill:'#047857',stroke:INK,'stroke-width':2.5},b);word(0,9,t,27,b,'#fffdf7');svg('circle',{r:28,fill:'transparent'},o);tap(o,label+' '+t,()=>{if(!busy){set(t==='+'?1:-1);beep(t==='+'?520:380)}})})};
 
 /* ========== grade 1: halves ========== */
 function cutEx(){S.replaceChildren();bg();guide();again(render);const f=pet('🐕',62,216),h=pet('🐈',338,216);let area=svg('g');
@@ -338,7 +338,7 @@ function chocEx(){S.replaceChildren();bg('#e3f1da');guide();again(render);const 
   say('Tap once for dark, twice for orange. Watch the sum.')}
 function shareOneEx(){S.replaceChildren();bg();guide();again(render);let d=2;const area=svg('g'),t=word(200,272,'',20);
   const draw=()=>{area.replaceChildren();pizza(200,108,66,d,[1],area);const kids=['🐕','🐈','🐢','🐼','🐘'];[...Array(d)].forEach((_,i)=>pet(kids[i],200+(i-(d-1)/2)*(d>3?62:80),252,.22,area));t.textContent=`1 ÷ ${d} = 1/${d}`};
-  stepper(330,108,'Friends',0,x=>{d=Math.max(2,Math.min(5,d+x));draw();say(`One pizza shared by ${d}. Each friend gets ${fw(1,d)}.`)});draw();say('Add friends with plus. Watch each part.')}
+  stepper(200,108,'Friends',0,x=>{d=Math.max(2,Math.min(5,d+x));draw();say(`One pizza shared by ${d}. Each friend gets ${fw(1,d)}.`)},120);draw();say('Add friends with plus. Watch each part.')}
 function bigQ(){const same=Math.random()<.2,left=Math.random()<.5,r=same?[56,56]:left?[72,44]:[44,72];S.replaceChildren();bg('#e3f1da');guide();const ch=chooser();
   [[0,112,'Dog','🐕'],[1,290,'Cat','🐈']].forEach(([k,x,nm,ic])=>picture(ch,k,x,132,156,200,nm,o=>{pizza(0,-20,r[k],2,[1,0],o);pet(ic,0,96,.24,o)}));
   picture(ch,2,200,266,150,52,'The same',o=>{box(-70,-22,140,44,'#fffdf7',o);word(0,7,'The same',19,o)});
