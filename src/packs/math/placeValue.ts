@@ -8,9 +8,12 @@ import { bigNumberToWords, numberToWords } from '../../toys/math/placeValue/word
 import { isQuiz } from '../../toys/math/placeValue/shared';
 
 /** Build a number from blocks. Without cols/dp it is the grade 3 question (hundreds, tens, ones). */
-export type BuildQuestion = Question & { kind?: 'build'; target: number; cols?: Col[]; dp?: number };
+/** `tens` (grade 2): show the target using only this many tens. */
+export type BuildQuestion = Question & { kind?: 'build'; target: number; cols?: Col[]; dp?: number; tens?: number };
+/** The pop-up picture game a grade 1-3 quiz is played in. */
+export type PictureGame = 'ducks' | 'queue' | 'kite' | 'post' | 'worth' | 'roll';
 /** Pick the right answer from a short list. `tip` is a soft nudge, `note` the explanation. */
-export type QuizQuestion = Question & { kind: 'quiz'; target: string; options: string[]; tip: string; note: string };
+export type QuizQuestion = Question & { kind: 'quiz'; target: string; options: string[]; tip: string; note: string; game?: PictureGame; nums?: number[] };
 export type PlaceValueQuestion = BuildQuestion | QuizQuestion;
 export type PlaceValueResponse = PlaceValueAnswer | string | null;
 
@@ -203,72 +206,61 @@ function permutations(n: number): number[] {
   return [...out];
 }
 
-const ordinalMakers = (max: number): Maker[] => [
-  rng => {
-    const n = randInt(rng, 1, max);
-    return quiz(rng, `Which one is "${ORD_WORDS[n - 1]}" written in numbers?`, ordinal(n),
-      [ordinal(n + 1), ordinal(n - 1 || 21), ordinal(n + 10 > 20 ? n - 10 || 12 : n + 10), String(n)], 'Ordinal numbers tell the place in a line.',
-      `"${ORD_WORDS[n - 1]}" is written ${ordinal(n)}.`);
-  },
-  rng => {
-    const n = randInt(rng, 1, max);
-    return quiz(rng, `What do we call the ${ordinal(n)} place?`, ORD_WORDS[n - 1],
-      [ORD_WORDS[n % 20], ORD_WORDS[(n + 1) % 20], ORD_WORDS[(n + 4) % 20], ORD_WORDS[(n + 9) % 20]], 'Say the ordinal word aloud.',
-      `${ordinal(n)} is "${ORD_WORDS[n - 1]}".`);
-  },
-  rng => {
-    const n = randInt(rng, 2, Math.min(max, 10));
-    return numQuiz(rng, `Mia is ${ordinal(n)} in the line. How many children are in front of her?`, (n - 1) * K, [n * K, (n + 1) * K, (n - 2) * K],
-      'Count the places before hers.', `Mia is ${ordinal(n)}, so ${n - 1} children are in front of her.`);
-  },
-];
+// ---- grades 1-3: the picture games ----
+
+const sorted = (nums: number[]) => [...nums].sort((a, b) => a - b);
+
+const ducks: Maker = rng => {
+  const nums = shuffle(rng, Array.from({ length: 21 }, (_, i) => i)).slice(0, 3);
+  const [a, b, c] = sorted(nums);
+  const answer = [a, b, c].join(', ');
+  return { ...quiz(rng, `Tap the ducks, smallest first: ${nums.join(', ')}.`, answer, [[c, b, a], [b, a, c], [a, c, b]].map(x => x.join(', ')),
+    'Which number is the smallest? Start there.', `Smallest to biggest: ${answer}.`, 'Tap the ducks, smallest number first.'), game: 'ducks', nums };
+};
+
+const queue: Maker = rng => {
+  const i = randInt(rng, 0, 4);
+  return { ...quiz(rng, `Tap the ${ORD_WORDS[i]} friend from the flag.`, ordinal(i + 1), [0, 1, 2, 3, 4].map(k => ordinal(k + 1)),
+    'Start at the flag and count.', `The ${ORD_WORDS[i]} friend is ${ordinal(i + 1)} from the flag.`), game: 'queue' };
+};
+
+const kite = (min: number, max: number, place: string): Maker => rng => {
+  const a = randInt(rng, min, max);
+  const b = rng() < 0.15 ? a : randInt(rng, min, max);
+  const sign = a < b ? '<' : a > b ? '>' : '=';
+  return { ...quiz(rng, `Which sign goes between ${a} and ${b}?`, sign, ['<', '>', '='], `Look at the ${place} first.`,
+    sign === '=' ? `${a} and ${b} are the same size.` : `${a} is ${sign === '<' ? 'smaller' : 'bigger'} than ${b}, so we write ${a} ${sign} ${b}.`), game: 'kite', nums: [a, b] };
+};
+
+const post: Maker = rng => {
+  let n: number;
+  do { n = randInt(rng, 11, 89); } while (n % 10 === 0);
+  const low = Math.floor(n / 10) * 10, near = Math.floor(n / 10 + 0.5) * 10;
+  const houses = sorted([low, low + 10, low >= 20 ? low - 10 : low + 20]);
+  return { ...quiz(rng, `Post letter ${n} to the nearest ten.`, String(near), houses.map(String), 'Which house is closest?',
+    `${n} is between ${low} and ${low + 10}. It rounds to ${near}.`), game: 'post', nums: [n, ...houses] };
+};
+
+const worth: Maker = rng => {
+  const d = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+  const i = randInt(rng, 0, 2), place = [100, 10, 1][i];
+  return { ...quiz(rng, `In ${d.join('')}, tap the digit worth ${d[i] * place}.`, String(d[i]), d.map(String), 'Look at its column.',
+    `The ${d[i]} is in the ${PLACE[2 - i]} place, so it is worth ${d[i] * place}.`), game: 'worth', nums: d };
+};
+
+const roll: Maker = rng => {
+  let n: number; // not too near the top of the hill, so the nearer side can be seen
+  do { n = randInt(rng, 101, 899); } while ((n % 100 > 40 && n % 100 < 60) || n % 100 === 0);
+  const lo = Math.floor(n / 100) * 100, near = Math.round(n / 100) * 100;
+  return { ...quiz(rng, `Round ${n} to the nearest hundred.`, String(near), [String(lo), String(lo + 100)], 'Which side is shorter to roll?',
+    `${n} is between ${lo} and ${lo + 100}. It is closer to ${near}.`), game: 'roll', nums: [n] };
+};
 
 // ---- stage makers ----
 
-const STAGE_1: Maker[] = [
-  rng => { const n = randInt(rng, 11, 19);
-    return numQuiz(rng, `${n} is 1 ten and how many ones?`, (n - 10) * K, [(n - 9) * K, (n - 11) * K, n * K, 10 * K],
-      'Take away the ten. What is left?', `${n} = 1 ten and ${n - 10} ${n - 10 === 1 ? 'one' : 'ones'}.`); },
-  rng => { const n = randInt(rng, 11, 19);
-    return numQuiz(rng, `1 ten and ${n - 10} ${n - 10 === 1 ? 'one' : 'ones'} make...`, n * K, [(n + 1) * K, (n - 1) * K, (n - 10) * K, 10 * K],
-      'Start at ten and count on.', `10 and ${n - 10} more make ${n}.`); },
-  rng => { const t = randInt(rng, 1, 2);
-    return numQuiz(rng, `How many tens are in ${t * 10}?`, t * K, [(t * 10) * K, (t + 1) * K, 0], 'A ten is a bunch of ones.', `${t * 10} is ${t} ${t === 1 ? 'ten' : 'tens'}.`); },
-  compareMaker(whole(0, 20)),
-  compareMaker(whole(0, 20)),
-  orderMaker(whole(0, 20), 3),
-  ...ordinalMakers(10),
-];
-
-const STAGE_2: Maker[] = [
-  digitValueMaker(2, 0), digitValueMaker(2, 0),
-  rng => { const t = randInt(rng, 1, 9), o = randInt(rng, 0, 9); const n = t * 10 + o;
-    return numQuiz(rng, `${t} ${t === 1 ? 'ten' : 'tens'} and ${o} ${o === 1 ? 'one' : 'ones'} make...`, n * K,
-      [(o * 10 + t) * K, (t + o) * K, (t * 100 + o) * K, (n + 10) * K], 'The tens come first, then the ones.', `${t} tens = ${t * 10}, plus ${o} ones = ${n}.`); },
-  rng => { const t = randInt(rng, 2, 9), o = randInt(rng, 0, 9);
-    return numQuiz(rng, `${t * 10 + o} = ${t - 1} ${t - 1 === 1 ? 'ten' : 'tens'} + ? ones. How many ones?`, (o + 10) * K, [o * K, (o + 1) * K, (o + 9) * K, (o + 20) * K],
-      'Swap one ten for a bunch of ones.', `One ten is 10 ones, so ${t * 10 + o} = ${t - 1} ${t - 1 === 1 ? 'ten' : 'tens'} and ${o + 10} ones.`); },
-  compareMaker(whole(10, 99)), compareMaker(whole(10, 99)),
-  orderMaker(whole(10, 99), 4),
-  ...ordinalMakers(20),
-  roundMaker(whole(11, 99), [1]), roundMaker(whole(11, 99), [1]),
-];
-
-const STAGE_3: Maker[] = [
-  ...numberNames(whole(101, 999), numberToWords, 1000),
-  digitValueMaker(3, 0), digitValueMaker(3, 0),
-  rng => { const h = randInt(rng, 2, 9), t = randInt(rng, 0, 9), o = randInt(rng, 0, 9);
-    return numQuiz(rng, `${h * 100 + t * 10 + o} = ${h - 1} ${h - 1 === 1 ? 'hundred' : 'hundreds'} + ? tens + ${o} ${o === 1 ? 'one' : 'ones'}. How many tens?`,
-      (t + 10) * K, [t * K, (t + 1) * K, (t + 9) * K, 10 * K], 'Swap one hundred for a bunch of tens.',
-      `One hundred is 10 tens, so ${h * 100 + t * 10 + o} = ${h - 1} hundreds, ${t + 10} tens and ${o} ones.`); },
-  rng => { const n = randInt(rng, 11, 99) * 10 + randInt(rng, 0, 9);
-    const tens = Math.floor(n / 10), rest = tens * 10;
-    return numQuiz(rng, `${n} = ${rest} + ${n % 10}. How many tens are in ${rest}?`, tens * K,
-      [Math.floor(n / 100) * K, (tens + 1) * K, rest * K], 'Count the groups of ten that fit.',
-      `${rest} is ${tens} tens, because 10 tens make 100. So ${n} = ${tens} tens and ${n % 10} ${n % 10 === 1 ? 'one' : 'ones'}.`); },
-  compareMaker(whole(100, 999)), compareMaker(whole(100, 999)),
-  roundMaker(whole(101, 999), [1, 2]), roundMaker(whole(101, 999), [1, 2]),
-];
+const STAGE_1: Maker[] = [ducks, queue];
+const STAGE_2: Maker[] = [kite(10, 99, 'tens'), post];
+const STAGE_3: Maker[] = [worth, roll, kite(100, 999, 'hundreds')];
 
 const negatives = (rng: Rng): Omit<QuizQuestion, 'id'> => {
   const n = randInt(rng, 1, 20);
@@ -322,16 +314,22 @@ const STAGE_6: Maker[] = [
 
 const QUIZ: Record<Stage, Maker[]> = { 1: STAGE_1, 2: STAGE_2, 3: STAGE_3, 4: STAGE_4, 5: STAGE_5, 6: STAGE_6 };
 const BUILD_RANGE: Record<Stage, [number, number, number]> = { // min, max, divisor (to make decimals)
-  1: [11, 20, 1], 2: [10, 99, 1], 3: [100, 999, 1], 4: [1000, 9999, 1], 5: [101, 999, 100], 6: [1001, 9999, 1000],
+  1: [11, 19, 1], 2: [10, 99, 1], 3: [100, 999, 1], 4: [1000, 9999, 1], 5: [101, 999, 100], 6: [1001, 9999, 1000],
 };
 
+const tensWord = (n: number) => `${n} ${n === 1 ? 'ten' : 'tens'}`;
+
 function buildQuestion(stage: Stage, rng: Rng): Omit<BuildQuestion, 'id'> {
+  if (stage === 2) { // same number, fewer tens
+    const t = randInt(rng, 3, 7), o = randInt(rng, 1, 9), tens = t - randInt(rng, 1, 2), target = t * 10 + o;
+    return { kind: 'build', prompt: `Show ${target} using only ${tensWord(tens)}.`, target, tens, cols: COLS_FOR[stage], dp: 0 };
+  }
   const [min, max, div] = BUILD_RANGE[stage];
   const dp = DP_FOR[stage];
   const target = randInt(rng, min, max) / div;
-  const shown = showNumber(target, dp);
-  const q: Omit<BuildQuestion, 'id'> = { prompt: `Make ${shown}`, target };
-  return stage === 3 ? q : { ...q, kind: 'build', cols: COLS_FOR[stage], dp };
+  if (stage === 1) return { kind: 'build', prompt: `Slide the gate to make ${numberToWords(target)}.`, target, cols: COLS_FOR[stage], dp };
+  if (stage === 3) return { prompt: `Make ${numberToWords(target)}.`, target };
+  return { kind: 'build', prompt: `Make ${showNumber(target, dp)}`, target, cols: COLS_FOR[stage], dp };
 }
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): PlaceValueQuestion[] {
@@ -356,6 +354,10 @@ export const placeValuePack: ContentPack<PlaceValueQuestion, PlaceValueResponse>
     }
     const a = (answer ?? {}) as PlaceValueAnswer;
     const { cols, dp } = buildOf(q);
+    if (q.tens !== undefined) {
+      if ((a.t ?? 0) === q.tens && unitsOf(a, cols, dp) === q.target) return { correct: true };
+      return { correct: false, hint: (a.t ?? 0) > q.tens ? 'Break another ten.' : 'Check your tens. Tie ten ones again.' };
+    }
     if (unitsOf(a, cols, dp) === Math.round(q.target * 10 ** dp)) return { correct: true };
     const want = digitsOf(q.target, cols, dp);
     const wrong: Col = cols.find(c => (a[c] ?? 0) !== want[c]) ?? cols[cols.length - 1];
@@ -364,6 +366,12 @@ export const placeValuePack: ContentPack<PlaceValueQuestion, PlaceValueResponse>
   explain(q, answer) {
     if (isQuiz(q)) return { why: typeof answer === 'string' ? `You picked ${answer}.` : 'No answer was picked yet.', how: q.note };
     const { cols, dp } = buildOf(q);
+    if (q.tens !== undefined) {
+      return {
+        why: `You made ${showNumber(valueOf((answer ?? {}) as PlaceValueAnswer, cols, dp), dp)} with ${tensWord((answer as PlaceValueAnswer | null)?.t ?? 0)}.`,
+        how: `${q.target} = ${tensWord(q.tens)} and ${q.target - q.tens * 10} ones.`,
+      };
+    }
     const d = digitsOf(q.target, cols, dp);
     const parts = cols.map(c => countText(c, d[c] ?? 0));
     const text = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];

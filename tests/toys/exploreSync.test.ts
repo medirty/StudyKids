@@ -62,47 +62,35 @@ describe('Fraction Pizza Explore differs for grades 4-6', () => {
 });
 
 describe('Place Value Blocks Explore differs for grades 1-3', () => {
-  const tap = (el: HTMLElement, sel: string, n = 1) => { for (let i = 0; i < n; i++) (el.querySelector(sel) as HTMLElement).click(); };
-  const info = (el: HTMLElement) => el.querySelector('[data-role="pv-info"]')!.textContent ?? '';
+  const topics = (g: Stage) => {
+    const { el, v } = open(placeValueToy, g);
+    const out = [...el.querySelectorAll('[data-role="scene-topic"]')].map(b => b.textContent);
+    v.destroy();
+    return out;
+  };
+  const tap = (el: HTMLElement, label: string, n = 1) => { for (let i = 0; i < n; i++) el.querySelector(`[aria-label="${label}"]`)!.dispatchEvent(new Event('click')); };
+  const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
 
-  it('grade 1 stops at 20, shows teen numbers and has 10 ordinal places', () => {
+  it('each grade has its own topics', () => {
+    expect(topics(1)).toEqual(['Tie a ten', 'Tallest', 'The queue']);
+    expect(topics(2)).toEqual(['Break a ten', 'Digit worth', 'Nearest ten']);
+    expect(topics(3)).toEqual(['Number names', 'Unpack', 'The hill']);
+  });
+
+  it('grade 1 ties ten straws into one ten', () => {
     const { el, v } = open(placeValueToy, 1);
-    tap(el, '[data-role="pv-plus"][data-col="t"]', 2);
-    expect((el.querySelector('[data-role="pv-plus"][data-col="o"]') as HTMLButtonElement).disabled).toBe(true); // 20 is the top
-    expect((el.querySelector('[data-role="pv-plus"][data-col="t"]') as HTMLButtonElement).disabled).toBe(true);
-    tap(el, '[data-role="pv-minus"][data-col="t"]');
-    tap(el, '[data-role="pv-plus"][data-col="o"]', 4);
-    expect(info(el)).toContain('14 is 1 ten and 4 ones');
-    expect(el.querySelectorAll('[data-role="pv-ordinal"]')).toHaveLength(10);
+    tap(el, 'Add one straw', 10);
+    expect(el.querySelector('[data-role="bundle"]')).not.toBeNull();
+    expect(said(el)).toBe('Ten straws. Tie them. One ten!');
     v.destroy();
   });
 
-  it('grade 2 shows swap and rounding, and has 20 ordinal places', () => {
+  it('grade 2 breaks a ten and keeps the number', () => {
     const { el, v } = open(placeValueToy, 2);
-    tap(el, '[data-role="pv-plus"][data-col="t"]', 3);
-    tap(el, '[data-role="pv-plus"][data-col="o"]', 5);
-    expect(info(el)).toContain('2 tens and 15 ones');
-    expect(info(el)).toContain('nearest 10: 40');
-    expect(el.querySelectorAll('[data-role="pv-ordinal"]')).toHaveLength(20);
-    v.destroy();
-  });
-
-  it('grade 3 shows tens count and rounding to 100, and no ordinal strip', () => {
-    const { el, v } = open(placeValueToy, 3);
-    tap(el, '[data-role="pv-plus"][data-col="h"]', 3);
-    tap(el, '[data-role="pv-plus"][data-col="t"]', 5);
-    tap(el, '[data-role="pv-plus"][data-col="o"]', 8);
-    expect(info(el)).toContain('35 tens and 8 ones');
-    expect(info(el)).toContain('nearest 100: 400');
-    expect(el.querySelector('[data-role="pv-ordinal"]')).toBeNull();
-    v.destroy();
-  });
-
-  it('Keep this number lists kept numbers in order', () => {
-    const { el, v } = open(placeValueToy, 1);
-    tap(el, '[data-role="pv-plus"][data-col="o"]', 9); tap(el, '[data-role="pv-keep"]');
-    tap(el, '[data-role="pv-plus"][data-col="t"]'); tap(el, '[data-role="pv-keep"]');
-    expect(el.querySelector('[data-role="pv-kept"]')!.textContent).toBe('9 < 19');
+    const before = el.querySelector('text')?.textContent;
+    tap(el, 'Break a ten into ones');
+    expect(said(el)).toContain('One ten became ten ones.');
+    expect(el.querySelector('text')?.textContent).toBe(before);
     v.destroy();
   });
 });

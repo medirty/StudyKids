@@ -2,10 +2,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { placeValueToy, type PlaceValueQuestion } from '../../../src/toys/math/placeValue';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
+import { numberToWords } from '../../../src/toys/math/placeValue/words';
 import type { Stage, ToyContext } from '../../../src/core/types';
 
 const q = (target: number): PlaceValueQuestion => ({ id: 'q1', prompt: `Make ${target}`, target });
-const mkCtx = (autoRead = false, stage: Stage = 3): ToyContext & { spoken: string[]; ticks: number } => {
+const mkCtx = (autoRead = false, stage: Stage = 4): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
     stage,  autoRead, spoken: [] as string[], ticks: 0,
     speech: { speak: async (t: string) => { c.spoken.push(t); }, stop() {}, available: true },
@@ -43,7 +44,7 @@ describe('generateQuestions', () => {
       expect(Number.isInteger(x.target)).toBe(true);
       expect(x.target).toBeGreaterThanOrEqual(100);
       expect(x.target).toBeLessThanOrEqual(999);
-      expect(x.prompt).toBe(`Make ${x.target}`);
+      expect(x.prompt).toBe(`Make ${numberToWords(x.target)}.`);
     }
     const targets = (qs as { target: number }[]).map(x => x.target);
     for (let i = 1; i < targets.length; i++) expect(targets[i]).not.toBe(targets[i - 1]);
@@ -189,12 +190,11 @@ describe('demonstrate without autoRead (R13)', () => {
   });
 });
 
-describe('grades 1-6', () => {
+describe('grades 4-6', () => {
   const build = (stage: Stage) => placeValueToy.generateQuestions(stage, 8, mulberry32(3)).find(x => x.kind !== 'quiz') as
     Extract<PlaceValueQuestion, { target: number }>;
 
   it.each([
-    [1, ['t', 'o'], '0'], [2, ['t', 'o'], '0'], [3, ['h', 't', 'o'], '0'],
     [4, ['th', 'h', 't', 'o'], '0'], [5, ['o', 'tn', 'hu'], '0.00'], [6, ['o', 'tn', 'hu', 'ts'], '0.000'],
   ] as [Stage, string[], string][])('explore at stage %i has columns %j', (stage, cols, zero) => {
     const el = document.createElement('div');
@@ -238,7 +238,7 @@ describe('grades 1-6', () => {
   });
 
   it('generated build questions are right for each stage and the toy can build them', () => {
-    for (const stage of [1, 2, 4, 5, 6] as Stage[]) {
+    for (const stage of [4, 5, 6] as Stage[]) {
       const b = build(stage) as unknown as { prompt: string; target: number; cols: string[]; dp: number };
       expect(b.prompt).toBe(`Make ${b.target.toFixed(b.dp)}`);
       const el = document.createElement('div');
@@ -264,11 +264,11 @@ describe('grades 1-6', () => {
 });
 
 describe('quiz questions', () => {
-  const quizQ = placeValueToy.generateQuestions(2, 8, mulberry32(5)).find(x => x.kind === 'quiz') as Extract<PlaceValueQuestion, { kind: 'quiz' }>;
+  const quizQ = placeValueToy.generateQuestions(4, 8, mulberry32(5)).find(x => x.kind === 'quiz') as Extract<PlaceValueQuestion, { kind: 'quiz' }>;
 
   it('challenge: tap a choice, getAnswer, reset', () => {
     const el = document.createElement('div');
-    const v = placeValueToy.renderChallenge(el, quizQ, mkCtx(false, 2));
+    const v = placeValueToy.renderChallenge(el, quizQ, mkCtx(false, 4));
     expect(v.getAnswer()).toBeNull();
     const choices = [...el.querySelectorAll<HTMLButtonElement>('[data-role="choice"]')];
     expect(choices.map(c => c.textContent).sort()).toEqual([...quizQ.options].sort());
@@ -296,7 +296,7 @@ describe('quiz questions', () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(true, 2);
+    const ctx = mkCtx(true, 4);
     const p = placeValueToy.demonstrate!(el, quizQ, ctx);
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
@@ -304,5 +304,47 @@ describe('quiz questions', () => {
     expect(lit.textContent).toBe(quizQ.target);
     expect(ctx.spoken).toEqual([`This one: ${quizQ.target}.`, quizQ.note]);
     v.destroy(); el.remove(); vi.useRealTimers();
+  });
+});
+
+describe('grades 1-3 picture games', () => {
+  const games = (stage: Stage) => {
+    const seen = new Map<string, PlaceValueQuestion>();
+    for (const x of placeValueToy.generateQuestions(stage, 60, mulberry32(11))) {
+      const key = x.kind === 'quiz' ? x.game! : 'build';
+      if (!seen.has(key)) seen.set(key, x);
+    }
+    return seen;
+  };
+
+  it('each grade has its three games', () => {
+    expect([...games(1).keys()].sort()).toEqual(['build', 'ducks', 'queue']);
+    expect([...games(2).keys()].sort()).toEqual(['build', 'kite', 'post']);
+    expect([...games(3).keys()].sort()).toEqual(['build', 'kite', 'roll', 'worth']);
+  });
+
+  it.each([1, 2, 3] as Stage[])('grade %i: "Show me" puts the right answer in the scene', async stage => {
+    for (const x of games(stage).values()) {
+      vi.useFakeTimers();
+      const el = document.createElement('div');
+      document.body.append(el);
+      const p = placeValueToy.demonstrate!(el, x, mkCtx(false, stage));
+      await vi.advanceTimersByTimeAsync(10000);
+      const v = await p;
+      expect(el.querySelector('[data-role="demo-result"]')!.textContent!.length, x.prompt).toBeGreaterThan(5);
+      v.destroy();
+      expect(el.children.length).toBe(0);
+      el.remove();
+      vi.useRealTimers();
+    }
+  });
+
+  it('grade 2: fewer tens needs the same number with that many tens', () => {
+    const q2 = { id: 'q1', prompt: 'Show 53 using only 4 tens.', kind: 'build' as const, target: 53, tens: 4, cols: ['t', 'o'] as ('t' | 'o')[], dp: 0 };
+    expect(placeValueToy.check(q2, { t: 4, o: 13 })).toEqual({ correct: true });
+    expect(placeValueToy.check(q2, { t: 5, o: 3 })).toEqual({ correct: false, hint: 'Break another ten.' });
+    expect(placeValueToy.check(q2, { t: 3, o: 23 }).correct).toBe(false);
+    expect(placeValueToy.describeAnswer(q2, { t: 5, o: 3 })).toBe('5 tens and 3 ones');
+    expect(placeValueToy.explain(q2, { t: 5, o: 3 }).how).toBe('53 = 4 tens and 13 ones.');
   });
 });

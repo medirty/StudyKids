@@ -23,19 +23,19 @@ const move = (st: Stage2D, o: Piece, x: number, y: number, ms = 450) => void st.
 const mix = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 
 // ---------- pieces of paper ----------
-const cut = (st: Stage2D, parent: Element = st.svg, cls = '') => st.paper(st.el('g', cls ? { class: cls } : {}, parent));
-function box(st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg, rx = 12) {
+export const cut = (st: Stage2D, parent: Element = st.svg, cls = '') => st.paper(st.el('g', cls ? { class: cls } : {}, parent));
+export function box(st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg, rx = 12) {
   const o = cut(st, parent);
   st.el('rect', { x, y, width: w, height: ht, rx, fill, stroke: INK, 'stroke-width': 2.5 }, o);
   return o;
 }
-function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
+export function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
   const e = st.el('text', { x, y, 'font-size': size, fill }, parent, t);
   e.style.pointerEvents = 'none';
   return e;
 }
 /** A ring and a see-through rectangle around anything. */
-function boxTap(st: Stage2D, o: Piece, w: number, ht: number, label: string, fn: () => void) {
+export function boxTap(st: Stage2D, o: Piece, w: number, ht: number, label: string, fn: () => void) {
   o.prepend(st.el('rect', { class: 'mi-ring', x: -w / 2 - 4, y: -ht / 2 - 4, width: w + 8, height: ht + 8, rx: 14 }, o));
   st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, fill: 'transparent' }, o);
   return tap(o, label, fn) as Piece;
@@ -52,7 +52,7 @@ function apple(st: Stage2D, x: number, y: number, r: number, parent: Element, dr
   return o;
 }
 /** The number on a paper tag. */
-function counter(st: Stage2D, x = 200, y = 30) {
+export function counter(st: Stage2D, x = 200, y = 30) {
   const o = st.g(x, y), b = st.el('g', {}, o);
   box(st, -52, -24, 104, 48, '#fffdf7', b);
   const t = word(st, 0, 11, '0', 32, b, '#d8423a');
@@ -150,12 +150,12 @@ function unitKey(st: Stage2D, unit: number) {
   word(st, 0, 20, `= ${unit}`, 15, o);
 }
 /** Where on the page the finger is. */
-function at(st: Stage2D, ev: PointerEvent) {
+export function at(st: Stage2D, ev: PointerEvent) {
   const m = st.svg.getScreenCTM?.();
   return m && ev.clientX !== undefined ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()) : null;
 }
 /** A drawing the child slides: drag, or arrow keys. */
-function slider(e: SVGElement, label: string, step: (d: number) => void) {
+export function slider(e: SVGElement, label: string, step: (d: number) => void) {
   e.classList.add('mi-tap');
   e.setAttribute('tabindex', '0');
   e.setAttribute('role', 'slider');
@@ -165,7 +165,7 @@ function slider(e: SVGElement, label: string, step: (d: number) => void) {
     if (d) { ev.preventDefault(); step(d); }
   });
 }
-function dragOn(st: Stage2D, start: (p: { x: number; y: number }) => boolean, moved: (p: { x: number; y: number }) => void) {
+export function dragOn(st: Stage2D, start: (p: { x: number; y: number }) => boolean, moved: (p: { x: number; y: number }) => void) {
   let on = false;
   st.svg.style.touchAction = 'none'; // a drag must not scroll the page
   st.svg.onpointerdown = ev => { const p = at(st, ev); if (p && start(p)) { on = true; moved(p); } };

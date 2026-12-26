@@ -18,7 +18,7 @@ describe('Place Value quiz generation (grades 1-6)', () => {
       if (!isQuiz(q)) continue;
       expect(q.options).toContain(q.target);
       expect(new Set(q.options).size).toBe(q.options.length);
-      expect(q.options.length).toBeGreaterThanOrEqual(3);
+      expect(q.options.length).toBeGreaterThanOrEqual(q.game === 'roll' ? 2 : 3); // the hill has two flags
       expect(q.options.length).toBeLessThanOrEqual(4);
       expect(q.tip.length).toBeGreaterThan(5);
       expect(q.note.length).toBeGreaterThan(5);
@@ -64,7 +64,7 @@ describe('Place Value quiz generation (grades 1-6)', () => {
   it('compare, order and digit value answers are right', () => {
     let cmp = 0, ord = 0, dig = 0;
     for (const st of STAGES) for (const q of quizzes(st)) {
-      let m = q.prompt.match(/^Which sign makes this true\? (-?[\d .]+) \? (-?[\d .]+)$/);
+      let m = q.prompt.match(/^Which sign makes this true\? (-?[\d .]+) \? (-?[\d .]+)$/) ?? q.prompt.match(/^Which sign goes between (\d+) and (\d+)\?$/);
       if (m) { cmp++; const [a, b] = [num(m[1]), num(m[2])]; expect(q.target, q.prompt).toBe(a < b ? '<' : a > b ? '>' : '='); continue; }
       m = q.prompt.match(/^Which is the (smallest|biggest): (.+)\?$/);
       if (m) { ord++; const xs = m[2].split(', ').map(num); expect(num(q.target), q.prompt).toBe(m[1] === 'smallest' ? Math.min(...xs) : Math.max(...xs)); continue; }
@@ -84,13 +84,13 @@ describe('Place Value quiz generation (grades 1-6)', () => {
   });
 
   it('number names, negatives and ordinals match', () => {
-    const ordWords = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+    const ordWords = ['first', 'second', 'third', 'fourth', 'fifth'];
     let ordSeen = 0;
-    for (const st of [1, 2] as Stage[]) for (const q of quizzes(st)) {
-      const m = q.prompt.match(/^Which one is "([a-z]+)" written in numbers\?$/);
-      if (m && ordWords.includes(m[1])) { ordSeen++; expect(q.target).toMatch(new RegExp(`^${ordWords.indexOf(m[1]) + 1}(st|nd|rd|th)$`)); }
+    for (const q of quizzes(1)) {
+      const m = q.prompt.match(/^Tap the ([a-z]+) friend from the flag\.$/);
+      if (m) { ordSeen++; expect(q.target).toMatch(new RegExp(`^${ordWords.indexOf(m[1]) + 1}(st|nd|rd|th)$`)); }
     }
-    expect(ordSeen).toBeGreaterThan(5);
+    expect(ordSeen).toBeGreaterThan(0);
     const neg = quizzes(4).filter(q => /below zero|minus/.test(q.prompt));
     expect(neg.length).toBeGreaterThan(5);
     for (const q of neg) expect(q.target).toMatch(/^-\d+$/);
@@ -102,8 +102,8 @@ describe('Place Value quiz generation (grades 1-6)', () => {
   it('grade limits: grade 1 stays within 20, grade 2 within 99', () => {
     for (const q of quizzes(1)) for (const o of q.options) if (/^\d+$/.test(o)) expect(num(o), q.prompt).toBeLessThanOrEqual(20);
     for (const q of quizzes(2)) {
-      if (/^Round/.test(q.prompt)) expect(num(q.target), q.prompt).toBeLessThanOrEqual(100); // 95 rounds up to 100
-      else if (/^Which sign|^In /.test(q.prompt)) for (const o of q.options) if (/^\d+$/.test(o)) expect(num(o), q.prompt).toBeLessThanOrEqual(100);
+      if (/^Post letter/.test(q.prompt)) expect(num(q.target), q.prompt).toBeLessThanOrEqual(100); // 95 rounds up to 100
+      else if (/^Which sign/.test(q.prompt)) for (const o of q.options) if (/^\d+$/.test(o)) expect(num(o), q.prompt).toBeLessThanOrEqual(100);
     }
   });
 

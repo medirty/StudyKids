@@ -63,13 +63,11 @@ test.describe('360px portrait', () => {
     }
   }
 
-  test('placeValue explore with every column full does not scroll horizontally', async ({ page }) => {
+  test('placeValue explore with a hundred unpacked does not scroll horizontally', async ({ page }) => {
     await page.goto('/#/k/3/math/placeValue/explore');
-    for (const col of ['h', 't', 'o']) {
-      const plus = page.locator(`[data-role="pv-plus"][data-col="${col}"]`);
-      for (let i = 0; i < 9; i++) await plus.click();
-    }
-    await expect(page.locator('[data-role="pv-value"]')).toHaveText('999');
+    await page.getByRole('button', { name: 'Unpack', exact: true }).click();
+    await page.locator('[aria-label="Unpack a hundred"]').first().dispatchEvent('click');
+    await expect(page.locator('[data-role="scene-say"]')).toContainText('One hundred is ten tens.');
     expect(await overflow(page)).toBeLessThanOrEqual(360);
   });
 
