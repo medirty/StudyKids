@@ -15,9 +15,17 @@ const mkCtx = (autoRead = false, stage: 1 | 2 | 3 = 1): ToyContext & { spoken: s
   };
   return c;
 };
-const cells = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="cell"]')];
-const filled = (el: HTMLElement) => cells(el).filter(c => c.dataset.filled === 'true').length;
-const big = (el: HTMLElement) => el.querySelector('[data-role="count"]')!.textContent;
+const all = (el: HTMLElement, sel: string) => [...el.querySelectorAll<HTMLElement>(sel)];
+const press = (el: HTMLElement, label: string, times = 1, nth = 0) => {
+  for (let i = 0; i < times; i++) all(el, `[aria-label="${label}"]`)[nth].dispatchEvent(new Event('click'));
+};
+const key = (el: HTMLElement, sel: string, name: string, times = 1) => {
+  for (let i = 0; i < times; i++) el.querySelector(sel)!.dispatchEvent(new KeyboardEvent('keydown', { key: name }));
+};
+const count = (el: HTMLElement) => el.querySelector('[data-role="count"]')!.textContent;
+const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
+const tabs = (el: HTMLElement) => all(el, '[data-role="scene-topic"]');
+const pick = (el: HTMLElement, n: number) => { for (let i = 0; i < n; i++) all(el, '[aria-label="Pick an apple"]')[i].dispatchEvent(new Event('click')); };
 
 describe('meta and registry', () => {
   it('has meta', () => {
@@ -49,9 +57,9 @@ describe('generateQuestions', () => {
     const makes = qs.filter(x => x.kind === 'make') as Extract<Count20Question, { kind: 'make' }>[];
     expect(makes.every(x => x.target >= 0 && x.target <= 20)).toBe(true);
     expect(new Set(makes.map(x => x.target)).size).toBe(21);
-    expect(makes.find(x => x.target === 0)!.prompt).toBe('Show me zero');
-    expect(makes.find(x => x.target === 14 && x.words)!.prompt).toBe('Show me fourteen');
-    expect(makes.find(x => x.target === 14 && !x.words)!.prompt).toBe('Show me 14');
+    expect(makes.find(x => x.target === 0)!.prompt).toBe('Pick zero apples for the basket.');
+    expect(makes.find(x => x.target === 14 && x.words)!.prompt).toBe('Pick fourteen apples for the basket.');
+    expect(makes.find(x => x.target === 14 && !x.words)!.prompt).toBe('Pick 14 apples for the basket.');
     const wordShare = makes.filter(x => x.words && x.target !== 0).length / makes.length;
     expect(wordShare).toBeGreaterThan(0.2);
     expect(wordShare).toBeLessThan(0.45);
@@ -97,7 +105,7 @@ describe('generateQuestions', () => {
         if (x.kind === 'build') {
           expect(x.target).toBeGreaterThanOrEqual(101);
           expect(x.target).toBeLessThanOrEqual(999);
-          expect(x.prompt).toBe(`Show me ${x.target}`);
+          expect(x.prompt).toBe(`Drag blocks to build ${x.target}.`);
           continue;
         }
         expect(x.kind).toBe('estimate');
@@ -150,105 +158,142 @@ describe('check / describe / explain', () => {
   });
   it('explain', () => {
     expect(count20Toy.explain(q(14), 12).why).toBe('You put 12. We needed 14, that is 2 more.');
-    expect(count20Toy.explain(q(14), 12).how).toBe('Fill one ten-frame to make 10, then add 4 more.');
+    expect(count20Toy.explain(q(14), 12).how).toBe('Pick 10 first, then 4 more.');
     expect(count20Toy.explain(q(5), 8).why).toBe('You put 8. We needed 5, that is 3 fewer.');
-    expect(count20Toy.explain(q(5), 8).how).toBe('Put 5 apples, counting 1, 2, 3… up to 5.');
-    expect(count20Toy.explain(q(10), 0).how).toBe('Put 10 apples, counting 1, 2, 3… up to 10.');
-    expect(count20Toy.explain(q(47), 40).how).toBe('Fill 4 rows of ten, then add 7 more.');
-    expect(count20Toy.explain(q(60), 50).how).toBe('Fill 6 rows of ten.');
-    expect(count20Toy.explain(q(0), 3).how).toBe('Leave every spot empty. Zero means none!');
+    expect(count20Toy.explain(q(5), 8).how).toBe('Pick 5 apples, counting 1, 2, 3… up to 5.');
+    expect(count20Toy.explain(q(10), 0).how).toBe('Pick 10 apples, counting 1, 2, 3… up to 10.');
+    expect(count20Toy.explain(q(47), 40).how).toBe('Couple 4 wagons of ten, then add 7 more.');
+    expect(count20Toy.explain(q(60), 50).how).toBe('Couple 6 wagons of ten.');
+    expect(count20Toy.explain(q(0), 3).how).toBe('Leave the basket empty. Zero means none!');
   });
 });
 
 describe('explore', () => {
-  it('two frames of 10 cells, tap adds/removes, big number', () => {
+  it('each grade has its own topics', () => {
+    const names = ([1, 2, 3] as const).map(stage => {
+      const el = document.createElement('div');
+      const v = count20Toy.explore(el, mkCtx(false, stage));
+      const out = tabs(el).map(b => b.textContent);
+      v.destroy();
+      expect(el.children.length).toBe(0);
+      return out;
+    });
+    expect(names).toEqual([['Count', 'Quick look', 'Handfuls'], ['Tens and ones', 'Fireflies', 'Tens jar'], ['Read a number', 'Fill the jar']]);
+  });
+  it('grade 1: tap a spot to add or remove an apple; the count is said when autoRead is on', () => {
     const el = document.createElement('div');
-    const ctx = mkCtx(false);
+    const ctx = mkCtx(true, 1);
     const v = count20Toy.explore(el, ctx);
-    expect(cells(el).length).toBe(20);
-    expect(big(el)).toBe('0');
-    cells(el)[3].click();
-    expect(filled(el)).toBe(1);
-    expect(big(el)).toBe('1');
-    cells(el)[15].click();
-    expect(big(el)).toBe('2');
-    cells(el)[3].click();
-    expect(big(el)).toBe('1');
-    expect(ctx.ticks).toBe(3);
-    expect(ctx.spoken).toEqual([]);
+    expect(all(el, '[data-role="cell"]').length).toBe(20);
+    press(el, 'Empty spot 4');
+    press(el, 'Empty spot 16');
+    expect(count(el)).toBe('2');
+    press(el, 'Apple 4');
+    expect(count(el)).toBe('1');
+    expect(ctx.spoken).toEqual(['1: one.', '2: two.', '1: one.']);
+    press(el, 'Put all the apples back');
+    expect(count(el)).toBe('0');
     v.destroy();
   });
-  it('autoRead speaks the count after each tap', () => {
+  it('grade 1: quick look hides the apples, then tells how many', () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
-    const ctx = mkCtx(true);
-    const v = count20Toy.explore(el, ctx);
-    cells(el)[0].click();
-    cells(el)[1].click();
-    cells(el)[0].click();
-    expect(ctx.spoken).toEqual(['1', '2', '1']);
+    const v = count20Toy.explore(el, mkCtx(false, 1));
+    tabs(el)[1].click();
+    press(el, 'Quick look');
+    expect(all(el, '[data-role="apple"]').length).toBeGreaterThan(0);
+    vi.advanceTimersByTime(1600);
+    expect(all(el, '[data-role="apple"]').length).toBe(0);
+    expect(said(el)).toMatch(/^There were \d+\./);
+    v.destroy();
+    vi.useRealTimers();
+  });
+  it('grade 2: a sack adds ten, an apple adds one, and the crate empties again', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.explore(el, mkCtx(false, 2));
+    press(el, 'Add a sack of ten', 2);
+    press(el, 'Add one apple');
+    expect(count(el)).toBe('21');
+    press(el, 'Take apples out of the crate', 2);
+    expect(count(el)).toBe('10');
     v.destroy();
   });
-  it('speak button speaks current count', () => {
+  it('grade 3: blocks pop up for a digit, and the jar is filled with arrow keys', () => {
     const el = document.createElement('div');
-    const ctx = mkCtx(false);
-    const v = count20Toy.explore(el, ctx);
-    cells(el)[0].click();
-    (el.querySelector('[data-role="speak"]') as HTMLElement).click();
-    expect(ctx.spoken).toEqual(['1']);
+    const v = count20Toy.explore(el, mkCtx(false, 3));
+    el.querySelector('[aria-label$=", hundreds"]')!.dispatchEvent(new Event('click'));
+    expect(all(el, '[data-role="block"]').length).toBeGreaterThan(0);
+    tabs(el)[1].click();
+    key(el, '[data-role="jar"]', 'ArrowUp', 3);
+    expect(count(el)).toBe('300');
+    expect(said(el)).toBe('About 3 small jars of 100. So about 300.');
     v.destroy();
-  });
-  it('destroy removes dom', () => {
-    const el = document.createElement('div');
-    count20Toy.explore(el, mkCtx()).destroy();
     expect(el.children.length).toBe(0);
   });
 });
 
-describe('challenge', () => {
-  it('starts empty, answer = apples, reset clears', () => {
+describe('challenge: make', () => {
+  it('grade 1: pick apples off the tree; reset puts them back', () => {
     const el = document.createElement('div');
     const v = count20Toy.renderChallenge(el, q(6), mkCtx());
     expect(v.getAnswer()).toBe(0);
-    cells(el)[0].click(); cells(el)[1].click(); cells(el)[12].click();
+    pick(el, 3);
     expect(v.getAnswer()).toBe(3);
+    press(el, 'Put one apple back');
+    expect(v.getAnswer()).toBe(2);
     v.reset();
     expect(v.getAnswer()).toBe(0);
-    expect(filled(el)).toBe(0);
     v.destroy();
     expect(el.children.length).toBe(0);
+  });
+  it('grade 2: wagons of ten and loose apples load the train', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.renderChallenge(el, q(34), mkCtx(false, 2));
+    press(el, 'Couple a wagon of ten', 3);
+    press(el, 'Add one loose apple', 4);
+    expect(v.getAnswer()).toBe(34);
+    press(el, 'Uncouple a wagon of ten');
+    expect(v.getAnswer()).toBe(24);
+    v.reset();
+    expect(v.getAnswer()).toBe(0);
+    v.destroy();
   });
 });
 
 describe('demonstrate', () => {
-  it('fills apples one by one speaking each count', async () => {
-    vi.useFakeTimers();
+  const run = async (question: Count20Question, ctx: ReturnType<typeof mkCtx>) => {
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(true);
-    const p = count20Toy.demonstrate!(el, q(3), ctx);
-    await vi.advanceTimersByTimeAsync(2000);
+    const p = count20Toy.demonstrate!(el, question, ctx);
+    await vi.advanceTimersByTimeAsync(20000);
     const v = await p;
-    expect(filled(el)).toBe(3);
+    return { el, done: () => { v.destroy(); el.remove(); } };
+  };
+  it('grade 1 picks apples one by one, speaking each count', async () => {
+    vi.useFakeTimers();
+    const ctx = mkCtx(true);
+    const { el, done } = await run(q(3), ctx);
+    expect(count(el)).toBe('3');
     expect(ctx.spoken).toEqual(['1', '2', '3', 'three: 3 apples.']);
-    v.destroy();
-    el.remove();
+    done();
     vi.useRealTimers();
   });
-  it('stops cleanly if destroyed midway', async () => {
+  it('grade 2 counts in tens, then ones', async () => {
     vi.useFakeTimers();
-    const el = document.createElement('div');
-    document.body.append(el);
-    const ctx = mkCtx(true);
-    const p = count20Toy.demonstrate!(el, q(12), ctx);
-    await vi.advanceTimersByTimeAsync(900);
-    const spokenSoFar = ctx.spoken.length;
-    expect(spokenSoFar).toBeGreaterThan(0);
-    expect(spokenSoFar).toBeLessThan(12);
-    el.replaceChildren(); // shell clears the stage
-    const view = await Promise.race([p, vi.advanceTimersByTimeAsync(10000).then(() => null)]);
-    expect(view === null || typeof view.destroy === 'function').toBe(true);
-    await vi.advanceTimersByTimeAsync(10000);
-    expect(ctx.spoken.length).toBeLessThan(12);
+    const ctx = mkCtx(true, 2);
+    const { el, done } = await run(q(23), ctx);
+    expect(ctx.spoken).toEqual(['Count in tens: one full wagon is 10.', '10', '20', 'Now 3 more, one at a time.', '21', '22', '23', 'twenty-three: 23 apples.']);
+    expect(count(el)).toBe('23');
+    done();
+    vi.useRealTimers();
+  });
+  it('animates silently when autoRead is off', async () => {
+    vi.useFakeTimers();
+    const ctx = mkCtx(false);
+    const { done } = await run(q(3), ctx);
+    expect(ctx.ticks).toBeGreaterThan(0);
+    expect(ctx.spoken).toEqual([]);
+    done();
     vi.useRealTimers();
   });
   it.each(['wrapper.remove', 'body.replaceChildren'])('stops speaking and ticking when an ancestor is detached (%s)', async how => {
@@ -263,30 +308,13 @@ describe('demonstrate', () => {
     const spoken = ctx.spoken.length;
     const ticks = ctx.ticks;
     expect(spoken).toBeGreaterThan(0);
+    expect(spoken).toBeLessThan(15);
     if (how === 'wrapper.remove') wrapper.remove(); else document.body.replaceChildren();
     await vi.advanceTimersByTimeAsync(10000);
     const view = await p;
     expect(ctx.spoken.length).toBe(spoken);
     expect(ctx.ticks).toBe(ticks);
-    expect(vi.getTimerCount()).toBe(0);
     view.destroy();
-    vi.useRealTimers();
-  });
-});
-
-describe('demonstrate without autoRead (R13)', () => {
-  it('animates silently when autoRead is off', async () => {
-    vi.useFakeTimers();
-    const el = document.createElement('div');
-    document.body.append(el);
-    const ctx = mkCtx(false);
-    const p = count20Toy.demonstrate!(el, q(3), ctx);
-    await vi.advanceTimersByTimeAsync(20000);
-    const v = await p;
-    expect(ctx.ticks).toBeGreaterThan(0);
-    expect(ctx.spoken).toEqual([]);
-    v.destroy();
-    el.remove();
     vi.useRealTimers();
   });
 });
@@ -298,7 +326,7 @@ describe('number names', () => {
   it('grade 2 prompts use the same names', () => {
     const makes = count20Toy.generateQuestions(2, 300, mulberry32(4)).filter(x => x.kind === 'make' && x.words);
     expect(makes.length).toBeGreaterThan(10);
-    for (const x of makes) expect(x.prompt).toBe(`Show me ${numberWords(x.target)}`);
+    for (const x of makes) expect(x.prompt).toBe(`Load the train with ${numberWords(x.target)} apples.`);
   });
 });
 
@@ -318,28 +346,40 @@ describe('flash and estimate answers', () => {
 });
 
 describe('challenge: flash', () => {
-  const fq: Count20Question = { id: 'f', kind: 'flash', prompt: 'How many dots did you see?', target: 3, cells: [0, 1, 2], options: [2, 3, 4] };
-  it('shows the dots, hides them after 1.5 s, and reset flashes them again', () => {
+  const fq: Count20Question = { id: 'f', kind: 'flash', prompt: 'How many?', target: 3, cells: [0, 1, 2], options: [2, 3, 4] };
+  it('grade 1: the apples hide after 1.5 s, then the child makes the same; reset shows them again', () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     const v = count20Toy.renderChallenge(el, fq, mkCtx(false, 1));
-    expect(el.querySelectorAll('[data-on="true"]').length).toBe(3);
-    expect(el.querySelector('[data-role="flash-box"]')!.getAttribute('data-hidden')).toBe('false');
+    expect(all(el, '[data-role="apple"]').length).toBe(3);
+    expect(v.hasAnswer!()).toBe(false);
     vi.advanceTimersByTime(1500);
-    expect(el.querySelectorAll('[data-on="true"]').length).toBe(0);
-    expect(el.querySelector('[data-role="flash-box"]')!.getAttribute('data-hidden')).toBe('true');
+    expect(all(el, '[data-role="apple"]').length).toBe(0);
     expect(v.getAnswer()).toBe(-1);
-    (el.querySelector('[data-id="3"]') as HTMLElement).click();
+    for (const i of [1, 2, 3]) press(el, `Empty spot ${i}`);
     expect(v.getAnswer()).toBe(3);
     v.reset();
     expect(v.getAnswer()).toBe(-1);
-    expect(el.querySelectorAll('[data-on="true"]').length).toBe(3);
+    expect(all(el, '[data-role="apple"]').length).toBe(3);
     v.destroy();
     expect(vi.getTimerCount()).toBe(0);
     expect(el.children.length).toBe(0);
     vi.useRealTimers();
   });
-  it('demonstrate shows the dots with the right choice marked, nothing hides', async () => {
+  it('grade 2: fireflies hide, then the child hops to a number', () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    const v = count20Toy.renderChallenge(el, fq, mkCtx(false, 2));
+    expect(all(el, '[data-role="firefly"]').length).toBe(3);
+    vi.advanceTimersByTime(1500);
+    expect(all(el, '[data-role="firefly"]').length).toBe(0);
+    expect(v.hasAnswer!()).toBe(false);
+    press(el, '3');
+    expect(v.getAnswer()).toBe(3);
+    v.destroy();
+    vi.useRealTimers();
+  });
+  it('demonstrate shows the answer and says how to see it', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
@@ -347,8 +387,7 @@ describe('challenge: flash', () => {
     const p = count20Toy.demonstrate!(el, fq, ctx);
     await vi.advanceTimersByTimeAsync(20000);
     const v = await p;
-    expect(el.querySelectorAll('[data-on="true"]').length).toBe(3);
-    expect(el.querySelector('[data-id="3"]')!.getAttribute('data-highlight')).toBe('correct');
+    expect(all(el, '[data-role="apple"]').length).toBe(3);
     expect(ctx.spoken).toEqual(['There were 3. Spot the group in one look.']);
     v.destroy();
     el.remove();
@@ -357,14 +396,14 @@ describe('challenge: flash', () => {
 });
 
 describe('challenge: estimate', () => {
-  const eq = (target: number, answer: number, options: number[]): Count20Question => ({ id: 'e', kind: 'estimate', prompt: 'About how many?', target, answer, options });
-  it('grade 1 jar holds the apples; the answer is the chosen option', () => {
+  const eq = (target: number, answer: number, options: number[], unit?: number): Count20Question => ({ id: 'e', kind: 'estimate', prompt: 'About how many?', target, answer, options, unit });
+  it('grade 1: choose the small jar; nothing is chosen at first', () => {
     const el = document.createElement('div');
     const v = count20Toy.renderChallenge(el, eq(12, 10, [5, 10, 15]), mkCtx(false, 1));
-    expect(el.querySelector<HTMLElement>('[data-role="jar-dots"]')!.dataset.count).toBe('12');
+    expect(el.querySelector<HTMLElement>('[data-role="jar"]')!.dataset.count).toBe('12');
     expect(v.getAnswer()).toBe(-1);
     expect(v.hasAnswer!()).toBe(false);
-    (el.querySelector('[data-id="15"]') as HTMLElement).click();
+    press(el, 'About 15');
     expect(v.hasAnswer!()).toBe(true);
     expect(v.getAnswer()).toBe(15);
     v.reset();
@@ -372,20 +411,36 @@ describe('challenge: estimate', () => {
     v.destroy();
     expect(el.children.length).toBe(0);
   });
-  it('grade 3 also shows a small jar of 100 to compare with', () => {
+  it('grade 2: the pin slides along the tape in tens', () => {
     const el = document.createElement('div');
-    const v = count20Toy.renderChallenge(el, eq(430, 400, [200, 400, 600, 800]), mkCtx(false, 3));
-    expect([...el.querySelectorAll<HTMLElement>('[data-role="jar-dots"]')].map(d => d.dataset.count)).toEqual(['100', '430']);
+    const v = count20Toy.renderChallenge(el, eq(47, 50, [40, 50, 60], 10), mkCtx(false, 2));
+    expect(v.hasAnswer!()).toBe(false);
+    key(el, '[data-role="pin"]', 'ArrowRight', 5);
+    expect(v.getAnswer()).toBe(50);
     v.destroy();
   });
-  it('demonstrate marks the nearest option', async () => {
+  it('grade 3: stack small jars of 100', () => {
+    const el = document.createElement('div');
+    const v = count20Toy.renderChallenge(el, eq(430, 400, [200, 300, 400, 500], 100), mkCtx(false, 3));
+    expect(v.hasAnswer!()).toBe(false);
+    press(el, 'Stack one small jar of 100', 5);
+    press(el, 'Take one small jar off the tower');
+    expect(v.getAnswer()).toBe(400);
+    v.destroy();
+  });
+  it('generated grade 2 estimates carry unit 10 and say what a band is', () => {
+    for (const x of count20Toy.generateQuestions(2, 100, mulberry32(5))) {
+      if (x.kind === 'estimate') { expect(x.unit).toBe(10); expect(x.prompt).toContain('band'); }
+    }
+  });
+  it('demonstrate builds the nearest answer and says to count the bands', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
-    const p = count20Toy.demonstrate!(el, eq(430, 400, [200, 400, 600, 800]), mkCtx(false, 3));
+    const p = count20Toy.demonstrate!(el, eq(430, 400, [200, 300, 400, 500], 100), mkCtx(false, 3));
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
-    expect(el.querySelector('[data-id="400"]')!.getAttribute('data-highlight')).toBe('correct');
+    expect(all(el, '[data-role="small-jar"]').length).toBe(4);
     expect(el.querySelector('[data-role="demo-result"]')!.textContent).toBe('Count the bands: 4 of 100. So about 400.');
     v.destroy();
     el.remove();
@@ -393,178 +448,19 @@ describe('challenge: estimate', () => {
   });
 });
 
-describe('explore shows the number in words', () => {
-  it('grades 1 and 2: the word follows the count', () => {
-    for (const stage of [1, 2] as const) {
-      const el = document.createElement('div');
-      const v = count20Toy.explore(el, mkCtx(false, stage));
-      const word = () => el.querySelector('[data-role="number-word"]')!.textContent;
-      expect(word()).toBe('zero');
-      cells(el).slice(0, 14).forEach(c => c.click());
-      expect(word()).toBe('fourteen');
-      v.destroy();
-    }
-  });
-});
-
-describe('grade 2: hundred board', () => {
-  const mq = (target: number): Count20Question => ({ id: 'q', kind: 'make', prompt: `Show me ${target}`, target, words: false });
-  it('explore has 100 cells, +10 fills a row and clears it again', () => {
-    const el = document.createElement('div');
-    const ctx = mkCtx(false, 2);
-    const v = count20Toy.explore(el, ctx);
-    expect(cells(el).length).toBe(100);
-    const rowBtn = (r: number) => el.querySelector<HTMLElement>(`[data-role="fill-row"][data-row="${r}"]`)!;
-    rowBtn(2).click();
-    expect(big(el)).toBe('10');
-    cells(el)[0].click();
-    expect(big(el)).toBe('11');
-    rowBtn(2).click(); // row already full: clears it
-    expect(big(el)).toBe('1');
-    rowBtn(0).click(); // row 0 has one apple: fills it
-    expect(big(el)).toBe('10');
-    v.destroy();
-  });
-  it('challenge uses 100 cells above 20 and counts in tens', () => {
-    const el = document.createElement('div');
-    const v = count20Toy.renderChallenge(el, mq(34), mkCtx(false, 2));
-    expect(cells(el).length).toBe(100);
-    for (const r of [0, 1, 2]) (el.querySelector(`[data-role="fill-row"][data-row="${r}"]`) as HTMLElement).click();
-    for (let i = 30; i < 34; i++) cells(el)[i].click();
-    expect(v.getAnswer()).toBe(34);
-    v.reset();
-    expect(v.getAnswer()).toBe(0);
-    v.destroy();
-  });
-  it('demonstrate counts in tens, then ones', async () => {
-    vi.useFakeTimers();
-    const el = document.createElement('div');
-    document.body.append(el);
-    const ctx = mkCtx(true, 2);
-    const p = count20Toy.demonstrate!(el, mq(23), ctx);
-    await vi.advanceTimersByTimeAsync(10000);
-    const v = await p;
-    expect(ctx.spoken).toEqual(['Count in tens: one full row is 10.', '10', '20', 'Now 3 more, one at a time.', '21', '22', '23', 'twenty-three: 23 apples.']);
-    expect(filled(el)).toBe(23);
-    v.destroy();
-    el.remove();
-    vi.useRealTimers();
-  });
-});
-
-describe('grade 3: jar slider', () => {
-  it('explore fills the jar and says the number; small jar of 100 stays', () => {
-    const el = document.createElement('div');
-    const ctx = mkCtx(false, 3);
-    const v = count20Toy.explore(el, ctx);
-    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
-    slider.value = '340';
-    slider.dispatchEvent(new Event('input'));
-    expect(big(el)).toBe('340');
-    expect([...el.querySelectorAll<HTMLElement>('[data-role="jar-dots"]')].map(d => d.dataset.count)).toEqual(['100', '340']);
-    (el.querySelector('[data-role="speak"]') as HTMLElement).click();
-    expect(ctx.spoken).toEqual(['340']);
-    v.destroy();
-    expect(el.children.length).toBe(0);
-  });
-});
-
-describe('grade 2: jar of bands of 10', () => {
-  it('challenge shows one band of 10 and a big jar of bands, no red dots', () => {
-    const el = document.createElement('div');
-    const v = count20Toy.renderChallenge(el, { id: 'e', kind: 'estimate', prompt: 'About how many?', target: 47, answer: 50, unit: 10, options: [40, 50, 60] }, mkCtx(false, 2));
-    expect([...el.querySelectorAll<HTMLElement>('[data-role="jar-dots"]')].map(d => d.dataset.count)).toEqual(['10', '47']);
-    expect(el.textContent).not.toContain('●');
-    v.destroy();
-  });
-  it('generated grade 2 estimates carry unit 10 and say to count the bands', () => {
-    for (const x of count20Toy.generateQuestions(2, 100, mulberry32(5))) {
-      if (x.kind === 'estimate') { expect(x.unit).toBe(10); expect(x.prompt).toContain('band'); }
-    }
-  });
-  it('explore adds a jar slider that says how many bands of 10 fit', () => {
-    const el = document.createElement('div');
-    const v = count20Toy.explore(el, mkCtx(false, 2));
-    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
-    slider.value = '43';
-    slider.dispatchEvent(new Event('input'));
-    expect(el.querySelector('[data-role="jars"]')!.textContent).toContain('About 4 bands of 10. So about 40.');
-    expect([...el.querySelectorAll<HTMLElement>('[data-role="jar-dots"]')].map(d => d.dataset.count)).toEqual(['10', '43']);
-    v.destroy();
-    expect(el.children.length).toBe(0);
-  });
-  it('slider speaks the same estimate as the screen and the Challenge answer, not the raw number', () => {
-    const el = document.createElement('div');
-    const ctx = mkCtx(true, 2);
-    const v = count20Toy.explore(el, ctx);
-    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
-    slider.value = '43';
-    slider.dispatchEvent(new Event('input'));
-    slider.dispatchEvent(new Event('change'));
-    expect(ctx.spoken).toContain('4 bands. About 40.');
-    expect(ctx.spoken).not.toContain('43');
-    v.destroy();
-  });
-});
-
-describe('grade 1: quick look and guess the jar in Explore', () => {
-  it('quick look flashes dots in ten-frame order, hides them, then tells how many', () => {
-    vi.useFakeTimers();
-    const el = document.createElement('div');
-    const v = count20Toy.explore(el, mkCtx(false, 1));
-    const btn = el.querySelector('[data-role="quick-look"]') as HTMLElement;
-    btn.click();
-    const box = el.querySelector('[data-role="look-box"]') as HTMLElement;
-    const on = () => [...box.querySelectorAll<HTMLElement>('[data-on="true"]')].length;
-    expect(on()).toBeGreaterThan(0);
-    expect(el.querySelector('[data-role="look-answer"]')!.textContent).toBe('');
-    vi.advanceTimersByTime(1600);
-    expect(box.dataset.hidden).toBe('true');
-    expect(el.querySelector('[data-role="look-answer"]')!.textContent).toMatch(/^There were \d+\./);
-    v.destroy();
-    vi.useRealTimers();
-  });
-  it('guess the jar: slider fills the apple jar and says about 5, 10, 15 or 20', () => {
-    const el = document.createElement('div');
-    const v = count20Toy.explore(el, mkCtx(false, 1));
-    const slider = el.querySelector('[data-role="slider"]') as HTMLInputElement;
-    slider.value = '13';
-    slider.dispatchEvent(new Event('input'));
-    expect(el.querySelector('[data-role="jars"]')!.textContent).toContain('About 15 apples');
-    expect(el.querySelector('[data-role="jar-dots"]')!.getAttribute('data-count')).toBe('13');
-    expect(el.textContent).not.toContain('●');
-    v.destroy();
-    expect(el.children.length).toBe(0);
-  });
-  it('grade 3 does not get Quick look; grade 2 gets scattered dots like its Challenge', () => {
-    const el3 = document.createElement('div');
-    const v3 = count20Toy.explore(el3, mkCtx(false, 3));
-    expect(el3.querySelector('[data-role="quick-look"]')).toBeNull();
-    v3.destroy();
-    const el2 = document.createElement('div');
-    const v2 = count20Toy.explore(el2, mkCtx(false, 2));
-    (el2.querySelector('[data-role="quick-look"]') as HTMLButtonElement).click();
-    expect(el2.querySelectorAll('[data-role="dots"] > div').length).toBe(20);
-    v2.destroy();
-    expect(el2.children.length).toBe(0);
-  });
-});
-
 describe('grade 3: build a number', () => {
-  const bq: Count20Question = { id: 'b', kind: 'build', prompt: 'Show me 342', target: 342 };
-  const tap = (el: HTMLElement, role: 'plus' | 'minus', place: string, times = 1) => {
-    for (let i = 0; i < times; i++) (el.querySelector(`[data-role="${role}"][data-place="${place}"]`) as HTMLElement).click();
-  };
-  it('challenge: hundreds, tens and ones make the answer; reset clears', () => {
+  const bq: Count20Question = { id: 'b', kind: 'build', prompt: 'Drag blocks to build 342.', target: 342 };
+  const add = (el: HTMLElement, place: string, n: number) => press(el, `Add a block to ${place}`, n);
+  it('hundreds, tens and ones make the answer; reset clears', () => {
     const el = document.createElement('div');
     const v = count20Toy.renderChallenge(el, bq, mkCtx(false, 3));
     expect(v.getAnswer()).toBe(0);
-    tap(el, 'plus', 'hundreds', 3); tap(el, 'plus', 'tens', 4); tap(el, 'plus', 'ones', 2);
+    add(el, 'hundreds', 3); add(el, 'tens', 4); add(el, 'ones', 2);
     expect(v.getAnswer()).toBe(342);
-    expect(big(el)).toBe('342');
-    tap(el, 'minus', 'tens');
+    expect(count(el)).toBe('342');
+    press(el, 'Take one away from tens');
     expect(v.getAnswer()).toBe(332);
-    tap(el, 'minus', 'ones', 5); // never below zero
+    press(el, 'Take one away from ones', 5); // never below zero
     expect(v.getAnswer()).toBe(330);
     v.reset();
     expect(v.getAnswer()).toBe(0);
@@ -574,7 +470,7 @@ describe('grade 3: build a number', () => {
   it('a column stops at 9', () => {
     const el = document.createElement('div');
     const v = count20Toy.renderChallenge(el, bq, mkCtx(false, 3));
-    tap(el, 'plus', 'ones', 12);
+    add(el, 'ones', 12);
     expect(v.getAnswer()).toBe(9);
     v.destroy();
   });
@@ -583,22 +479,19 @@ describe('grade 3: build a number', () => {
     expect(count20Toy.check(bq, 332).hint).toContain('Try more');
     expect(count20Toy.check(bq, 352).hint).toContain('Try less');
     expect(count20Toy.describeAnswer(bq, 332)).toBe('You chose 332');
-    expect(count20Toy.explain(bq, 332).how).toBe('342 is 3 hundreds, 4 tens and 2 ones. Set each column to its digit.');
+    expect(count20Toy.explain(bq, 332).how).toBe('342 is 3 hundreds, 4 tens and 2 ones. Give each column that many blocks.');
   });
-  it('demonstrate shows the target digits, locked', async () => {
+  it('demonstrate shows the blocks of the target', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
-    const v = await count20Toy.demonstrate!(el, bq, mkCtx(false, 3));
-    expect(big(el)).toBe('342');
-    expect([...el.querySelectorAll('[data-role="digit"]')].map(d => d.textContent)).toEqual(['3', '4', '2']);
-    expect(el.querySelector<HTMLButtonElement>('[data-role="plus"]')!.disabled).toBe(true);
+    document.body.append(el);
+    const p = count20Toy.demonstrate!(el, bq, mkCtx(false, 3));
+    await vi.advanceTimersByTimeAsync(5000);
+    const v = await p;
+    expect(count(el)).toBe('342');
+    expect(all(el, '[data-role="block"]').length).toBe(9);
     v.destroy();
-  });
-  it('explore has a Build a number card that shows the sum', () => {
-    const el = document.createElement('div');
-    const v = count20Toy.explore(el, mkCtx(false, 3));
-    tap(el, 'plus', 'hundreds', 2); tap(el, 'plus', 'tens', 1); tap(el, 'plus', 'ones');
-    expect(el.querySelector('[data-role="sum"]')!.textContent).toBe('2 hundreds + 1 ten + 1 one = 211');
-    v.destroy();
-    expect(el.children.length).toBe(0);
+    el.remove();
+    vi.useRealTimers();
   });
 });

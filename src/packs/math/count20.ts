@@ -34,17 +34,17 @@ function estimateQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Q
   if (stage === 1) {
     const target = drawFresh(seen, () => randInt(rng, 8, 20), t => `e${t}`);
     const nearest = [5, 10, 15, 20].reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
-    return { id, kind: 'estimate', prompt: 'About how many apples are in the jar?', target, answer: nearest, options: windowOptions(rng, [5, 10, 15, 20], nearest, 3) };
+    return { id, kind: 'estimate', prompt: 'Which small jar is most like the big one?', target, answer: nearest, options: windowOptions(rng, [5, 10, 15, 20], nearest, 3) };
   }
   if (stage === 2) {
     const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 20, 100); } while (t % 10 === 5); return t; }, t => `e${t}`);
     const nearest = Math.round(target / 10) * 10;
     const all = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-    return { id, kind: 'estimate', prompt: 'About how many are in the jar? Each band is 10. Count the bands.', target, answer: nearest, unit: 10, options: windowOptions(rng, all, nearest, 3) };
+    return { id, kind: 'estimate', prompt: 'Each band is 10. About how many? Slide the pin along the tape.', target, answer: nearest, unit: 10, options: windowOptions(rng, all, nearest, 3) };
   }
   const target = drawFresh(seen, () => { let t; do { t = randInt(rng, 120, 980); } while (t % 100 === 50); return t; }, t => `e${t}`);
   const nearest = Math.round(target / 100) * 100;
-  return { id, kind: 'estimate', prompt: 'About how many are in the big jar? Each band is one small jar of 100. Count the bands.', target, answer: nearest, unit: 100, options: windowOptions(rng, [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000], nearest, 4) };
+  return { id, kind: 'estimate', prompt: 'Stack small jars of 100 as high as the big jar.', target, answer: nearest, unit: 100, options: windowOptions(rng, [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000], nearest, 4) };
 }
 
 function flashQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Question {
@@ -52,19 +52,21 @@ function flashQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Ques
   // Grade 1: the familiar ten-frame order. Grade 2: scattered spots in a 5 x 4 grid.
   const cells = stage === 1 ? Array.from({ length: target }, (_, i) => i) : shuffle(rng, Array.from({ length: 20 }, (_, i) => i)).slice(0, target).sort((a, b) => a - b);
   const wrong = shuffle(rng, [target - 2, target - 1, target + 1, target + 2].filter(n => n >= 1 && n <= 10)).slice(0, 2);
-  return { id, kind: 'flash', prompt: 'How many dots did you see?', target, cells, options: [target, ...wrong].sort((a, b) => a - b) };
+  return { id, kind: 'flash', prompt: stage === 1 ? 'Look and remember! Then make the same.' : 'How many fireflies? Hop to that number.', target, cells, options: [target, ...wrong].sort((a, b) => a - b) };
 }
 
 function makeQ(stage: Stage, rng: Rng, id: string, seen: string[]): Count20Question {
   const [lo, hi] = stage === 1 ? [0, 20] : [21, 100];
   const { target, words } = drawFresh(seen, () => { const t = randInt(rng, lo, hi); return { target: t, words: t === 0 || rng() < 1 / 3 }; }, x => `m${x.target}${x.words}`);
   const asWords = words;
-  return { id, kind: 'make', prompt: `Show me ${asWords ? numberWords(target) : target}`, target, words: asWords };
+  const shown = asWords ? numberWords(target) : target;
+  const prompt = stage === 1 ? `Pick ${shown} apple${target === 1 ? '' : 's'} for the basket.` : `Load the train with ${shown} apples.`;
+  return { id, kind: 'make', prompt, target, words: asWords };
 }
 
 function buildQ(rng: Rng, id: string, seen: string[]): Count20Question {
   const target = drawFresh(seen, () => randInt(rng, 101, 999), t => `b${t}`);
-  return { id, kind: 'build', prompt: `Show me ${target}`, target };
+  return { id, kind: 'build', prompt: `Drag blocks to build ${target}.`, target };
 }
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): Count20Question[] {
@@ -99,7 +101,7 @@ export const count20Pack: ContentPack<Count20Question, number> = {
   explain(q, answer) {
     const t = q.target;
     if (q.kind === 'flash') {
-      return { why: `There were ${t} dots. Small groups are quick to spot.`, how: 'Look for groups you know, like a row of 5, and add the rest.' };
+      return { why: `There were ${t}. Small groups are quick to spot.`, how: 'Look for groups you know, like a row of 5, and add the rest.' };
     }
     if (q.kind === 'estimate') {
       return {
@@ -112,16 +114,16 @@ export const count20Pack: ContentPack<Count20Question, number> = {
     if (q.kind === 'build') {
       return {
         why: `You made ${answer}. We needed ${t}.`,
-        how: `${t} is ${Math.floor(t / 100)} hundred${Math.floor(t / 100) === 1 ? '' : 's'}, ${Math.floor(t / 10) % 10} ten${Math.floor(t / 10) % 10 === 1 ? '' : 's'} and ${t % 10} one${t % 10 === 1 ? '' : 's'}. Set each column to its digit.`,
+        how: `${t} is ${Math.floor(t / 100)} hundred${Math.floor(t / 100) === 1 ? '' : 's'}, ${Math.floor(t / 10) % 10} ten${Math.floor(t / 10) % 10 === 1 ? '' : 's'} and ${t % 10} one${t % 10 === 1 ? '' : 's'}. Give each column that many blocks.`,
       };
     }
-    if (t === 0) return { why: `You put ${answer}. Zero means none at all.`, how: 'Leave every spot empty. Zero means none!' };
+    if (t === 0) return { why: `You put ${answer}. Zero means none at all.`, how: 'Leave the basket empty. Zero means none!' };
     const diff = Math.abs(t - answer);
     return {
       why: `You put ${answer}. We needed ${t}, that is ${diff} ${answer < t ? 'more' : 'fewer'}.`,
-      how: t > 20 ? `Fill ${Math.floor(t / 10)} rows of ten${t % 10 ? `, then add ${t % 10} more` : ''}.`
-        : t > 10 ? `Fill one ten-frame to make 10, then add ${t - 10} more.`
-        : `Put ${t} apples, counting 1, 2, 3… up to ${t}.`,
+      how: t > 20 ? `Couple ${Math.floor(t / 10)} wagons of ten${t % 10 ? `, then add ${t % 10} more` : ''}.`
+        : t > 10 ? `Pick 10 first, then ${t - 10} more.`
+        : `Pick ${t} apples, counting 1, 2, 3… up to ${t}.`,
     };
   },
 };

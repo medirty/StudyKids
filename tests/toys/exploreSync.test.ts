@@ -40,10 +40,10 @@ describe('Explore teaches what Challenge asks (grades 1-3)', () => {
 
   it('Counting Jar grade 3 shows how many small jars fit in the jar', () => {
     const { el, v } = open(count20Toy, 3);
-    const slider = el.querySelector<HTMLInputElement>('input[type="range"]')!;
-    slider.value = '300';
-    slider.dispatchEvent(new Event('input'));
-    expect(el.querySelector('[data-role="jars"]')!.textContent).toContain('About 3 small jars');
+    el.querySelectorAll<HTMLElement>('[data-role="scene-topic"]')[1].click();
+    const jarEl = el.querySelector('[data-role="jar"]')!;
+    for (let i = 0; i < 3; i++) jarEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    expect(el.querySelector('[data-role="scene-say"]')!.textContent).toContain('About 3 small jars');
     v.destroy();
   });
 });

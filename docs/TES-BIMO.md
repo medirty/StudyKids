@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: mockup Counting Jar kelas 1-3 disetujui, berikutnya dipasang di aplikasi.**
+**Posisi sekarang: Fase 2, T3b: Counting Jar kelas 1-3 sudah dipasang di aplikasi, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,4 +17,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Counting Jar kelas 1 (buku pop-up): Explore Count, Quick look, Handfuls; Challenge petik apel, lihat lalu tiru, pilih toples kecil. Coba juga satu jawaban salah sampai jawaban yang benar diperagakan.
+- [ ] Counting Jar kelas 2: Explore Tens and ones, Fireflies, Tens jar; Challenge kereta, kura-kura, geser pin.
+- [ ] Counting Jar kelas 3: Explore Read a number, Fill the jar (seret toples); Challenge seret balok, tumpuk toples kecil.
 

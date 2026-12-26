@@ -96,15 +96,18 @@ test('round to results: Grade 1 count20 challenge', async ({ page }) => {
     await expect(page.locator('[data-role="progress"]')).toHaveText(`Question ${i} of 10`);
     const target = Number(await page.locator('[data-role="prompt"]').getAttribute('data-target'));
     expect(target).toBeGreaterThan(0);
-    const cells = page.locator('[data-role="cell"]');
-    if (await cells.count()) {
-      for (let c = 0; c < target; c++) await cells.nth(c).click();
+    // make: pick apples off the tree. flash: wait for the box to close, then make the same. estimate: the small jar nearest to the big one.
+    const apples = page.locator('[aria-label="Pick an apple"]');
+    const lid = page.locator('[data-role="look-box"]');
+    if (await apples.count()) {
+      // Picked apples stop taking taps, so each one is tapped once.
+      for (let c = 0; c < target; c++) await apples.nth(c).dispatchEvent('click');
+    } else if (await page.locator('[aria-label^="About "]').count()) {
+      const near = Math.round(target / 5) * 5;
+      await page.locator(`[aria-label="About ${near}"]`).click();
     } else {
-      // flash: the exact number. estimate: the option nearest to the jar's count.
-      const ids = (await page.locator('[data-role="choice"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-id')))));
-      const isFlash = (await page.locator('[data-role="flash-box"]').count()) > 0;
-      const pickId = isFlash ? target : ids.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
-      await page.locator(`[data-role="choice"][data-id="${pickId}"]`).click();
+      await expect(lid).toHaveCount(0);
+      for (let c = 1; c <= target; c++) await page.locator(`[aria-label="Empty spot ${c}"]`).click();
     }
     await page.locator('[data-role="check"]').click();
   }
