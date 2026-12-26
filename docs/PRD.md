@@ -238,7 +238,7 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah untuk pindah materi (Bimo 2026-12-26).
 - Gambar adalah tombolnya (Bimo 2026-12-26): anak mengetuk benda di adegan, tidak ada tombol kembar di bawahnya. Jawaban angka atau kata jadi label di dalam adegan, aksi dilakukan pada bendanya (keran, gergaji, anak tangga). Benda yang dipilih bercincin, lalu Check. Tetap tombol: tab, Check, Next, 🔊, reset. Benda yang bisa diketuk bergoyang pelan, ukuran sentuh minimal sekitar 48 px, paling banyak sekitar 5 per adegan.
 - Default semua Explore (Bimo 2026-12-26): tombol kecil "↻ Start again" di dalam permainan, pojok kiri atas (acuan mockup `phase2-numberline-popup.html`); mengulang permainan dari awal di tab yang sedang dibuka.
-- Default tanda pilihan (Bimo 2026-12-26): berlaku di Explore dan Challenge; garis tebal mengikuti bentuk benda yang dipilih, bukan kotak atau lingkaran di sekelilingnya.
+- Default tanda pilihan (Bimo 2026-12-26): berlaku di Explore dan Challenge; garis tebal hijau (seperti mockup) mengikuti bentuk benda yang dipilih, bukan kotak atau lingkaran di sekelilingnya.
 - Di luar permainan (halaman depan, menu): poles, bukan desain ulang.
 - Jawaban salah ditanggapi lembut. Dilarang memakai kata "Salah!" yang keras.
 - Alur pendek, tidak berputar-putar. Login dan daftar berbentuk pop up.
