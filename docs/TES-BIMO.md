@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Times Tables (Multiply) pop-up dipasang, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Times Tables (Multiply) pop-up disetujui Bimo, tidak ada yang menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Times Tables (Math) kelas 2-3 di aplikasi, adegan buku pop-up: coba Explore dan Challenge. Setelah jawaban salah, cek juga "Show me".
