@@ -20,17 +20,17 @@ const spoken = (t: string) => t.replace(/÷/g, ' divided by ').replace(/×/g, ' 
 const range = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 
 // ---------- paper pieces ----------
-function page(st: Stage2D, sky = '#fdeccd') {
+export function page(st: Stage2D, sky = '#fdeccd') {
   st.svg.setAttribute('viewBox', '0 0 400 400');
   st.el('rect', { width: 400, height: 400, fill: sky });
   st.piece(`<path d="M-10 64 Q40 28 90 64 T190 64 T290 64 T410 64 V-10 H-10Z" fill="#f0a08a" ${L}/>`, 80);
   st.piece(`<path d="M-10 374 H410 V410 H-10Z" fill="#c98a4b" ${L}/>`, 0);
   st.el('rect', { width: 400, height: 400, fill: '#fffaf0', opacity: 0.45 });
 }
-const paper = (st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg, rx = 12) =>
+export const paper = (st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg, rx = 12) =>
   box(st, x - w / 2, y - ht / 2, w, ht, fill, parent, rx);
 /** A picture button with its own finger area. */
-function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, role: string, fn: () => void, draw?: (o: Piece) => void, parent: Element = st.svg, rx = 16) {
+export function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, role: string, fn: () => void, draw?: (o: Piece) => void, parent: Element = st.svg, rx = 16) {
   const o = st.g(x, y, parent);
   o.classList.add('fp-card');
   st.el('rect', { class: 'mi-ring', x: -w / 2, y: -ht / 2, width: w, height: ht, rx }, o);
@@ -40,7 +40,7 @@ function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: 
   return tap(o, label, fn) as Piece;
 }
 /** A small drawing that never takes a tap. */
-function deco(st: Stage2D, x: number, y: number, role: string, parent: Element) {
+export function deco(st: Stage2D, x: number, y: number, role: string, parent: Element) {
   const o = st.g(x, y, parent);
   o.style.pointerEvents = 'none';
   o.dataset.role = role;
@@ -74,7 +74,7 @@ const one = (st: Stage2D, x: number, y: number, parent: Element) => {
   return o;
 };
 /** Arrives from (dx, dy) away, over an arc. */
-const fly = (st: Stage2D, o: Element, dx: number, dy: number, ms = 420, delay = 0) =>
+export const fly = (st: Stage2D, o: Element, dx: number, dy: number, ms = 420, delay = 0) =>
   st.play(o.firstElementChild!, [{ translate: `${dx}px ${dy}px` }, { translate: `${dx / 2}px ${dy / 2 - 46}px`, offset: 0.5 }, { translate: '0px 0px' }], { duration: ms, delay, easing: 'ease-out', fill: 'backwards' });
 /** A round paper button with a number on it. */
 function coin(st: Stage2D, x: number, y: number, v: number, pick: () => void, parent: Element) {
@@ -386,7 +386,7 @@ interface Scene {
 /** `has`: something to check yet? `answer` is read once per Check, and the scene reacts to it. */
 interface Play { has(): boolean; answer(): number; reset(): void }
 
-function challenge(el: HTMLElement, ctx: ToyContext, sky: string, ticket: string, size: number, build: (s: Scene) => Play): Answer {
+export function challenge(el: HTMLElement, ctx: ToyContext, sky: string, ticket: string, size: number, build: (s: Scene) => Play): Answer {
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
