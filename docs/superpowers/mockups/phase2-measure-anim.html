@@ -198,6 +198,30 @@ function scenery(sky,ground){svg('rect',{width:400,height:300,fill:sky});
   piece(`<path d="M-10 252 Q100 240 200 250 T410 248 V310 H-10Z" fill="${ground}" ${L}/>`+(green?'<path d="M-10 266H410M-10 288H410" stroke="#9fd57a" stroke-width="9"/><path d="M180 250 C170 270 250 278 244 302 H286 C290 272 200 270 204 250Z" fill="#ecd49a"/>':''),0);
   if(green)[[22,'#fffdf7'],[104,'#b58be0'],[340,'#ff7a8a'],[386,'#ffcf3f']].forEach(([x,c],i)=>piece(flower(x,297,c),560+i*90,4));}
 
+/* ---------- one pale, still setting per subject, so a child sees what we are talking about ---------- */
+const box=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${L}/>`;
+const shape=(d,f)=>`<path d="${d}" fill="${f}" ${L}/>`;
+const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${L}/>`;
+const each=(a,fn)=>a.map(fn).join('');
+const SETS={
+ /* wall, floor, drawings */
+ playground:['#c9ecf7','#86c763',shape('M22 250 L62 120 H92 V250 H80 V136 H70 L40 250Z','#e8413a')+shape('M92 124 Q130 140 150 250 H128 Q118 164 92 150Z','#ffcf3f')+shape('M292 250 L320 110 H376 L402 250 H390 L368 124 H328 L304 250Z','#4fb3ea')+shape('M336 122 V200 M362 122 V200','none')+box(328,198,42,10,'#9a6038')],
+ garden:['#dff3d8','#86c763',each([[40,250,1.4],[96,250,.9],[320,250,1],[376,250,1.5]],([x,y,k])=>shape(`M${x} ${y} C${x-60*k} ${y-60*k} ${x-20*k} ${y-130*k} ${x} ${y-140*k} C${x+20*k} ${y-130*k} ${x+60*k} ${y-60*k} ${x} ${y}Z`,'#4f9a3c')+shape(`M${x} ${y} V${y-110*k}`,'none'))],
+ station:['#c9ecf7','#c9a88a',box(20,110,150,140,'#e0bd7a')+shape('M8 112 L95 62 L182 112Z','#d8423a')+dot(95,100,20,'#fffdf7')+shape('M95 100 V88 M95 100 L104 106','none')+each([40,76,112],x=>box(x,160,28,34,'#9ad8f5'))+shape('M-10 262 H410 M-10 284 H410','none')+each([...Array(14).keys()],i=>box(i*30,256,9,34,'#8a5a34',2))],
+ pond:['#c9ecf7','#62b7d9',shape('M-10 250 Q80 190 170 250 Q290 180 410 250Z','#86c763')+each([[30,-8],[48,6],[360,-4],[378,8]],([x,d])=>shape(`M${x} 262 Q${x+d} 210 ${x+d} 170`,'none')+box(x+d-6,150,12,30,'#9a6038',6))+each([[80,280],[300,288],[210,296]],([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="28" ry="8" fill="#62c24c" ${L}/>`)],
+ toolroom:['#ecd49a','#b98a55',box(30,44,340,120,'#d9a25f',10)+each([...Array(27).keys()],i=>`<circle cx="${56+i%9*36}" cy="${68+Math.floor(i/3/3)*36}" r="3" fill="#8a5a34"/>`)+box(20,186,360,14,'#8a5a34')+each([44,120,260,330],x=>box(x,200,26,50,'#9a6038'))],
+ carpenter:['#f5eedc','#c9a88a',each([0,1,2,3,4,5,6],i=>box(i*60-10,-10,58,200,i%2?'#e0bd7a':'#ecd49a'))+box(-10,190,420,18,'#9a6038')+shape('M300 70 L370 110 L356 132 L292 84Z','#c9d3da')+box(36,60,16,70,'#8a5a34')+box(20,50,48,22,'#94A3B8')],
+ river:['#c9ecf7','#86c763',shape('M-10 250 L70 110 L150 250Z','#9fb6c9')+shape('M90 250 L200 80 L310 250Z','#b7c9d8')+shape('M250 250 L340 120 L420 250Z','#9fb6c9')+each([20,48,352,382],x=>shape(`M${x} 250 L${x+16} 190 L${x+32} 250Z`,'#3f8f34'))],
+ shop:['#f5eedc','#c9a88a',each([0,1,2,3,4,5,6,7],i=>shape(`M${i*50} 0 H${i*50+50} V34 Q${i*50+25} 56 ${i*50} 34Z`,i%2?'#fffdf7':'#e8413a'))+box(24,110,352,10,'#8a5a34')+box(24,180,352,10,'#8a5a34')+each([50,110,290,344],x=>shape(`M${x-20} 180 Q${x-30} 148 ${x-8} 140 H${x+8} Q${x+30} 148 ${x+20} 180Z`,'#ecd49a'))+each([60,130,310],x=>box(x-18,80,36,30,'#d9a25f'))],
+ lab:['#e3f1f5','#b7c9d8',box(24,70,120,10,'#9a6038')+box(266,70,120,10,'#9a6038')+each([[44,'#62c24c'],[84,'#b58be0'],[288,'#4fb3ea'],[340,'#f9a23c']],([x,c])=>shape(`M${x} 34 H${x+14} V46 L${x+26} 70 H${x-12} L${x} 46Z`,c))+box(150,30,100,76,'#c9ecf7')+shape('M200 30 V106 M150 68 H250','none')+box(-10,238,420,14,'#94A3B8')],
+ street:['#c9ecf7','#8f9fbc',each([[10,130,'#e0bd7a'],[96,170,'#f6dfb4'],[262,150,'#d9a25f'],[344,110,'#e0bd7a']],([x,y,c])=>box(x,y,72,250-y,c)+shape(`M${x-8} ${y+2} L${x+36} ${y-42} L${x+80} ${y+2}Z`,'#d8423a')+box(x+14,y+18,18,20,'#c9ecf7')+box(x+42,y+18,18,20,'#c9ecf7'))+shape('M10 278 H70 M130 278 H190 M250 278 H310 M370 278 H400','none')],
+ treehouse:['#d9a25f','#9a6038',each([0,1,2,3,4,5,6,7,8],i=>box(i*46-6,-10,44,270,i%2?'#e0bd7a':'#d9a25f'))+dot(345,66,40,'#c9ecf7')+shape('M345 26 V106 M305 66 H385','none')+each([[290,28],[396,40],[300,108]],([x,y])=>dot(x,y,14,'#62c24c'))],
+ sewing:['#fbe3ea','#c9a88a',box(20,56,170,10,'#9a6038')+box(230,56,150,10,'#9a6038')+each([[40,'#e8413a'],[80,'#4fb3ea'],[120,'#ffcf3f'],[160,'#62c24c'],[260,'#b58be0'],[310,'#f9a23c']],([x,c])=>box(x-12,22,24,34,c)+box(x-16,18,32,7,'#9a6038')+box(x-16,50,32,7,'#9a6038'))+each([...Array(20).keys()],i=>shape(`M${i*22} 244 H${i*22+12}`,'none'))],
+};
+function backdrop(key){const[wall,floor,art]=SETS[key];svg('rect',{width:400,height:300,fill:wall});
+  svg('rect',{y:250,width:400,height:50,fill:floor});svg('g',{}).innerHTML=art;
+  svg('rect',{width:400,height:300,fill:'#fffaf0',opacity:.55})}
+
 /* ---------- shared: a jug with pouring water and a fish that floats ---------- */
 function tank(x,y,h,max,level){
   const stream=svg('rect',{x:x+34,y:y-46,width:8,height:0,fill:'#38BDF8',rx:4});
@@ -220,7 +244,7 @@ function seesaw(){
     put(side,t){side.replaceChildren();if(!t)return;const i=g(0,0,side);place(i,0,-190);emoji(t[0],52,i);go(i,0,0,{ms:450,ease:'cubic-bezier(.5,0,.9,.6)'}).then(()=>{go(i,0,0,{s:1,ms:250});if(!calm)i.firstChild.animate([{scale:'1.35 .65'},{scale:'1 1'}],{duration:260});beep(90+(6-t[2])*40,.2,'square')})},
     tilt(d){go(beam,200,196,{r:d*15,ms:900,ease:'cubic-bezier(.3,2,.4,1)'})}}}
 function g1Explore(){
-  scenery('#c9ecf7','#86c763');
+  backdrop(['playground','garden','pond'][topic]);
   if(topic===0){const see=seesaw(),pip=pipAt(48,268,.8);let on=[];
     say('Drop two friends on the seesaw!');
     THINGS.forEach((t,i)=>item(50+i*75,80,t[0],46,t[1],async()=>{if(on.length>1){on=[];see.put(see.L);see.put(see.R);see.tilt(0)}
@@ -246,7 +270,7 @@ function g1Explore(){
   }
 }
 function g1Play(){
-  scenery('#c9ecf7','#86c763');const j=['heavy','long','half','tool'][job%4];
+  const j=['heavy','long','half','tool'][job%4];backdrop({heavy:'playground',long:'station',half:'pond',tool:'toolroom'}[j]);
   if(j==='heavy'){const see=seesaw(),pip=pipAt(48,268,.8);let pick;see.put(see.R,THINGS[2]);see.tilt(1);
     say('Lift the dog up into the air! Tap a friend.');
     const c=chooser(i=>{pick=THINGS[i];see.put(see.L,pick);see.tilt(1)});[0,3,1].forEach((t,i)=>c.add(t,fn=>item(100+i*100,80,THINGS[t][0],50,THINGS[t][1],fn)));
@@ -282,7 +306,7 @@ const X0=40,CM=26,cmx=n=>X0+n*CM;
 function rulerAt(y){svg('rect',{x:X0-14,y,width:12*CM+28,height:34,rx:6,fill:'#ecd49a',class:'cut'});
   return Array.from({length:13},(_,i)=>{svg('line',{x1:cmx(i),x2:cmx(i),y1:y,y2:y+12,stroke:'#78350F','stroke-width':2});return svg('text',{x:cmx(i),y:y+29,'font-size':15,fill:'#78350F'},S,i)})}
 function g2Explore(){
-  scenery('#f5eedc','#c9a88a');const nums=rulerAt(214),pip=pipAt(cmx(0),208,.6);let thing;
+  backdrop('carpenter');const nums=rulerAt(214),pip=pipAt(cmx(0),208,.6);let thing;
   say('Pick a thing. Hoho will walk along it.');
   [['crayon',7,'#EF4444'],['worm',4,'#EC4899'],['brush',11,'#8B5CF6']].forEach(([name,len,c],i)=>{const o=g(75+i*125,56);svg('rect',{class:'ring',x:-58,y:-32,width:116,height:62,rx:18},o);const b=svg('g',{class:'cut bob'},o);
     svg('rect',{x:-len*4.5,y:-20,width:len*9,height:18,rx:9,fill:c},b);svg('text',{y:20,'font-size':17,fill:'#3a2a24'},b,name);svg('rect',{x:-60,y:-34,width:120,height:66,fill:'transparent'},o);tap(o,name,async()=>{
@@ -294,7 +318,7 @@ function g2Explore(){
 }
 function g2Play(){
   const k=job%3;
-  if(k<2){const want=[8,5][k];scenery('#c9ecf7','#86c763');
+  if(k<2){const want=[8,5][k];backdrop('river');
     svg('rect',{x:cmx(0),y:190,width:400,height:110,fill:'#38BDF8'});
     svg('rect',{x:0,y:178,width:X0,height:122,fill:'#A16207'});
     /* the far bank starts at the edge and only slides to its place after the cut, so the gap does not give the answer */
@@ -317,7 +341,7 @@ function g2Play(){
       else if(v<want){await go(pip,cmx(v),172,{s:.6,ms:600});go(plank,X0+10,262,{r:18,ms:500,ease:'ease-in'});await go(pip,cmx(v)+14,276,{s:.6,r:60,ms:500,ease:'ease-in'});if(id!==run)return;burst(cmx(v),200,['#9ad8f5','#4fb3ea'],14);beep(110,.4,'triangle');say('Splash! The bridge was too short.')}
       else{go(friend,18,110,{r:-25});pip.mood('hmm');nums[want].setAttribute('fill','#DC2626');say('Oops, too long. It bumps the turtle! Count to '+want+'.')}
       $('next').textContent=v===want?'Next ➜':'↻ Again';retry=v!==want};
-  }else{scenery('#c9ecf7','#86c763');const set=tank(150,70,180,100,0),pip=pipAt(322,268,.9);let ml=0;
+  }else{backdrop('pond');const set=tank(150,70,180,100,0),pip=pipAt(322,268,.9);let ml=0;
     [0,20,40,60,80,100].forEach(n=>{const y=247-174*n/100;svg('line',{x1:228,x2:240,y1:y,y2:y,stroke:'#3a2a24','stroke-width':3});svg('text',{x:260,y:y+5,'font-size':14},S,n)});
     say('Give the fish 70 millilitres. Tap the water tap.');
     const pour=d=>()=>{ml=Math.max(0,Math.min(100,ml+d));set(ml,true)};

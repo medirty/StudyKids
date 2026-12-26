@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Measure It kelas 1-3, gambar adalah tombolnya (ketuk benda, label di adegan, geser gergaji). Jalankan `start docs\superpowers\mockups\phase2-measure-anim.html` dan `start docs\superpowers\mockups\phase2-measure-rest.html`, coba Explore dan Challenge, sebaiknya di HP atau iPad. Nilai: jelas mana yang bisa diketuk, tidak ada yang menumpuk atau susah diketuk?
+- [ ] Mockup Measure It kelas 1-3, gambar adalah tombolnya (ketuk benda, label di adegan, geser gergaji), latar mengikuti pembahasan. Jalankan `start docs\superpowers\mockups\phase2-measure-anim.html` dan `start docs\superpowers\mockups\phase2-measure-rest.html`, coba Explore dan Challenge, sebaiknya di HP atau iPad. Nilai: jelas mana yang bisa diketuk, tidak ada yang menumpuk atau susah diketuk?

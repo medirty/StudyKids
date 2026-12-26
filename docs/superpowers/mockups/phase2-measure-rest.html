@@ -200,6 +200,30 @@ function scenery(sky,ground){svg('rect',{width:400,height:300,fill:sky});
 /* a pale sheet over the background, so only the things being asked about stand out */
 function wash(){svg('rect',{width:400,height:300,fill:'#fffaf0',opacity:.6})}
 
+/* ---------- one pale, still setting per subject, so a child sees what we are talking about ---------- */
+const box=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${L}/>`;
+const shape=(d,f)=>`<path d="${d}" fill="${f}" ${L}/>`;
+const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${L}/>`;
+const each=(a,fn)=>a.map(fn).join('');
+const SETS={
+ /* wall, floor, drawings */
+ playground:['#c9ecf7','#86c763',shape('M22 250 L62 120 H92 V250 H80 V136 H70 L40 250Z','#e8413a')+shape('M92 124 Q130 140 150 250 H128 Q118 164 92 150Z','#ffcf3f')+shape('M292 250 L320 110 H376 L402 250 H390 L368 124 H328 L304 250Z','#4fb3ea')+shape('M336 122 V200 M362 122 V200','none')+box(328,198,42,10,'#9a6038')],
+ garden:['#dff3d8','#86c763',each([[40,250,1.4],[96,250,.9],[320,250,1],[376,250,1.5]],([x,y,k])=>shape(`M${x} ${y} C${x-60*k} ${y-60*k} ${x-20*k} ${y-130*k} ${x} ${y-140*k} C${x+20*k} ${y-130*k} ${x+60*k} ${y-60*k} ${x} ${y}Z`,'#4f9a3c')+shape(`M${x} ${y} V${y-110*k}`,'none'))],
+ station:['#c9ecf7','#c9a88a',box(20,110,150,140,'#e0bd7a')+shape('M8 112 L95 62 L182 112Z','#d8423a')+dot(95,100,20,'#fffdf7')+shape('M95 100 V88 M95 100 L104 106','none')+each([40,76,112],x=>box(x,160,28,34,'#9ad8f5'))+shape('M-10 262 H410 M-10 284 H410','none')+each([...Array(14).keys()],i=>box(i*30,256,9,34,'#8a5a34',2))],
+ pond:['#c9ecf7','#62b7d9',shape('M-10 250 Q80 190 170 250 Q290 180 410 250Z','#86c763')+each([[30,-8],[48,6],[360,-4],[378,8]],([x,d])=>shape(`M${x} 262 Q${x+d} 210 ${x+d} 170`,'none')+box(x+d-6,150,12,30,'#9a6038',6))+each([[80,280],[300,288],[210,296]],([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="28" ry="8" fill="#62c24c" ${L}/>`)],
+ toolroom:['#ecd49a','#b98a55',box(30,44,340,120,'#d9a25f',10)+each([...Array(27).keys()],i=>`<circle cx="${56+i%9*36}" cy="${68+Math.floor(i/3/3)*36}" r="3" fill="#8a5a34"/>`)+box(20,186,360,14,'#8a5a34')+each([44,120,260,330],x=>box(x,200,26,50,'#9a6038'))],
+ carpenter:['#f5eedc','#c9a88a',each([0,1,2,3,4,5,6],i=>box(i*60-10,-10,58,200,i%2?'#e0bd7a':'#ecd49a'))+box(-10,190,420,18,'#9a6038')+shape('M300 70 L370 110 L356 132 L292 84Z','#c9d3da')+box(36,60,16,70,'#8a5a34')+box(20,50,48,22,'#94A3B8')],
+ river:['#c9ecf7','#86c763',shape('M-10 250 L70 110 L150 250Z','#9fb6c9')+shape('M90 250 L200 80 L310 250Z','#b7c9d8')+shape('M250 250 L340 120 L420 250Z','#9fb6c9')+each([20,48,352,382],x=>shape(`M${x} 250 L${x+16} 190 L${x+32} 250Z`,'#3f8f34'))],
+ shop:['#f5eedc','#c9a88a',each([0,1,2,3,4,5,6,7],i=>shape(`M${i*50} 0 H${i*50+50} V34 Q${i*50+25} 56 ${i*50} 34Z`,i%2?'#fffdf7':'#e8413a'))+box(24,110,352,10,'#8a5a34')+box(24,180,352,10,'#8a5a34')+each([50,110,290,344],x=>shape(`M${x-20} 180 Q${x-30} 148 ${x-8} 140 H${x+8} Q${x+30} 148 ${x+20} 180Z`,'#ecd49a'))+each([60,130,310],x=>box(x-18,80,36,30,'#d9a25f'))],
+ lab:['#e3f1f5','#b7c9d8',box(24,70,120,10,'#9a6038')+box(266,70,120,10,'#9a6038')+each([[44,'#62c24c'],[84,'#b58be0'],[288,'#4fb3ea'],[340,'#f9a23c']],([x,c])=>shape(`M${x} 34 H${x+14} V46 L${x+26} 70 H${x-12} L${x} 46Z`,c))+box(150,30,100,76,'#c9ecf7')+shape('M200 30 V106 M150 68 H250','none')+box(-10,238,420,14,'#94A3B8')],
+ street:['#c9ecf7','#8f9fbc',each([[10,130,'#e0bd7a'],[96,170,'#f6dfb4'],[262,150,'#d9a25f'],[344,110,'#e0bd7a']],([x,y,c])=>box(x,y,72,250-y,c)+shape(`M${x-8} ${y+2} L${x+36} ${y-42} L${x+80} ${y+2}Z`,'#d8423a')+box(x+14,y+18,18,20,'#c9ecf7')+box(x+42,y+18,18,20,'#c9ecf7'))+shape('M10 278 H70 M130 278 H190 M250 278 H310 M370 278 H400','none')],
+ treehouse:['#d9a25f','#9a6038',each([0,1,2,3,4,5,6,7,8],i=>box(i*46-6,-10,44,270,i%2?'#e0bd7a':'#d9a25f'))+dot(345,66,40,'#c9ecf7')+shape('M345 26 V106 M305 66 H385','none')+each([[290,28],[396,40],[300,108]],([x,y])=>dot(x,y,14,'#62c24c'))],
+ sewing:['#fbe3ea','#c9a88a',box(20,56,170,10,'#9a6038')+box(230,56,150,10,'#9a6038')+each([[40,'#e8413a'],[80,'#4fb3ea'],[120,'#ffcf3f'],[160,'#62c24c'],[260,'#b58be0'],[310,'#f9a23c']],([x,c])=>box(x-12,22,24,34,c)+box(x-16,18,32,7,'#9a6038')+box(x-16,50,32,7,'#9a6038'))+each([...Array(20).keys()],i=>shape(`M${i*22} 244 H${i*22+12}`,'none'))],
+};
+function backdrop(key){const[wall,floor,art]=SETS[key];svg('rect',{width:400,height:300,fill:wall});
+  svg('rect',{y:250,width:400,height:50,fill:floor});svg('g',{}).innerHTML=art;
+  svg('rect',{width:400,height:300,fill:'#fffaf0',opacity:.55})}
+
 /* ---------- shared: a jug with pouring water and a fish that floats ---------- */
 function tank(x,y,h,max,level){
   const stream=svg('rect',{x:x+34,y:y-46,width:8,height:0,fill:'#38BDF8',rx:4});
@@ -269,25 +293,26 @@ function measureTwo(fam,two){const pip=pipAt(362,268,.7);
     if(fam==='length'){prop(ch,52,y-30,48);const r=svg('rect',{x:92,y:y-44,width:0,height:20,rx:10,fill:i?'#8B5CF6':'#EF4444',class:'cut'});r.style.transition=calm?'none':'width 1s ease-out';setTimeout(()=>r.setAttribute('width',n*42),250)}
     else{prop(ch,52,y,56);for(let k=0;k<n;k++){const c=g(112+k*34,y-6);emoji('☕',28,c);popUp(c.firstChild,300+k*220);setTimeout(()=>beep(300+k*60),300+k*220)}}});
   return pip}
+const FAMBG={length:'garden',mass:'playground',capacity:'pond'};
 const compareScene={name:'🐘 Compare',
-  explore(){scenery('#c9ecf7','#86c763');const fam=sub||'length',f=FAM[fam];let two=[];say('Tap two things to compare.');
+  explore(){backdrop(FAMBG[fam]);const fam=sub||'length',f=FAM[fam];let two=[];say('Tap two things to compare.');
     const els=f.set.map((t,i)=>item(80+i*120,268,t[0],62+i*10,t[1],()=>{if(two.includes(t))return;two.push(t);els[i].setAttribute('aria-pressed','true');beep(350+t[2]*40);
       if(two.length<2)return say('Now tap another one.');
-      const id=run;S.replaceChildren();scenery('#c9ecf7','#86c763');measureTwo(fam,two);const big=two[0][2]>two[1][2]?two[0]:two[1];sign(200,40,'↻ Again',render,110);
+      const id=run;S.replaceChildren();backdrop(FAMBG[fam]);measureTwo(fam,two);const big=two[0][2]>two[1][2]?two[0]:two[1];sign(200,40,'↻ Again',render,110);
       setTimeout(()=>{if(id===run)say('The '+big[1]+' '+(fam==='capacity'?'holds more.':'is '+f.ask[0]+'.'))},1300)}))},
-  play(){scenery('#c9ecf7','#86c763');const fam=pick(Object.keys(FAM)),f=FAM[fam],two=mix(f.set).slice(0,2),pip=pipAt(200,268,.7),c=chooser();say(f.ask[1]+' Tap it.');
+  play(){backdrop(FAMBG[fam]);const fam=pick(Object.keys(FAM)),f=FAM[fam],two=mix(f.set).slice(0,2),pip=pipAt(200,268,.7),c=chooser();say(f.ask[1]+' Tap it.');
     two.forEach((t,i)=>c.add(t[0],fn=>item(95+i*210,264,t[0],86,t[1],fn)));
     check=()=>{if(!c.get())return say('Tap one first.');const big=two[0][2]>two[1][2]?two[0]:two[1],ok=c.get()===big[0],id=run;
-      S.replaceChildren();scenery('#c9ecf7','#86c763');const p=measureTwo(fam,two);
+      S.replaceChildren();backdrop(FAMBG[fam]);const p=measureTwo(fam,two);
       setTimeout(()=>{if(id!==run)return;ok?right(p,200,120,'Yes! The '+big[1]+'.'):almost(p,'Watch which one is bigger.')},1500)}}};
 
 /* ---------- 2. how full is the jug ---------- */
 const FULL=[['Empty',0],['Half full',2],['Full',4]];
 const fullScene={name:'🐠 How full',
-  explore(){scenery('#c9ecf7','#86c763');const pip=pipAt(375,268,.45);say('Tap a fish tank. How full is it?');
+  explore(){backdrop('pond');const pip=pipAt(375,268,.45);say('Tap a fish tank. How full is it?');
     FULL.forEach(([n,l],i)=>{tank(40+i*120,90,150,4,l);tag(78+i*120,272,n,'#fffdf7',100);const o=g(78+i*120,272);svg('rect',{class:'ring',x:-54,y:-22,width:108,height:44,rx:14},o);svg('rect',{x:-55,y:-190,width:110,height:212,fill:'transparent'},o);
       tap(o,n,()=>{pip.jump();beep(300+l*90);say(['Empty. No water at all.','Half full. Water up to the middle.','Full. Water up to the top!'][i])})})},
-  play(){scenery('#c9ecf7','#86c763');const [name,l]=pick(FULL);tank(162,90,160,4,0)(l,true);const pip=pipAt(340,268,.8),c=chooser();say('How full is the jug? Tap a sign.');
+  play(){backdrop('pond');const [name,l]=pick(FULL);tank(162,90,160,4,0)(l,true);const pip=pipAt(340,268,.8),c=chooser();say('How full is the jug? Tap a sign.');
     FULL.forEach(([n],i)=>c.add(n,fn=>sign(70+i*130,38,n,fn,108)));
     check=()=>{if(!c.get())return say('Tap a sign first.');c.get()===name?right(pip,200,110,name+'. Well done!'):almost(pip,'Look how high the water is.')}}};
 
@@ -299,10 +324,10 @@ function held(pair){const see=seesaw();see.put(see.L,pair[0]);see.put(see.R,pair
 /* the thing on the seesaw is what gets tapped */
 const side=(e,label,fn)=>{touch(e,76,72);return tap(e,label,fn)};
 const massScene={name:'⚖️ Mass',
-  explore(){scenery('#c9ecf7','#86c763');const h=held(PAIRS[0]),pip=pipAt(200,292,.5);let done=false;say('Big does not always mean heavy. Tap a block to pull it!');
+  explore(){backdrop('shop');const h=held(PAIRS[0]),pip=pipAt(200,292,.5);let done=false;say('Big does not always mean heavy. Tap a block to pull it!');
     const pull=()=>{if(done)return;done=true;h.drop();pip.jump();say('The small '+PAIRS[0][1][1]+' has more stuff inside. More mass!');sign(200,40,'↻ Again',render,110)};
     [64,336].forEach(x=>{const o=g(x,254);o.classList.add('bob');svg('rect',{x:-32,y:-64,width:64,height:72,fill:'transparent'},o);tap(o,'Pull the block',pull)})},
-  play(){scenery('#c9ecf7','#86c763');const pair=mix(pick(PAIRS)),h=held(pair),pip=pipAt(200,292,.5),c=chooser();say('Which has more mass? Tap it.');
+  play(){backdrop('shop');const pair=mix(pick(PAIRS)),h=held(pair),pip=pipAt(200,292,.5),c=chooser();say('Which has more mass? Tap it.');
     c.add(pair[0][0],fn=>side(h.see.L,pair[0][1],fn));c.add(pair[1][0],fn=>side(h.see.R,pair[1][1],fn));
     check=()=>{if(!c.get())return say('Tap one first.');const big=pair[0][2]>pair[1][2]?pair[0]:pair[1];h.drop();
       c.get()===big[0]?right(pip,200,120,'Yes, the '+big[1]+' has more mass.'):almost(pip,'See which side went down.')}}};
@@ -319,14 +344,14 @@ function gauge(d){const top=40,h=210,x=150,n=d.max/d.step,every=n>10?5:2,Y=v=>to
 /* Hoho hops up the small steps and counts out loud */
 async function countUp(sc,d,v,pip){const id=run;for(let i=1;i<=v/d.step;i++){await go(pip,300,sc.y(i*d.step)+20,{s:.45,ms:220});if(id!==run)return;beep(280+i*30);sc.mark?.remove();sc.mark=tag(sc.x+86,sc.y(i*d.step),i*d.step+'','#ffd766',52)}}
 const scaleScene={name:'🌡️ Scales',
-  explore(){scenery('#f5eedc','#c9a88a');const d=DIALS[grade===2?'ml2':sub||'t'],sc=gauge(d),pip=pipAt(300,268,.45);let v=d.step*3;sc.set(v);
+  explore(){backdrop('lab');const d=DIALS[grade===2?'ml2':sub||'t'],sc=gauge(d),pip=pipAt(300,268,.45);let v=d.step*3;sc.set(v);
     say('Tap the gauge, high or low!');
     const to=async n=>{if(busy)return;v=Math.max(d.step,Math.min(d.max,n));sc.set(v);sc.mark?.remove();busy=true;const id=run;await countUp(sc,d,v,pip);if(id!==run)return;busy=false;say(v+' '+d.u)};
     const hit=svg('rect',{x:120,y:26,width:150,height:236,fill:'transparent'});
     tap(hit,'Gauge. Arrow keys move the level.',ev=>{const p=at(ev);to(p?Math.round((250-p.y)/210*d.max/d.step)*d.step:v+d.step)});
     hit.addEventListener('keydown',ev=>{if(ev.key==='ArrowUp')to(v+d.step);if(ev.key==='ArrowDown')to(v-d.step)});
     if(grade===2)sign(345,60,'➗ Half',async()=>{await to(50);say('Half of 100 is 50 millilitres.')},90)},
-  play(){scenery('#f5eedc','#c9a88a');const d=DIALS[grade===2?'ml2':pick(['ml3','g','t'])],sc=gauge(d),pip=pipAt(300,268,.45),n=d.max/d.step,k=2+(Math.random()*(n-3)|0),v=k*d.step,c=chooser();sc.set(v);
+  play(){backdrop('lab');const d=DIALS[grade===2?'ml2':pick(['ml3','g','t'])],sc=gauge(d),pip=pipAt(300,268,.45),n=d.max/d.step,k=2+(Math.random()*(n-3)|0),v=k*d.step,c=chooser();sc.set(v);
     say((d.u==='°C'?'What is the temperature?':d.u==='g'?'How heavy is it?':'How much water is there?')+' Tap a sign.');
     mix([k-1,k,k+1]).forEach((x,i)=>{const t=x*d.step+' '+d.u;c.add(t,fn=>sign(352,56+i*76,t,fn,84))});
     check=async()=>{if(!c.get())return say('Tap a sign first.');if(busy)return;busy=true;const id=run,ok=c.get()===v+' '+d.u;await countUp(sc,d,v,pip);if(id!==run)return;busy=false;
@@ -335,7 +360,7 @@ const scaleScene={name:'🌡️ Scales',
 /* ---------- 5. how big is it: number and unit ---------- */
 const SIZES=[{ch:'📎',n:'paper clip',v:3,u:'cm',f:.5},{ch:'✏️',n:'pencil',v:15,u:'cm',f:.8},{ch:'🚪',n:'door',v:2,u:'m',f:1.6},{ch:'🚌',n:'bus',v:10,u:'m',f:1.9}];
 const UNITWORD={cm:'centimetres',m:'metres',km:'kilometres'},SCALE={cm:.35,m:1,km:2.6};
-function room(t){scenery('#c9ecf7','#86c763');const o=prop(t.ch,230,252,64*t.f),pip=pipAt(80,268,.8);return{o,pip}}
+function room(t){backdrop('street');const o=prop(t.ch,230,252,64*t.f),pip=pipAt(80,268,.8);return{o,pip}}
 const sizeScene={name:'🚪 How big',
   explore(){const show=t=>{run++;S.replaceChildren();const{pip}=room(t||SIZES[2]),id=run;
       SIZES.forEach((x,i)=>item(52+i*84,78,x.ch,44,x.n,()=>show(x)).setAttribute('aria-pressed',x===t));
@@ -352,7 +377,7 @@ const sizeScene={name:'🚪 How big',
 
 /* ---------- 6. the measuring stairs: units and converting ---------- */
 const STAIR={length:[['km','kilometre',1000],['m','metre',100],['cm','centimetre']],mass:[['kg','kilogram',1000],['g','gram']],capacity:[['l','litre',1000],['ml','millilitre']]};
-function stairs(list){svg('rect',{width:400,height:300,fill:'#f5eedc'});
+function stairs(list){backdrop('treehouse');
   return list.map(([u,name],i)=>{const x=20+i*125,y=110+i*60;piece(`<path d="M${x} 310 V${y} H${x+125} V310Z" fill="${['#ecd49a','#e0bd7a','#c9a88a'][i]}" ${L}/>`,80+i*140);tag(x+62,y+28,u,'#fffdf7',56);svg('text',{x:x+62,y:y+64,'font-size':14},S,name);return{x:x+40,y}})}
 /* walking down a step breaks every block into many small ones */
 function blocks(x,y,count){const o=g(x,y);for(let i=0;i<Math.min(count,30);i++){const p=g((i%10)*9-40,-Math.floor(i/10)*9,o);svg('rect',{width:8,height:8,rx:2,fill:'#0F766E'},p);popUp(p.firstChild,i*25)}return o}
@@ -376,7 +401,7 @@ const stairScene={name:'🪜 Stairs',
 /* ---------- 7. which is more: two different units (grade 3) ---------- */
 const ribbonScene={name:'🎀 Which is more',
   explore(){duel(true)},play(){duel(false)}};
-function duel(free){kitchen();const k=1+(Math.random()*2|0),small=k*100+pick([-50,-30,30,50]),a={t:k+' m',v:k*100,c:'#e8413a'},b={t:small+' cm',v:small,c:'#8B5CF6'},two=mix([a,b]),pip=pipAt(360,292,.55);
+function duel(free){backdrop('sewing');const k=1+(Math.random()*2|0),small=k*100+pick([-50,-30,30,50]),a={t:k+' m',v:k*100,c:'#e8413a'},b={t:small+' cm',v:small,c:'#8B5CF6'},two=mix([a,b]),pip=pipAt(360,292,.55);
   const bars=two.map((o,i)=>{const y=110+i*70;tag(52,y,o.t,'#fffdf7');svg('rect',{x:104,y:y-18,width:34,height:36,rx:17,fill:o.c,class:'cut'});const r=svg('rect',{x:120,y:y-9,width:0,height:18,rx:6,fill:o.c,class:'cut'});r.style.transition=calm?'none':'width 1.2s ease-out';return[r,o,y]});
   const unroll=()=>{bars.forEach(([r,o,y])=>{r.setAttribute('width',o.v);setTimeout(()=>tag(300,y-28,o.v+' cm','#ffd766',84),1200)});beep(260,.4,'triangle')};
   const long=a.v>b.v?a:b;
@@ -389,9 +414,9 @@ function duel(free){kitchen();const k=1+(Math.random()*2|0),small=k*100+pick([-5
 const JOBS=[['📏','📏','How long is the pencil?','✏️'],['⚖️','⚖️','How heavy is the cat?','🐈'],['🫗','🫗','How much juice is there?','🧃'],['🌡️','🌡️','How hot is the drink?','☕']];
 const toolShelf=(make)=>['📏','⚖️','🫗','🌡️'].forEach((e,i)=>make(e,['ruler','scales','jug','thermometer'][i],62+i*92,82));
 const toolScene={name:'🧰 Tools',
-  explore(){scenery('#c9ecf7','#86c763');const pip=pipAt(70,268,.9),c=chooser();let o,tool;say('Tap a tool. Watch what it can measure.');
+  explore(){backdrop('toolroom');const pip=pipAt(70,268,.9),c=chooser();let o,tool;say('Tap a tool. Watch what it can measure.');
     toolShelf((e,name,x,y)=>c.add(e,fn=>item(x,y,e,52,name,()=>{fn();const[,,ask,thing]=JOBS.find(j=>j[0]===e);o?.remove();tool?.remove();o=prop(thing,290,250,80);tool=g(x,y);emoji(e,60,tool);go(tool,215,250,{ms:700});pip.jump();say(ask.replace('How','This tells how').replace(' is the ',' the ').replace(' is there?',' there is.').replace('?',' is.'))})))},
-  play(){scenery('#c9ecf7','#86c763');const[want,,ask,thing]=pick(JOBS),pip=pipAt(70,268,.9),o=prop(thing,290,250,80),c=chooser(e=>{tool?.remove();tool=g(90,230);emoji(e,60,tool);go(tool,175,250)});let tool;say(ask+' Tap a tool.');
+  play(){backdrop('toolroom');const[want,,ask,thing]=pick(JOBS),pip=pipAt(70,268,.9),o=prop(thing,290,250,80),c=chooser(e=>{tool?.remove();tool=g(90,230);emoji(e,60,tool);go(tool,175,250)});let tool;say(ask+' Tap a tool.');
     toolShelf((e,name,x,y)=>c.add(e,fn=>item(x,y,e,52,name,fn)));
     check=async()=>{if(!c.get())return say('Tap a tool first.');const id=run;await go(tool,225,250,{ms:500});if(id!==run)return;
       if(c.get()===want){go(o,290,225);right(pip,290,170,'Yes! That tool can tell.')}else{await go(tool,225,250,{r:35});go(tool,175,250);almost(pip,'The tool cannot tell that.')}}}};
