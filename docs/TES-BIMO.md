@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Semua permainan: pilihan yang aktif bergaris tepi cokelat tua tebal dan ikut bergerak bersama bendanya. Coba Counting Jar kelas 1 (Explore dan Challenge), Mirror & Move kelas 1, Times Tables kelas 2, dan satu soal pilihan ganda di GP atau Art.
