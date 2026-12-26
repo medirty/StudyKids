@@ -18,9 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Times Tables pop-up kelas 2-3 (Math): buka `docs/superpowers/mockups/phase2-multiply-popup.html`, coba Explore dan Challenge. Belum dipasang di aplikasi.
-
-- [x] My Planet kelas 1-3 (GP): kalimat soal Challenge baru, cek bahasanya mudah dan jawabannya jelas.
-- [x] Cause Chain kelas 1 (GP) dan Source Sleuth kelas 2 (GP): soal Challenge baru.
-- [x] Color Lab kelas 1 (Art): bentuk soal baru "Which colour is missing?".
-- [x] Line Texture kelas 2 (Art): bentuk soal baru "Which marks would you use to draw ...?".
+- [ ] Times Tables (Math) kelas 2-3 di aplikasi, adegan buku pop-up: coba Explore dan Challenge. Setelah jawaban salah, cek juga "Show me".
