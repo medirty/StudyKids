@@ -16,6 +16,7 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 6. Jalankan `npm test` dan `npm run build`. Laporkan hasilnya apa adanya.
 
 ## Aturan wajib
+- Gambar adalah tombolnya (PRD §8), di Explore dan Challenge: anak mengetuk benda di adegan, tidak ada tombol kembar di bawahnya. Jawaban angka atau kata jadi label di dalam adegan, aksi dilakukan pada bendanya. Benda yang dipilih bercincin, lalu Check. Yang tetap tombol hanya tab, Check, Next, 🔊; jangan menambah tombol lain. Benda yang bisa diketuk bergoyang pelan, minimal sekitar 48 px, paling banyak sekitar 5 per adegan.
 - `meta` lengkap: id unik, subject, stages, title, icon, objective (tujuan belajar Cambridge dalam kata sendiri).
 - Soal tidak boleh membocorkan jawaban di `prompt`, DOM, atau atribut `data-*` saat mode challenge.
 - `check` mengembalikan `hint` yang lembut. Jangan pernah menulis "Salah!".

@@ -62,6 +62,7 @@ Ragu: pakai Sonnet.
 - Mobile first, responsif dari 360px sampai laptop.
 - Kotak dan kartu berukuran sama rata. Teks singkat.
 - Animasi ringan. Poles gaya prototipe, bukan desain ulang.
+- Explore dan Challenge: gambar adalah tombolnya, tanpa tombol kembar di bawah adegan. Tombol hanya tab, Check, Next, 🔊. Jangan membuat tombol yang tidak perlu (rincian PRD §8).
 - Tanggapan lembut untuk jawaban salah. Tidak ada kata "Salah!" yang keras.
 - Semua teks aplikasi dalam Bahasa Inggris, dipisah dari logika.
 - Halaman baru butuh mockup yang disetujui Bimo.
