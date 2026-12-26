@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Area & Perimeter kelas 3 (`npm run dev`, Math, kelas 3): Explore tab Fence, Grass, Shape, Stretch, lalu Challenge sampai 6 bentuk soal terlihat (kata, hitung rumput, panjang pagar, ukuran cm, pilih kebun luas, pilih kebun pagar)
+(tidak ada)
