@@ -223,7 +223,7 @@ function frames(changed,locked){const on=new Set(),layer=svg('g'),cells=[];
   const spot=i=>[88+(i%5)*56,88+(i/5|0)*46+(i>9?14:0)];
   box(56,62,288,100,'#f7e3b0',layer);box(56,168,288,100,'#f7e3b0',layer);
   const set=(i,v,quiet)=>{const c=cells[i];if(v){on.add(i);apple(0,2,17,c.a,true)}else{on.delete(i);c.a.replaceChildren()}c.o.setAttribute('aria-pressed',v);c.o.setAttribute('aria-label',(v?'Apple ':'Empty spot ')+(i+1));if(!quiet)changed?.(on.size)};
-  for(let i=0;i<20;i++){const[x,y]=spot(i),o=g(x,y,layer);svg('rect',{x:-25,y:-21,width:50,height:43,rx:10,fill:'#fffdf7',stroke:INK,'stroke-width':1.5,'stroke-dasharray':'4 4'},o);const a=g(0,0,o);cells[i]={o,a};
+  for(let i=0;i<20;i++){const[x,y]=spot(i),o=g(x,y,layer);svg('rect',{x:-25,y:-21,width:50,height:43,rx:10,fill:'#fffdf7',stroke:INK,'stroke-width':1.5,'stroke-dasharray':'4 4'},o);const a=g(0,0,o);cells[i]={o,a};o.setAttribute('aria-label','Empty spot '+(i+1));
     if(!locked){o.classList.add('tap');o.setAttribute('role','button');o.setAttribute('tabindex',0);const f=()=>{if(busy)return;set(i,!on.has(i));beep(on.has(i)?440+on.size*18:220)};o.onclick=f;o.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}}
   return{count:()=>on.size,set,clear(){for(let i=0;i<20;i++)set(i,false,true);changed?.(0)}}}
 
@@ -239,7 +239,7 @@ function crate(changed){let n=0;box(52,50,252,214,'#e8c17e');
   return{count:()=>n,set}}
 
 /* ----- the number on a paper tag ----- */
-function counter(y=30){const o=g(200,y),b=svg('g',{},o);box(-52,-24,104,48,'#fffdf7',b);const t=word(0,11,'0',32,b,'#d8423a');return{set(n){t.textContent=n;hop(b)}}}
+function counter(y=30){const o=g(200,y),b=svg('g',{},o);box(-52,-24,104,48,'#fffdf7',b);const t=word(0,11,'0',32,b,'#d8423a');return{g:o,set(n){t.textContent=n;hop(b)}}}
 
 /* ----- Quick look: a wooden box with a lid ----- */
 function lookBox(scattered){const o=g(200,128),inside=svg('g',{},o);box(-135,-70,270,140,'#fffdf7',inside);const dots=svg('g',{},inside),lid=svg('g',{},o);
@@ -270,72 +270,153 @@ function pour(j,max,step,changed){let on=false;const to=v=>{v=Math.max(0,Math.mi
   j.o.classList.add('tap');j.o.setAttribute('tabindex',0);j.o.setAttribute('role','slider');j.o.setAttribute('aria-label','The jar. Drag up to fill it. Arrow keys work too.');j.o.style.touchAction='none';
   j.o.onkeydown=ev=>{const d={ArrowUp:step,ArrowRight:step,ArrowDown:-step,ArrowLeft:-step}[ev.key];if(d){ev.preventDefault();to(j.count()+d)}}}
 
-/* ----- hundreds, tens, ones (grade 3) ----- */
-function builder(locked){const d=[0,0,0],cols=[],total=()=>d[0]*100+d[1]*10+d[2];let changed=()=>{};
-  const draw=i=>{const c=cols[i];c.num.textContent=d[i];c.items.replaceChildren();
-    for(let k=0;k<d[i];k++){if(i===0){const o=g((k%3-1)*30,-(k/3|0)*34,c.items);box(-11,-14,22,28,'#d8f1fb',o,6);svg('rect',{x:-8,y:-4,width:16,height:15,rx:3,fill:'#ff8a3c'},o)}
-      else if(i===1)svg('rect',{x:-40,y:8-k*12,width:80,height:10,rx:3,fill:k%2?'#e8413a':'#ff8a3c',stroke:INK,'stroke-width':1.2},c.items);
-      else apple((k%3-1)*30,-(k/3|0)*34,12,c.items)}};
-  const bump=(i,by)=>{if(busy||d[i]+by<0||d[i]+by>9)return;d[i]+=by;draw(i);beep(by>0?330+(2-i)*110+d[i]*12:220);changed(total(),d)};
-  ['Hundreds','Tens','Ones'].forEach((name,i)=>{const x=105+i*110,o=g(x,146);box(-52,-90,104,180,'#fffdf7',o);word(0,-70,name,15,o);const num=word(0,-34,'0',34,o,'#d8423a'),items=g(0,68,o);cols[i]={num,items};
-    if(!locked){boxTap(o,104,180,'Take one away from '+name.toLowerCase(),()=>bump(i,-1));
-      const a=g(x,268),b=svg('g',{class:'bob'},a);
-      if(i===0){const j=g(0,0,b);box(-16,-22,32,42,'#d8f1fb',j,8);svg('rect',{x:-11,y:-6,width:22,height:22,rx:3,fill:'#ff8a3c'},j)}
-      else if(i===1)box(-36,-9,72,18,'#ff8a3c',b,5);else apple(0,2,19,b);
-      boxTap(a,88,56,'Add one to '+name.toLowerCase(),()=>bump(i,1))}});
-  return{total,onChange:f=>changed=f,set(n){[n/100|0,(n/10|0)%10,n%10].forEach((v,i)=>{d[i]=v;draw(i)})}}}
+/* ===== every grade plays its own way (see the matrix in docs/VARIASI.md) ===== */
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const move=(o,x,y,ms=450)=>go(o,x,y,{ms});
 
-/* ----- grade 1 and 2 Explore ----- */
+/* ---------- grade 1: the orchard ---------- */
+/* Explore 1: tap a spot in the ten-frames */
 function countEx1(){S.replaceChildren();bg('#c9ecf7');guide();const num=counter(32),f=frames(n=>{num.set(n);say(String(n))});
   const basket=g(366,34),b=svg('g',{class:'cut bob'},basket);svg('path',{d:'M-22 -6 H22 L15 20 H-15Z M-14 -6 Q0 -32 14 -6',fill:'#c98a4b',stroke:INK,'stroke-width':2.5},b);
   boxTap(basket,58,54,'Put all the apples back',()=>{f.clear();say('All back in the basket. Zero.')});say('Tap a spot to put an apple in. Count them.')}
-function countEx2(){S.replaceChildren();bg('#c9ecf7');guide();const num=counter(26);crate(n=>{num.set(n);if(n)say(String(n))});say('Tap the sack for ten. Tap the apple for one.')}
+/* Explore 2: peek in the box */
 const LOOK=[3,5,7,4,8,6,9,2,10];let turnLook=0;
-function lookEx(){const scattered=grade===2;S.replaceChildren();bg();guide();const b=lookBox(scattered);const me=run;
-  boxTap(b.o,278,148,'Quick look',()=>{if(busy)return;busy=true;const n=LOOK[turnLook++%LOOK.length],a=Math.ceil(n/2);beep(520);say('Look!');b.show(n,()=>{if(me!==run)return;busy=false;
-    say(scattered?(n<=3?`There were ${n}. A small group: one look.`:`There were ${n}. Two groups: ${a} and ${n-a}.`):n>5?`There were ${n}. A row of 5 and ${n-5} more.`:`There were ${n}. One look!`)})});
+function lookEx(){S.replaceChildren();bg();guide();const b=lookBox(false),me=run;
+  boxTap(b.o,278,148,'Quick look',()=>{if(busy)return;busy=true;const n=LOOK[turnLook++%LOOK.length];beep(520);say('Look!');b.show(n,()=>{if(me!==run)return;busy=false;
+    say(n>5?`There were ${n}. A row of 5 and ${n-5} more.`:`There were ${n}. One look!`)})});
   say('Tap the box. How many apples can you see?')}
-function jarEx(){S.replaceChildren();bg(grade===3?'#dff3d8':'#c9ecf7');guide();const unit=[1,1,10,100][grade],max=[0,20,100,1000][grade],step=[0,1,1,10][grade];
-  const j=jar(230,unit,max);if(unit>1)unitKey(unit);const num=counter(256);let last='';
-  const tell=v=>{if(grade===1){const near=Math.round(v/5)*5;num.set(v?near:0);return near?`About ${near} apples.`:'Almost empty!'}
-    const k=Math.round(v/unit);num.set(k*unit);const w=grade===2?'band':'small jar';return k?`About ${plural(k,w)} of ${unit}. So about ${k*unit}.`:`Less than one ${w}.`};
-  pour(j,max,step,v=>{const t=tell(v);if(t!==last){last=t;say(t)}});
-  say(grade===1?'Drag the jar to fill it. About how many apples?':`Drag the jar to fill it. Each band is ${unit}.`)}
-function buildEx(){S.replaceChildren();bg('#c9ecf7');guide();const b=builder(),num=counter(30);
-  b.onChange((n,d)=>{num.set(n);say(`${plural(d[0],'hundred')}, ${plural(d[1],'ten')} and ${plural(d[2],'one')}. ${n}.`)});say('Tap below to add. Tap a box to take away.')}
+/* Explore 3: handfuls of five into a jar */
+function handEx(){S.replaceChildren();bg('#c9ecf7');guide();const j=jar(200,1,20),num=counter(256);
+  boxTap(g(200,126),156,190,'Drop a handful of five apples in',()=>{if(busy)return;if(j.count()>=20)return say('The jar is full.');j.set(j.count()+5);num.set(j.count());beep(300+j.count()*20,.15);say(`About ${j.count()}. ${plural(j.count()/5,'handful')} of five.`)});
+  const lid=g(200,25);boxTap(lid,130,34,'Empty the jar',()=>{if(busy)return;j.set(0);num.set(0);say('Empty again.')});say('Tap the jar. Each handful is five.')}
 
-/* ----- Challenge ----- */
-let turn=[0,0,0,0];
-const ORDER={1:[makeQ,makeQ,flashQ,makeQ,guessQ],2:[makeQ,flashQ,guessQ,makeQ,guessQ],3:[buildQ,guessQ]};
-const playG=()=>ORDER[grade][turn[grade]++%ORDER[grade].length]();
-const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-function makeQ(){S.replaceChildren();bg('#c9ecf7');guide();const g1=grade===1,want=g1?between(0,20):between(21,100),num=counter(g1?32:26),b=g1?frames(n=>num.set(n)):crate(n=>num.set(n));
-  const show=g1&&(want===0||Math.random()<.33)?WORDS[want]:want;say(`Show me ${show}.`);
-  check=()=>{const n=b.count();if(n===want)return good(`Yes! ${plural(n,'apple')}.`);sad(`That is ${n}. Try ${n<want?'more':'fewer'} apples.`)}}
-/* number tags hanging in the picture */
-function tags(values,ch){const w=values.length>3?70:86;values.forEach((v,i)=>ch.add(v,f=>sign(values.length>3?100+i*80:116+i*106,258,String(v),f,w)))}
-function flashQ(){S.replaceChildren();bg();guide();const n=between(1,10),b=lookBox(grade===2),ch=chooser();
-  tags([n,...mix([n-2,n-1,n+1,n+2].filter(v=>v>=1&&v<=10)).slice(0,2)].sort((a,c)=>a-c),ch);say('How many apples did you see?');b.show(n);
-  check=()=>{const v=ch.get();if(v===null)return say('Tap a number first.');if(v===n)return good(`Yes! There were ${n}.`);sad('Look again. Spot the small groups.');b.show(n)}}
-function guessQ(){S.replaceChildren();bg('#c9ecf7');guide();const unit=[1,1,10,100][grade];let n,near,opts;
-  if(grade===1){n=between(8,20);near=Math.round(n/5)*5;const all=[5,10,15,20],i=all.indexOf(near),s=Math.max(0,Math.min(1,i-1));opts=all.slice(s,s+3)}
-  else{do{n=grade===2?between(20,100):between(120,980)}while(n%unit===unit/2);near=Math.round(n/unit)*unit;const len=grade===2?3:4,s=Math.max(1,Math.min(11-len,near/unit-1));opts=[...Array(len)].map((_,i)=>(s+i)*unit)}
-  const j=jar(230,unit,[0,20,100,1000][grade]);j.set(n);if(unit>1)unitKey(unit);const ch=chooser();tags(opts,ch);
-  say(grade===1?'About how many apples are in the jar?':`About how many? Each band is ${unit}.`);
-  check=()=>{const v=ch.get();if(v===null)return say('Tap a number first.');if(v===near)return good(`Yes! About ${near}.`);sad('Look at the jar again. More or fewer than that?')}}
-function buildQ(){S.replaceChildren();bg();guide();const want=between(101,999),b=builder(),num=counter(30);b.onChange(n=>num.set(n));say(`Show me ${want}.`);
-  check=()=>{const n=b.total();if(n===want)return good(`Yes! ${want}.`);sad(`That makes ${n}. Try ${n<want?'more':'less'}.`)}}
+/* Challenge 1: pick apples off the tree */
+function treeQ(){S.replaceChildren();bg('#c9ecf7');guide();const want=between(0,20),show=want===0||Math.random()<.33?WORDS[want]:want;
+  const leaves=svg('g',{class:'cut'});[[110,80,76],[200,66,86],[290,80,76],[150,130,66],[250,130,66]].forEach(([x,y,r])=>svg('circle',{cx:x,cy:y,r,fill:'#8fce6a'},leaves));
+  const picked=[],home=i=>[96+(i%5)*52,34+(i/5|0)*40],nest=k=>[138+(k%10)*20,222+(k/10|0)*20];
+  const bk=g(228,234);box(-108,-28,216,62,'#c98a4b',bk);const num=counter(276);num.g.style.transform='translate(362px,240px) scale(.6)';
+  const apples=[...Array(20).keys()].map(i=>{const o=g(...home(i)),b=svg('g',{},o);const a=apple(0,0,14,b);boxTap(o,46,38,'Pick an apple',()=>{if(busy||picked.includes(i))return;picked.push(i);move(o,...nest(picked.length-1));o.style.pointerEvents='none';num.set(picked.length);beep(420+picked.length*18)});return o});
+  const rim=g(228,238);boxTap(rim,216,56,'Put one apple back',()=>{if(busy||!picked.length)return;const i=picked.pop();apples[i].style.pointerEvents='';move(apples[i],...home(i));num.set(picked.length);beep(220)});
+  apples.forEach(o=>S.append(o));S.insertBefore(rim,apples[0]);
+  say(`Pick ${show} apple${want===1?'':'s'} for the basket.`);
+  check=()=>{const n=picked.length;if(n===want)return good(`Yes! ${plural(n,'apple')}.`);sad(`That is ${n}. ${n<want?'Pick some more.':'Put some back.'}`)}}
+/* Challenge 2: look, then make the same */
+function copyQ(){const n=between(1,10);let f;const play=()=>{S.replaceChildren();bg();guide();f=null;const b=lookBox(false),me=run;say('Look and remember!');
+    b.show(n,()=>{if(me!==run)return;b.o.remove();const num=counter(32);f=frames(v=>num.set(v));say('Now make the same.')})};play();
+  check=()=>{if(!f)return;const v=f.count();if(v===n)return good(`Yes! There were ${n}.`);sad('Look once more.');busy=true;const me=run;setTimeout(()=>{if(me!==run)return;busy=false;play()},calm?200:1300)}}
+/* Challenge 3: which small jar looks the same? */
+function miniJar(x,y,n,s,parent=S){const o=g(x,y,parent),k=svg('g',{transform:`scale(${s})`},o);box(-38,-40,76,88,'#d8f1fb',k,16);box(-28,-48,56,9,'#d8423a',k,4);
+  for(let i=0;i<n;i++)apple((i%5-2)*13.5,38-(i/5|0)*17,7.5,k);return o}
+function sampleQ(){S.replaceChildren();bg('#c9ecf7');guide();const n=between(8,20),near=Math.round(n/5)*5,all=[5,10,15,20],s=Math.max(0,Math.min(1,all.indexOf(near)-1));
+  miniJar(200,82,n,1.45);const ch=chooser();all.slice(s,s+3).forEach((v,i)=>ch.add(v,f=>{const o=miniJar(116+i*106,226,v,.95);word(0,66,'about '+v,15,o);return boxTap(o,84,100,'About '+v,f)}));
+  say('Which small jar is most like the big one?');
+  check=()=>{const v=ch.get();if(v===null)return say('Tap a jar first.');if(v===near)return good(`Yes! About ${near}.`);sad('Look how high the apples go.')}}
+
+/* ---------- grade 2: the night station ---------- */
+/* Explore 1: sacks of ten and single apples */
+function countEx2(){S.replaceChildren();bg('#c9ecf7');guide();const num=counter(26);crate(n=>{num.set(n);if(n)say(String(n))});say('Tap the sack for ten. Tap the apple for one.')}
+/* Explore 2: catch fireflies into a ring, see two groups */
+const firefly=(x,y,parent=S)=>{const o=g(x,y,parent),b=svg('g',{class:'bob'},o);[-1,1].forEach(d=>svg('ellipse',{cx:d*9,cy:-6,rx:8,ry:5,fill:'#fffdf7',stroke:INK,'stroke-width':1.2},b));
+  svg('circle',{r:10,fill:'#ffd23f',stroke:INK,'stroke-width':2},b);return o};
+function flyEx(){S.replaceChildren();bg('#d9d3f2');guide();const n=between(4,9),spots=mix([...Array(12).keys()]).slice(0,n);let inRing=0;
+  const ring=svg('g',{class:'cut'});svg('ellipse',{cx:104,cy:122,rx:82,ry:92,fill:'#fffdf7','fill-opacity':.6,stroke:INK,'stroke-width':3,'stroke-dasharray':'8 8'},ring);
+  spots.forEach(i=>{const x=232+(i%3)*58,y=48+(i/3|0)*54,o=firefly(x,y);let inside=false;
+    boxTap(o,50,46,'Firefly',()=>{inside=!inside;inRing+=inside?1:-1;move(o,inside?62+((inRing-1)%3)*42:x,inside?70+((inRing-1)/3|0)*48:y);beep(500+inRing*40);
+      say(`${inRing} inside, ${n-inRing} outside. ${inRing} and ${n-inRing} make ${n}.`)})});
+  say('Tap fireflies into the ring. Make two groups.')}
+/* Explore 3: the jar grows one ten at a time */
+function bandEx(){S.replaceChildren();bg('#d9d3f2');guide();const j=jar(230,10,100);unitKey(10);const num=counter(256);
+  const body=g(230,126);boxTap(body,156,190,'Add a band of ten',()=>{if(j.count()>=100)return say('The jar is full. 100.');j.set(j.count()+10);num.set(j.count());beep(300+j.count()*4,.12);say(`${plural(j.count()/10,'band')}. ${j.count()}.`)});
+  const lid=g(230,25);boxTap(lid,130,34,'Empty the jar',()=>{j.set(0);num.set(0);say('Empty again.')});say('Tap the jar. Count in tens.')}
+
+/* Challenge 1: couple wagons to the train */
+function trainQ(){S.replaceChildren();bg('#d9d3f2');guide();const want=between(21,100);let tens=0,ones=0;const num=counter(28);
+  [112,172].forEach(y=>svg('path',{d:`M40 ${y+24} H392`,stroke:'#9a6038','stroke-width':5,'stroke-linecap':'round'}));
+  const eng=g(34,112),e=svg('g',{class:'cut'},eng);box(-26,-26,44,40,'#d8423a',e,8);box(-20,-44,14,20,'#3a2a24',e,3);[-14,8].forEach(x=>svg('circle',{cx:x,cy:18,r:8,fill:INK},e));
+  const train=svg('g'),loose=svg('g'),draw=()=>{train.replaceChildren();loose.replaceChildren();
+    for(let i=0;i<tens;i++){const o=g(96+(i%5)*62,112+(i/5|0)*60,train);box(-28,-24,56,38,'#ffd766',o,6);for(let k=0;k<10;k++)apple((k%5-2)*10,-13+(k/5|0)*13,4.5,o);[-16,16].forEach(x=>svg('circle',{cx:x,cy:18,r:6,fill:INK},o));
+      boxTap(o,60,50,'Uncouple a wagon of ten',()=>{if(busy)return;tens--;draw();beep(220)})}
+    for(let k=0;k<ones;k++)apple(96+k*30,218,11,loose,k===ones-1);
+    if(ones){const o=g(216,218,loose);boxTap(o,280,30,'Take one loose apple away',()=>{if(busy)return;ones--;draw();beep(220)})}
+    num.set(tens*10+ones)};
+  const w=g(150,262),wb=svg('g',{class:'cut bob'},w);box(-30,-18,60,28,'#ffd766',wb,6);[-16,16].forEach(x=>svg('circle',{cx:x,cy:14,r:6,fill:INK},wb));word(0,3,'10',17,wb);
+  boxTap(w,78,48,'Couple a wagon of ten',()=>{if(busy||tens*10+ones+10>100)return;tens++;draw();beep(330,.15)});
+  const a=g(292,260),ab=svg('g',{class:'bob'},a);apple(0,2,18,ab);boxTap(a,60,50,'Add one loose apple',()=>{if(busy||ones>=9||tens*10+ones>=100)return;ones++;draw();beep(520)});
+  draw();say(`Load the train with ${want} apples.`);
+  check=()=>{const n=tens*10+ones;if(n===want)return good(`Yes! ${plural(tens,'ten')} and ${ones} makes ${want}.`);sad(`That is ${n}. Try ${n<want?'more':'fewer'}.`)}}
+/* Challenge 2: scattered fireflies, then hop on a number path */
+function hopQ(){S.replaceChildren();bg('#d9d3f2');guide();const n=between(1,10),spots=mix([...Array(20).keys()]).slice(0,n),sky=svg('g');let pick=null;
+  const show=()=>{sky.replaceChildren();spots.forEach(i=>firefly(86+(i%5)*62,36+(i/5|0)*38,sky));const me=run;setTimeout(()=>{if(me===run)sky.replaceChildren()},calm?2500:1500)};
+  const pads=[...Array(10).keys()].map(i=>{const x=104+(i%5)*62,y=208+(i/5|0)*56,o=g(x,y);svg('ellipse',{rx:26,ry:20,fill:'#8fce6a',stroke:INK,'stroke-width':2.5},o);word(0,7,i+1,20,o);
+    boxTap(o,56,46,String(i+1),()=>{pick=i+1;pads.forEach(p=>p.setAttribute('aria-pressed',p===o));move(frog,x,y-22,380);beep(300+i*50)});o.setAttribute('aria-pressed','false');return o});
+  const frog=g(40,200);emoji('🐢',44,frog);frog.style.pointerEvents='none';
+  say('How many fireflies? Hop to that number.');show();
+  check=()=>{if(!pick)return say('Tap a lily pad first.');if(pick===n)return good(`Yes! ${n===1?'1 firefly':n+' fireflies'}.`);sad('Watch again. Spot two small groups.');show()}}
+/* Challenge 3: drag the pointer along the tape */
+function tapeQ(){S.replaceChildren();bg('#d9d3f2');guide();let n;do{n=between(20,100)}while(n%10===5);const near=Math.round(n/10)*10;const j=jar(220,10,100);j.set(n);unitKey(10);
+  box(68,240,320,44,'#ffd766');const X=v=>84+v*2.88;for(let v=0;v<=100;v+=10){svg('path',{d:`M${X(v)} 244 v10`,stroke:INK,'stroke-width':2.5});word(X(v),276,v,13)}
+  let val=null,on=false;const pin=g(X(0),236),p=svg('g',{class:'cut'},pin);svg('path',{d:'M0 20 L-14 -4 Q-16 -18 0 -20 Q16 -18 14 -4Z',fill:'#e8413a',stroke:INK,'stroke-width':2.5},p);
+  const set=v=>{v=Math.max(0,Math.min(100,Math.round(v/10)*10));if(v!==val){val=v;move(pin,X(v),236,150);beep(280+v*3,.05)}};
+  const drag=ev=>{const q=at(ev);if(q&&on&&!busy)set((q.x-84)/2.88)};
+  S.onpointerdown=ev=>{const q=at(ev);if(q&&q.y>215){on=true;drag(ev)}};S.onpointermove=drag;S.onpointerup=S.onpointerleave=()=>on=false;
+  pin.classList.add('tap');pin.setAttribute('tabindex',0);pin.setAttribute('role','slider');pin.setAttribute('aria-label','Pointer on the tape. Arrow keys move it.');
+  pin.onkeydown=ev=>{const d={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10}[ev.key];if(d){ev.preventDefault();set((val||0)+d)}};
+  say('About how many? Slide the pin along the tape.');
+  check=()=>{if(val===null)return say('Move the pin first.');if(val===near)return good(`Yes! About ${near}.`);sad('Count the bands again. Each one is 10.')}}
+
+/* ---------- grade 3: the block workshop ---------- */
+function block(kind,parent){const o=svg('g',{},parent);
+  if(kind===0){svg('rect',{x:-13,y:-13,width:26,height:26,rx:3,fill:'#4fb3ea',stroke:INK,'stroke-width':1.5},o);svg('path',{d:'M-13 -4 H13 M-13 4 H13 M-4 -13 V13 M4 -13 V13',stroke:'#fffdf7','stroke-width':1},o)}
+  else if(kind===1){svg('rect',{x:-4,y:-22,width:8,height:44,rx:3,fill:'#62c24c',stroke:INK,'stroke-width':1.5},o);svg('path',{d:'M-4 -11 H4 M-4 0 H4 M-4 11 H4',stroke:'#fffdf7','stroke-width':1},o)}
+  else svg('rect',{x:-7,y:-7,width:14,height:14,rx:3,fill:'#ffcf3f',stroke:INK,'stroke-width':1.5},o);return o}
+/* where block k of a kind sits inside its column */
+const slot=(kind,k)=>kind===1?[(k%5-2)*17,(k/5|0)*50]:[(k%3-1)*31,(k/3|0)*31];
+function pile(kind,n,x,y,parent){for(let k=0;k<n;k++){const[a,b]=slot(kind,k),o=g(x+a,y+b,parent);block(kind,o);if(!calm)o.firstChild.animate([{scale:'0'},{scale:'1'}],{duration:300,delay:k*60,fill:'backwards',easing:'cubic-bezier(.3,1.7,.5,1)'})}}
+/* Explore 1: tap a digit, its blocks pop up */
+let turnPlace=0;
+function placeEx(){S.replaceChildren();bg('#c9ecf7');guide();const d=[between(1,9),turnPlace++%3===2?0:between(1,9),between(1,9)],names=['hundreds','tens','ones'];
+  d.forEach((v,i)=>{const x=90+i*110,card=g(x,48),out=g(x,0);box(-40,-34,80,68,'#fffdf7',card);word(0,14,v,42,card,'#d8423a');let open=false;
+    boxTap(card,80,68,`Digit ${v}`,()=>{if(open)return;open=true;box(-52,92,104,176,'#fffdf7',out);word(0,116,names[i],15,out);pile(i,v,0,i===1?150:144,out);word(0,258,'= '+v*[100,10,1][i],20,out);beep(392+i*110,.2);
+      say(v?`${v} ${names[i]} is ${v*[100,10,1][i]}.`:`0 ${names[i]}. There are no ${names[i]}.`)})});
+  const die=g(372,272),b=svg('g',{class:'cut bob'},die);box(-20,-20,40,40,'#f58b84',b,9);[-8,8].forEach(x=>[-8,8].forEach(y=>svg('circle',{cx:x,cy:y,r:3.5,fill:INK},b)));boxTap(die,48,48,'A new number',()=>render());
+  say(`This is ${d.join('')}. Tap each digit.`)}
+/* Explore 2: drag the jar to fill it (the drag code is pour) */
+function jarEx(){S.replaceChildren();bg();guide();const j=jar(230,100,1000);unitKey(100);const num=counter(256);let last='';
+  pour(j,1000,10,v=>{const k=Math.round(v/100);num.set(k*100);const t=k?`About ${plural(k,'small jar')} of 100. So about ${k*100}.`:'Less than one small jar.';if(t!==last){last=t;say(t)}});
+  say('Drag the jar to fill it. Each band is 100.')}
+/* Challenge 1: drag blocks onto the mat */
+function matQ(){S.replaceChildren();bg('#c9ecf7');guide();const want=between(101,999),d=[0,0,0],num=counter(28),X=i=>90+i*110,cols=[],total=()=>d[0]*100+d[1]*10+d[2];
+  const draw=i=>{cols[i].replaceChildren();pile(i,d[i],0,i===1?-28:-34,cols[i]);num.set(total())};
+  ['Hundreds','Tens','Ones'].forEach((name,i)=>{const o=g(X(i),140);box(-52,-78,104,158,'#fffdf7',o);word(0,-60,name,15,o);cols[i]=svg('g',{},o);
+    boxTap(o,104,158,'Take one away from '+name.toLowerCase(),()=>{if(busy||!d[i])return;d[i]--;draw(i);beep(220)})});
+  let held=null,from=null;const add=i=>{if(busy||d[i]>=9)return;d[i]++;draw(i);beep(330+(2-i)*110+d[i]*12)};
+  [0,1,2].forEach(i=>{const a=g(X(i),262),b=svg('g',{class:'cut bob'},a);svg('g',{transform:'scale(1.25)'},b);block(i,b.firstChild);boxTap(a,80,62,'Add a block to '+['hundreds','tens','ones'][i],()=>add(i));a.onclick=null;a.style.touchAction='none';
+    a.onpointerdown=ev=>{const q=at(ev);if(!q||busy)return;from=q;held={i,o:g(q.x,q.y)};held.o.style.pointerEvents='none';block(i,held.o)}});
+  S.onpointermove=ev=>{const q=at(ev);if(q&&held)place(held.o,q.x,q.y)};
+  S.onpointerup=ev=>{if(!held)return;const q=at(ev),tapped=q&&Math.hypot(q.x-from.x,q.y-from.y)<8;held.o.remove();if(tapped||(q&&q.y<225))add(held.i);held=null};
+  S.onpointerleave=()=>{held?.o.remove();held=null};
+  say(`Drag blocks to build ${want}.`);
+  check=()=>{const n=total();if(n===want)return good(`Yes! ${want}.`);sad(`That makes ${n}. Try ${n<want?'more':'less'}.`)}}
+/* Challenge 2: stack small jars until the tower is as tall as the filling */
+function towerQ(){S.replaceChildren();bg();guide();let n;do{n=between(120,980)}while(n%100===50);const near=Math.round(n/100)*100;const j=jar(140,100,1000);j.set(n);let k=0;
+  const stack=svg('g'),num=counter(256);num.g.style.transform='translate(300px,26px)';
+  const draw=()=>{stack.replaceChildren();for(let i=0;i<k;i++){const o=g(300,206-i*17,stack);svg('rect',{x:-34,y:-7,width:68,height:15,rx:4,fill:i%2?'#e8413a':'#ff8a3c',stroke:INK,'stroke-width':1.5},o)}num.set(k*100)};
+  const tower=g(300,130);boxTap(tower,84,170,'Take one small jar off the tower',()=>{if(busy||!k)return;k--;draw();beep(220)});S.append(stack);stack.style.pointerEvents='none';
+  const add=g(300,258),b=svg('g',{class:'cut bob'},add);box(-30,-14,60,28,'#d8f1fb',b,7);word(0,6,'100',16,b);boxTap(add,84,48,'Stack one small jar of 100',()=>{if(busy||k>=10)return;k++;draw();beep(300+k*40,.1)});
+  draw();say('Stack small jars as high as the big jar.');
+  check=()=>{if(!k)return say('Stack a small jar first.');if(k*100===near)return good(`Yes! About ${near}.`);sad(k*100<near?'Your tower is still too short.':'Your tower is too tall.')}}
 
 /* ----- pages ----- */
-const TOPICS={1:[['Count',countEx1],['Quick look',lookEx],['Guess the jar',jarEx]],
- 2:[['Count',countEx2],['Quick look',lookEx],['Guess the jar',jarEx]],
- 3:[['Build a number',buildEx],['Guess the jar',jarEx]]};
+let turn=[0,0,0,0];
+const TOPICS={1:{explore:[['Count',countEx1],['Quick look',lookEx],['Handfuls',handEx]],play:[treeQ,copyQ,sampleQ]},
+ 2:{explore:[['Tens and ones',countEx2],['Fireflies',flyEx],['Tens jar',bandEx]],play:[trainQ,hopQ,tapeQ]},
+ 3:{explore:[['Read a number',placeEx],['Fill the jar',jarEx]],play:[matQ,towerQ]}};
 function render(){busy=false;run++;check=()=>{};tools();turnPage();S.onpointerdown=S.onpointermove=S.onpointerup=S.onpointerleave=null;const t=TOPICS[grade];
   $('grades').replaceChildren(...[1,2,3].map(v=>press(btn('Grade '+v,()=>{grade=v;topic=0;render()}),v===grade)));
   $('modes').replaceChildren(...['explore','play'].map(m=>press(btn(m==='play'?'Challenge':'Explore',()=>{mode=m;topic=0;render()}),m===mode)));
   const play=mode==='play';$('go').hidden=!play;$('next').hidden=!play;$('topics').hidden=play;
-  $('topics').replaceChildren(...t.map((x,i)=>press(btn(x[0],()=>{topic=i;render()}),i===topic)));
-  play?playG():t[topic][1]()}
+  $('topics').replaceChildren(...t.explore.map((x,i)=>press(btn(x[0],()=>{topic=i;render()}),i===topic)));
+  play?t.play[turn[grade]++%t.play.length]():t.explore[topic][1]()}
 $('go').onclick=()=>{if(!busy)check()};
 $('next').onclick=()=>{if(!busy)render()};
 $('hear').onclick=speak;
