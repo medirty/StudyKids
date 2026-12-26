@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Semua Explore: ada tombol ↺ kecil di kiri atas. Mainkan sebentar, pindah ke tab kedua, ketuk ↺: permainan kembali ke awal, tab tetap. Coba Measure It kelas 1, Times Tables kelas 2, dan satu mainan GP atau Art.
+- [ ] Semua Explore: ada tombol ↺ kecil di kiri atas, di dalam bingkai permainan. Mainkan sebentar, pindah ke tab kedua, ketuk ↺: permainan kembali ke awal, tab tetap. Coba Measure It kelas 1, Times Tables kelas 2, dan satu mainan GP atau Art.
 - [ ] Tanda pilihan di adegan kertas: garis cokelat tua mengikuti bentuk benda, bukan kotak atau lingkaran. Coba Explore dan Challenge Measure It kelas 1, Angles kelas 2, Graph Builder kelas 1, di HP dan iPad.

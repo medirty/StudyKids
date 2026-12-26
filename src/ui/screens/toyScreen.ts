@@ -155,17 +155,28 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
     startRound(toy.generateQuestions(props.stage, ROUND_SIZE, props.rng));
   }
 
-  // Every Explore gets a small reset button (top left): it rebuilds the game on the same tab.
+  // Every Explore gets a small reset button inside the game (top left): it rebuilds the game on the same tab.
+  // Paper scenes hold it in the picture itself; other games get a frame that holds it.
   function showExplore() {
     const tabs = () => [...body.querySelectorAll<HTMLElement>('[data-role="scene-topic"], [data-role="tab"]')];
     const open = tabs().findIndex(t => t.getAttribute('aria-pressed') === 'true');
     ctx.speech.stop();
     clearBody();
-    const reset = button('↺', showExplore, 'self-start bg-white border-2 border-slate-200 text-xl', 'explore-reset');
+    const reset = button('↺', showExplore, 'explore-reset bg-white border-2 border-slate-200 text-xl', 'explore-reset');
     reset.setAttribute('aria-label', 'Start again');
     const holder = h('div', { class: 'w-full' });
-    body.append(h('div', { class: 'flex flex-col gap-2 w-full' }, reset, holder));
+    const frame = h('div', { class: 'explore-frame' }, reset, holder);
+    body.append(frame);
     track(toy.explore(holder, ctx));
+    // A tab draws a new picture, so the button moves into it (the tab's own click runs first).
+    const place = () => {
+      const scene = holder.querySelector('.mi-book');
+      frame.classList.toggle('has-scene', !!scene);
+      if (scene) scene.append(reset);
+      else if (!frame.contains(reset)) frame.prepend(reset);
+    };
+    holder.addEventListener('click', place);
+    place();
     if (open > 0) tabs()[open]?.click();
   }
 
