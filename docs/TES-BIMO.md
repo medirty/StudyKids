@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Angles & Turns kelas 2-3 sudah dipasang di aplikasi, menunggu dicoba.**
+**Posisi sekarang: Fase 2, T3b: mockup pop-up Count20 (Counting Jar) kelas 1-3, menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Angles & Turns kelas 2 dan 3 di aplikasi (`npm run dev`, Math, Angles & Turns). Coba tiap tab di Explore, lalu Challenge beberapa soal, termasuk satu jawaban salah. Di HP/iPad, coba geser mulut buaya (kelas 3).
+- [ ] Mockup pop-up Counting Jar (Count20) kelas 1-3: buka `docs/superpowers/mockups/phase2-count20-popup.html` di browser. Coba tiap kelas, tiap tab Explore, lalu Challenge beberapa soal termasuk satu jawaban salah. Kalau setuju, baru dipasang di aplikasi.
