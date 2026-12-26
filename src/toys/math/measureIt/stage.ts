@@ -10,7 +10,7 @@ const reduced = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce
 let pages = 0;
 
 export function createStage() {
-  const cutId = `mi-cut-${++pages}`;
+  const cutId = `mi-cut-${++pages}`, lineId = `mi-line-${pages}`;
   const calm = reduced() || typeof Element.prototype.animate !== 'function';
   const NS = 'http://www.w3.org/2000/svg';
   const s = document.createElementNS(NS, 'svg') as SVGSVGElement;
@@ -28,7 +28,9 @@ export function createStage() {
     return e;
   }
   const defs = el('defs');
-  defs.innerHTML = `<filter id="${cutId}" x="-50%" y="-60%" width="200%" height="230%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/><feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/><feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/><feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  defs.innerHTML = `<filter id="${cutId}" x="-50%" y="-60%" width="200%" height="230%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/><feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/><feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/><feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="${lineId}" x="-30%" y="-30%" width="160%" height="160%"><feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer><feMorphology in="solid" operator="dilate" radius="4" result="fat"/><feFlood flood-color="#3a2a24"/><feComposite in2="fat" operator="in" result="line"/><feMerge><feMergeNode in="line"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  // The chosen picture is outlined along its own shape (styles.css).
+  s.style.setProperty('--mi-line', `url(#${lineId})`);
   const paper = (e: SVGElement) => { e.setAttribute('filter', `url(#${cutId})`); return e; };
 
   function place(e: Piece, x: number, y: number, r = 0, k = 1) {

@@ -205,7 +205,7 @@ span.body-hot { pointer-events: none; cursor: default; }
 .mi-water { transition: y 0.5s ease-out, height 0.5s ease-out; }
 .mi-tap { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .mi-ring { fill: none; }
-.mi-tap[aria-pressed="true"] > .mi-ring { stroke: #3a2a24; stroke-width: 7; }
+.mi-tap[aria-pressed="true"] { filter: var(--mi-line); }
 .mi-tap:focus-visible > .mi-ring { stroke: #3b82f6; stroke-width: 5; }
 .mi-ghost { pointer-events: none; }
 .mi-bob { animation: mi-bob 1.6s ease-in-out infinite; }
@@ -219,7 +219,7 @@ span.body-hot { pointer-events: none; cursor: default; }
 .mi-tap:has(.mi-bob) > .mi-ring { animation: mi-bob 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mi-tap:has(.mi-bob) > .mi-ring { animation: none; } }
 
-/* In every game, the chosen item gets a thick ink-brown outline; it moves with the item. Tabs and shaded squares keep their own look. */
+/* In every game, the chosen item gets a thick ink-brown outline that follows its shape; it moves with the item. Tabs and shaded squares keep their own look. */
 [data-subject] :is([aria-pressed='true'], [data-selected='true'], .is-selected, button.border-ocean):not(svg *, .bg-ocean, .border-dashed:not(.body-hot), [data-role='scene-topic'], [data-role='game-pick'], [data-role='tab'], [data-role='cell'], [aria-label='Read the story aloud']) {
   outline: 4px solid #3a2a24;
   outline-offset: 2px;

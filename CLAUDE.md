@@ -66,7 +66,8 @@ Ragu: pakai Sonnet.
 - Mainan Math, Global Perspectives, Art & Design kelas 1-3: gaya buku pop-up kertas buatan sendiri, latar pucat dan diam sesuai pembahasan, dikerjakan satu mainan per satu.
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.
 - Di luar permainan (halaman depan, menu): poles, bukan desain ulang.
-- Explore dan Challenge: gambar adalah tombolnya, tanpa tombol kembar di bawah adegan. Tombol hanya tab, Check, Next, 🔊. Jangan membuat tombol yang tidak perlu (rincian PRD §8).
+- Explore dan Challenge: gambar adalah tombolnya, tanpa tombol kembar di bawah adegan. Tombol hanya tab, Check, Next, 🔊, reset. Jangan membuat tombol yang tidak perlu (rincian PRD §8).
+- Default: setiap Explore punya tombol reset kecil ↺ di kiri atas; tanda pilihan mengikuti bentuk benda, bukan kotak atau lingkaran.
 - Tanggapan lembut untuk jawaban salah. Tidak ada kata "Salah!" yang keras.
 - Semua teks aplikasi dalam Bahasa Inggris, dipisah dari logika.
 - Halaman baru butuh mockup yang disetujui Bimo.

@@ -150,9 +150,23 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
       wrap.insertBefore(h('div', { class: 'flex items-center justify-center gap-3', role: 'guide' },
         hoho('hint', 56), h('span', { class: 'bg-white rounded-2xl border-2 border-slate-200 px-4 py-2 font-display font-bold text-xl', text: '👆 Try it!' })), body);
     }
-    track(toy.explore(body, ctx));
+    showExplore();
   } else {
     startRound(toy.generateQuestions(props.stage, ROUND_SIZE, props.rng));
+  }
+
+  // Every Explore gets a small reset button (top left): it rebuilds the game on the same tab.
+  function showExplore() {
+    const tabs = () => [...body.querySelectorAll<HTMLElement>('[data-role="scene-topic"], [data-role="tab"]')];
+    const open = tabs().findIndex(t => t.getAttribute('aria-pressed') === 'true');
+    ctx.speech.stop();
+    clearBody();
+    const reset = button('↺', showExplore, 'self-start bg-white border-2 border-slate-200 text-xl', 'explore-reset');
+    reset.setAttribute('aria-label', 'Start again');
+    const holder = h('div', { class: 'w-full' });
+    body.append(h('div', { class: 'flex flex-col gap-2 w-full' }, reset, holder));
+    track(toy.explore(holder, ctx));
+    if (open > 0) tabs()[open]?.click();
   }
 
   return {
