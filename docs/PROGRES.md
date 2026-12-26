@@ -107,7 +107,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Math Money Shop: mockup pop-up kelas 1-3 dibuat (`phase2-money-popup.html`), disetujui Bimo (2026-12-26) dan dipasang (`scenes.ts`), disetujui Bimo 2026-12-26. Tes ditunda ke /gate (cek tipe: Money Shop bersih, Mood Board masih error). Perbaikan: suara Change kelas 3 tidak lagi terpotong (OK Bimo). Angka rupiah sekarang diucapkan sebagai kata di semua mainan (`src/core/speech.ts`), disetujui Bimo
   - [x] Perbaikan catatan Bimo: Counting Jar menyebut angka dua kali (Explore kelas 1 dan 2, akhir Show me). Disetujui Bimo. Tes ditunda ke /gate
   - [x] Math Fraction Pizza: mockup pop-up kelas 1-3 (`phase2-fractions-popup.html`) disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Kelas 4-6 tidak diubah. Tes ditunda ke /gate (cek tipe: Fraction Pizza bersih, Mood Board masih error)
-  - [ ] Math Patterns: mockup pop-up kelas 1-3 (`phase2-patterns-popup.html`) dibuat, menunggu persetujuan Bimo; belum dipasang
+  - [x] Math Patterns: mockup pop-up kelas 1-3 (`phase2-patterns-popup.html`) disetujui Bimo dan dipasang (`scenes.ts`), menunggu dicoba Bimo. Tes ditunda ke /gate (cek tipe: Patterns bersih, Mood Board masih error). Di /gate: tes dua kolom (F-1.12) kelas 1 dipindah dari Patterns ke Treasure Map
   - [ ] Art Color Lab (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] Art Line Texture (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] GP Whose View? (Challenge kelas 2 dan 3 sama-sama seret ke kotak)

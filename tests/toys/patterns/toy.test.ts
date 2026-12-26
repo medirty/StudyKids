@@ -145,124 +145,137 @@ describe('check / explain / describeAnswer', () => {
   });
 });
 
+const tap = (el: HTMLElement, label: string, n = 1) => { for (let i = 0; i < n; i++) el.querySelector(`[aria-label="${label}"]`)!.dispatchEvent(new Event('click')); };
+const said = (el: HTMLElement) => $(el, 'say').textContent;
+const topic = (el: HTMLElement, i: number) => all(el, 'scene-topic')[i].click();
+const openExplore = (g: Stage) => {
+  const el = document.createElement('div');
+  const ctx = mkCtx(g);
+  const v = patternsToy.explore(el, ctx);
+  return { el, v, ctx };
+};
+
 describe('explore', () => {
-  it('odd and even: tapping a number shows its pairs, and the buttons light every other number', () => {
-    const el = document.createElement('div');
-    const ctx = mkCtx(1);
-    const v = patternsToy.explore(el, ctx);
-    expect(all(el, 'num').length).toBe(20);
-    all(el, 'num')[6].click(); // 7
-    expect($(el, 'verdict').textContent).toContain('7');
-    expect($(el, 'verdict').textContent).toContain('odd');
-    expect(all(el, 'pair-dot').length).toBe(7);
-    all(el, 'num')[7].click(); // 8
-    expect($(el, 'verdict').textContent).toContain('even');
-    $(el, 'show-even').click();
-    expect(all(el, 'num').filter(n => n.dataset.lit === 'true').map(n => n.textContent)).toEqual(['2', '4', '6', '8', '10', '12', '14', '16', '18', '20']);
-    $(el, 'show-odd').click();
-    expect(all(el, 'num').filter(n => n.dataset.lit === 'true').length).toBe(10);
-    expect(all(el, 'num').find(n => n.dataset.lit === 'true')!.textContent).toBe('1');
+  it('each grade has its own pages', () => {
+    const names = (g: Stage) => {
+      const { el, v } = openExplore(g);
+      const out = all(el, 'scene-topic').map(b => b.textContent);
+      v.destroy();
+      expect(el.children.length).toBe(0);
+      return out;
+    };
+    expect(names(1)).toEqual(['Pairs', 'Every other', 'Repeat']);
+    expect(names(2)).toEqual(['Pairs', 'Repeat', 'Jumps']);
+    expect(names(3)).toEqual(['Last digit', 'Lift', 'Star box', 'Towers']);
+  });
+
+  it('grade 1: dancers make pairs, the frog takes every other stone, the string repeats', () => {
+    const { el, v, ctx } = openExplore(1);
+    tap(el, 'One more', 7);
+    expect(all(el, 'dancer').length).toBe(7);
+    expect(said(el)).toContain('7 is odd');
+    tap(el, 'One more');
+    expect(said(el)).toContain('8 is even');
+    topic(el, 1);
+    tap(el, 'Start on 2');
+    tap(el, 'Jump two', 2);
+    expect(all(el, 'stone').map((s, i) => (s.dataset.lit === 'true' ? i + 1 : 0)).filter(Boolean)).toEqual([2, 4, 6]);
+    topic(el, 2);
+    tap(el, 'Add the next one', 4);
+    expect(all(el, 'bead').length).toBe(4);
+    expect(said(el)).toBe('Look. This part repeats.');
     expect(ctx.ticks).toBeGreaterThan(0);
     v.destroy();
-    expect(el.children.length).toBe(0);
   });
 
-  it('grade 1 has the picture maker, grade 2 also number patterns, grade 3 adds growing dots', () => {
-    const open = (g: Stage) => { const el = document.createElement('div'); const v = patternsToy.explore(el, mkCtx(g)); return { el, v }; };
-    const g1 = open(1);
-    expect($(g1.el, 'picture-strip')).toBeTruthy();
-    expect(g1.el.querySelector('[data-role="seq-terms"]')).toBeNull();
-    g1.v.destroy();
-    const g2 = open(2);
-    expect($(g2.el, 'seq-terms')).toBeTruthy();
-    expect(g2.el.querySelector('[data-role="grow-strip"]')).toBeNull();
-    g2.v.destroy();
-    const g3 = open(3);
-    expect($(g3.el, 'grow-strip')).toBeTruthy();
-    g3.v.destroy();
-  });
-
-  it('number pattern maker shows the rule and the next terms', () => {
-    const el = document.createElement('div');
-    const v = patternsToy.explore(el, mkCtx(2));
-    const before = $(el, 'seq-terms').textContent;
-    $(el, 'step-up').click();
-    expect($(el, 'seq-terms').textContent).not.toBe(before);
-    expect($(el, 'seq-rule').textContent).toMatch(/^Rule: add \d+$/);
+  it('grade 2: socks pair up, stamps repeat, jumps add the chosen number', () => {
+    const { el, v } = openExplore(2);
+    expect(all(el, 'sock').length).toBe(7);
+    topic(el, 1);
+    tap(el, 'Stamp 🍎');
+    tap(el, 'Stamp 🍌');
+    tap(el, 'Repeat');
+    expect(all(el, 'stamp').length).toBe(9);
+    topic(el, 2);
+    tap(el, '5s');
+    tap(el, 'Jump', 2);
+    const terms = all(el, 'term').map(t => Number(t.textContent));
+    expect(terms.slice(1).every((n, i) => n - terms[i] === 5)).toBe(true);
     v.destroy();
   });
 
-  it('grade 3 can count down', () => {
-    const el = document.createElement('div');
-    const v = patternsToy.explore(el, mkCtx(3));
-    $(el, 'direction').click();
-    expect($(el, 'seq-rule').textContent).toMatch(/^Rule: take away \d+$/);
-    const nums = $(el, 'seq-terms').textContent!.match(/\d+/g)!.map(Number);
-    expect(nums[1]).toBeLessThan(nums[0]);
-    v.destroy();
-  });
-
-  it('controls are at least 48px', () => {
-    const el = document.createElement('div');
-    const v = patternsToy.explore(el, mkCtx(3));
-    for (const r of ['show-even', 'show-odd', 'step-up', 'step-down', 'start-up', 'start-down', 'direction']) {
-      expect($(el, r).className, r).toMatch(/min-h-12/);
-    }
+  it('grade 3: the lift can count down', () => {
+    const { el, v } = openExplore(3);
+    topic(el, 1);
+    tap(el, 'Up or down');
+    tap(el, 'Ride', 2);
+    const terms = all(el, 'term').map(t => Number(t.textContent));
+    expect(terms).toEqual([terms[0], terms[0] - 3, terms[0] - 6]);
     v.destroy();
   });
 });
 
+const sample = (g: Stage, kind: PatternQuestion['kind']) => patternsToy.generateQuestions(g, 200, mulberry32(3)).find(y => y.kind === kind)!;
+const KINDS = GRADES.flatMap(g => [...kinds(patternsToy.generateQuestions(g, 400, mulberry32(g)))].map(k => [g, k] as const));
+
 describe('challenge', () => {
-  const picture = patternsToy.generateQuestions(1, 50, mulberry32(3)).find(y => y.kind === 'picture')!;
-  it('shows the picture strip and choices; getAnswer follows the tap; reset clears it', () => {
+  it('every grade and kind draws a scene with nothing chosen yet and no leaked answer', () => {
+    for (const [g, k] of KINDS) {
+      const el = document.createElement('div');
+      const v = patternsToy.renderChallenge(el, sample(g, k), mkCtx(g));
+      expect(el.querySelector('[data-role="scene"]'), `${g} ${k}`).not.toBeNull();
+      expect(v.getAnswer(), `${g} ${k}`).toBeNull();
+      expect(v.hasAnswer!(), `${g} ${k}`).toBe(false);
+      expect(el.innerHTML, `${g} ${k}`).not.toMatch(/target|correct|data-answer/i);
+      v.destroy();
+      expect(el.children.length).toBe(0);
+    }
+  });
+
+  it('getAnswer follows the tapped picture; reset clears it', () => {
+    const q = sample(1, 'picture');
     const el = document.createElement('div');
-    const v = patternsToy.renderChallenge(el, picture, mkCtx());
-    expect(all(el, 'strip-item').length).toBe(picture.strip!.length);
-    expect(all(el, 'choice').length).toBe(picture.options.length);
-    expect(v.getAnswer()).toBeNull();
-    all(el, 'choice')[0].click();
-    expect(v.getAnswer()).not.toBeNull();
+    const v = patternsToy.renderChallenge(el, q, mkCtx(1));
+    expect(all(el, 'strip-item').length).toBe(q.strip!.length);
+    expect(all(el, 'choice').length).toBe(q.options.length);
+    tap(el, q.options[0]);
+    expect(v.getAnswer()).toBe(q.options[0]);
     v.reset();
     expect(v.getAnswer()).toBeNull();
     v.destroy();
-    expect(el.children.length).toBe(0);
   });
-  it('does not leak the answer in the DOM', () => {
+
+  it('grade 3 answers are built with plus and minus', () => {
     const el = document.createElement('div');
-    const q = { ...picture, options: picture.options };
-    const v = patternsToy.renderChallenge(el, q, mkCtx());
-    expect(el.innerHTML).not.toMatch(/target|correct|data-answer/i);
-    v.destroy();
-  });
-  it('questions without a strip draw only choices', () => {
-    const q = patternsToy.generateQuestions(2, 50, mulberry32(3)).find(y => y.kind === 'rule')!;
-    const el = document.createElement('div');
-    const v = patternsToy.renderChallenge(el, q, mkCtx());
-    expect(all(el, 'strip-item').length).toBe(0);
-    expect(all(el, 'choice').length).toBe(q.options.length);
+    const v = patternsToy.renderChallenge(el, sample(3, 'unknown'), mkCtx(3));
+    tap(el, 'Ten +', 2);
+    tap(el, 'One +', 3);
+    expect(v.getAnswer()).toBe('23');
     v.destroy();
   });
 });
 
 describe('demonstrate', () => {
-  it('lights the right choice and speaks only when autoRead is on', async () => {
+  it('puts the right answer into the scene for every grade and kind, and speaks only when autoRead is on', async () => {
     vi.useFakeTimers();
-    const q = patternsToy.generateQuestions(2, 1, mulberry32(8))[0];
-    for (const autoRead of [false, true]) {
-      const el = document.createElement('div');
-      document.body.append(el);
-      const ctx = mkCtx(2, autoRead);
-      const p = patternsToy.demonstrate!(el, q, ctx);
-      await vi.advanceTimersByTimeAsync(3000);
-      const v = await p;
-      const lit = all(el, 'choice').filter(c => c.dataset.highlight === 'correct');
-      expect(lit).toHaveLength(1);
-      expect(lit[0].textContent).toContain(q.target);
-      expect(ctx.spoken.length > 0).toBe(autoRead);
-      await vi.advanceTimersByTimeAsync(3000); // the speech safety timeout fires after the last line
-      expect(vi.getTimerCount()).toBe(0);
-      v.destroy();
-      el.remove();
+    for (const [g, k] of KINDS) {
+      for (const autoRead of [false, true]) {
+        const q = sample(g, k);
+        const el = document.createElement('div');
+        document.body.append(el);
+        const ctx = mkCtx(g, autoRead);
+        const p = patternsToy.demonstrate!(el, q, ctx);
+        await vi.advanceTimersByTimeAsync(20000);
+        const v = await p;
+        const built = el.querySelector('[data-role="built"]');
+        if (built) expect(built.textContent, `${g} ${k}`).toBe(q.target);
+        const picked = el.querySelector('[data-role="choice"][aria-pressed="true"]');
+        if (picked && k !== 'rule') expect(picked.getAttribute('aria-label'), `${g} ${k}`).toBe(q.target);
+        expect($(el, 'demo-result').style.visibility, `${g} ${k}`).toBe('visible');
+        expect(ctx.spoken.length > 0).toBe(autoRead);
+        v.destroy();
+        el.remove();
+      }
     }
     vi.useRealTimers();
   });

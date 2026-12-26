@@ -34,18 +34,18 @@ const hop = (st: Stage2D, e: Element, height = 14) => st.play(e, [{ translate: '
 const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
 const guide = (st: Stage2D) => st.hohoAt(30, 298, 0.36);
 /** The kitchen table: still and pale, so the food stands out. */
-function table(st: Stage2D, sky = '#fdeccd') {
+export function table(st: Stage2D, sky = '#fdeccd') {
   st.el('rect', { width: 400, height: 300, fill: sky });
   st.piece(`<path d="M-10 70 Q40 34 90 70 T190 70 T290 70 T410 70 V-10 H-10Z" fill="#f0a08a" ${L}/>`, 80);
   st.piece(`<path d="M-10 236 H410 V310 H-10Z" fill="#c98a4b" ${L}/><path d="M-10 250 H410" stroke="#8a5a34" stroke-width="3"/>`, 0);
   st.el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.45 });
 }
-function chalk(st: Stage2D, x: number, y: number, t: string) {
+export function chalk(st: Stage2D, x: number, y: number, t: string) {
   box(st, x - 44, y - 22, 88, 40);
   return word(st, x, y + 6, t, 22);
 }
 /** A see-through area as the button, over something that is drawn already. */
-function hitBox(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void) {
+export function hitBox(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void) {
   const o = st.g(x, y);
   st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, fill: 'transparent' }, o);
   return tap(o, label, fn);
@@ -117,13 +117,13 @@ function plate(st: Stage2D, x: number, y: number, rx = 56) {
   const o = st.g(x, y);
   st.el('ellipse', { rx, ry: 22, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, cut(st, o));
 }
-function pet(st: Stage2D, name: string, x: number, y: number, k = 0.3, parent: Element = st.svg) {
+export function pet(st: Stage2D, name: string, x: number, y: number, k = 0.3, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-bob' }, o);
   cut(st, b).innerHTML = friend(name, 'calm', k);
   return o;
 }
 /** Round minus and plus buttons on each side of x. */
-function stepper(st: Stage2D, x: number, y: number, label: string, fn: (d: number) => void, half = 46) {
+export function stepper(st: Stage2D, x: number, y: number, label: string, fn: (d: number) => void, half = 46) {
   [['−', -half], ['+', half]].forEach(([t, dx]) => {
     const o = st.g(x + Number(dx), y), b = cut(st, o);
     st.el('circle', { class: 'mi-ring', r: 30 }, o);
