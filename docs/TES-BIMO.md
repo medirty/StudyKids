@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Share & Group pop-up disetujui Bimo, tidak ada yang menunggu dicoba.**
+**Posisi sekarang: Fase 2, T-3 mockup Big Multiply pop-up kelas 3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,3 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Mockup Big Multiply pop-up kelas 3 (`docs/superpowers/mockups/phase2-bigmultiply-popup.html`): Explore tab Boxes, Split, Tens; Challenge tiga soal bergantian (Next). Belum dipasang di aplikasi.
