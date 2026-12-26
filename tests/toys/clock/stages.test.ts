@@ -26,6 +26,19 @@ describe('clock stage 2', () => {
   });
 });
 
+describe('clock stage 2 and "to" times', () => {
+  it('writes times after half past as digits and never says "to"', () => {
+    const late = gen(2).filter(x => x.target % 60 > 30);
+    expect(late.length).toBeGreaterThan(0);
+    for (const x of late) {
+      expect(x.prompt).toMatch(/^Show me \d{1,2}:\d\d$/);
+      const wrong = (x.target + 690) % 720;
+      const said = [clockToy.check(x, wrong).hint, clockToy.explain(x, wrong).why, clockToy.describeAnswer(x, x.target)].join(' ');
+      expect(said).not.toMatch(/\bto (\d|the next)|"to"/i);
+    }
+  });
+});
+
 describe('clock stage 3', () => {
   it('mixes words and digital12 about 7 to 3', () => {
     const qs = gen(3, 10);

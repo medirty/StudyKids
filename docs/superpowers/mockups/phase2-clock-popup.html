@@ -351,14 +351,14 @@ function windowsEx(){
 }
 /* Challenge: pick a hand, then tap a number on the clock */
 function tapQ(){
-  const want=R(0,11)*60+R(0,11)*5,asDigits=Math.random()<.5;let which='long',hr=12,min=0;page('#fdeccd');hoho();
+  const want=R(0,11)*60+R(0,11)*5,asDigits=want%60>30||Math.random()<.5;let which='long',hr=12,min=0;page('#fdeccd');hoho();
   note(`Show me ${asDigits?digi(want):phrase(want)}`,24);const c=clock(200,204,112),nums=svg('g'),hands=svg('g');
   const val=()=>norm((hr%12)*60+min);
   const drawHands=()=>{hands.replaceChildren();[['short',172,HOUR,30],['long',290,LONG,58]].forEach(([k,x,col,len])=>{const e=thing(x,354,104,44,k+' hand',()=>{which=k;beep(400);drawHands()},o=>{paper(0,0,100,40,which===k?'#bbf7d0':'#fffdf7',o,20);const q=svg('g',{class:'cut'},o);const w=k==='short'?14:9;svg('rect',{x:-len/2,y:-w/2,width:len,height:w,rx:w/2,fill:col,stroke:INK,'stroke-width':2},q)},hands);e.setAttribute('aria-pressed',which===k)})};
   for(let i=1;i<=12;i++){const[a,b]=pt(i*30,78),o=g(200+a,204+b,nums);svg('circle',{r:17,fill:'transparent'},o);tap(o,String(i),()=>{if(which==='long')min=(i%12)*5;else hr=i;beep(360+i*30);c.to(val(),500,null,true);
     const ping=g(200+a,204+b,nums);svg('circle',{r:16,fill:'none',stroke:which==='long'?LONG:HOUR,'stroke-width':4},ping);ping.style.pointerEvents='none';if(!calm)ping.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});setTimeout(()=>ping.remove(),550)})}
   again(()=>{hr=12;min=0;which='long';drawHands();c.to(0,300,null,true)});
-  check=()=>{if(val()===want){burst(200,204);return cheer(`Yes! That is ${phrase(want)}.`)}
+  check=()=>{if(val()===want){burst(200,204);cheer('');return tell(`Yes! That is ${asDigits?digi(want):phrase(want)}.`,`Yes! That is ${asDigits?sayDigi(want):phrase(want)}.`)}
     shake(c.o.firstChild);sad(min!==want%60?'Check the long hand. Count in fives from 12.':(want%60>30?'The short hand has not reached the next hour yet. Tap the hour before.':'Good long hand! Now check the short hand.'))};
   drawHands();tell(`Show me ${asDigits?digi(want):phrase(want)}. Tap a hand, then a number.`,`Show me ${asDigits?sayDigi(want):phrase(want)}. Tap a hand, then a number.`);
 }

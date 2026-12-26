@@ -220,18 +220,19 @@ export const clockEngine: ToyEngine<ClockQuestion, ClockAnswer> = {
   },
   explore,
   renderChallenge,
-  describeAnswer: (q, answer) => q.kind === 'read24' ? `You chose ${answer || 'nothing'}` : `${digitalTime(Number(answer))} (${phraseOf(Number(answer))})`,
+  describeAnswer: (q, answer) => q.kind === 'read24' ? `You chose ${answer || 'nothing'}` : q.format !== 'words' ? digitalTime(Number(answer)) : `${digitalTime(Number(answer))} (${phraseOf(Number(answer))})`,
   async demonstrate(el, q, ctx) {
     if (q.kind === 'read24') {
       const v = renderRead24(el, q, ctx, false);
       if (ctx.autoRead) void ctx.speech.speak(`It's ${spokenDigital(hour24(q.target, q.pm), q.target % 60, true)}!`).catch(() => {});
       return v;
     }
-    const { box, face } = mountFace(el, { minutes: 0, snap: 1, zones: true, interactive: false, fit: true });
+    const { box, face } = mountFace(el, { minutes: 0, snap: 1, zones: q.format === 'words', interactive: false, fit: true });
     const view: View = { destroy: () => { face.destroy(); box.remove(); } };
     await face.setMinutes(q.target, 1500);
     if (!box.isConnected) return view; // removed (self or any ancestor) mid-way: stay silent
-    if (ctx.autoRead) void ctx.speech.speak(`It's ${phraseOf(q.target)}!`).catch(() => {});
+    const { hour12, minute } = hourMinute(q.target);
+    if (ctx.autoRead) void ctx.speech.speak(`It's ${q.format === 'words' ? phraseOf(q.target) : spokenDigital(hour12, minute, false)}!`).catch(() => {});
     return view;
   },
 };

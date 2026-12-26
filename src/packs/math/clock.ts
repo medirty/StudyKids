@@ -61,13 +61,15 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): ClockQuestion
       out.push({ id, kind: 'read24', prompt: 'What time is it on a 24-hour clock?', target, pm, options: read24Options(rng, hour24(target, pm), target % 60) });
       continue;
     }
-    const format = kind as ClockFormat;
+    let format = kind as ClockFormat;
     const pm = format === 'digital24' ? pmFlags.show.pop()! : false;
     const target = drawFresh(seen, () => {
       const hour = randInt(rng, 0, 11);
       const minute = stage === 1 ? pick(rng, [0, 30]) : stage === 3 ? pick(rng, STAGE3_MINUTES) : pick(rng, FIVES);
       return hour * 60 + minute;
     }, t => `${format}${t}${pm}`);
+    // Grade 2 has not met "to" yet, so a time after half past is written in digits.
+    if (stage === 2 && target % 60 > 30) format = 'digital12';
     out.push({ id, kind: 'show', format, target, ...promptShow(target, format, hour24(target, pm)) });
   }
   // never two identical times in a row (the pool is small at Stage 1)
@@ -96,10 +98,11 @@ export const clockPack: ContentPack<ClockQuestion, ClockAnswer> = {
     if (sameTime(q.target, mins)) return { correct: true };
     const cur = hourMinute(mins);
     const tgt = hourMinute(q.target);
-    let hint = `You set ${phraseOf(mins)}. `;
+    const words = q.format === 'words';
+    let hint = `You set ${words ? phraseOf(mins) : digitalTime(mins)}. `;
     if (!minuteMatches(q.target, mins)) {
-      if (tgt.minute > 30 && cur.minute <= 30) hint += 'Hint: look at the long blue hand. "To" means the left (purple) side of the clock!';
-      else if (tgt.minute > 0 && tgt.minute <= 30 && (cur.minute > 30 || cur.minute === 0)) hint += 'Hint: look at the long blue hand. "Past" means the right (green) side of the clock!';
+      if (words && tgt.minute > 30 && cur.minute <= 30) hint += 'Hint: look at the long blue hand. "To" means the left (purple) side of the clock!';
+      else if (words && tgt.minute > 0 && tgt.minute <= 30 && (cur.minute > 30 || cur.minute === 0)) hint += 'Hint: look at the long blue hand. "Past" means the right (green) side of the clock!';
       else hint += 'Check where the long blue hand is pointing!';
     } else if (q.format !== 'words') {
       hint += 'Your long blue hand is right! Now check the short red hand. Which hour is in the time?';
@@ -123,12 +126,13 @@ export const clockPack: ContentPack<ClockQuestion, ClockAnswer> = {
     const { zone } = spokenTime(q.target, false);
     let why: string;
     if (!minuteMatches(q.target, Number(answer))) {
-      why = zone === 'to' ? '"to" means BEFORE the next hour, so the long hand goes on the left side.'
+      why = q.format !== 'words' ? 'The number after the dots tells where the long hand goes.'
+        : zone === 'to' ? '"to" means BEFORE the next hour, so the long hand goes on the left side.'
         : zone === 'past' ? '"past" means AFTER the hour, so the long hand goes on the right side.'
         : "At o'clock the long hand points straight up to 12.";
     } else {
       why = 'The long hand was right, but the short hand shows the hour.';
-      if (zone === 'to') why += ` For "to" times the short hand is almost at ${tgt.nextHour12}.`;
+      if (zone === 'to' && q.format === 'words') why += ` For "to" times the short hand is almost at ${tgt.nextHour12}.`;
     }
     let how = `Put the long blue hand on ${tgt.minute === 0 ? 12 : tgt.minute / 5} and the short red hand ${tgt.minute !== 0 ? 'near' : 'on'} ${tgt.hour12}.`;
     const h24 = Number(q.prompt.slice(8, 10));

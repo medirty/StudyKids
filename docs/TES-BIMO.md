@@ -18,4 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Tick-Tock Time (jam) pop-up kelas 1-3 (Math): klik dua kali `docs/superpowers/mockups/phase2-clock-popup.html`, coba semua tab Explore dan beberapa soal Challenge tiap kelas. Belum dipasang di aplikasi.
+- [x] Mockup Tick-Tock Time (jam) pop-up kelas 1-3 (Math): klik dua kali `docs/superpowers/mockups/phase2-clock-popup.html`, coba semua tab Explore dan beberapa soal Challenge tiap kelas. Belum dipasang di aplikasi.
+- [x] Soal jam kelas 2 (Math, Tick-Tock Time): waktu lewat setengah ditulis angka ("Show me 4:35"), tanpa kata "to". `npm run dev`, coba beberapa soal Challenge kelas 2, sekali jawab salah.
