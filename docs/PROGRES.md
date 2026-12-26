@@ -108,10 +108,11 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Perbaikan catatan Bimo: Counting Jar menyebut angka dua kali (Explore kelas 1 dan 2, akhir Show me). Disetujui Bimo. Tes ditunda ke /gate
   - [x] Math Fraction Pizza: mockup pop-up kelas 1-3 (`phase2-fractions-popup.html`) disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Kelas 4-6 tidak diubah. Tes ditunda ke /gate (cek tipe: Fraction Pizza bersih, Mood Board masih error)
   - [x] Math Patterns: mockup pop-up kelas 1-3 (`phase2-patterns-popup.html`) disetujui Bimo dan dipasang (`scenes.ts`), disetujui Bimo di aplikasi. Tes ditunda ke /gate (cek tipe: Patterns bersih, Mood Board masih error). Di /gate: tes dua kolom (F-1.12) kelas 1 dipindah dari Patterns ke Treasure Map
-  - [x] Tambah soal GP dan Art yang KEMBAR (`npm run cek-soal`): My Planet 1-3, Cause Chain 1, Source Sleuth 2, Team Up 3, Question Quest 1, Color Lab 1, Line Texture 2. Sisa: Pattern Maker 2 (menunggu keputusan Bimo). Menunggu dicoba Bimo
+  - [x] Tambah soal GP dan Art yang KEMBAR (`npm run cek-soal`): My Planet 1-3, Cause Chain 1, Source Sleuth 2, Team Up 3, Question Quest 1, Color Lab 1, Line Texture 2. Sisa: Pattern Maker 2 (menunggu keputusan Bimo). Disetujui Bimo 2026-12-26
   - [ ] Art Color Lab (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] Art Line Texture (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] GP Whose View? (Challenge kelas 2 dan 3 sama-sama seret ke kotak)
+  - [ ] Math Times Tables: mockup pop-up kelas 2-3 (`phase2-multiply-popup.html`) dibuat, menunggu dicoba Bimo
 - [ ] T-4 Mode main (layar penuh tanpa menggulir), contoh Measure It kelas 1. Belum dimulai, menunggu tes yang masih terbuka di `docs/TES-BIMO.md`
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
