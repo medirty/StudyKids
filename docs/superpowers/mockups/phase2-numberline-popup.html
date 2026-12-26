@@ -272,20 +272,29 @@ function river(from,to,showTo){S.replaceChildren();bg('#c9ecf7');
     set(planks,labels,onPlank){let x=68,v0=from;deck.replaceChildren();planks.forEach((v,i)=>{const w=v/gap*264;v0+=v;const o=g(x,132,deck),b=svg('g',{class:'cut'},o);svg('rect',{x:.5,y:-9,width:Math.max(3,w-1),height:v===10?16:14,rx:3,fill:v===10?'#e8a24a':'#ffcf3f',stroke:INK,'stroke-width':1.4},b);
         if(labels&&(v===10||i===planks.length-1))word(x+w,v===10?104:90,v0,15,deck);
         if(onPlank&&i===planks.length-1){svg('rect',{x:-6,y:-24,width:Math.max(w+12,44),height:44,fill:'transparent'},o);tap(o,'Take the last plank away',onPlank)}x+=w})},
-    cross(){move(cat,378,114,1100)}}}
+    cat,home:()=>move(cat,30,114),cross(){move(cat,378,114,1100)}}}
+/* the cat hops along the bridge and counts it, then the whole sum stays on the page */
+async function countUp(r,planks,gap,alive){const tag=g(200,54),b=svg('g',{},tag);box(-45,-30,90,58,'#fffdf7',b);const num=word(0,11,'',32,b,'#d8423a');let n=0,x=68;
+  for(const v of planks){x+=v/gap*264;n+=v;move(r.cat,Math.min(378,x),114,360);if(!calm){r.cat.firstChild.animate([{translate:'0 0'},{translate:'0 -26px'},{translate:'0 0'}],{duration:360});b.animate([{scale:'1.2'},{scale:'1'}],{duration:220})}
+    num.textContent=n;beep(330+n*8,.1);await wait(v===10?650:450);if(!alive())return}
+  const t=planks.join(' + ')+' = '+n;b.replaceChildren();box(-192,-30,384,58,'#fffdf7',b);word(0,8,t,Math.min(28,700/t.length),b,'#d8423a');popUp(b.firstChild,0);await wait(500);return alive()?tag:undefined}
 const RIVERS=[[34,57],[25,48],[52,86]];
 function bridgeEx(){const me=run;let job2=0,r=river(...RIVERS[0],false),cards=[];
   const show=async i=>{const mine=++job2,[a,b]=RIVERS[i];r=river(a,b,true);guide();fishes(i);const planks=[];
     for(const v of planksFor(b-a)){await wait(550);if(mine!==job2||me!==run)return;planks.push(v);r.set(planks,true);beep(300+planks.length*60,.1)}
+    await wait(400);if(mine!==job2||me!==run)return;if(!await countUp(r,planks,b-a,()=>mine===job2&&me===run))return;
     r.cross();say(`From ${a} to ${b} is ${b-a}. Tens first, then ones.`)};
   const fishes=on=>{cards=RIVERS.map(([,to],i)=>{const o=g(104+i*96,256),k=svg('g',{class:'cut bob'},o);svg('path',{d:'M26 0 L42 -16 V16Z',fill:'#ff8a3c',stroke:INK,'stroke-width':2.5},k);svg('ellipse',{rx:34,ry:23,fill:'#ff8a3c',stroke:INK,'stroke-width':2.5},k);svg('circle',{cx:-20,cy:-6,r:3.5,fill:INK},k);word(4,8,to,22,k);boxTap(o,82,52,'Fish at '+to,()=>show(i));o.setAttribute('aria-pressed',i===on);return o})};
   guide();fishes(-1);say('Tap a fish. Watch the bridge grow!')}
-function bridgeQ(){const gap=10*between(1,3)+between(1,9),a=between(11,100-gap),to=a+gap;const r=river(a,to,true);guide();let planks=[];
+function bridgeQ(){const gap=10*between(1,3)+between(1,9),a=between(11,100-gap),to=a+gap;const r=river(a,to,true);guide();let planks=[],done=false;
   const sum=()=>planks.reduce((x,y)=>x+y,0),trail=word(200,56,'',20);
-  const draw=()=>{r.set(planks,false,()=>{if(busy)return;planks.pop();beep(240);draw()});trail.textContent=planks.map(v=>'+'+v).join(' ')};
-  [[10,128,108],[1,272,46]].forEach(([v,x,w])=>{const o=g(x,256),k=svg('g',{class:'cut'},o);[8,0,-8].forEach(dy=>svg('rect',{x:-w/2,y:dy-7,width:w,height:13,rx:4,fill:v===10?'#e8a24a':'#ffcf3f',stroke:INK,'stroke-width':1.8},k));word(0,-20,'+'+v,19,o);boxTap(o,Math.max(w+8,64),56,'Add a plank of '+v,()=>{if(busy)return;if(sum()+v>gap+10)return say('The bridge is very long now. Tap the last plank to take it away.');planks.push(v);beep(v===10?330:520,.1);draw()})});
+  const draw=()=>{r.set(planks,false,()=>{if(busy||done)return;planks.pop();beep(240);draw()});trail.textContent=planks.map(v=>'+'+v).join(' ')};
+  [[10,128,108],[1,272,46]].forEach(([v,x,w])=>{const o=g(x,256),k=svg('g',{class:'cut'},o);[8,0,-8].forEach(dy=>svg('rect',{x:-w/2,y:dy-7,width:w,height:13,rx:4,fill:v===10?'#e8a24a':'#ffcf3f',stroke:INK,'stroke-width':1.8},k));word(0,-20,'+'+v,19,o);boxTap(o,Math.max(w+8,64),56,'Add a plank of '+v,()=>{if(busy||done)return;if(sum()+v>gap+10)return say('The bridge is very long now. Tap the last plank to take it away.');planks.push(v);beep(v===10?330:520,.1);draw()})});
   draw();say(`How long is the bridge from ${a} to ${to}? Tap the wood to build it.`);
-  check=()=>{const n=sum();if(!n)return say('Tap the wood first.');if(n===gap){r.cross();return good(`Yes! The bridge is ${gap} long.`)}shake(r.deck);sad(n<gap?'The bridge does not reach the fish yet.':'Too long. Tap the last plank to take it away.')}}
+  check=async()=>{const n=sum(),me=run;if(done)return;if(!n)return say('Tap the wood first.');busy=true;trail.textContent='';say('Let us count the bridge.');
+    const tag=await countUp(r,planks,gap,()=>me===run);if(!tag)return;
+    if(n===gap){done=true;busy=false;r.cross();return good(`Yes! The bridge is ${gap} long.`)}
+    shake(r.deck);sad(n<gap?'The bridge does not reach the fish yet.':'Too long. Tap the last plank to take it away.');await new Promise(r=>setTimeout(r,1800));if(me!==run)return;tag.remove();r.home();draw();busy=false}}
 
 /* ===== grade 3: the rocket trip ===== */
 const JUMPS=[100,10,1,-10,-1],fj=v=>v>0?'+'+v:'−'+-v;
@@ -300,17 +309,25 @@ function space(from,to){S.replaceChildren();svg('rect',{width:400,height:300,fil
   const tag=g(X(from),82);box(-30,-18,60,34,'#fffdf7',tag,9);const num=word(0,7,from,20,tag,'#d8423a');rocket.style.pointerEvents='none';
   return{rocket,k,num,X,place(n,label=n,land=false){const x=X(n);move(rocket,x,land?84:130,420);move(tag,x,land?132:82,420);num.textContent=label;if(!calm)k.animate([{rotate:'0deg'},{rotate:(n<from?-14:14)+'deg'},{rotate:'0deg'}],{duration:420})}}}
 /* five jump clouds: blue goes on, orange goes back */
-function clouds(fn){JUMPS.forEach((v,i)=>{const o=g(80+i*68,250),k=svg('g',{class:'cut'},o);svg('path',{d:'M-28 10 C-38 -6 -20 -20 -10 -14 C-6 -28 18 -26 18 -12 C36 -18 40 8 24 12Z',fill:v>0?'#c9ecf7':'#ffd9a8',stroke:INK,'stroke-width':2.5},k);word(0,6,fj(v),19,o);boxTap(o,64,52,'Jump '+fj(v),()=>fn(v,k))})}
+function clouds(fn){return JUMPS.map((v,i)=>{const o=g(80+i*68,250),k=svg('g',{class:'cut'},o);svg('path',{d:'M-28 10 C-38 -6 -20 -20 -10 -14 C-6 -28 18 -26 18 -12 C36 -18 40 8 24 12Z',fill:v>0?'#c9ecf7':'#ffd9a8',stroke:INK,'stroke-width':2.5},k);word(0,6,fj(v),19,o);boxTap(o,64,52,'Jump '+fj(v),()=>fn(v,k));return o})}
 const hoho3=()=>{pip=pipAt(28,298,.36)};
-function rocketEx(){let n=358;const s=space(358,397);clouds((v,k)=>{const a=n;n+=v;s.place(n);beep(v>0?520:300,.1);if(!calm)k.animate([{scale:'1.25 .7'},{scale:'1'}],{duration:260});trail.textContent=`${a} ${v>0?'+':'−'} ${Math.abs(v)} = ${n}`;say(`${n}.`)});const trail=word(200,222,'',20,S,'#fff3c4');hoho3();say('Tap a cloud. Watch the number change!')}
-function rocketQ(){const back=!rnd(3),b=(back?0:100*rnd(3))+10*between(1,4)+rnd(6),from=back?between(100+b,999):between(100,999-b),to=back?from-b:from+b;const s=space(from,to);let plan=[];
+function rocketEx(){let n=358;const s=space(358,397);clouds((v,k)=>{const a=n;n+=v;s.place(n);beep(v>0?520:300,.1);if(!calm)k.animate([{scale:'1.25 .7'},{scale:'1'}],{duration:260});trail.textContent=`${a} ${v>0?'+':'−'} ${Math.abs(v)} = ${n}`;say(`${n}.`)});const trail=word(200,222,'',20,S,'#fff3c4');
+  sign(78,40,'Start again',()=>{n=358;s.place(n);trail.textContent='';beep(240);say('Back to 358. Tap a cloud.')},128);hoho3();say('Tap a cloud. Watch the number change!')}
+function rocketQ(){const back=!rnd(3),b=(back?0:100*rnd(3))+10*between(1,4)+rnd(6),from=back?between(100+b,999):between(100,999-b),to=back?from-b:from+b;const s=space(from,to);let plan=[],done=false;
   const total=()=>from+plan.reduce((x,y)=>x+y,0),trail=word(200,222,'',19,S,'#fff3c4');
   const draw=()=>{s.place(total(),plan.length?'?':from);trail.textContent=plan.map(fj).join('  ')};
-  clouds((v,k)=>{if(busy)return;if(plan.length>=12)return say('That is a lot of jumps. Tap the rocket to undo one.');plan.push(v);beep(v>0?520:300,.1);if(!calm)k.animate([{scale:'1.25 .7'},{scale:'1'}],{duration:260});draw()});
+  const sky=clouds((v,k)=>{if(busy||done)return;if(plan.length>=12)return say('That is a lot of jumps. Tap the rocket to undo one.');plan.push(v);beep(v>0?520:300,.1);if(!calm)k.animate([{scale:'1.25 .7'},{scale:'1'}],{duration:260});draw()});
   /* the rocket itself undoes the last jump */
-  s.rocket.style.pointerEvents='';svg('rect',{x:-30,y:-36,width:60,height:66,fill:'transparent'},s.rocket);tap(s.rocket,'Undo the last jump',()=>{if(busy||!plan.length)return;plan.pop();beep(240);draw()});S.append(s.rocket);
+  s.rocket.style.pointerEvents='';svg('rect',{x:-30,y:-36,width:60,height:66,fill:'transparent'},s.rocket);tap(s.rocket,'Undo the last jump',()=>{if(busy||done||!plan.length)return;plan.pop();beep(240);draw()});S.append(s.rocket);
   hoho3();say(`Fly from ${from} to the planet at ${to}. Tap the rocket to undo.`);
-  check=()=>{if(!plan.length)return say('Tap a cloud first.');const n=total();s.place(n,n,n===to);if(n===to)return good(`Yes! You landed on ${to}.`);shake(s.k);sad(`You are at ${n}. That is ${n<to?'before':'past'} the planet. Jump some more.`)}}
+  /* Check flies the trip again, one jump at a time, each step left on a card */
+  check=async()=>{if(done)return;if(!plan.length)return say('Tap a cloud first.');busy=true;const me=run,steps=g(),before=trail.textContent;
+    sky.forEach(o=>o.style.display='none');let n=from;s.place(n);trail.textContent=`Start at ${from}`;say('Watch your jumps.');await wait(700);
+    for(const[i,v]of plan.entries()){if(me!==run)return;const a=n;n+=v;s.place(n);trail.textContent=`${a} ${v>0?'+':'−'} ${Math.abs(v)} = ${n}`;
+      const card=g(98+(i%6)*54,240+(i/6|0)*40,steps),c=box(-25,-18,50,36,v>0?'#c9ecf7':'#ffd9a8',card,9);word(0,-4,fj(v),13,card);word(0,13,n,17,card,'#d8423a');popUp(c,0);beep(v>0?520:300,.1);await wait(750)}
+    if(me!==run)return;
+    if(n===to){done=true;busy=false;s.place(n,n,true);const t=`${from} ${plan.map(v=>(v>0?'+ ':'− ')+Math.abs(v)).join(' ')} = ${n}`;trail.textContent=t;trail.setAttribute('font-size',Math.min(20,720/t.length));return good(`Yes! You landed on ${to}.`)}
+    shake(s.k);sad(`You are at ${n}. That is ${n<to?'before':'past'} the planet. Jump some more.`);await new Promise(r=>setTimeout(r,1800));if(me!==run)return;steps.remove();sky.forEach(o=>o.style.display='');trail.textContent=before;busy=false}}
 
 /* ----- pages ----- */
 let turn=[0,0,0,0];
