@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Measure It kelas 1-3: buka `docs/superpowers/mockups/phase2-measure-games.html` di browser. Coba Explore dan Challenge di kelas 1 (jungkat-jungkit), 2 (bengkel kayu), 3 (dapur pasar).
 
