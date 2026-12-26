@@ -87,7 +87,14 @@ describe('createSpeech', () => {
     const synth = fakeSynth();
     const sp = make(synth);
     sp.speak('It costs Rp 2,500. Rp500 more. Rp.500, ok. Rp 12,000 and Rp 500, plus Grape.');
-    expect(synth.spoken[0].text).toBe('It costs 2,500 rupiah. 500 rupiah more. 500 rupiah, ok. 12,000 rupiah and 500 rupiah, plus Grape.');
+    expect(synth.spoken[0].text).toBe('It costs two thousand five hundred rupiah. five hundred rupiah more. five hundred rupiah, ok. twelve thousand rupiah and five hundred rupiah, plus Grape.');
+  });
+
+  // Bimo 2026-12-26: "Start at 4000 rupiah" was read "four oh oh", like a clock time.
+  it('says rupiah amounts in words', () => {
+    const synth = fakeSynth();
+    make(synth).speak('Start at 4000 rupiah. Count up to 100000 rupiah. 0 rupiah, 115,500 rupiah, 17 rupiah, 1000000 rupiah. 4000 cats.');
+    expect(synth.spoken[0].text).toBe('Start at four thousand rupiah. Count up to one hundred thousand rupiah. zero rupiah, one hundred fifteen thousand five hundred rupiah, seventeen rupiah, 1000000 rupiah. 4000 cats.');
   });
 
   it('reads "____" as "blank", not "underscore"', () => {

@@ -16,6 +16,25 @@ export function pickVoice<T extends VoiceLike>(voices: T[]): T | null {
   );
 }
 
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS = ' ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+
+/** Whole numbers below a million as words. */
+function words(n: number): string {
+  const rest = (unit: number) => (n % unit ? ` ${words(n % unit)}` : '');
+  if (n >= 1000) return `${words(Math.floor(n / 1000))} thousand${rest(1000)}`;
+  if (n >= 100) return `${ONES[Math.floor(n / 100)]} hundred${rest(100)}`;
+  if (n >= 20) return `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${ONES[n % 10]}` : ''}`;
+  return ONES[n];
+}
+
+/** Digits can be read wrongly ("at 4000" as "four oh oh"), so rupiah amounts are sent as words. */
+const rupiahWords = (text: string) =>
+  text.replace(/\b(\d{1,3}(?:,\d{3})+|\d+) rupiah\b/g, (m, d: string) => {
+    const n = Number(d.replace(/,/g, ''));
+    return n < 1_000_000 ? `${words(n)} rupiah` : m;
+  });
+
 /** Replaces each "____" with "blank" and maps a position in the spoken text back to the shown text. */
 function blankify(text: string): { text: string; toShown: (i: number) => number } {
   const runs: { s: number; e: number; o: number; oe: number }[] = [];
@@ -76,7 +95,7 @@ export function createSpeech(
           const blanks = opts?.onWord ? blankify(text) : null;
           const spoken = blanks
             ? blanks.text
-            : text.replace(/\bRp\.?\s?(\d+(?:[,.]\d{3})*)/g, '$1 rupiah').replace(/_{2,}/g, 'blank');
+            : rupiahWords(text.replace(/\bRp\.?\s?(\d+(?:[,.]\d{3})*)/g, '$1 rupiah')).replace(/_{2,}/g, 'blank');
           const u = new SpeechSynthesisUtterance(spoken);
           // Bimo 2026-12-26: one voice everywhere (Explore and Challenge), chosen by the browser as the mockups do.
           // Never set u.voice for read-along only: that gave Challenge a different, robotic voice.

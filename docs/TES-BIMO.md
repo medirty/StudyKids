@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Money Shop pop-up kelas 1-3 dan perbaikan suara Change kelas 3, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b: Money Shop pop-up kelas 1-3 dan perbaikan angka rupiah yang salah dibaca, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -19,4 +19,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Money Shop kelas 1-3 (buku pop-up), Explore dan Challenge. Kelas 1: celengan, ketuk uang. Kelas 2: tab Shop (bayar, ambil lagi, lihat kembalian, ketuk label harga) dan tab Purses. Kelas 3: tab Two things dan Change (ketuk anjing). Coba Rupiah dan Dollar, ↻ Start again, lalu satu ronde Challenge tiap kelas, termasuk satu jawaban salah. Cek juga: saat salah hitung, uang dihitung satu per satu sampai jumlahnya terlihat (seperti mockup), baru anak memilih lagi.
-- [ ] Money Shop kelas 3, Explore, tab Change: ketuk anjing. Suara harga awal ("Start at … rupiah. Count up.") sekarang selesai dulu, baru koin dihitung. Coba Rupiah dan Dollar.
+- [ ] Money Shop kelas 3, Explore, tab Change, Rupiah: ketuk anjing, lalu 🔊. Angka harus dibaca sebagai kata, misalnya "four thousand rupiah", bukan "four oh oh". Ulangi beberapa kali dengan ↻ Start again.
