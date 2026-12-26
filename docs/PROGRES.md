@@ -99,7 +99,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Math Mirror Move kelas 3: permainan sendiri (cat + tongkat cermin), karena sama dengan kelas 2 (masukan Bimo 2026-12-26). Mockup `phase2-mirror-grade3.html` disetujui Bimo dan dipasang (`grid.ts`), menunggu dicoba Bimo
   - [x] Math Graph Builder: mockup pop-up kelas 1-3 disetujui Bimo dan dipasang (`scenes.ts`), disetujui Bimo 2026-12-26. Tombol topik di Challenge dihapus dari 4 mockup (disetujui Bimo 2026-12-26). Tes ditunda ke /gate
   - [x] Math Chance Spinner: mockup pop-up kelas 2-3 disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Tes ditunda ke /gate
-  - [ ] Math Angles & Turns: mockup pop-up kelas 2-3 dibuat (`phase2-angles-popup.html`), menunggu persetujuan Bimo
+  - [ ] Math Angles & Turns: mockup pop-up kelas 2-3 dibuat (`phase2-angles-popup.html`), disetujui Bimo 2026-12-26. Berikutnya: pasang di aplikasi
   - [ ] Art Color Lab (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] Art Line Texture (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] GP Whose View? (Challenge kelas 2 dan 3 sama-sama seret ke kotak)
