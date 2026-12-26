@@ -154,22 +154,6 @@ span.body-hot { pointer-events: none; cursor: default; }
 [data-subject]:not([data-subject='math']) .stage-box { border-color: color-mix(in srgb, var(--subject-color) 30%, white); }
 
 
-/* Times Tables: grade 2 bakery and grade 3 chocolate */
-.tt-shelf { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: flex-start; min-height: 200px; border-radius: 18px; background: #FEF3C7; padding: 10px; }
-.tt-box { display: grid; gap: 2px; padding: 6px; border: 3px solid #B45309; border-radius: 12px; background: #fff; font-size: 22px; line-height: 1; align-content: center; animation: tt-pop .28s cubic-bezier(.22,1,.36,1); }
-@keyframes tt-pop { from { scale: .6; } }
-.tt-tray { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 6px; border: 4px solid #B45309; border-radius: 16px; background: #FEF3C7; touch-action: none; max-width: 420px; width: 100%; margin: 0 auto; }
-.tt-cell { aspect-ratio: 1; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: 8px; background: #fff; font-size: clamp(15px, 4.6vw, 26px); line-height: 1; cursor: pointer; }
-.tt-cell.on { background: #FBBF24; }
-.tt-table { min-height: 220px; display: grid; place-items: center; border-radius: 18px; background: #DBF1FF; padding: 10px; }
-.tt-bar { display: flex; max-width: 100%; transition: gap .28s cubic-bezier(.22,1,.36,1); }
-.tt-bar.cut { gap: 16px; }
-.tt-piece { display: grid; gap: 2px; padding: 4px; border-radius: 8px; background: #451A03; }
-.tt-piece i { width: min(26px, 5.6vw); aspect-ratio: 1; border-radius: 4px; background: #92400E; box-shadow: inset 0 2px 2px rgba(255,255,255,.3), inset 0 -2px 3px rgba(0,0,0,.35); }
-.tt-lock { display: grid; gap: 10px; justify-items: center; border-radius: 18px; background: #451A03; padding: 14px; }
-.tt-digit { display: block; font-size: 40px; font-weight: 700; color: #451A03; background: #fff; border-radius: 12px; padding: 6px 0; }
-@media (prefers-reduced-motion: reduce) { .tt-box { animation: none; } .tt-bar { transition: none; } }
-
 /* Explore: the reset button sits inside the game, top left */
 .explore-frame:not(.has-scene) { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid #FDE68A; border-radius: 22px; background: #fff; }
 /* A small paper tag, as in the Number Line Hops mockup; the unseen area around it stays finger sized */

@@ -6,7 +6,7 @@ import { button, h } from '../../../ui/dom';
 import { skipCount } from './skipCount';
 import { scaled } from '../../../core/demoSpeed';
 import { highlight } from '../../../ui/motion';
-import { bakeryChallenge, bakeryExplore, chocolateChallenge, chocolateExplore } from './games';
+import { bakeryChallenge, chocolateChallenge, sceneExplore } from './scenes';
 
 export { skipCount };
 export type { MultiplyQuestion };
@@ -70,9 +70,8 @@ const equation = (a: number, b: number) => `${a} × ${b} = ${a * b}`;
 const spokenProduct = (a: number, b: number) => `${a} times ${b} is ${a * b}`;
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  // Grades 2 and 3 are their own games; grade 4 keeps the dot array with tools.
-  if (ctx.stage === 2) return bakeryExplore(el, ctx);
-  if (ctx.stage === 3) return chocolateExplore(el, ctx);
+  // Grades 2 and 3 are pop-up scenes (scenes.ts); grade 4 keeps the dot array with tools.
+  if (ctx.stage === 2 || ctx.stage === 3) return sceneExplore(el, ctx);
   let rows = 3;
   let cols = 4;
   let splitAt = 0; // 0 = no split; otherwise the first `splitAt` columns are one part (grade 3 and up)

@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup pop-up Times Tables (Multiply), menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Times Tables (Multiply) pop-up dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,7 +18,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Times Tables pop-up kelas 2-3 (Math): buka `docs/superpowers/mockups/phase2-multiply-popup.html`, coba Explore dan Challenge. Belum dipasang di aplikasi.
+- [x] Mockup Times Tables pop-up kelas 2-3 (Math): buka `docs/superpowers/mockups/phase2-multiply-popup.html`, coba Explore dan Challenge. Belum dipasang di aplikasi.
 
 - [x] My Planet kelas 1-3 (GP): kalimat soal Challenge baru, cek bahasanya mudah dan jawabannya jelas.
 - [x] Cause Chain kelas 1 (GP) dan Source Sleuth kelas 2 (GP): soal Challenge baru.
