@@ -16,6 +16,9 @@ Pakai Sonnet. Hanya memeriksa dan melaporkan, perbaiki hanya bagian yang diminta
 7. **Teks aplikasi:** Bahasa Inggris dan terpisah dari logika.
 8. **Alur:** tidak berputar, tidak ada langkah yang tidak perlu. Halaman baru harus punya mockup yang disetujui Bimo.
 9. **Performa:** pantau anggaran PRD §9.
+10. **Gambar adalah tombolnya** (Explore dan Challenge): tidak ada tombol kembar di bawah adegan, tombol hanya tab, Check, Next, 🔊. Benda pilihan bercincin, paling banyak sekitar 5 benda yang bisa diketuk per adegan.
+11. **Satu layar per tab:** tiap pembahasan jadi tab, satu adegan, tanpa scroll ke bawah untuk pindah materi.
+12. **Gaya dan gerak** (Math, GP, Art kelas 1-3 yang sudah dikerjakan ulang): buku pop-up, latar pucat dan diam, animasi menjelaskan isi dan tidak membocorkan jawaban.
 
 ## Cara
 - Jalankan `npm run dev` dan buka dengan Playwright (alat browser yang tersedia) pada tiga lebar di atas, ambil screenshot.

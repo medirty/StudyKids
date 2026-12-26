@@ -13,7 +13,7 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 3. Tulis tes dulu di `tests/toys/<nama>/toy.test.ts` (pola: `tests/toys/clock/toy.test.ts`): `generateQuestions` menghasilkan jumlah dan kelas yang benar, `check` menerima jawaban benar dan menolak yang salah.
 4. Buat `src/toys/math/<nama>/index.ts` yang mengekspor `<nama>Toy`. Pakai `h`, `button` dari `src/ui/dom.ts` dan komponen di `src/ui/kit/`. Jangan buat kit UI baru kalau yang ada cukup.
 5. Daftarkan di `src/content/registry.ts` (impor dan tambahkan ke `TOYS`).
-6. Jalankan `npm test` dan `npm run build`. Laporkan hasilnya apa adanya.
+6. Jangan menjalankan `npm test`, `npm run build`, atau e2e per task; semuanya dijalankan di `/gate` (kecuali Bimo meminta). Catat di laporan bahwa tes ditunda.
 
 ## Aturan wajib
 - Gambar adalah tombolnya (PRD §8), di Explore dan Challenge: anak mengetuk benda di adegan, tidak ada tombol kembar di bawahnya. Jawaban angka atau kata jadi label di dalam adegan, aksi dilakukan pada bendanya. Benda yang dipilih bercincin, lalu Check. Yang tetap tombol hanya tab, Check, Next, 🔊; jangan menambah tombol lain. Benda yang bisa diketuk bergoyang pelan, minimal sekitar 48 px, paling banyak sekitar 5 per adegan.

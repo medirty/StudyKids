@@ -61,7 +61,11 @@ Ragu: pakai Sonnet.
 ## Aturan UI (PRD §8)
 - Mobile first, responsif dari 360px sampai laptop.
 - Kotak dan kartu berukuran sama rata. Teks singkat.
-- Animasi ringan. Poles gaya prototipe, bukan desain ulang.
+- Visual dulu, baru teks.
+- Explore dan Challenge: animasi menarik yang menjelaskan isi (bukan sekadar bergeser), tidak membocorkan jawaban, tetap ringan, mati jika perangkat mengurangi gerak.
+- Mainan Math, Global Perspectives, Art & Design kelas 1-3: gaya buku pop-up kertas buatan sendiri, latar pucat dan diam sesuai pembahasan, dikerjakan satu mainan per satu.
+- Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.
+- Di luar permainan (halaman depan, menu): poles, bukan desain ulang.
 - Explore dan Challenge: gambar adalah tombolnya, tanpa tombol kembar di bawah adegan. Tombol hanya tab, Check, Next, 🔊. Jangan membuat tombol yang tidak perlu (rincian PRD §8).
 - Tanggapan lembut untuk jawaban salah. Tidak ada kata "Salah!" yang keras.
 - Semua teks aplikasi dalam Bahasa Inggris, dipisah dari logika.
