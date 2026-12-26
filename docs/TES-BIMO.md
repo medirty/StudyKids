@@ -18,3 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Semua mainan: yang sedang dipilih sekarang bergaris tepi oranye tebal. Coba Counting Jar kelas 1 (Explore dan Challenge) dan satu soal pilihan ganda di mainan lain.

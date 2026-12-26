@@ -216,3 +216,11 @@ span.body-hot { pointer-events: none; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .mi-scene .lids { animation: none; } .mi-water { transition: none; } .mi-bob { animation: none; } }
 .mm-chip[aria-pressed='true'] { background: #bbf7d0; border-color: #047857; }
 [data-role='scene-topic'][aria-pressed='true'], [data-role='game-pick'][aria-pressed='true'] { background: #3a2a24; border-color: #3a2a24; color: #fff; }
+
+/* Chosen item: one thick warning-orange outline everywhere. Tabs, toggles and shaded squares keep their own look. */
+:is([aria-pressed='true'], [data-selected='true'], .is-selected, button.border-ocean):not(.mi-tap, .bg-ocean, .border-dashed:not(.body-hot), [data-role='scene-topic'], [data-role='game-pick'], [data-role='autoread-toggle'], [data-role='cell']) {
+  outline: 4px solid #EA580C;
+  outline-offset: 2px;
+  border-color: #EA580C;
+}
+.mi-tap[aria-pressed='true'] > .mi-ring { stroke: #EA580C; stroke-width: 6; }
