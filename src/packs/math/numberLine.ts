@@ -181,7 +181,7 @@ export const numberLinePack: ContentPack<NumberLineQuestion, number> = {
   generateQuestions,
   check(q, answer) {
     if (round(answer) === round(q.answer)) return { correct: true };
-    if (q.kind === 'bridge') return { correct: false, hint: answer < q.answer ? 'The bridge does not reach the fish yet.' : 'The bridge goes past the fish. Try Undo.' };
+    if (q.kind === 'bridge') return { correct: false, hint: answer < q.answer ? 'The bridge does not reach the fish yet.' : 'The bridge goes past the fish. Tap the last plank to take it away.' };
     if (q.kind === 'rocket') return { correct: false, hint: `Your number is ${answer < q.answer ? 'smaller' : 'bigger'} than the planet number. Change your jumps.` };
     return { correct: false, hint: hintFor(q) };
   },

@@ -103,6 +103,11 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
         busy = true;
         check.disabled = true;
         const answer = view.getAnswer();
+        const acting = view.settle?.();
+        if (acting) void acting.then(() => { if (!destroyed && myToken === questionToken) verdict(answer); });
+        else verdict(answer);
+      }
+      function verdict(answer: unknown) {
         const res = toy.check(q, answer);
         const outcome = round.submit(answer, res.correct);
         feedback.replaceChildren();

@@ -13,7 +13,7 @@ export interface Sfx { tick(major?: boolean): void; success(): void; tryAgain():
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface ToyContext { stage: Stage; autoRead: boolean; speech: Speech; sfx: Sfx; celebrate(): void; pack?: ContentPack<any, any> }
 export interface View { destroy(): void }
-export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void; /** Optional: false while nothing is chosen yet, so Check does not count an attempt. */ hasAnswer?(): boolean }
+export interface ChallengeView<A> extends View { getAnswer(): A; reset(): void; /** Optional: resolves when the scene has finished acting out the answer; Check waits for it before the verdict. */ settle?(): Promise<void> | void; /** Optional: false while nothing is chosen yet, so Check does not count an attempt. */ hasAnswer?(): boolean }
 // objective may differ per grade: { 1: '...', 4: '...' }
 // strand groups the toy list for Math (Cambridge strands). Other subjects may omit it.
 export type Strand = 'number' | 'geometry' | 'statistics';

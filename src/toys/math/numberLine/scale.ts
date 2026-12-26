@@ -25,7 +25,6 @@ export const lineHi = (s: LineScale): number => round(s.lo + (TICKS - 1) * s.tic
 
 /** The line the explore screen shows for each grade. */
 export const EXPLORE_SCALE: Record<number, ScaleFields> = {
-  1: { lo: 0, tick: 1 },
   4: { lo: -100, tick: 10 },
   5: { lo: -10, tick: 1 },
   6: { lo: 0, tick: 0.5 },

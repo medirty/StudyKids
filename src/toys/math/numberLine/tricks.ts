@@ -1,7 +1,7 @@
 import type { Stage } from '../../../core/types';
 import { fmt, round, type ScaleFields } from './scale';
 
-/** One worked example the frog acts out in Explore (grades 2 and 3 have their own games). Each one matches a kind of Challenge question for that grade. */
+/** One worked example the frog acts out in Explore (grades 1-3 are pop-up scenes). Each one matches a kind of Challenge question for that grade. */
 export interface Trick extends ScaleFields {
   label: string;
   a: number; op: '+' | '−'; b: number;
@@ -20,14 +20,6 @@ export function trickSum(t: Trick): string {
 }
 
 export const TRICKS: Partial<Record<Stage, Trick[]>> = {
-  1: [
-    { label: 'Add', a: 3, op: '+', b: 4, tick: 1, lo: 0, note: 'Plus hops forward. Start at 3 and hop 4 times.' },
-    { label: 'Take away', a: 9, op: '−', b: 5, tick: 1, lo: 0, note: 'Take away hops back. Start at 9 and hop back 5 times.' },
-    { label: 'Double', a: 6, op: '+', b: 6, tick: 1, lo: 0, note: 'A double adds the same number twice: 6 + 6.' },
-    { label: 'Make 10', a: 10, op: '−', b: 7, tick: 1, lo: 0, note: 'Start at 10 and hop back 7. You land on what you add to 7 to make 10.' },
-    { label: 'Count in 2s', a: 0, op: '+', b: 10, tick: 1, lo: 0, unit: 2, note: 'Skip counting: each hop is 2. 0, 2, 4, 6, 8, 10.' },
-    { label: 'Count in 10s', a: 0, op: '+', b: 20, tick: 1, lo: 0, unit: 10, note: 'Each hop is 10, so you only need two hops to reach 20.' },
-  ],
   4: [
     { label: 'Round first', a: 300, op: '+', b: 500, tick: 100, lo: 100, unit: 100, exact: [296, 512], note: 'To estimate, round each number to the nearest 100: 296 is about 300 and 512 is about 500. Then hop.' },
     { label: 'Hop in 100s', a: 1300, op: '+', b: 500, tick: 100, lo: 1100, unit: 100, note: 'Big hops of 100. Only the hundreds digit changes, and 1300 + 500 stays in the thousands.' },

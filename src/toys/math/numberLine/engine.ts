@@ -5,7 +5,7 @@ import { button, h } from '../../../ui/dom';
 import { highlight, pop } from '../../../ui/motion';
 import { EXPLORE_SCALE, TICKS, fmt, hopPath, lineHi, lineScale, round, spokenNum, type LineScale } from './scale';
 import { TRICKS, trickAnswer, trickSum, type Trick } from './tricks';
-import { bridgeChallenge, bridgeExplore, gameDemonstrate, narrator, rocketChallenge, rocketExplore, sleep } from './games';
+import { gameChallenge, gameDemonstrate, narrator, sceneExplore, sleep } from './scenes';
 
 export type { NumberLineQuestion };
 
@@ -17,12 +17,16 @@ function say(ctx: ToyContext, n: number): void {
   void ctx.speech.speak(spokenNum(n)).catch(() => {});
 }
 
+/** Grades 1-3 are pop-up book scenes (scenes.ts); grades 4-6 use the number line below. */
+const inScenes = (stage: number) => stage <= 3;
+
 /** The frog hops along the line one stop at a time, each number said aloud, then the way it works is told. */
 async function demonstrate(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): Promise<View> {
-  if (q.kind === 'bridge' || q.kind === 'rocket') return gameDemonstrate(el, q, ctx, packOf<typeof numberLinePack>(ctx).explain(q, q.answer).how);
+  const how = () => packOf<typeof numberLinePack>(ctx).explain(q, q.answer).how;
+  if (inScenes(ctx.stage)) return gameDemonstrate(el, q, ctx, how());
   const line = createLine(q.a, lineScale(q));
   const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });
-  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: packOf<typeof numberLinePack>(ctx).explain(q, q.answer).how });
+  const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full max-w-[420px]', role: 'demo-result', text: how() });
   note.style.visibility = 'hidden';
   const root = h('div', { class: 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-2xl px-5 py-2 border-4 border-sky-100 toy-card' }, countEl), line.root, note);
@@ -53,7 +57,7 @@ interface Line {
   setPosition(n: number): void;
 }
 
-/** A 21-tick number line in two rows with one frog that sits on the current number. Grade 1: 0 to 20. */
+/** A 21-tick number line in two rows with one frog that sits on the current number. */
 function createLine(start: number, scale: LineScale): Line {
   const { lo, tick } = scale;
   const hi = lineHi(scale);
@@ -140,8 +144,7 @@ function makeDraggable(line: Line, scale: LineScale, onMove: () => void, onRest:
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  if (ctx.stage === 2) return bridgeExplore(el, ctx);
-  if (ctx.stage === 3) return rocketExplore(el, ctx);
+  if (inScenes(ctx.stage)) return sceneExplore(el, ctx);
   const scale = lineScale(EXPLORE_SCALE[ctx.stage]);
   const line = createLine(0, scale);
   const countEl = h('div', { class: 'font-display text-7xl font-bold text-coral leading-none', role: 'count', text: '0' });
@@ -191,8 +194,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
-  if (q.kind === 'bridge') return bridgeChallenge(el, q, ctx);
-  if (q.kind === 'rocket') return rocketChallenge(el, q, ctx);
+  if (inScenes(ctx.stage)) return gameChallenge(el, q, ctx);
   const scale = lineScale(q);
   const line = createLine(q.a, scale);
   const countEl = h('div', { class: 'font-display text-5xl font-bold text-coral leading-none', role: 'count', text: fmt(q.a) });

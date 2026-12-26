@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: mockup pop-up Number Line Hops kelas 1-3 disetujui Bimo (2026-12-26), berikutnya dipasang di aplikasi lewat /next. Tombol reset Explore dan garis pilihan (T-5) disetujui Bimo.**
+**Posisi sekarang: Fase 2, T3b: Number Line Hops kelas 1-3 versi pop-up sudah dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] Number Line Hops kelas 1 (Explore: geser katak, tab Tricks dan Big hops; Challenge: geser katak ke jawaban, coba dengan jari di HP/iPad)
+- [ ] Number Line Hops kelas 2 (Explore: ketuk ikan; Challenge: susun papan, ketuk papan terakhir untuk membuang, Check: kucing menghitung dulu)
+- [ ] Number Line Hops kelas 3 (Explore: ketuk awan; Challenge: ketuk awan, ketuk roket untuk membatalkan, Check: lompatan diulang dulu)

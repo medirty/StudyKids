@@ -25,6 +25,11 @@ const tickAt = (el: HTMLElement, n: string) => el.querySelector<HTMLElement>(`[d
 const point = (node: HTMLElement, type: string) => node.dispatchEvent(new MouseEvent(type, { bubbles: true }));
 const tap = (el: HTMLElement, n: string) => { point(tickAt(el, n), 'pointerdown'); point(tickAt(el, n), 'pointerup'); };
 
+/** Grades 1-3 are paper scenes: a picture is tapped, the frog also moves with the arrow keys. */
+const hop = (el: HTMLElement, n: string) => point(tickAt(el, n), 'click');
+const arrow = (el: HTMLElement, key: string) => frog(el).dispatchEvent(new KeyboardEvent('keydown', { key }));
+const said = (el: HTMLElement) => el.querySelector('[data-role="say"]')!.textContent;
+
 describe('meta and registry', () => {
   it('has meta', () => {
     expect(numberLineToy.meta.id).toBe('numberLine');
@@ -78,18 +83,15 @@ describe('check / describe / explain', () => {
 });
 
 describe('explore', () => {
-  it('the frog is dragged; the number is said where it comes to rest', () => {
+  it('a tapped lily pad moves the frog and the number is said', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(true);
     const v = numberLineToy.explore(el, ctx);
-    expect(pos(el)).toBe('0');
-    point(tickAt(el, '0'), 'pointerdown');
-    point(tickAt(el, '3'), 'pointermove');
-    point(tickAt(el, '6'), 'pointermove');
-    point(tickAt(el, '6'), 'pointerup');
-    expect(pos(el)).toBe('6');
-    expect(el.querySelector('[data-role="count"]')!.textContent).toBe('6');
-    expect(ctx.spoken).toEqual(['0', '6']); // start, then where the finger lifted
+    const target = pos(el) === '6' ? '7' : '6';
+    hop(el, target);
+    expect(pos(el)).toBe(target);
+    expect(el.querySelector('[data-role="count"]')!.textContent).toBe(target);
+    expect(ctx.spoken).toEqual([target]);
     expect(ctx.ticks).toBeGreaterThan(0);
     v.destroy();
     expect(el.children.length).toBe(0);
@@ -98,39 +100,32 @@ describe('explore', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(false);
     const v = numberLineToy.explore(el, ctx);
-    tap(el, '5');
+    hop(el, pos(el) === '5' ? '4' : '5');
     expect(ctx.spoken).toEqual([]);
     (el.querySelector('[data-role="speak"]') as HTMLElement).click();
-    expect(ctx.spoken).toEqual(['5']);
+    expect(ctx.spoken).toEqual(['Drag the frog. Or tap a lily pad.']);
     v.destroy();
   });
-  it('renders ticks 0..20 and no hop buttons', () => {
+  it('has a lily pad for 0..20 and three topics', () => {
     const el = document.createElement('div');
     numberLineToy.explore(el, mkCtx());
     expect(el.querySelectorAll('[data-role="tick"]').length).toBe(21);
-    expect(el.querySelectorAll('[data-role="hop"]').length).toBe(0);
+    expect([...el.querySelectorAll('[data-role="scene-topic"]')].map(b => b.textContent)).toEqual(['Hop', 'Tricks', 'Big hops']);
   });
 });
 
 describe('challenge', () => {
-  it('frog starts on a, follows the finger, answer = position, reset returns to a', () => {
+  it('frog starts on a, follows taps and arrows, answer = position, reset returns to a', () => {
     const el = document.createElement('div');
     const v = numberLineToy.renderChallenge(el, q(7, '+', 5), mkCtx());
     expect(pos(el)).toBe('7');
     expect(v.getAnswer()).toBe(7);
-    expect(el.querySelectorAll('[data-role="hop"]').length).toBe(0);
-    point(tickAt(el, '7'), 'pointerdown');
-    point(tickAt(el, '12'), 'pointermove');
+    hop(el, '12');
     expect(v.getAnswer()).toBe(12);
-    point(tickAt(el, '12'), 'pointerup');
-    point(tickAt(el, '15'), 'pointermove'); // finger lifted: the frog stays
-    expect(v.getAnswer()).toBe(12);
-    tap(el, '20');
+    hop(el, '20');
     expect(v.getAnswer()).toBe(20);
-    const track = el.querySelector<HTMLElement>('[role="slider"]')!;
-    track.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    arrow(el, 'ArrowLeft');
     expect(v.getAnswer()).toBe(19);
-    expect(el.querySelector('[data-role="count"]')!.textContent).toBe('19');
     v.reset();
     expect(v.getAnswer()).toBe(7);
     expect(pos(el)).toBe('7');
@@ -141,7 +136,7 @@ describe('challenge', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(true);
     numberLineToy.renderChallenge(el, q(7, '+', 5), ctx);
-    tap(el, '8');
+    hop(el, '8');
     expect(ctx.spoken).toEqual([]);
   });
 });
@@ -337,7 +332,7 @@ describe('the line on other grades', () => {
   it('challenge line uses the steps of the question and shows negatives', () => {
     const el = document.createElement('div');
     const x: NumberLineQuestion = { id: 'q', prompt: '5 − 10 = ?', a: 5, op: '−', b: 10, answer: -5, target: -5, kind: 'skip', tick: 5, unit: 5, lo: -5 };
-    const v = numberLineToy.renderChallenge(el, x, mkCtx());
+    const v = numberLineToy.renderChallenge(el, x, mkCtx(false, 4));
     expect(pos(el)).toBe('5');
     tap(el, '−5');
     expect(v.getAnswer()).toBe(-5);
@@ -362,7 +357,7 @@ describe('the line on other grades', () => {
 });
 
 describe('grade 2 bridge and grade 3 rocket', () => {
-  const click = (el: HTMLElement, sel: string, n = 1) => { for (let i = 0; i < n; i++) (el.querySelector(sel) as HTMLElement).click(); };
+  const click = (el: HTMLElement, sel: string, n = 1) => { for (let i = 0; i < n; i++) el.querySelector(sel)!.dispatchEvent(new Event('click')); };
   it('the bridge answer is the length of the planks laid, with no numbers on them', () => {
     const el = document.createElement('div');
     const [x] = numberLineToy.generateQuestions(2, 1, mulberry32(1));
@@ -371,23 +366,28 @@ describe('grade 2 bridge and grade 3 rocket', () => {
     click(el, '[data-role="plank-10"]');
     click(el, '[data-role="plank-1"]', 2);
     click(el, '[data-role="undo"]');
+    expect(el.querySelector('[data-role="trail"]')!.textContent).toBe('+10 +1');
     expect(v.getAnswer()).toBe(11);
-    expect(el.querySelector('.nl-plank span')).toBeNull();
     v.reset();
     expect(v.hasAnswer!()).toBe(false);
   });
-  it('the rocket answer is where the planned jumps end', () => {
+  it('the rocket answer is where the planned jumps end, shown only after Check', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
     const [x] = numberLineToy.generateQuestions(3, 1, mulberry32(1));
     const v = numberLineToy.renderChallenge(el, x, mkCtx(false, 3));
+    const number = () => el.querySelector('[data-role="rocket-number"]')!.textContent;
     expect(v.hasAnswer!()).toBe(false);
-    const rocket = () => (el.querySelector('.nl-rocket') as HTMLElement).style.left;
-    const start = rocket();
     for (const j of jumpsFor(x)) click(el, `[data-jump="${j}"]`);
-    expect(rocket()).not.toBe(start); // it flies with every tap
-    expect(el.querySelector('[data-role="rocket-number"]')!.textContent).toBe('?'); // no sum until Check
+    expect(number()).toBe('?'); // no sum until Check
     expect(v.getAnswer()).toBe(x.answer);
-    expect(el.querySelector('[data-role="rocket-number"]')!.textContent).toBe(String(x.answer));
+    const seen = v.settle!();
+    await vi.advanceTimersByTimeAsync(20000);
+    await seen;
+    expect(number()).toBe(String(x.answer));
+    expect(said(el)).toBe(`You landed on ${x.answer}.`);
     expect(numberLineToy.check(x, x.answer)).toEqual({ correct: true });
+    v.destroy();
+    vi.useRealTimers();
   });
 });

@@ -114,8 +114,8 @@ describe('Number Line Hops Explore has frog tricks that differ per grade', () =>
   });
 
   it('no two grades share the same set of tricks', () => {
-    const sets = [1, 4, 5, 6].map(g => labels(g as Stage).join('|'));
-    expect(new Set(sets).size).toBe(4);
+    const sets = [4, 5, 6].map(g => labels(g as Stage).join('|'));
+    expect(new Set(sets).size).toBe(3);
   });
 
   it('tapping a trick shows its sum and note', () => {
@@ -129,13 +129,16 @@ describe('Number Line Hops Explore has frog tricks that differ per grade', () =>
   });
 
   it('grade 1 teaches double and make 10; grades 2 and 3 are their own games', () => {
-    expect(labels(1)).toEqual(expect.arrayContaining(['Double', 'Make 10']));
+    const g1 = open(numberLineToy, 1);
+    (g1.el.querySelectorAll('[data-role="scene-topic"]')[1] as HTMLElement).click();
+    expect([...g1.el.querySelectorAll<SVGElement>('[data-role="trick"]')].map(c => c.dataset.trick)).toEqual(['Add', 'Take away', 'Double', 'Make 10']);
+    g1.v.destroy();
     const g2 = open(numberLineToy, 2);
     expect(g2.el.querySelectorAll('[data-role="fish"]')).toHaveLength(3);
     g2.v.destroy();
     const g3 = open(numberLineToy, 3);
-    (g3.el.querySelector('[data-jump="100"]') as HTMLElement).click();
-    expect(g3.el.querySelector('[data-role="say"]')!.textContent).toBe('358 + 100 = 458');
+    g3.el.querySelector('[data-jump="100"]')!.dispatchEvent(new Event('click'));
+    expect(g3.el.querySelector('[data-role="trail"]')!.textContent).toMatch(/^\d+ \+ 100 = \d+$/);
     g3.v.destroy();
   });
 });
