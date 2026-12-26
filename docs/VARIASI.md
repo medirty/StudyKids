@@ -55,7 +55,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Multiply | 2-4 | 2: tambah atau ambil kotak kue (toko roti). 3: cokelat diputar, dipatahkan, ditambah baris. 4: titik dengan alat swap, split, angka ketiga | 2: GR (isi nampan, ketuk atau seret) lalu KP. 3: ST (kunci angka 3 roda, peti cokelat). 4: KP | ya (2-3, mockup `phase2-multiply-games.html`) |
 | Big Multiply | 3 | pecah puluhan dan satuan | KP | 1 kelas |
 | Share Group | 2-3 | bagi rata, keluarga fakta | KP | ya |
-| Money Shop | 1-3 | DR; dua dompet; dua harga | DR | ya. Mockup pop-up `phase2-money-popup.html` (menunggu persetujuan): Explore 1 celengan, 2 toko dan dua dompet, 3 dua mainan dan kembalian; Challenge gambar adalah tombolnya |
+| Money Shop | 1-3 | DR; dua dompet; dua harga | DR | ya. Mockup pop-up `phase2-money-popup.html` disetujui dan dipasang 2026-12-26: Explore 1 celengan, 2 toko dan dua dompet, 3 dua mainan dan kembalian; Challenge gambar adalah tombolnya |
 | Clock | 1-4 | JR | PK dan JR | ? |
 | Time Trip | 1 | hari, bulan, lama waktu (chip) | UB (urut hari/bulan), SD (cepat atau lama), sisanya PK | ya |
 | Time Trip | 2 | satuan waktu, kalender | UB (urut satuan), ketuk tanggal di kalender, sisanya PK | ya |
