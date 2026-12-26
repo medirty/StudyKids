@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Shape Spotter pop-up kelas 1-3: buka `docs/superpowers/mockups/phase2-shapes-popup.html` di browser, coba semua tab Explore dan semua soal Challenge tiap kelas (Next untuk soal berikutnya). Kalau cocok, baru dipasang di aplikasi.
+- [ ] Shape Spotter pop-up kelas 1-3 di aplikasi (Math): `npm run dev`, coba semua tab Explore dan beberapa soal Challenge tiap kelas, di HP dan iPad.
