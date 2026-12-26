@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Permainan Math bergaya buku pop-up: pilihan yang dulu berlatar hijau sekarang hanya garis tepi cokelat tua tebal. Coba Counting Jar kelas 1 (Explore dan Challenge) dan Mirror & Move kelas 1.
+- [ ] Semua permainan: pilihan yang aktif bergaris tepi cokelat tua tebal dan ikut bergerak bersama bendanya. Coba Counting Jar kelas 1 (Explore dan Challenge), Mirror & Move kelas 1, Times Tables kelas 2, dan satu soal pilihan ganda di GP atau Art.

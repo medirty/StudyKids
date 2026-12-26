@@ -89,7 +89,6 @@ a.toy-card.text-white, a.toy-btn.text-white, a[data-role="subject"] {
 /* Shared UI kit (src/ui/kit) */
 .kit-item.is-selected, .kit-choice.is-selected, .kit-tile:focus-visible {
   border-color: #3B82F6;
-  background: #EFF6FF;
 }
 .kit-item.is-dragging { opacity: 0.35; }
 .kit-bin.is-over { border-color: #3B82F6; background: #EFF6FF; }
@@ -182,7 +181,6 @@ span.body-hot { pointer-events: none; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .nl-plank { animation: none; } .nl-cat, .nl-rocket { transition: none; } }
 
 /* Times Tables: grade 2 bakery and grade 3 chocolate */
-.tt-choice[aria-pressed="true"] { background: #1E293B; border-color: #1E293B; color: #fff; }
 .tt-shelf { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-content: flex-start; min-height: 200px; border-radius: 18px; background: #FEF3C7; padding: 10px; }
 .tt-box { display: grid; gap: 2px; padding: 6px; border: 3px solid #B45309; border-radius: 12px; background: #fff; font-size: 22px; line-height: 1; align-content: center; animation: tt-pop .28s cubic-bezier(.22,1,.36,1); }
 @keyframes tt-pop { from { scale: .6; } }
@@ -216,3 +214,16 @@ span.body-hot { pointer-events: none; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .mi-scene .lids { animation: none; } .mi-water { transition: none; } .mi-bob { animation: none; } }
 .mm-chip[aria-pressed='true'] { outline: 4px solid #3a2a24; outline-offset: 2px; border-color: #3a2a24; }
 [data-role='scene-topic'][aria-pressed='true'], [data-role='game-pick'][aria-pressed='true'] { background: #3a2a24; border-color: #3a2a24; color: #fff; }
+
+/* The ring around a bobbing paper piece bobs with it */
+.mi-tap:has(.mi-bob) > .mi-ring { animation: mi-bob 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mi-tap:has(.mi-bob) > .mi-ring { animation: none; } }
+
+/* In every game, the chosen item gets a thick ink-brown outline; it moves with the item. Tabs and shaded squares keep their own look. */
+[data-subject] :is([aria-pressed='true'], [data-selected='true'], .is-selected, button.border-ocean):not(svg *, .bg-ocean, .border-dashed:not(.body-hot), [data-role='scene-topic'], [data-role='game-pick'], [data-role='tab'], [data-role='cell'], [aria-label='Read the story aloud']) {
+  outline: 4px solid #3a2a24;
+  outline-offset: 2px;
+}
+[data-subject] :is([aria-pressed='true'], [data-selected='true'], .is-selected, button.border-ocean):not(svg *, .is-correct, .is-hint, .border-amber-toy, .bg-ocean, .border-dashed, [data-role='scene-topic'], [data-role='game-pick'], [data-role='tab'], [data-role='cell'], [aria-label='Read the story aloud']) {
+  border-color: #3a2a24;
+}
