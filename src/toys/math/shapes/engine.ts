@@ -2,6 +2,7 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { shapesPack, FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
+import { gameChallenge, gameShow, sceneExplore } from './scenes';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
 import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, REGULARITY, SOLID_PARTS, factFor, type CirclePart, type ShapeId } from './data';
 
@@ -98,7 +99,14 @@ async function traceSides(
   return alive();
 }
 
+/** Grades 1-3 play on pop-up pages (scenes.ts); grades 4-6 keep the tiles below. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage <= 3) {
+    const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
+    const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
+    el.append(root);
+    return { destroy: () => { scene.destroy(); root.remove(); } };
+  }
   const timers = createTimers();
   let gen = 0;
   let current: ShapeId | null = null;
@@ -224,6 +232,7 @@ function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Challeng
 }
 
 function renderChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  if (ctx.stage <= 3) return gameChallenge(el, q, ctx);
   return isQuiz(q) ? renderQuiz(el, q, ctx) : renderFind(el, q, ctx);
 }
 
@@ -291,6 +300,11 @@ export const shapesEngine: ToyEngine<ShapeQuestion, string | null> = {
     return isQuiz(q) ? answer : `a ${SHAPES[answer as ShapeId].name}`;
   },
   async demonstrate(el, q, ctx) {
+    if (ctx.stage <= 3) {
+      const view = gameShow(el, q, ctx);
+      if (ctx.autoRead) say(ctx, isQuiz(q) ? q.note : SHAPES[q.target].fact);
+      return view;
+    }
     if (isQuiz(q)) return demonstrateQuiz(el, q, ctx);
     const countEl = h('div', { class: 'font-display text-2xl font-bold text-ocean min-h-8 text-center', role: 'count' });
     const grid = h('div', { class: 'grid grid-cols-2 gap-3 w-full max-w-[420px]' });

@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup pop-up Shape Spotter kelas 1-3, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Shape Spotter pop-up kelas 1-3 sudah di aplikasi, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Shape Spotter pop-up kelas 1-3: buka `docs/superpowers/mockups/phase2-shapes-popup.html` di browser, coba semua tab Explore dan semua soal Challenge tiap kelas (Next untuk soal berikutnya). Kalau cocok, baru dipasang di aplikasi.
+- [x] Mockup Shape Spotter pop-up kelas 1-3: buka `docs/superpowers/mockups/phase2-shapes-popup.html` di browser, coba semua tab Explore dan semua soal Challenge tiap kelas (Next untuk soal berikutnya). Kalau cocok, baru dipasang di aplikasi.

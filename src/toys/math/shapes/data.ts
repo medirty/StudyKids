@@ -84,3 +84,24 @@ export type Visual =
   | { type: 'shape'; id: ShapeId }
   | { type: 'net'; cells: Cell[] }
   | { type: 'circle'; part: CirclePart };
+
+// Grades 1-3 pop-up scenes.
+/** Corners (and sides) of the flat shapes with straight sides. */
+export const cornersOf = (id: ShapeId): number => ({ triangle: 3, square: 4, rectangle: 4, pentagon: 5, hexagon: 6, octagon: 8 } as Partial<Record<ShapeId, number>>)[id] ?? 0;
+/** The flat faces each solid leaves as prints. */
+export const FACE_PRINTS: Partial<Record<ShapeId, ('circle' | 'triangle' | 'square' | 'rectangle')[]>> = {
+  cube: ['square', 'square', 'square', 'square', 'square', 'square'],
+  cuboid: ['rectangle', 'rectangle', 'rectangle', 'rectangle', 'rectangle', 'rectangle'],
+  sphere: [],
+  cylinder: ['circle', 'circle'],
+  cone: ['circle'],
+  pyramid: ['square', 'triangle', 'triangle', 'triangle', 'triangle'],
+};
+/** What the grade 2 and 3 Challenge scene shows. `pull` is how far one corner is moved (0 = regular). */
+export type ShapeView =
+  | { type: 'corners'; id: ShapeId }
+  | { type: 'spot' }
+  | { type: 'thing'; id: ShapeId }
+  | { type: 'prints'; id: ShapeId }
+  | { type: 'post'; id: ShapeId; pull: number }
+  | { type: 'mend'; id: ShapeId; pull: number };

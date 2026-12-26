@@ -1,11 +1,11 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { pick, randInt, shuffle } from '../../core/rng';
-import { GRADE1_IDS, GRADE1_TWO_D, SHAPES, THREE_D, type Cell, type ShapeId, type Visual } from '../../toys/math/shapes/data';
+import { FACE_PRINTS, GRADE1_IDS, GRADE1_TWO_D, SHAPES, THREE_D, cornersOf, type Cell, type ShapeId, type ShapeView, type Visual } from '../../toys/math/shapes/data';
 
 /** Grade 1: tap the named shape. */
 export type FindQuestion = Question & { kind?: 'find'; target: ShapeId; options: ShapeId[] };
 /** Grades 2-6: pick the right answer from a short list. `tip` is a soft nudge, `note` the explanation. */
-export type QuizQuestion = Question & { kind: 'quiz'; target: string; options: string[]; tip: string; note: string; visual?: Visual };
+export type QuizQuestion = Question & { kind: 'quiz'; target: string; options: string[]; tip: string; note: string; visual?: Visual; view?: ShapeView };
 export type ShapeQuestion = FindQuestion | QuizQuestion;
 
 type Maker = (rng: Rng) => Omit<QuizQuestion, 'id'>;
@@ -19,8 +19,6 @@ const item = (prompt: string, answer: string, wrong: string[], tip: string, note
 
 const sq = (...xy: [number, number][]): Cell[] => xy.map(([x, y]) => ({ x, y, w: 1, h: 1 }));
 const net = (cells: Cell[]): Visual => ({ type: 'net', cells });
-const solid = (id: ShapeId): Visual => ({ type: 'shape', id });
-const SOLIDS = ['cube', 'cuboid', 'sphere', 'cylinder', 'cone', 'pyramid'];
 
 const CUBE_NETS = {
   cross: sq([1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]),
@@ -38,49 +36,49 @@ const CUBOID_NET: Cell[] = [
   { x: 3, y: 1, w: 1, h: 1 }, { x: 4, y: 1, w: 2, h: 1 }, { x: 1, y: 2, w: 2, h: 1 },
 ];
 
-const STAGE_2: Maker[] = [
-  item('How many sides does a hexagon have?', '6', ['4', '5', '7', '8'], 'Count the sides one by one. "Hexa" is a number word.', 'A hexagon has 6 sides and 6 corners.'),
-  item('How many sides does a pentagon have?', '5', ['4', '6', '7', '8'], 'Think of the Pentagon building. Count its sides.', 'A pentagon has 5 sides and 5 corners.'),
-  item('How many sides does an octagon have?', '8', ['6', '7', '9', '10'], 'A stop sign is an octagon. Try counting its sides.', 'An octagon has 8 sides, like a stop sign.'),
-  item('How many corners does a triangle have?', '3', ['2', '4', '5', '6'], 'Touch each corner as you count.', 'A triangle has 3 corners. Corners are also called vertices.'),
-  item('A regular shape has sides that are...', 'all the same length', ['all different', 'curved', 'only two the same'], 'Think about a square. Look at its sides.', 'In a regular shape, every side is the same length.'),
-  item('Which shape has 4 equal sides and 4 square corners?', 'square', ['rectangle', 'triangle', 'circle'], 'The sides must all match.', 'A square has 4 equal sides and 4 square corners.'),
-  item('What is the dot in the middle of a circle called?', 'centre', ['boundary', 'corner', 'side'], 'It is the middle point of the circle.', 'The centre is the middle point of a circle.', { type: 'circle', part: 'centre' }),
-  item('What is the line all around a circle called?', 'boundary', ['centre', 'corner', 'face'], 'It goes all the way around the outside.', 'The boundary is the curved line around the outside of a circle.', { type: 'circle', part: 'boundary' }),
-  item('How many faces does a cube have?', '6', ['4', '5', '8', '12'], 'Think of a dice. Count each side.', 'A cube has 6 faces, and all of them are squares.'),
-  item('How many edges does a cube have?', '12', ['6', '8', '10', '16'], 'Edges are where two faces meet.', 'A cube has 12 edges.'),
-  item('How many corners does a cube have?', '8', ['6', '10', '12', '4'], 'Count the corners on the top, then the bottom.', 'A cube has 8 corners (vertices).'),
-  item('How many faces does a cuboid have?', '6', ['4', '5', '8', '12'], 'Picture a shoe box. Count every side.', 'A cuboid has 6 faces, just like a cube.'),
-  item('How many flat faces does a cylinder have?', '2', ['1', '3', '4', '0'], 'Think of a tin can. Look at the top and bottom.', 'A cylinder has 2 flat circle faces and 1 curved face.'),
-  item('How many corners does a square-based pyramid have?', '5', ['4', '6', '8', '3'], 'Count the point on top and the base corners.', 'It has 4 corners on the base and 1 at the top, so 5.'),
-  item('Which solid is shaped like a ball?', 'sphere', ['cube', 'cone', 'cylinder'], 'It can roll in every direction.', 'A sphere is round like a ball.'),
-  item('A dice is shaped like a...', 'cube', ['sphere', 'cone', 'cylinder'], 'Look at its faces. They are all squares.', 'A dice is a cube.'),
-  item('A tin of beans is shaped like a...', 'cylinder', ['cube', 'cone', 'pyramid'], 'It has two circle faces and can roll.', 'A tin is a cylinder.'),
-  item('A party hat is shaped like a...', 'cone', ['cylinder', 'cube', 'sphere'], 'It has one point at the top.', 'A party hat is a cone.'),
-  item('A shoe box is shaped like a...', 'cuboid', ['cube', 'pyramid', 'sphere'], 'Its faces are rectangles.', 'A shoe box is a cuboid.'),
-  item('A clock face is a flat...', 'circle', ['square', 'triangle', 'rectangle'], 'Look at the shape of the clock.', 'Most clock faces are circles.'),
-  item('A window pane is usually a flat...', 'rectangle', ['circle', 'triangle', 'sphere'], 'It has 4 corners and 2 long sides.', 'A window is usually a rectangle.'),
-];
+// Grades 2 and 3: questions played inside a pop-up scene.
+const scene = (prompt: string, view: ShapeView, target: string, options: string[], tip: string, note: string): Omit<QuizQuestion, 'id'> =>
+  ({ kind: 'quiz', prompt, view, target, options, tip, note });
+/** The answer and three other solids, in random order. */
+const solids = (rng: Rng, answer: ShapeId, pool: ShapeId[]): string[] =>
+  shuffle(rng, [answer, ...shuffle(rng, pool.filter(s => s !== answer)).slice(0, 3)]);
+const LIKE: Partial<Record<ShapeId, string>> = { sphere: 'A ball is a sphere.', cube: 'A dice is a cube.', cylinder: 'A tin of beans is a cylinder.', cone: 'A party hat is a cone.', cuboid: 'A shoe box is a cuboid.', pyramid: 'This tent is a pyramid.' };
+const PRINTED: ShapeId[] = ['cube', 'cuboid', 'cylinder', 'cone', 'pyramid'];
 
-const STAGE_3: Maker[] = [
-  item('A hexagon has all sides and all angles equal. It is a...', 'regular polygon', ['irregular polygon', 'circle', 'cube'], 'When everything is equal, the shape is tidy.', 'A polygon with equal sides and equal angles is regular.'),
-  item('Sides 3, 3, 3, 3 and 5 cm make a pentagon that is...', 'irregular', ['regular', 'round', 'solid'], 'Compare the lengths. Are they all the same?', 'One side is different, so the pentagon is irregular.'),
-  item('A square is a...', 'regular polygon', ['irregular polygon', 'solid shape', 'curved shape'], 'Check its sides and its angles.', 'A square has equal sides and equal angles, so it is regular.'),
-  item('A rectangle that is not a square is...', 'irregular', ['regular', 'a circle', 'a solid'], 'Are all its sides the same length?', 'Its sides are not all equal, so it is irregular.'),
-  item('An equilateral triangle is...', 'regular', ['irregular', 'a solid', 'round'], 'The name means equal sides.', 'All 3 sides and all 3 angles are equal, so it is regular.'),
-  item('Which polygon is regular?', 'a square', ['a long rectangle', 'a kite', 'a lopsided pentagon'], 'Look for equal sides and equal angles.', 'Only the square has all sides and angles equal.'),
-  item('What solid is this?', 'cube', SOLIDS, 'Count the faces. Are they all squares?', 'A cube has 6 square faces.', solid('cube')),
-  item('What solid is this?', 'cuboid', SOLIDS, 'The faces are rectangles, like a box.', 'A cuboid has 6 rectangle faces.', solid('cuboid')),
-  item('What solid is this?', 'sphere', SOLIDS, 'It has no flat faces at all.', 'A sphere is round like a ball.', solid('sphere')),
-  item('What solid is this?', 'cylinder', SOLIDS, 'Look at the top and the bottom.', 'A cylinder has 2 circle faces and a curved side.', solid('cylinder')),
-  item('What solid is this?', 'cone', SOLIDS, 'It has one point and one flat face.', 'A cone has 1 circle face and 1 point.', solid('cone')),
-  item('What solid is this?', 'pyramid', SOLIDS, 'Triangle faces meet at one point.', 'A pyramid has triangle faces that meet at a point.', solid('pyramid')),
-  item('Which solid has 1 flat face and 1 point?', 'cone', ['cylinder', 'sphere', 'cube'], 'Think of what holds the scoop of ice cream.', 'A cone has 1 flat circle face and 1 point.'),
-  item('Which solid has no flat faces?', 'sphere', ['cube', 'cylinder', 'cone'], 'It is perfectly round.', 'A sphere is curved all over.'),
-  item('Which solid has 2 flat circle faces?', 'cylinder', ['cone', 'sphere', 'cube'], 'Think of a tin can.', 'A cylinder has a circle at each end.'),
-  item('Which solid has 6 square faces?', 'cube', ['cuboid', 'pyramid', 'cylinder'], 'All the faces match.', 'Only a cube has 6 square faces.'),
-  item('A picture shows 4 triangles meeting at a point, on a square base. It is a...', 'pyramid', ['cone', 'cube', 'cylinder'], 'Which solid has a point on top and a flat base?', 'A square-based pyramid has 4 triangle faces and 1 square face.'),
-];
+const cornersMaker: Maker = rng => {
+  const id = pick(rng, ['triangle', 'pentagon', 'hexagon', 'octagon'] as const), n = cornersOf(id);
+  return scene('How many corners?', { type: 'corners', id }, String(n),
+    Array.from({ length: 10 }, (_, i) => String(i + 1)), 'Touch each corner as you count.', `A ${id} has ${n} corners.`);
+};
+const spotMaker: Maker = rng => {
+  const want = pick(rng, ['centre', 'boundary'] as const);
+  return scene(`Tap the ${want}.`, { type: 'spot' }, want, ['centre', 'boundary', 'water', 'outside'],
+    want === 'centre' ? 'Look for the very middle.' : 'Look for the line around the outside.',
+    want === 'centre' ? 'The centre is the middle point of a circle.' : 'The boundary is the line all around a circle.');
+};
+const thingMaker: Maker = rng => {
+  const id = pick(rng, THREE_D);
+  return scene('Which solid is it like?', { type: 'thing', id }, id, solids(rng, id, THREE_D), 'Look at its faces and points.', LIKE[id]!);
+};
+const POLY = ['triangle', 'square', 'pentagon', 'hexagon'] as const;
+const postMaker: Maker = rng => {
+  const id = pick(rng, POLY), pull = rng() < 0.5 ? 0 : 36, answer = pull ? 'irregular' : 'regular';
+  return scene('Regular or irregular?', { type: 'post', id, pull }, answer, ['regular', 'irregular'],
+    'Compare the sides. Are they all the same?', pull ? 'The sides are not all equal.' : 'All its sides are equal.');
+};
+const printsMaker: Maker = rng => {
+  const id = pick(rng, PRINTED), n = FACE_PRINTS[id]!.length;
+  return scene('Which solid made these?', { type: 'prints', id }, id, solids(rng, id, THREE_D),
+    'Count the prints and look at their shape.', `A ${id} has ${n} flat ${n === 1 ? 'face' : 'faces'} like these.`);
+};
+const mendMaker: Maker = rng => {
+  const id = pick(rng, ['square', 'pentagon', 'hexagon'] as const), pull = pick(rng, [-36, 36, 48]);
+  return scene('Make every side equal.', { type: 'mend', id, pull }, 'regular', ['regular', 'irregular'],
+    'One corner sticks out or in. Slide until the sides match.', 'All sides are equal, so it is regular.');
+};
+
+const STAGE_2: Maker[] = [cornersMaker, spotMaker, thingMaker];
+const STAGE_3: Maker[] = [postMaker, printsMaker, mendMaker];
 
 const STAGE_4: Maker[] = [
   item('Which shape will not tile a floor without gaps?', 'circle', ['square', 'rectangle', 'equilateral triangle'], 'Think about the gaps between round coins.', 'Circles leave gaps. Squares, rectangles and triangles fit together.'),
@@ -194,7 +192,7 @@ const STAGE_6: Maker[] = [
 
 const QUIZ: Partial<Record<Stage, Maker[]>> = { 2: STAGE_2, 3: STAGE_3, 4: STAGE_4, 5: STAGE_5, 6: STAGE_6 };
 
-const keyOf = (q: Omit<QuizQuestion, 'id'>) => `${q.prompt}|${q.target}|${JSON.stringify(q.visual ?? '')}`;
+const keyOf = (q: Omit<QuizQuestion, 'id'>) => `${q.prompt}|${q.target}|${JSON.stringify(q.visual ?? q.view ?? '')}`;
 
 function generateQuiz(makers: Maker[], count: number, rng: Rng): QuizQuestion[] {
   const out: QuizQuestion[] = [];
