@@ -157,18 +157,12 @@ describe('createSpeech', () => {
     expect(onWord).toHaveBeenCalledWith(3);
   });
 
-  it('uses voices that load late', () => {
-    const synth = fakeSynth([]);
+  it('uses the same browser voice with and without read-along', () => {
+    const synth = fakeSynth([v('en-GB', true, 'Installed')]);
     const sp = make(synth);
-    void sp.speak('a', { onWord() {} });
-    expect(synth.spoken[0].voice).toBeNull();
-    expect(synth.spoken[0].lang).toBe('en-GB');
-    const gb = v('en-AU', true, 'Karen');
-    synth.voices = [v('id-ID', true), gb];
-    synth.fire('voiceschanged');
+    void sp.speak('a');
     void sp.speak('b', { onWord() {} });
-    expect(synth.spoken[1].voice).toBe(gb);
-    expect(synth.spoken[1].lang).toBe('en-AU');
+    expect(synth.spoken.map(u => [u.voice, u.lang])).toEqual([[null, 'en-GB'], [null, 'en-GB']]);
   });
 });
 

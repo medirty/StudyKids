@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] Suara sama di Explore dan Challenge. Coba satu mainan di HP dan iPad: dengarkan Explore, lalu soal Challenge dan "Great job!". Cek juga apakah sorotan kata di soal masih berjalan (di sebagian perangkat bisa tidak).

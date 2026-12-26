@@ -78,11 +78,9 @@ export function createSpeech(
             ? blanks.text
             : text.replace(/\bRp\.?\s?(\d+(?:[,.]\d{3})*)/g, '$1 rupiah').replace(/_{2,}/g, 'blank');
           const u = new SpeechSynthesisUtterance(spoken);
-          // Bimo 2026-12-26: let the browser choose the voice, as the mockups do. It sounds natural, while the installed
-          // voices sound robotic. Read-along still needs an installed voice, the only kind that reliably marks each word.
-          const voice = opts?.onWord ? pickVoice(synth.getVoices()) : null;
-          if (voice) u.voice = voice as SpeechSynthesisVoice;
-          u.lang = voice?.lang ?? 'en-GB';
+          // Bimo 2026-12-26: one voice everywhere (Explore and Challenge), chosen by the browser as the mockups do.
+          // Never set u.voice for read-along only: that gave Challenge a different, robotic voice.
+          u.lang = 'en-GB';
           u.rate = speechRate();
           u.onend = finish;
           u.onerror = finish;
