@@ -1,23 +1,24 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 import {
-  CHANCE_WORDS, COLOUR_DOT, COLOUR_HEX, RANDOM_ROWS, REGULAR_ROWS, SEQ_PICTURES, SPIN_COLOURS, chanceWord, isRegular, type SpinColour,
+  CHANCE_WORDS, COLOUR_HEX, RANDOM_ROWS, SPIN_COLOURS, chanceWord, isRegular, type SpinColour,
 } from '../../toys/math/chanceSpinner/shared';
 
-export { CHANCE_WORDS, COLOUR_DOT, COLOUR_HEX, RANDOM_ROWS, REGULAR_ROWS, SEQ_PICTURES, SPIN_COLOURS, chanceWord, isRegular, type SpinColour };
+export { CHANCE_WORDS, COLOUR_HEX, SPIN_COLOURS, chanceWord, isRegular, type SpinColour };
 
-export type ChanceKind = 'regular' | 'can' | 'outcomes' | 'most' | 'least' | 'count' | 'diff' | 'total' | 'chance' | 'die';
+export type ChanceKind = 'regular' | 'outcomes' | 'count' | 'most' | 'diff' | 'chance' | 'die' | 'make' | 'least' | 'total';
 /**
- * What the picture shows.
- * spinner: a wheel with coloured parts. sequence: a row of pictures. spins: the result of every spin, in order.
- * tally: how many times each colour came up. die: a die to roll.
+ * What the scene shows.
+ * spinner: a wheel with coloured parts. sequence: a row of balls. spins: the result of every spin, in order.
+ * tally: how many times each colour came up. die: a die. make: a wheel the child repaints.
  */
 export type ChanceView =
   | { type: 'spinner'; sectors: SpinColour[] }
-  | { type: 'sequence'; items: string[] }
+  | { type: 'sequence'; items: SpinColour[] }
   | { type: 'spins'; results: SpinColour[] }
   | { type: 'tally'; counts: { colour: SpinColour; n: number }[] }
-  | { type: 'die' };
+  | { type: 'die' }
+  | { type: 'make'; colour: SpinColour; want: 'will' | 'will not' | 'might'; start: SpinColour[] };
 export type ChanceQuestion = Question & { kind: ChanceKind; target: string; options: string[]; tip: string; note: string; view: ChanceView };
 
 type Maker = (rng: Rng, stage: Stage) => Omit<ChanceQuestion, 'id'>;
@@ -54,53 +55,31 @@ const spinsView = (rng: Rng, stage: Stage, distinct: boolean): { colours: SpinCo
 // 2Sp.01: is this row regular (it repeats) or random (no rule)?
 const regular: Maker = rng => {
   const isReg = rng() < 0.5;
-  let items: string[] = [];
+  const [a, b, c] = shuffle(rng, SPIN_COLOURS);
+  let items: SpinColour[];
   if (isReg) {
-    const syms = shuffle(rng, SEQ_PICTURES);
-    const [a, b, c] = syms;
     const motif = pick(rng, [[a, b], [a, a, b], [a, b, b], [a, b, c]]);
-    const len = motif.length === 2 ? 8 : 9;
-    items = Array.from({ length: len }, (_, i) => motif[i % motif.length]);
+    items = Array.from({ length: motif.length === 2 ? 8 : 9 }, (_, i) => motif[i % motif.length]);
   } else {
-    const syms = shuffle(rng, SEQ_PICTURES).slice(0, randInt(rng, 2, 3));
-    for (let tries = 0; tries < 300; tries++) {
-      items = Array.from({ length: 8 }, () => pick(rng, syms));
-      if (!isRegular(items) && syms.every(s => items.includes(s))) break;
-    }
-    if (isRegular(items)) items = [...pick(rng, RANDOM_ROWS)];
+    items = [...pick(rng, RANDOM_ROWS)].map(k => (k === 'a' ? a : b));
   }
   return {
-    kind: 'regular', view: { type: 'sequence', items }, prompt: 'Is this pattern regular or random?', target: isReg ? 'Regular' : 'Random', options: shuffle(rng, ['Regular', 'Random']),
-    tip: 'Look for a part that repeats again and again. Can you tell what comes next?',
+    kind: 'regular', view: { type: 'sequence', items }, prompt: 'Is this row regular or random?', target: isReg ? 'Regular' : 'Random', options: ['Regular', 'Random'],
+    tip: 'Look along the row. Can you tell what comes next?',
     note: isReg ? 'It repeats the same way each time, so it is regular. You can tell what comes next.' : 'There is no rule that repeats, so it is random. You cannot tell what comes next.',
   };
 };
 
-// 2Sp.02: what can the spinner land on? (two outcomes)
-const twoColourSpinner = (rng: Rng): { a: SpinColour; b: SpinColour; sectors: SpinColour[] } => {
-  const [a, b] = shuffle(rng, SPIN_COLOURS);
-  return { a, b, sectors: pick(rng, [[a, b], [a, b, a, b], [a, a, b, b], [b, a, a, b]]) };
-};
-const can: Maker = rng => {
-  const { a, b, sectors } = twoColourSpinner(rng);
-  const c = rng() < 0.5 ? pick(rng, [a, b]) : pick(rng, SPIN_COLOURS.filter(x => x !== a && x !== b));
-  const yes = c === a || c === b;
-  return {
-    kind: 'can', view: { type: 'spinner', sectors }, prompt: `Can this spinner land on ${c}?`, target: yes ? 'Yes' : 'No', options: shuffle(rng, ['Yes', 'No']),
-    tip: 'Look at the colours on the spinner. Is that colour there?',
-    note: yes ? `${c} is on the spinner, so it can land there.` : `${c} is not on the spinner, so it cannot land there. It can land on ${a} or ${b}.`,
-  };
-};
+// 2Sp.02: what can the spinner land on? The child taps every colour (two outcomes).
+const colourList = (colours: SpinColour[]) => SPIN_COLOURS.filter(c => colours.includes(c)).join(' or ');
 const outcomes: Maker = rng => {
-  const { a, b, sectors } = twoColourSpinner(rng);
-  const others = SPIN_COLOURS.filter(x => x !== a && x !== b);
-  const label = (x: SpinColour, y: SpinColour) => `${x} or ${y}`;
-  const target = label(a, b);
-  const wrong = [label(a, others[0]), label(b, others[1]), label(others[0], others[1])];
-  const options = shuffle(rng, [target, ...wrong]);
+  const [a, b, c, d] = shuffle(rng, SPIN_COLOURS);
+  const sectors = pick(rng, [[a, b], [a, b, a, b], [a, a, b, b], [b, a, a, b]]);
+  const target = colourList([a, b]);
   return {
-    kind: 'outcomes', view: { type: 'spinner', sectors }, prompt: 'What can this spinner land on?', target, options,
-    tip: 'Look at the colours on the wheel. The spinner can land on each of them.',
+    kind: 'outcomes', view: { type: 'spinner', sectors }, prompt: 'Tap every colour this wheel can land on.', target,
+    options: shuffle(rng, [target, colourList([a, c]), colourList([b, d]), colourList([c, d])]),
+    tip: 'Look at the wheel. Which colours are on it?',
     note: `The wheel has ${a} and ${b}. Those are the two things that can happen.`,
   };
 };
@@ -128,8 +107,8 @@ const count: Maker = (rng, stage) => {
   const { colours, counts, view } = spinsView(rng, stage, false);
   const i = randInt(rng, 0, colours.length - 1);
   return {
-    kind: 'count', view, prompt: `How many times did ${colours[i]} come up?`, target: String(counts[i]), options: numberOptions(rng, counts[i]),
-    tip: 'Touch each spin with your eyes and count only that colour.',
+    kind: 'count', view, prompt: `Tap every ${colours[i]} ball.`, target: String(counts[i]), options: numberOptions(rng, counts[i]),
+    tip: `Look for every ${colours[i]} ball, and only ${colours[i]}.`,
     note: `${colours[i]} came up ${counts[i]} times. Counting one colour at a time keeps you from missing any.`,
   };
 };
@@ -185,9 +164,28 @@ const die: Maker = rng => {
     tip: 'Think about all the numbers on a die. Is it sure, impossible, or could it be?', note: f.note };
 };
 
+// 3Sp.01: the child paints a wheel that will, will not or might land on a colour. Many wheels are right.
+const make: Maker = rng => {
+  const colour = pick(rng, SPIN_COLOURS);
+  const base = pick(rng, SPIN_COLOURS.filter(x => x !== colour));
+  const want = pick(rng, ['will', 'will not', 'might'] as const);
+  const start: SpinColour[] = want === 'will not' ? [colour, base, colour, base] : want === 'will' ? [colour, base, base, colour] : [base, base, base, base];
+  const example: SpinColour[] = want === 'will' ? [colour, colour, colour, colour] : want === 'will not' ? [base, base, base, base] : [colour, base, colour, base];
+  const tip = want === 'will' ? `It must be sure. Is every part ${colour}?`
+    : want === 'will not' ? `It must be impossible. Is there any ${colour} left?`
+    : `It could happen, but not for sure. You need some ${colour} and some other colour.`;
+  const note = want === 'will' ? `Every part is ${colour}, so it will land on ${colour}.`
+    : want === 'will not' ? `No part is ${colour}, so it will not land on ${colour}.`
+    : `Some parts are ${colour} and some are not, so it might land on ${colour}.`;
+  return {
+    kind: 'make', view: { type: 'make', colour, want, start }, prompt: `Make a wheel that ${want.toUpperCase()} land on ${colour}. Pick a paint, then tap the parts.`,
+    target: example.join(' '), options: [example.join(' '), start.join(' ')], tip, note,
+  };
+};
+
 const MAKERS: Record<number, Maker[]> = {
-  2: [regular, regular, regular, can, can, outcomes, outcomes, most, most, count, count, diff],
-  3: [chance, chance, chance, die, die, most, least, count, diff, total],
+  2: [regular, regular, regular, outcomes, outcomes, outcomes, count, count, count, most, most, diff],
+  3: [chance, chance, chance, die, die, make, make, make, least, total],
 };
 
 const keyOf = (q: Omit<ChanceQuestion, 'id'>) => `${q.prompt}|${JSON.stringify(q.view)}|${q.target}`;
@@ -208,7 +206,8 @@ export const chanceSpinnerPack: ContentPack<ChanceQuestion, string | null> = {
   generateQuestions,
   check(q, answer) {
     if (answer === null) return { correct: false, hint: 'Tap an answer first!' };
-    return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
+    const right = q.view.type === 'make' ? chanceWord(answer.split(' ') as SpinColour[], q.view.colour) === q.view.want : answer === q.target;
+    return right ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
     return { why: answer === null ? 'No answer was picked yet.' : `You picked ${answer}.`, how: q.note };

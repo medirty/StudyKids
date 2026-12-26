@@ -66,7 +66,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Treasure Map | 1-3 | WK; kelas 1 ketuk dua benda | PK | ya |
 | Patterns | 1-3 | ketuk angka; unit gambar | UB dan PK | ya |
 | Graph Builder | 1-3 | adegan pop-up. 1: menara balok, keranjang warna. 2: stiker (balik ke tabel), rumah dua arah. 3: turus lalu kota batang, anak masuk lingkaran atau tabel | dimainkan di adegan. 1: ketuk menara, bangun menara. 2: ketuk stiker lebih, ketuk baris, ketuk angka, pilih tabel, ketuk kotak rumah. 3: ketuk angka dari gedung, ketuk anak, buat turus | ya (mockup `phase2-graph-popup.html`) |
-| Chance Spinner | 2-3 | putar, lihat hasil | PK | ? |
+| Chance Spinner | 2-3 | adegan pop-up. 2: cat roda, drum atau kantong kejutan. 3: geser untuk will atau might, lempar dadu, putar dan isi toples | dimainkan di adegan. 2: ketuk papan regular/random, balon warna, bola, toples, angka. 3: ketuk anak tangga will/might, cat roda sendiri, toples, angka | ya (mockup `phase2-chance-popup.html`) |
 | Area Perimeter | 3 | GR | PK | 1 kelas |
 
 ### English

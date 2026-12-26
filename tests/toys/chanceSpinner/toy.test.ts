@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { chanceSpinnerToy } from '../../../src/toys/math/chanceSpinner';
 import { chanceWord, isRegular, type ChanceQuestion } from '../../../src/packs/math/chanceSpinner';
 import { toysFor } from '../../../src/content/registry';
@@ -38,8 +38,8 @@ describe('generateQuestions', () => {
   });
 
   it('each grade asks its own kinds of question', () => {
-    expect(new Set(gen(2).map(x => x.kind))).toEqual(new Set(['regular', 'can', 'outcomes', 'most', 'count', 'diff']));
-    expect(new Set(gen(3).map(x => x.kind))).toEqual(new Set(['chance', 'die', 'most', 'least', 'count', 'diff', 'total']));
+    expect(new Set(gen(2).map(x => x.kind))).toEqual(new Set(['regular', 'outcomes', 'count', 'most', 'diff']));
+    expect(new Set(gen(3).map(x => x.kind))).toEqual(new Set(['chance', 'die', 'make', 'least', 'total']));
   });
 
   it('grade 2 spinners have exactly two colours', () => {
@@ -66,8 +66,8 @@ describe('generateQuestions', () => {
   });
 
   it('counting questions agree with the spins that are shown', () => {
-    for (const q of gen(3).filter(y => y.kind === 'count')) {
-      const colour = q.prompt.match(/did (\w+) come up/)![1];
+    for (const q of gen(2).filter(y => y.kind === 'count')) {
+      const colour = q.prompt.match(/every (\w+) ball/)![1];
       expect(spinsOf(q).filter(c => c === colour).length, q.prompt).toBe(Number(q.target));
     }
     for (const q of gen(2).filter(y => y.kind === 'most')) {
@@ -82,23 +82,20 @@ describe('generateQuestions', () => {
     }
   });
 
-  it('the picture never shows the answer in text or data attributes', () => {
-    for (const stage of [2, 3] as Stage[]) {
-      for (const q of gen(stage, 40)) {
-        const el = document.createElement('div');
-        const v = chanceSpinnerToy.renderChallenge(el, q, mkCtx(stage));
-        const pic = $(el, 'chance-picture');
-        expect(pic.innerHTML).not.toMatch(/data-answer|data-target|data-correct/);
-        expect(pic.textContent ?? '').not.toContain('Regular');
-        expect(pic.textContent ?? '').not.toContain('Random');
-        v.destroy();
-      }
+  it('the scene never marks the answer', () => {
+    for (const stage of [2, 3] as Stage[]) for (const q of gen(stage, 80)) {
+      const el = document.createElement('div');
+      const v = chanceSpinnerToy.renderChallenge(el, q, mkCtx(stage));
+      expect(el.innerHTML).not.toMatch(/data-answer|data-target|data-correct/);
+      // Only the paint pot in hand may start pressed.
+      expect([...el.querySelectorAll('[aria-pressed="true"]')].every(e => e.getAttribute('aria-label')!.endsWith(' paint'))).toBe(true);
+      v.destroy();
     }
   });
 });
 
 describe('check and explain', () => {
-  const q = gen(3, 1)[0];
+  const q = gen(3).find(x => x.kind === 'die')!;
   it('accepts the right answer, hints softly on a wrong one, asks for an answer when there is none', () => {
     expect(chanceSpinnerToy.check(q, q.target).correct).toBe(true);
     const wrong = q.options.find(o => o !== q.target)!;
@@ -110,72 +107,81 @@ describe('check and explain', () => {
   });
 });
 
+describe('make a wheel', () => {
+  it('any painted wheel that behaves as asked is right', () => {
+    for (const q of gen(3).filter(y => y.kind === 'make')) {
+      if (q.view.type !== 'make') throw new Error('no wheel');
+      expect(chanceSpinnerToy.check(q, q.target).correct, q.prompt).toBe(true);
+      expect(chanceSpinnerToy.check(q, q.view.start.join(' ')).correct, q.prompt).toBe(false);
+    }
+  });
+});
+
+const tapOn = (el: HTMLElement, label: string) => (el.querySelector(`[aria-label="${label}"]`) as HTMLElement).dispatchEvent(new Event('click'));
+const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
+
 describe('challenge view', () => {
-  it('picks an answer and resets', () => {
-    const q = gen(2, 1)[0];
+  it('starts with nothing chosen, and no buttons under the scene', () => {
+    for (const stage of [2, 3] as Stage[]) for (const q of gen(stage, 80)) {
+      const el = document.createElement('div');
+      const v = chanceSpinnerToy.renderChallenge(el, q, mkCtx(stage));
+      expect(all(el, 'scene')).toHaveLength(1);
+      expect(el.querySelectorAll('button')).toHaveLength(0);
+      expect(v.getAnswer()).toBeNull();
+      v.destroy();
+    }
+  });
+  it('tapping every ball of the colour gives the count, and reset clears it', () => {
+    const q = gen(2).find(x => x.kind === 'count')!;
     const el = document.createElement('div');
     const v = chanceSpinnerToy.renderChallenge(el, q, mkCtx(2));
-    expect(v.getAnswer()).toBeNull();
-    el.querySelector<HTMLButtonElement>('button')!.click();
-    expect(v.getAnswer()).not.toBeNull();
+    const colour = q.prompt.match(/every (\w+) ball/)![1];
+    spinsOf(q).forEach((c, i) => { if (c === colour) tapOn(el, `${c} ball ${i + 1}`); });
+    expect(v.getAnswer()).toBe(q.target);
     v.reset();
     expect(v.getAnswer()).toBeNull();
     v.destroy();
   });
+  it('Show me draws the scene for every kind of question', () => {
+    for (const stage of [2, 3] as Stage[]) for (const q of gen(stage, 80)) {
+      const el = document.createElement('div');
+      void chanceSpinnerToy.demonstrate!(el, q, mkCtx(stage));
+      expect(all(el, 'scene'), q.kind).toHaveLength(1);
+    }
+  });
 });
 
 describe('Explore', () => {
-  afterEach(() => { vi.restoreAllMocks(); });
   const open = (stage: Stage) => { const el = document.createElement('div'); const v = chanceSpinnerToy.explore(el, mkCtx(stage)); return { el, v }; };
 
-  it('grade 2: spin adds results and the words match the Challenge', () => {
+  it('has its own topics at each grade', () => {
+    const names = ([2, 3] as Stage[]).map(g => { const { el, v } = open(g); const n = all(el, 'scene-topic').map(b => b.textContent); v.destroy(); return n; });
+    expect(names).toEqual([['Paint the wheel', 'Drum or bag'], ['Will or might', 'Roll the die', 'Spin and count']]);
+  });
+
+  it('grade 2: painting a part changes what can happen', () => {
     const { el, v } = open(2);
-    expect($(el, 'spinner-verdict').textContent).toContain('It cannot land on');
-    const rnd = vi.spyOn(Math, 'random');
-    [0, 0, 0, 0, 0, 0, 0, 0.3, 0.3, 0.3].forEach(x => rnd.mockReturnValueOnce(x)); // 7 Red, 3 Blue
-    $(el, 'spin-ten').click();
-    expect(all(el, 'spins-picture')[0].children).toHaveLength(10);
-    expect($(el, 'spin-verdict').textContent).toBe('Red 7, Blue 3. Red came up the most. Red came up 4 more than Blue.');
-    $(el, 'spin-clear').click();
-    expect($(el, 'spin-verdict').textContent).toContain('Tap Spin');
+    tapOn(el, 'Paint part 1');
+    expect(said(el)).toContain('It can land on Red or Blue.');
+    expect(said(el)).toContain('It cannot land on Green or Yellow.');
     v.destroy();
   });
 
-  it('grade 2: regular or random card gives soft answers', () => {
-    const { el, v } = open(2);
-    $(el, 'pattern-random').click(); // the first row is regular
-    expect($(el, 'pattern-verdict').textContent).toContain('Look again');
-    $(el, 'pattern-regular').click();
-    expect($(el, 'pattern-verdict').textContent).toContain('regular');
-    $(el, 'pattern-next').click();
-    $(el, 'pattern-regular').click(); // the second row is random
-    expect($(el, 'pattern-verdict').textContent).toContain('Look again');
-    expect($(el, 'pattern-verdict').textContent).not.toMatch(/wrong/i);
-    v.destroy();
-  });
-
-  it('grade 3 differs from grade 2: will, will not, might, a die, and totals', () => {
-    const g2 = open(2), g3 = open(3);
-    expect($(g3.el, 'spinner-verdict').textContent).toContain('might land on Red');
-    $(g3.el, 'spinner-2').click(); // blue and green
-    expect($(g3.el, 'spinner-verdict').textContent).toContain('It will not land on Red.');
-    $(g3.el, 'spinner-1').click(); // all red
-    expect($(g3.el, 'spinner-verdict').textContent).toContain('It will land on Red.');
-    expect($(g3.el, 'spinner-verdict').textContent).toContain('It will not land on Blue.');
-    $(g3.el, 'spin-ten').click();
-    expect($(g3.el, 'spin-verdict').textContent).toContain('= 10 spins altogether');
-    expect(all(g3.el, 'die-roll')).toHaveLength(1);
-    expect(all(g2.el, 'die-roll')).toHaveLength(0);
-    expect(all(g3.el, 'pattern-regular')).toHaveLength(0);
-    g2.v.destroy(); g3.v.destroy();
-  });
-
-  it('grade 3 die card says will, will not and might', () => {
+  it('grade 3: the slider moves between will not, might and will', () => {
     const { el, v } = open(3);
-    const facts = $(el, 'die-facts').textContent ?? '';
-    for (const w of ['will roll', 'will not roll', 'might roll', 'even number']) expect(facts).toContain(w);
-    $(el, 'die-roll').click();
-    expect($(el, 'die-verdict').textContent).toContain('You rolled');
+    const slider = el.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const set = (n: string) => { slider.value = n; slider.dispatchEvent(new Event('input')); return said(el); };
+    expect(set('0')).toContain('will not land on red');
+    expect(set('2')).toContain('might land on red');
+    expect(set('4')).toContain('will land on red');
+    v.destroy();
+  });
+
+  it('grade 3: rolling the die says what might come up', async () => {
+    const { el, v } = open(3);
+    all(el, 'scene-topic')[1].click();
+    tapOn(el, 'Roll the die');
+    await vi.waitFor(() => expect(said(el)).toContain('You will not roll 7'), { timeout: 3000 });
     v.destroy();
   });
 });
