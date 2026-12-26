@@ -21,7 +21,19 @@ export const ART: Record<string, string>={
  '🧃':`<path d="M-17 0 V-34 L-9 -44 H9 L17 -34 V0Z" fill="#ff8a3c" ${K}/><circle cy="-17" r="9" fill="#ffd766" ${K}/><path d="M4 -44 L12 -56" fill="none" ${K}/>`,
  '🎀':`<path d="M0 -22 L-28 -38 V-6Z M0 -22 L28 -38 V-6Z" fill="#e8413a" ${K}/><circle cy="-22" r="8" fill="#d8423a" ${K}/>`,
  '👣':`<ellipse cx="-13" cy="-14" rx="9" ry="14" fill="#8a5a34" ${K}/><ellipse cx="13" cy="-30" rx="9" ry="14" fill="#8a5a34" ${K}/>`,
-};export const FRIENDS: Record<string, (mood: string) => string>=(()=>{
+ '✏️':`<path d="M-30 -16 H16 L32 -10 L16 -4 H-30Z" fill="#ffcf3f" ${K}/><path d="M16 -16 L32 -10 L16 -4Z" fill="#f6dfb4" ${K}/><path d="M27 -12 L32 -10 L27 -8Z" fill="#3a2a24"/><rect x="-34" y="-16" width="9" height="12" fill="#ff7a8a" ${K}/>`,
+ '🛏️':`<path d="M-32 0 V-44 H-24 V0Z M26 0 V-26 H32 V0Z" fill="#9a6038" ${K}/><rect x="-24" y="-22" width="52" height="14" fill="#4fb3ea" ${K}/><rect x="-22" y="-32" width="18" height="11" rx="5" fill="#fffdf7" ${K}/>`,
+ '🚌':`<rect x="-34" y="-46" width="68" height="36" rx="9" fill="#ffb52e" ${K}/><path d="M-26 -38 h14 v13 h-14Z M-7 -38 h14 v13 h-14Z M12 -38 h14 v13 h-14Z" fill="#c9ecf7" ${K}/><circle cx="-19" cy="-9" r="9" fill="#3a2a24"/><circle cx="19" cy="-9" r="9" fill="#3a2a24"/>`,
+ '☕':`<path d="M-16 -30 H14 L10 0 H-12Z" fill="#fffdf7" ${K}/><path d="M13 -24 q16 2 -2 15" fill="none" ${K}/><path d="M-13 -22 H11" stroke="#4fb3ea" stroke-width="7"/>`,
+ '🪣':`<path d="M-24 -38 H24 L17 0 H-17Z" fill="#62c24c" ${K}/><path d="M-22 -38 Q0 -68 22 -38" fill="none" ${K}/><ellipse cy="-38" rx="23" ry="6" fill="#4fb3ea" ${K}/>`,
+ '🛁':`<path d="M-36 -34 H36 Q34 -6 18 -6 H-18 Q-34 -6 -36 -34Z" fill="#fffdf7" ${K}/><path d="M-22 -6 l-4 8 M22 -6 l4 8" fill="none" ${K}/><path d="M-30 -34 q10 -12 20 0 q10 -12 20 0 q10 -12 20 0" fill="#9ad8f5" ${K}/>`,
+ '🎈':`<ellipse cy="-44" rx="26" ry="31" fill="#e8413a" ${K}/><path d="M-4 -13 h8 l-4 -5Z M0 -12 q8 6 0 14" fill="none" ${K}/><ellipse cx="-10" cy="-55" rx="6" ry="9" fill="#fff" opacity=".55"/>`,
+ '🪨':`<path d="M-20 0 L-24 -12 L-10 -26 L10 -24 L24 -10 L18 0Z" fill="#8f9fbc" ${K}/><path d="M-8 -20 l6 6 M8 -18 l6 8" fill="none" ${K}/>`,
+ '🚪':`<rect x="-20" y="-62" width="40" height="62" rx="3" fill="#b96a30" ${K}/><path d="M-12 -54 h24 v20 h-24Z M-12 -28 h24 v20 h-24Z" fill="#d9a25f" ${K}/><circle cx="12" cy="-30" r="3.5" fill="#ffd766" ${K}/>`,
+ '📎':`<path d="M-24 -10 H18 q12 0 12 -9 t-12 -9 H-20 q-9 0 -9 6 t9 6 H14" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>`,
+ '🌡️':`<rect x="-8" y="-62" width="16" height="50" rx="8" fill="#fffdf7" ${K}/><circle cy="-10" r="12" fill="#e8413a" ${K}/><rect x="-3" y="-44" width="6" height="32" fill="#e8413a"/>`,
+};
+export const FRIENDS: Record<string, (mood: string) => string>=(()=>{
 const INK='#3a2a24',K=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 const el=(tag: string,at: string,fill: string,extra=K)=>`<${tag} ${at} fill="${fill}" ${extra}/>`;
 const P=(d: string,fill: string,extra?: string)=>el('path',`d="${d}"`,fill,extra);

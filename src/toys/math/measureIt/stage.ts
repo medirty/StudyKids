@@ -76,6 +76,7 @@ export function createStage() {
     const o = g(x, y), j = paper(el('g', {}, o)), b = el('g', {}, j);
     loop(b, [{ scale: '1 1' }, { scale: '1.02 .975' }], 900);
     place(o, x, y, 0, k);
+    o.classList.add('mi-ghost'); // the guide never blocks a tap
     const mood = (m: string) => { b.innerHTML = friend('Hoho the owl', m, 0.42); };
     mood('calm');
     return Object.assign(o, {

@@ -4,6 +4,8 @@ import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
 import { ART } from './art';
+import { CM, X0, cmx, ruler, seesaw, tank } from './props';
+import { REST_GAMES, REST_TOPICS, type Game } from './rest';
 import { createStage, type Piece, type Stage2D } from './stage';
 
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
@@ -27,47 +29,6 @@ const THINGS: [string, string, number][] = [['🪶', 'a feather', 1], ['🍎', '
 const thingNamed = (name: string) => THINGS.find(t => t[1] === name)!;
 const bare = (name: string) => name.replace(/^(a|an) /, '');
 
-function seesaw(st: Stage2D) {
-  st.paper(st.el('path', { d: 'M200 196 L170 252 H230 Z', fill: '#1f5566' }));
-  const beam = st.g(200, 196);
-  st.paper(st.el('rect', { x: -140, y: -7, width: 280, height: 14, rx: 7, fill: '#8a5a34' }, beam));
-  const left = st.g(-105, -12, beam), right = st.g(105, -12, beam);
-  return {
-    left, right,
-    put(side: Piece, t?: [string, string, number]) {
-      side.replaceChildren();
-      if (!t) return;
-      const i = st.g(0, 0, side);
-      st.place(i, 0, -190);
-      st.thing(t[0], 52, i);
-      void st.go(i, 0, 0, { ms: 450, ease: 'cubic-bezier(.5,0,.9,.6)' }).then(() => st.play(i.firstElementChild!, [{ scale: '1.35 .65' }, { scale: '1 1' }], { duration: 260 }));
-    },
-    /** 1: the right side is down. -1: the left side is down. */
-    tilt(d: number) { void st.go(beam, 200, 196, { r: d * 15, ms: 900, ease: 'cubic-bezier(.3,2,.4,1)' }); },
-  };
-}
-
-/** A tank with a fish that floats on the water. */
-function tank(st: Stage2D, x: number, y: number, height: number, max: number) {
-  const stream = st.el('rect', { x: x + 34, y: y - 46, width: 8, height: 0, fill: '#38BDF8', rx: 4 });
-  st.el('rect', { x, y, width: 76, height, fill: '#fff', rx: 10 });
-  const water = st.el('rect', { x: x + 4, y: y + height - 3, width: 68, height: 0, fill: '#38BDF8', rx: 6, class: 'mi-water' });
-  const fish = st.g(x + 38, y + height - 8), body = st.el('g', {}, fish);
-  st.thing('🐠', 26, body);
-  st.loop(body, [{ translate: '-16px 0' }, { translate: '16px 0' }], 1300);
-  st.el('path', { d: `M${x} ${y - 4}V${y + height}H${x + 76}V${y - 4}`, fill: 'none', stroke: '#475569', 'stroke-width': 5, 'stroke-linejoin': 'round' });
-  let now = 0;
-  return (level: number) => {
-    const up = level > now;
-    now = level;
-    const wh = (height - 6) * level / max;
-    water.setAttribute('y', String(y + height - 3 - wh));
-    water.setAttribute('height', String(wh));
-    void st.go(fish, x + 38, y + height - 8 - Math.max(0, wh - 18), { ms: 600 });
-    if (up) st.play(stream, [{ height: '0px' }, { height: `${height + 40 - wh}px`, offset: 0.4 }, { height: `${height + 40 - wh}px`, offset: 0.7 }, { height: '0px' }], { duration: 600 });
-  };
-}
-
 /** `count` blocks in a row: a caterpillar (with a face) or a train (with wheels). */
 function line(st: Stage2D, x: number, y: number, count: number, color: string, kind: 'worm' | 'train') {
   const w = st.g(x, y);
@@ -90,15 +51,6 @@ function line(st: Stage2D, x: number, y: number, count: number, color: string, k
     st.el('path', { d: 'M-7 7 Q0 15 7 7', fill: 'none', stroke: '#3a2a24', 'stroke-width': 3 }, head);
   }
   return w;
-}
-
-const X0 = 40, CM = 26, cmx = (n: number) => X0 + n * CM;
-function ruler(st: Stage2D, y: number) {
-  st.paper(st.el('rect', { x: X0 - 14, y, width: 12 * CM + 28, height: 34, rx: 6, fill: '#ecd49a' }));
-  return Array.from({ length: 13 }, (_, i) => {
-    st.el('line', { x1: cmx(i), x2: cmx(i), y1: y, y2: y + 12, stroke: '#78350F', 'stroke-width': 2 });
-    return st.el('text', { x: cmx(i), y: y + 29, 'font-size': 15, fill: '#78350F' }, st.svg, i);
-  });
 }
 
 function kitchen(st: Stage2D) {
@@ -235,39 +187,35 @@ function kitchenTopic(st: Stage2D, topic: number, ctx: ToyContext, say: Say): HT
   }, `${PLAIN} !text-3xl`, 'scene-pick'));
 }
 
-/** The play card at the top of Explore. */
+/** The play card at the top of Explore: one book, one button per topic. */
 export function sceneExplore(stage: number, ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
-  const names = stage === 1 ? ['🐘 Heavy', '🐛 Long', '🐠 Holds'] : stage === 3 ? BIG.map(b => `${b[4]} ${b[0]}`) : [];
+  const first: [string, (st: Stage2D, say: Say) => HTMLElement][] =
+    stage === 1 ? ['🐘 Heavy', '🐛 Long', '🐠 Holds'].map((n, i) => [n, (st, say) => parkTopic(st, i, ctx, say)])
+    : stage === 2 ? [['📏 Ruler', (st, say) => workshopTopic(st, ctx, say)]]
+    : BIG.map((b, i) => [`${b[4]} ${b[0]}`, (st, say) => kitchenTopic(st, i, ctx, say)]);
+  const topics: typeof first = [...first, ...REST_TOPICS[stage].map(t => [t.name, (st: Stage2D, say: Say) => t.build({ st, say, ctx, stage, again: () => show(current) })] as typeof first[number])];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div'), tools = h('div');
-  let st: Stage2D | undefined;
-  const tabs = names.map((n, i) => button(n, () => show(i), PLAIN, 'scene-topic'));
+  let st: Stage2D | undefined, current = 0;
+  const tabs = topics.map(([n], i) => button(n, () => show(i), PLAIN, 'scene-topic'));
   function show(topic: number) {
     st?.destroy();
+    current = topic;
     const page = st = createStage();
     let ready = false; // the first line is shown, not spoken
-    const say = (text: string) => { out.textContent = text; if (ready) speak(text); };
+    const say = (text: string) => { if (!page.alive()) return; out.textContent = text; if (ready) speak(text); };
     holder.replaceChildren(page.root);
-    tools.replaceChildren(stage === 1 ? parkTopic(page, topic, ctx, say) : stage === 2 ? workshopTopic(page, ctx, say) : kitchenTopic(page, topic, ctx, say));
+    tools.replaceChildren(topics[topic][1](page, say));
     ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   show(0);
-  const el = column(...(tabs.length ? [h('div', { class: 'grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-2' }, ...tabs)] : []), holder, out, tools);
+  const el = column(h('div', { class: 'grid grid-cols-2 sm:grid-cols-3 gap-2' }, ...tabs), holder, out, tools);
   return { el, destroy: () => st?.destroy() };
 }
 
 // ---------- Challenge ----------
-interface Game {
-  tools: HTMLElement;
-  answer(): string | null;
-  /** What happens in the scene on Check. */
-  react(ok: boolean): Promise<void>;
-  /** Puts the scene in the right state for "Show me". */
-  solve(): void;
-}
-
 function seesawGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   st.scenery('#c9ecf7', '#86c763');
   const see = seesaw(st), pip = st.hohoAt(48, 268, 0.8);
@@ -496,13 +444,13 @@ function orderGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   };
 }
 
-const GAMES: Partial<Record<MeasureQuestion['kind'], (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game>> = {
+const GAMES: Record<MeasureQuestion['kind'], (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game> = {
   seesaw: seesawGame, train: trainGame, halfJug: halfJugGame, toolGame, bridge: bridgeGame, pourMl: pourGame, order: orderGame,
+  ...REST_GAMES,
 };
-export const isGame = (q: MeasureQuestion) => q.kind in GAMES;
 
 function build(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext) {
-  const st = createStage(), game = GAMES[q.kind]!(st, q, ctx);
+  const st = createStage(), game = GAMES[q.kind](st, q, ctx);
   const root = column(st.root, game.tools);
   root.classList.add('max-w-[640px]', 'mx-auto');
   el.append(root);
@@ -527,6 +475,8 @@ export function gameChallenge(el: HTMLElement, q: MeasureQuestion, ctx: ToyConte
 export function gameShow(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext): View {
   const page = build(el, q, ctx);
   page.game.solve();
+  // Pictures in the scene are buttons too, so the whole page stops listening.
+  el.querySelectorAll<HTMLElement>('[data-role="scene"]').forEach(e => { e.style.pointerEvents = 'none'; });
   el.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach(b => { b.disabled = true; });
   return { destroy: page.destroy };
 }

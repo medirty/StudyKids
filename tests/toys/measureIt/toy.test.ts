@@ -102,14 +102,14 @@ describe('check', () => {
 });
 
 describe('challenge view', () => {
-  it('shows the ruler, scale or jug a question needs, without marking the answer', () => {
+  it('draws the picture a question needs, with nothing chosen yet', () => {
     for (const g of [1, 2, 3] as Stage[]) for (const x of gen(g, 80).filter(y => y.scale || y.jug !== undefined)) {
       const el = document.createElement('div');
       const v = measureItToy.renderChallenge(el, x, mkCtx(g));
-      expect(all(el, 'scale').length + all(el, 'jug').length).toBe(1);
-      expect(el.innerHTML).not.toContain('is-selected');
+      expect(all(el, 'scene')).toHaveLength(1);
+      expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
       expect(v.getAnswer()).toBeNull();
-      all(el, 'choice')[0].click();
+      el.querySelector('.mi-tap')!.dispatchEvent(new Event('click'));
       expect(v.getAnswer()).toBe(x.options[0]);
       v.destroy();
     }
@@ -117,9 +117,8 @@ describe('challenge view', () => {
 });
 
 describe('scene games', () => {
-  const games = ['seesaw', 'train', 'halfJug', 'toolGame', 'bridge', 'pourMl', 'order'];
   it('draws a scene and can show the right answer for every game', async () => {
-    for (const g of GRADES) for (const x of gen(g, 120).filter(y => games.includes(y.kind))) {
+    for (const g of GRADES) for (const x of gen(g, 120)) {
       const el = document.createElement('div');
       const v = measureItToy.renderChallenge(el, x, mkCtx(g));
       expect(all(el, 'scene'), x.kind).toHaveLength(1);
@@ -140,26 +139,28 @@ describe('scene games', () => {
 
 describe('explore teaches what challenge asks', () => {
   const open = (g: Stage) => { const el = document.createElement('div'); const v = measureItToy.explore(el, mkCtx(g)); return { el, v }; };
+  const topic = (el: HTMLElement, name: string) => all(el, 'scene-topic').find(b => b.textContent!.includes(name))!.click();
+  const tapOn = (el: HTMLElement, label: string) => el.querySelector(`.mi-tap[aria-label="${label}"]`)!.dispatchEvent(new Event('click'));
+  const said = (el: HTMLElement) => $(el, 'scene-say').textContent;
 
   it('grade 1: longer, heavier and holds more words, a jug, and the tools', () => {
     const { el, v } = open(1);
-    expect(all(el, 'ladder-chip')).toHaveLength(0); // pick the topic first
-    expect($(el, 'ladder-intro').textContent).toContain('First pick');
-    all(el, 'fam-chip')[0].click();
-    expect($(el, 'ladder-intro').textContent).toContain('Length tells how long');
-    all(el, 'ladder-chip')[2].click();
-    expect($(el, 'ladder-verdict').textContent).toBe('A book is longer than a pencil and it is shorter than a bed.');
-    all(el, 'fam-chip')[1].click();
-    all(el, 'ladder-chip')[1].click();
-    expect($(el, 'ladder-verdict').textContent).toContain('is heavier than a feather');
-    all(el, 'fam-chip')[2].click();
-    all(el, 'ladder-chip')[1].click();
-    expect($(el, 'ladder-verdict').textContent).toContain('holds more than a spoon');
-    all(el, 'jug-chip')[0].click();
-    expect($(el, 'jug-verdict').textContent).toBe('The jug is empty.');
-    all(el, 'tool-chip')[1].click();
-    expect($(el, 'tool-verdict').textContent).toContain('Scales measure how heavy');
-    expect(all(el, 'tool-chip')).toHaveLength(3);
+    topic(el, 'Compare');
+    tapOn(el, 'pencil'); tapOn(el, 'bus');
+    expect(said(el)).toBe('The bus is longer.');
+    all(el, 'scene-sub')[1].click();
+    tapOn(el, 'apple'); tapOn(el, 'dog');
+    expect(said(el)).toBe('The dog is heavier.');
+    all(el, 'scene-sub')[2].click();
+    tapOn(el, 'cup'); tapOn(el, 'bath');
+    expect(said(el)).toBe('The bath holds more.');
+    topic(el, 'How full');
+    tapOn(el, 'empty');
+    expect(said(el)).toBe('Empty. No water at all.');
+    topic(el, 'Tools');
+    tapOn(el, 'scales');
+    expect(said(el)).toBe('Scales tell how heavy the cat is.');
+    expect(el.querySelector('.mi-tap[aria-label="thermometer"]')).toBeNull();
     v.destroy();
   });
 
@@ -177,28 +178,20 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 2: ruler, scale, mass, capacity and a sensible size', () => {
+  it('grade 2: ruler, scale, mass, a sensible size and the staircase', () => {
     const { el, v } = open(2);
-    all(el, 'fam-chip')[1].click();
-    expect($(el, 'ladder-intro').textContent).toContain('Mass is how much stuff');
-    all(el, 'ladder-chip')[3].click();
-    expect($(el, 'ladder-verdict').textContent).toContain('has more mass than');
-    expect($(el, 'ruler-verdict').textContent).toContain('stops at 7');
-    $(el, 'ruler-up').click();
-    expect($(el, 'ruler-verdict').textContent).toContain('8 cm (centimetres) long');
-    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 10 ml (millilitres). The bar reaches 30 ml (millilitres).');
-    expect(all(el, 'scale-chip')).toHaveLength(0); // the ruler card already covers the ruler
-    expect($(el, 'ladder-verdict').textContent).toContain('Mass is how much stuff is inside');
+    expect(said(el)).toContain('Hoho will walk along it');
+    topic(el, 'Mass');
+    tapOn(el, 'Pull the block');
+    expect(said(el)).toContain('More mass');
+    topic(el, 'Scales');
+    expect(all(el, 'scene-sub')).toHaveLength(2);
+    expect(el.querySelector('.mi-tap[aria-label="➗ Half"]')).not.toBeNull();
+    topic(el, 'How big');
+    tapOn(el, 'pencil');
+    expect(said(el)).toBe('The pencil is about 15 centimetres.');
     all(el, 'unit-chip')[2].click();
     expect($(el, 'unit-verdict').textContent).toContain('ml means millilitres');
-    all(el, 'mass-chip')[0].click();
-    expect($(el, 'mass-pics').textContent).toContain('more mass');
-    expect($(el, 'mass-verdict').textContent).toContain('has more mass than a big balloon');
-    expect($(el, 'cap-verdict').textContent).toContain('capacity is 400 ml');
-    all(el, 'cap-state')[1].click();
-    expect($(el, 'cap-verdict').textContent).toBe('Half of 400 is 200. Half full is 200 ml (millilitres).');
-    all(el, 'thing-chip')[1].click();
-    expect($(el, 'thing-verdict').textContent).toContain('about 15 cm');
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['m', 'cm']);
     expect($(el, 'stair-link').textContent).toBe('↓ 1 m = 100 cm');
     all(el, 'stair-step')[1].click();
@@ -209,15 +202,16 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 3: scales with a thermometer, sizes, conversions and the thermometer tool', () => {
+  it('grade 3: scales with a thermometer, sizes, ribbons, the staircase and the thermometer tool', () => {
     const { el, v } = open(3);
-    all(el, 'scale-chip')[2].click();
-    expect($(el, 'scale-verdict').textContent).toBe('Each small step is 2°C (degrees Celsius). The bar reaches 6°C (degrees Celsius).');
-    expect(all(el, 'thing-chip')).toHaveLength(0);
-    all(el, 'thing-fam')[1].click();
-    expect($(el, 'thing-intro').textContent).toContain('Mass is how much stuff');
-    all(el, 'thing-chip')[0].click();
-    expect($(el, 'thing-verdict').textContent).toContain('Use g (grams) for light things');
+    topic(el, 'Scales');
+    expect(all(el, 'scene-sub').map(b => b.textContent)).toEqual(['🌡️ Hot', '⚖️ Grams', '🫗 Water']);
+    topic(el, 'Which is more');
+    tapOn(el, '1 m');
+    expect(said(el)).toContain('1 metre is 100 centimetres');
+    topic(el, 'Tools');
+    tapOn(el, 'thermometer');
+    expect(said(el)).toContain('how hot the drink is');
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['km', 'm', 'cm']);
     all(el, 'stair-fam')[1].click();
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['kg', 'g']);
@@ -227,11 +221,6 @@ describe('explore teaches what challenge asks', () => {
     expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg']);
     all(el, 'stair-step')[6].click();
     expect($(el, 'stair-verdict').textContent).toContain('2 kg (kilograms) = 2,000,000 mg (milligrams)');
-    all(el, 'conv-chip')[2].click();
-    expect($(el, 'conv-verdict').textContent).toBe('1 kg (kilogram) = 1000 g (grams). 2 kg (kilograms) = 2000 g (grams). 3 kg (kilograms) = 3000 g (grams).');
-    expect(all(el, 'tool-chip')).toHaveLength(4);
-    all(el, 'tool-chip')[3].click();
-    expect($(el, 'tool-verdict').textContent).toContain('hot or cold');
     v.destroy();
   });
 });

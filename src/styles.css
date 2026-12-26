@@ -205,6 +205,13 @@ span.body-hot { pointer-events: none; cursor: default; }
 .mi-pop, .mi-scene .lids { transform-box: fill-box; transform-origin: 50% 100%; }
 .mi-scene .lids { transform-origin: center; animation: mi-blink 3.4s infinite; }
 .mi-water { transition: y 0.5s ease-out, height 0.5s ease-out; }
+.mi-tap { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.mi-ring { fill: none; }
+.mi-tap[aria-pressed="true"] > .mi-ring { fill: #bbf7d0; stroke: #047857; stroke-width: 5; }
+.mi-tap:focus-visible > .mi-ring { stroke: #3b82f6; stroke-width: 5; }
+.mi-ghost { pointer-events: none; }
+.mi-bob { animation: mi-bob 1.6s ease-in-out infinite; }
+@keyframes mi-bob { 50% { translate: 0 -5px; } }
 @keyframes mi-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
-@media (prefers-reduced-motion: reduce) { .mi-scene .lids { animation: none; } .mi-water { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mi-scene .lids { animation: none; } .mi-water { transition: none; } .mi-bob { animation: none; } }
 [data-role='scene-topic'][aria-pressed='true'], [data-role='game-pick'][aria-pressed='true'] { background: #3a2a24; border-color: #3a2a24; color: #fff; }

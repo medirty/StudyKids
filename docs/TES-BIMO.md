@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3: berikutnya memasang mockup Measure It yang sudah disetujui ke aplikasi. Tes ditunda ke /gate.**
+**Posisi sekarang: Fase 2, T-3: adegan pop-up materi lama Measure It terpasang, menunggu dicoba Bimo. Tes ditunda ke /gate.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] Measure It kelas 1: Explore (Compare, How full, Tools) dan satu ronde Challenge. Semua soal sekarang adegan: ketuk gambar atau papan, lalu Check.
+- [ ] Measure It kelas 2: Explore (Compare, Mass, Scales, How big, Stairs) dan satu ronde Challenge.
+- [ ] Measure It kelas 3: Explore (Scales, Tools, How big, Stairs, Which is more) dan satu ronde Challenge. Putuskan juga: dua kartu lama di bawah adegan (arti huruf satuan, tangga ukur penuh) mau disimpan atau dihapus.
