@@ -87,11 +87,10 @@ export function createStage() {
   function win(x: number, y: number, pip?: Hoho) { burst(x, y); pip?.mood('happy'); pip?.jump(); }
 
   /** A piece of paper that springs up from the page. */
-  function piece(markup: string, delay: number, sway?: number) {
+  function piece(markup: string, delay: number) {
     const o = el('g', { class: 'mi-pop' }), i = paper(el('g', { class: 'mi-pop' }, o));
     i.innerHTML = markup;
     play(o, [{ scale: '1 0', rotate: '-4deg' }, { scale: '1 1', rotate: '0deg' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
-    if (sway) loop(i, [{ rotate: `${-sway}deg` }, { rotate: `${sway}deg` }], 1800 + delay);
     return o;
   }
 
@@ -100,26 +99,28 @@ export function createStage() {
     const sun = g(348, 52), sunFace = paper(el('g', {}, sun));
     const rays = Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 26 : 34, a = i / 24 * 6.283; return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('');
     sunFace.innerHTML = `<path d="${rays}Z" fill="#f9a23c" ${L}/><circle r="22" fill="#ffcf5a" ${L}/><path d="M-11 -4q4 -7 8 0M3 -4q4 -7 8 0M-7 6q7 8 14 0" fill="none" ${L}/><circle cx="-13" cy="4" r="4" fill="#ff7878" opacity=".55"/><circle cx="13" cy="4" r="4" fill="#ff7878" opacity=".55"/>`;
-    loop(sunFace, [{ rotate: '-8deg' }, { rotate: '8deg' }], 2200);
-    for (const [x, y, ms] of [[62, 50, 9000], [214, 30, 13000]]) {
+    for (const [x, y] of [[62, 50], [214, 30]]) {
       const i = paper(el('g', {}, g(x, y)));
       el('path', { d: 'M-18 8 C-32 8 -28 -14 -12 -10 C-10 -30 22 -30 24 -10 C44 -18 52 8 32 8Z', fill: '#f9e3c4', stroke: '#3a2a24', 'stroke-width': 2.5 }, i);
-      loop(i, [{ translate: '-25px 0' }, { translate: '35px 0' }], ms);
     }
     const green = ground === '#86c763';
     piece(`<path d="M-10 256 V188 C40 140 80 190 130 172 C180 130 230 170 270 160 C320 130 360 170 410 152 V256Z" fill="${green ? '#b5e39a' : '#ecd49a'}" ${L}/>` + (green ? tufts([[96, 200], [200, 186], [300, 190], [370, 200]]) : ''), 80);
     if (green) {
       piece('<path d="M-10 256 V224 C60 190 120 230 190 222 C260 190 340 220 410 200 V256Z" fill="#8fd06e" stroke="#3a2a24" stroke-width="2.5"/>' + tufts([[130, 240], [250, 232], [320, 240]]), 200);
-      piece(pine(16, 252), 320, 2); piece(mushroom(62, 252), 400); piece(ball(378, 252, 1.05), 480, 2);
+      piece(pine(16, 252), 320); piece(mushroom(62, 252), 400); piece(ball(378, 252, 1.05), 480);
     }
     piece(`<path d="M-10 252 Q100 240 200 250 T410 248 V310 H-10Z" fill="${ground}" ${L}/>` + (green ? '<path d="M-10 266H410M-10 288H410" stroke="#9fd57a" stroke-width="9"/><path d="M180 250 C170 270 250 278 244 302 H286 C290 272 200 270 204 250Z" fill="#ecd49a"/>' : ''), 0);
-    if (green) [[22, '#fffdf7'], [104, '#b58be0'], [340, '#ff7a8a'], [386, '#ffcf3f']].forEach(([x, c], i) => piece(flower(Number(x), 297, String(c)), 560 + i * 90, 4));
+    if (green) [[22, '#fffdf7'], [104, '#b58be0'], [340, '#ff7a8a'], [386, '#ffcf3f']].forEach(([x, c], i) => piece(flower(Number(x), 297, String(c)), 560 + i * 90));
+    wash();
   }
+
+  /** A pale sheet over the background, so only the things being asked about stand out. */
+  function wash() { el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.6 }); }
 
   const root = h('div', { class: 'mi-book', role: 'scene' });
   root.append(s);
   return {
-    root, svg: s, el, g, go, place, play, loop, wait, paper, thing, burst, hohoAt, win, piece, scenery,
+    root, svg: s, el, g, go, place, play, loop, wait, paper, thing, burst, hohoAt, win, piece, scenery, wash,
     /** False once the page is thrown away, so a running animation can stop. */
     alive: () => !gone,
     destroy() { gone = true; root.remove(); },

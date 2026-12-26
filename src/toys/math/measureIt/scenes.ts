@@ -106,6 +106,7 @@ function kitchen(st: Stage2D) {
   st.piece('<path d="M14 250 V70 L60 36 L106 70 V250Z" fill="#ecd49a"/><rect x="36" y="80" width="48" height="48" rx="4" fill="#c9ecf7" stroke="#3a2a24" stroke-width="3"/><path d="M60 80 V128 M36 104 H84" stroke="#3a2a24" stroke-width="3"/>', 80);
   st.piece('<rect x="130" y="56" width="256" height="12" rx="3" fill="#8a5a34"/><path d="M150 56 v-30 h26 v30Z M196 56 v-22 h32 v22Z M330 56 v-34 h24 v34Z" fill="#d8423a" stroke="#3a2a24" stroke-width="2.5"/>', 220);
   st.piece('<path d="M-10 250 H410 V310 H-10Z" fill="#c9a88a"/>', 0);
+  st.wash();
 }
 
 // ---------- Explore ----------
