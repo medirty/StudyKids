@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Big Multiply pop-up kelas 3 (`docs/superpowers/mockups/phase2-bigmultiply-popup.html`): Explore tab Boxes, Split, Tens; Challenge tiga soal bergantian (Next). Belum dipasang di aplikasi.
+- [ ] Big Multiply kelas 3 di aplikasi (`npm run dev`, Maths, Grade 3): Explore tab Boxes, Split, Tens; Challenge satu ronde penuh (tiga bentuk soal), coba jawaban salah juga.
