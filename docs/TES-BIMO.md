@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: mockup pop-up Count20 (Counting Jar) kelas 1-3, menunggu dicoba.**
+**Posisi sekarang: Fase 2, T3b: mockup pop-up Count20 (Counting Jar) kelas 1-3 disetujui, berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,7 +15,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Counting Jar, permainan belum variasi, ingat harus variatif
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup pop-up Counting Jar (Count20) kelas 1-3: buka `docs/superpowers/mockups/phase2-count20-popup.html` di browser. Coba tiap kelas, tiap tab Explore, lalu Challenge beberapa soal termasuk satu jawaban salah. Kalau setuju, baru dipasang di aplikasi.
