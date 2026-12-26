@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Counting Jar kelas 1-3, versi bervariasi: buka `docs/superpowers/mockups/phase2-count20-popup.html` di browser. Kelas 1: petik apel, lihat lalu tiru, pilih toples yang mirip. Kelas 2: kereta, katak loncat di daun angka, pin di meteran. Kelas 3: seret balok, tumpuk toples kecil. Kalau setuju, baru dipasang di aplikasi.
+- [ ] Mockup Counting Jar kelas 1-3, versi bervariasi: buka `docs/superpowers/mockups/phase2-count20-popup.html` di browser. Kelas 1: petik apel, lihat lalu tiru, pilih toples yang mirip. Kelas 2: kereta, kura-kura loncat di daun angka, pin di meteran. Kelas 3: seret balok, tumpuk toples kecil. Kalau setuju, baru dipasang di aplikasi.
