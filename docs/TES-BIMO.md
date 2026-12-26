@@ -15,7 +15,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- di counting jar kelas 1, topik count, ketika klik kotak kosong, dan keluar buahnya, speechnya dobel, bilang one 2 kali.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Money Shop kelas 1-3 (buku pop-up), sudah diperbaiki: buka lagi (muat ulang) `docs/superpowers/mockups/phase2-money-popup.html`. Cek kelas 3 Change (tulisan You give tidak tertutup), suara 🔊 (Rp 50,000 dibaca "fifty thousand"), angka jawaban muat di kotaknya. Coba juga Explore dan Challenge kelas 1, 2, 3, Rupiah dan Dollar. Belum dipasang di aplikasi.
+- [ ] Mockup Money Shop kelas 1-3 (buku pop-up): muat ulang `docs/superpowers/mockups/phase2-money-popup.html`. Perbaikan terbaru: kelas 1 Explore, deretan uang sekarang di tengah; kelas 3 Change, anjing diperkecil supaya angka di bawah You give terlihat. Cek juga suara 🔊 (Rp 50,000 dibaca "fifty thousand"), angka jawaban muat di kotaknya, Explore dan Challenge kelas 1, 2, 3, Rupiah dan Dollar. Belum dipasang di aplikasi.
