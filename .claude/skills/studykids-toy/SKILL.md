@@ -15,6 +15,13 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 5. Daftarkan di `src/content/registry.ts` (impor dan tambahkan ke `TOYS`).
 6. Jangan menjalankan `npm test`, `npm run build`, atau e2e per task; semuanya dijalankan di `/gate` (kecuali Bimo meminta). Catat di laporan bahwa tes ditunda.
 
+## Gaya dan animasi (PRD §8; Math, Global Perspectives, Art & Design kelas 1-3)
+- Buku pop-up kertas buatan sendiri: potongan kertas bertepi krem, serat kertas, lapisan berdiri, tokoh Hoho dan teman. Mockup disetujui Bimo dulu (`docs/superpowers/mockups/phase2-*.html`), baru dipasang.
+- Latar mengikuti pembahasan, 2-3 bentuk besar, pucat dan diam, tidak membocorkan jawaban. Hanya benda yang dibahas dan tokoh yang berwarna penuh dan bergerak.
+- Animasi menjelaskan isi (bereaksi, berubah, tumbuh, terisi), bukan sekadar bergeser. Visual dulu, teks pendek. Ringan, mati jika perangkat mengurangi gerak.
+- Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.
+- Adegan ada di `scenes.ts`; pakai ulang `createStage` dari `src/toys/math/measureIt/stage.ts` serta `chooser` dan `tap` dari `measureIt/rest.ts`.
+
 ## Aturan wajib
 - Gambar adalah tombolnya (PRD §8), di Explore dan Challenge: anak mengetuk benda di adegan, tidak ada tombol kembar di bawahnya. Jawaban angka atau kata jadi label di dalam adegan, aksi dilakukan pada bendanya. Benda yang dipilih bercincin, lalu Check. Yang tetap tombol hanya tab, Check, Next, 🔊; jangan menambah tombol lain. Benda yang bisa diketuk bergoyang pelan, minimal sekitar 48 px, paling banyak sekitar 5 per adegan.
 - `meta` lengkap: id unik, subject, stages, title, icon, objective (tujuan belajar Cambridge dalam kata sendiri).
