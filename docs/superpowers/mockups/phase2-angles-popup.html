@@ -1,0 +1,358 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Angles &amp; Turns grades 2-3: pop-up mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:600 17px/1.4 Fredoka,sans-serif;color:#3a2a24;background:#f5eedc;padding:12px 12px 32px;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+button{font:700 17px Fredoka,sans-serif;min-height:56px;border-radius:18px;border:2px solid #CBD5E1;background:#fff;color:#334155;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);padding:4px}
+button:active{translate:0 3px;box-shadow:0 1px 0 rgba(0,0,0,.14)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #3B82F6;outline-offset:3px}
+button[aria-pressed=true]{background:#3a2a24;border-color:#3a2a24;color:#fff}
+.icon{font-size:32px}
+.primary{background:#047857;border-color:#047857;color:#fff}
+.book{position:relative;background:#1f5566;border-radius:18px;padding:8px 8px 12px;box-shadow:0 12px 24px -8px rgba(58,42,36,.5),inset 0 0 0 2px #e0b456}
+#s{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation;background:#f5eedc}
+.book::after{content:"";position:absolute;inset:8px 8px 12px;border-radius:10px;pointer-events:none;background:var(--grain),linear-gradient(90deg,transparent 46%,rgba(58,42,36,.14) 50%,transparent 54%),radial-gradient(ellipse at 40% 20%,rgba(255,232,170,.25),transparent 55%,rgba(58,42,36,.28));mix-blend-mode:multiply}
+.leaf{position:absolute;inset:8px 8px 12px;background:#f5eedc var(--grain);border-radius:10px;transform-origin:left;pointer-events:none;box-shadow:12px 0 24px rgba(58,42,36,.4);z-index:2}
+.cut{filter:url(#cut)}
+.pop{transform-box:fill-box;transform-origin:50% 100%}
+.lids{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
+@keyframes blink{0%,93%,100%{scale:1 1}96%{scale:1 .08}}
+@media(prefers-reduced-motion:reduce){.lids{animation:none}}
+button svg{height:42px;width:100%;display:block}
+svg text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle}
+.say{display:flex;gap:8px;align-items:center;min-height:56px}
+.say p{flex:1;text-align:center;font-size:19px}
+.say button{width:56px;flex:none}
+input[type=range]{width:100%;height:56px;accent-color:#047857}
+.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.ring{fill:none}.ghost{pointer-events:none}
+.tap[aria-pressed=true]>.ring{fill:#bbf7d0;stroke:#047857;stroke-width:5}.tap:focus-visible>.ring{stroke:#3B82F6;stroke-width:5}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+</style></head><body><main>
+<div class="row" id="grades"></div>
+<div class="row" id="modes"></div>
+<div class="row" id="topics"></div>
+<div class="row" id="subs"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-50%" y="-60%" width="200%" height="230%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/>
+<feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/>
+<feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/>
+<feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/>
+<feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<div class="book" id="book"><svg id="s" viewBox="0 0 400 300" role="img" aria-label="Animated scene"></svg></div>
+<div class="say"><p id="say" role="status"></p><button id="hear" aria-label="Hear it again">🔊</button></div>
+<div id="tools" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="row"><button id="go" class="primary">Check</button><button id="next">Next ➜</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), S=$('s');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let grade=2,mode='explore',topic=0,job=0,run=0,busy=false,check=()=>{};
+
+/* ---------- helpers ---------- */
+function svg(tag,attrs={},parent=S,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;parent.append(e);return e}
+const g=(x=0,y=0,parent=S)=>{const e=svg('g',{},parent);place(e,x,y);return e};
+function place(e,x,y,r=0,s=1){e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e._p=[x,y,r,s]}
+/* move from where it is to a new place; frames can override the path */
+function go(e,x,y,{r=0,s=1,ms=500,ease='cubic-bezier(.34,1.56,.64,1)',delay=0}={}){
+  const from=e.style.transform;place(e,x,y,r,s);
+  return e.animate([{transform:from},{transform:e.style.transform}],{duration:calm?1:ms,delay:calm?0:delay,easing:ease,fill:'backwards'}).finished.catch(()=>{})}
+const loop=(e,frames,ms)=>{if(!calm)e.animate(frames,{duration:ms,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})};
+const wait=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,150):ms));
+let spoken='';
+function say(t){spoken=t;$('say').textContent=t;speak()}
+function speak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken.replace(/[^\p{L}\p{N}\s.,!?']/gu,''));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch{}}
+let ac;function beep(f,d=.12,type='sine'){try{ac??=new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+/* our own cut-paper drawings, feet at 0,0, about 60 wide */
+const K='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.8" fill="#3a2a24"/><circle cx="${x+1.2}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
+const face=(y,d=9)=>eye(-d,y)+eye(d,y)+`<path d="M-4 ${y+9} Q0 ${y+13} 4 ${y+9}" fill="none" ${K}/><circle cx="${-d-6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/><circle cx="${d+6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/>`;
+const ART={
+ '🪶':`<path d="M-18 -2 C-14 -30 4 -52 22 -54 C22 -32 10 -10 -18 -2Z" fill="#7cc6ef" ${K}/><path d="M-22 2 L14 -42" fill="none" ${K}/>`,
+ '🍎':`<path d="M0 -38 C10 -50 30 -40 26 -18 C22 0 8 2 0 -3 C-8 2 -22 0 -26 -18 C-30 -40 -10 -50 0 -38Z" fill="#e8413a" ${K}/><path d="M0 -38 Q2 -50 8 -52" fill="none" ${K}/><path d="M4 -46 q10 -10 18 -3 q-9 9 -18 3Z" fill="#62c24c" ${K}/>${face(-24)}`,
+ '🐕':`<ellipse cy="-14" rx="24" ry="15" fill="#d9a25f" ${K}/><path d="M22 -18 q14 -4 12 -18" fill="none" stroke="#d9a25f" stroke-width="7" stroke-linecap="round"/><circle cy="-36" r="21" fill="#e8b878" ${K}/><path d="M-18 -50 q-18 6 -8 30 q10 -4 12 -20Z M18 -50 q18 6 8 30 q-10 -4 -12 -20Z" fill="#8a5a34" ${K}/>${face(-39,8)}`,
+ '🚗':`<path d="M-32 -10 V-24 Q-30 -28 -20 -28 L-12 -44 H14 L24 -28 Q32 -28 32 -20 V-10Z" fill="#d8423a" ${K}/><path d="M-9 -40 H1 V-29 H-15Z M5 -40 H12 L19 -29 H5Z" fill="#c9ecf7" ${K}/><circle cx="-18" cy="-8" r="9" fill="#3a2a24"/><circle cx="18" cy="-8" r="9" fill="#3a2a24"/><circle cx="-18" cy="-8" r="3.5" fill="#ffd766"/><circle cx="18" cy="-8" r="3.5" fill="#ffd766"/>`,
+ '🐘':`<path d="M-24 0 V-14 H-10 V0Z M10 0 V-14 H24 V0Z" fill="#8f9fbc" ${K}/><ellipse cy="-28" rx="32" ry="23" fill="#a9b8d4" ${K}/><ellipse cx="-27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/><ellipse cx="27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/>${face(-42,10)}<path d="M0 -32 q-2 22 12 22" fill="none" stroke="#a9b8d4" stroke-width="9" stroke-linecap="round"/>`,
+ '🐈':`<path d="M20 -8 q22 -2 14 -28" fill="none" stroke="#f0a24a" stroke-width="8" stroke-linecap="round"/><ellipse cy="-18" rx="23" ry="19" fill="#f6b45e" ${K}/><path d="M-19 -52 L-20 -70 L-4 -59Z M19 -52 L20 -70 L4 -59Z" fill="#f6b45e" ${K}/><circle cy="-45" r="20" fill="#f9c27a" ${K}/>${face(-48,8)}`,
+ '🐠':`<path d="M12 -12 L28 -24 V0Z" fill="#ffcf3f" ${K}/><ellipse cy="-12" rx="18" ry="13" fill="#ff8a3c" ${K}/><path d="M-1 -24 q4 11 0 24 M8 -22 q4 10 0 20" fill="none" stroke="#fffdf7" stroke-width="4"/>${eye(-8,-15)}`,
+ '🐢':`<circle cx="-22" cy="-30" r="13" fill="#9fd57a" ${K}/><ellipse cx="-12" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><ellipse cx="18" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><path d="M-18 -8 Q-16 -40 6 -40 Q30 -38 30 -8Z" fill="#4f8f46" ${K}/><path d="M-4 -36 L4 -24 L-6 -12 M14 -36 L4 -24 L18 -12" fill="none" ${K}/>${eye(-27,-32)}${eye(-17,-32)}`,
+ '🐼':`<ellipse cy="-18" rx="25" ry="20" fill="#3a2a24"/><ellipse cy="-16" rx="15" ry="15" fill="#fffdf7"/><circle cx="-18" cy="-64" r="9" fill="#3a2a24"/><circle cx="18" cy="-64" r="9" fill="#3a2a24"/><circle cy="-48" r="24" fill="#fffdf7" ${K}/><ellipse cx="-9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><ellipse cx="9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><circle cx="-8" cy="-51" r="3" fill="#fff"/><circle cx="10" cy="-51" r="3" fill="#fff"/><path d="M-6 -35 Q0 -29 6 -35" fill="none" ${K}/>`,
+ '🍃':`<path d="M-22 0 C-24 -30 2 -40 22 -34 C20 -8 2 6 -22 0Z" fill="#62c24c" ${K}/><path d="M-22 0 L14 -28" fill="none" ${K}/>`,
+ '🪚':`<path d="M-4 -30 L30 -6 L24 -6 L20 -2 L16 -8 L12 -3 L8 -13 L3 -9 L0 -19 L-8 -15Z" fill="#c9d3da" ${K}/><path d="M-22 -36 Q-6 -44 -2 -30 L-10 -14 Q-28 -16 -22 -36Z" fill="#8a5a34" ${K}/>`,
+ '📏':`<rect x="-30" y="-30" width="60" height="18" rx="3" fill="#ffd766" ${K}/><path d="M-20 -30 v8 M-10 -30 v5 M0 -30 v8 M10 -30 v5 M20 -30 v8" fill="none" ${K}/>`,
+ '⚖️':`<rect x="-26" y="-18" width="52" height="18" rx="6" fill="#d8423a" ${K}/><rect x="-30" y="-30" width="60" height="9" rx="4" fill="#c9d3da" ${K}/><circle cy="-9" r="6" fill="#fffdf7" ${K}/>`,
+ '🫗':`<path d="M-18 -44 H16 L14 0 H-16Z" fill="#c9ecf7" ${K}/><path d="M-15 -20 H14 L13 -2 H-14Z" fill="#4fb3ea"/><path d="M16 -36 q16 2 0 22" fill="none" ${K}/>`,
+ '🍚':`<path d="M-20 0 Q-30 -26 -8 -36 L-14 -48 H14 L8 -36 Q30 -26 20 0Z" fill="#ecd49a" ${K}/><path d="M-10 -36 H10" fill="none" ${K}/>`,
+ '🧃':`<path d="M-17 0 V-34 L-9 -44 H9 L17 -34 V0Z" fill="#ff8a3c" ${K}/><circle cy="-17" r="9" fill="#ffd766" ${K}/><path d="M4 -44 L12 -56" fill="none" ${K}/>`,
+ '🎀':`<path d="M0 -22 L-28 -38 V-6Z M0 -22 L28 -38 V-6Z" fill="#e8413a" ${K}/><circle cy="-22" r="8" fill="#d8423a" ${K}/>`,
+ '👣':`<ellipse cx="-13" cy="-14" rx="9" ry="14" fill="#8a5a34" ${K}/><ellipse cx="13" cy="-30" rx="9" ry="14" fill="#8a5a34" ${K}/>`,
+};
+function emoji(ch,size,parent){if(!ART[ch])return svg('text',{'font-size':size,y:0},parent,ch);
+  const o=svg('g',{},parent),a=svg('g',{class:'cut',transform:`scale(${size/48})`},o);a.innerHTML=ART[ch];return o}
+function burst(x,y,colors=['#e8413a','#ffcf3f','#4fb3ea','#62c24c'],n=18){for(let i=0;i<n;i++){const p=g(x,y);svg('path',{d:i%3?'M-6 -4 L7 -6 L4 6 L-5 4Z':'M0 -9 L3 -3 L9 -2 L4 3 L6 9 L0 5 L-6 9 L-4 3 L-9 -2 L-3 -3Z',fill:colors[i%colors.length],stroke:'#fffdf7','stroke-width':1.5},p);const a=i/n*6.28,d=60+i%3*30;
+  go(p,x+Math.cos(a)*d,y+Math.sin(a)*d-30,{r:i*40,ms:700,ease:'cubic-bezier(.2,.8,.4,1)'}).then(()=>go(p,p._p[0],p._p[1]+90,{s:0,ms:500,ease:'ease-in'})).then(()=>p.remove())}}
+function win(x,y,pip){burst(x,y);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110));pip?.mood('happy');pip?.jump()}
+
+/* ---------- the approved characters (same code as phase2-characters-paper.html) ---------- */
+const FRIENDS=(()=>{
+const INK='#3a2a24',K=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const el=(tag,at,fill,extra=K)=>`<${tag} ${at} fill="${fill}" ${extra}/>`;
+const P=(d,fill,extra)=>el('path',`d="${d}"`,fill,extra);
+const O=(x,y,rx,ry,fill,extra)=>el('ellipse',`cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`,fill,extra);
+const line=(d,w=5,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dPath=(cx,cy,rx,ry)=>`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${rx*2} 0a${rx} ${ry} 0 1 0 ${-rx*2} 0Z`;
+let uid=0;
+/* the paper-book look: a hard crescent of shade on one side, then the ink line, then a small gloss */
+function cut(d,base,shade,gloss){const id='c'+uid++;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(-13 -9)"/></g>`
+    +P(d,'none')+(gloss?O(gloss[0],gloss[1],9,6,'#fff',`opacity=".55" transform="rotate(-35 ${gloss[0]} ${gloss[1]})"`):'');}
+/* one face for everyone: tall oval eyes, two lights, wide pink cheeks */
+function face(mood,y,dx=27,k=1){
+  const eye=x=>mood==='happy'?line(`M${x-11} ${y+4}q11 -20 22 0`,6)
+    :`<g class="lids"><ellipse cx="${x}" cy="${y}" rx="${(mood==='wow'?12:10)*k}" ry="${(mood==='wow'?18:15)*k}" fill="${INK}"/><ellipse cx="${x-3*k}" cy="${y-6*k}" rx="${3.8*k}" ry="${5.5*k}" fill="#fff"/><circle cx="${x+3*k}" cy="${y+7*k}" r="${2*k}" fill="#fff"/></g>`;
+  const brow=mood==='hmm'?line(`M${100-dx-12} ${y-22}l21 -7`)+line(`M${100+dx-9} ${y-28}l21 7`):'';
+  return eye(100-dx)+eye(100+dx)+brow+O(100-dx-16,y+19,13,8,'#ff7878','opacity=".5"')+O(100+dx+16,y+19,13,8,'#ff7878','opacity=".5"');}
+const mouth=(mood,y)=>mood==='happy'?P(`M86 ${y}q14 26 28 0z`,'#8a2a2a')+O(100,y+10,7,4,'#ef6f6f','')
+  :mood==='wow'?O(100,y+8,7,9,'#8a2a2a'):mood==='hmm'?line(`M87 ${y+9}c8 -10 16 8 26 -3`):line(`M89 ${y+1}q11 11 22 0`);
+const shadow=O(100,207,52,7,INK,'opacity=".2"');
+const feet=(c,s)=>cut(dPath(80,197,19,10),c,s)+cut(dPath(120,197,19,10),c,s);
+const body=(c,s,belly)=>cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z',c,s)+(belly?O(100,176,19,17,belly,''):'');
+const arms=(c,s,mood)=>(mood==='happy'?['M74 160Q40 150 36 122Q58 116 82 148Z','M126 160Q160 150 164 122Q142 116 118 148Z']
+  :mood==='hmm'?['M74 156Q50 178 68 188Q82 180 86 162Z','M128 158Q142 170 108 150Q108 138 122 142Z']
+  :['M74 154Q52 172 58 190Q76 186 84 164Z','M126 154Q148 172 142 190Q124 186 116 164Z']).map(d=>cut(d,c,s)).join('');
+const HEAD=dPath(100,88,70,63);
+const FRIENDS={
+ 'Hoho the owl':m=>body('#6D5BD0','#4C3FA6')+O(100,174,25,21,'#F4ECFF','')+line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0',3.5,'#B9A8F0')+arms('#6D5BD0','#4C3FA6',m)
+   +cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z','#6D5BD0','#4C3FA6',[64,44])
+   +O(72,88,31,33,'#F4ECFF','')+O(128,88,31,33,'#F4ECFF','')+face(m,86,28)
+   +(m==='happy'||m==='wow'?P('M89 108q11 -8 22 0l-11 24z','#F59E0B')+P('M94 118h12l-6 11z','#8a2a2a',''):P('M90 108q10 -6 20 0l-10 17z','#F59E0B'))+feet('#F59E0B','#c9780a'),
+ 'Dog':m=>body('#eebd7a','#c99150','#fff1d8')+arms('#eebd7a','#c99150',m)+cut(HEAD,'#eebd7a','#c99150',[68,46])
+   +cut('M50 38C12 38 10 108 30 122C54 118 62 80 70 42Z','#9a6038','#77462a')+cut('M150 38C188 38 190 108 170 122C146 118 138 80 130 42Z','#9a6038','#77462a')
+   +O(100,116,31,23,'#fff1d8','')+face(m,88)+O(100,106,10,7,INK)+mouth(m,118)+feet('#eebd7a','#c99150'),
+ 'Cat':m=>line('M128 182q52 6 40 -50',18,INK)+line('M128 182q52 6 40 -50',11,'#f6a24e')+body('#f9b561','#d98a34','#fff1d8')+arms('#f9b561','#d98a34',m)
+   +cut('M38 68L34 10L86 30Z','#f9b561','#d98a34')+cut('M162 68L166 10L114 30Z','#f9b561','#d98a34')+P('M45 46L43 24L64 34Z','#ff9a9a','')+P('M155 46L157 24L136 34Z','#ff9a9a','')
+   +cut(HEAD,'#f9b561','#d98a34',[66,48])+line('M87 30v14M100 27v19M113 30v14',6,'#d98a34')+face(m,88)+P('M94 108h12l-6 7z','#e8413a')+mouth(m,118)
+   +line('M36 104l22 3M38 120l21 -4M164 104l-22 3M162 120l-21 -4',3)+feet('#f9b561','#d98a34'),
+ 'Panda':m=>body('#4a3830','#2a1d18','#fffdf7')+arms('#4a3830','#2a1d18',m)+cut(dPath(48,36,23,23),'#4a3830','#2a1d18')+cut(dPath(152,36,23,23),'#4a3830','#2a1d18')
+   +cut(HEAD,'#fffdf7','#e4d8c4')+O(72,90,22,27,'#4a3830','transform="rotate(32 72 90)"')+O(128,90,22,27,'#4a3830','transform="rotate(-32 128 90)"')
+   +(m==='happy'?line('M62 92q11 -18 22 0M116 92q11 -18 22 0',6,'#fffdf7')+O(56,111,13,8,'#ff7878','opacity=".5"')+O(144,111,13,8,'#ff7878','opacity=".5"'):face(m,88,27,.85).replace(/fill="#3a2a24"/g,'fill="#160f0c"'))+O(100,110,9,6,INK)+mouth(m,120)+feet('#4a3830','#2a1d18'),
+ 'Turtle':m=>cut('M46 192C36 140 62 120 100 120S164 140 154 192Z','#62a653','#3f7d38')+body('#ecd49a','#c9a864')+line('M80 168h40M82 182h36',3,'#c9a864')+arms('#9fd57a','#6fb553',m)
+   +cut(HEAD,'#a8dc82','#76b95a',[66,48])+O(80,38,9,6,'#76b95a','')+O(98,33,5,4,'#76b95a','')+face(m,86)+mouth(m,112)+feet('#9fd57a','#6fb553'),
+ 'Elephant':m=>body('#b9c7e0','#8b9cbd','#e3e9f6')+arms('#b9c7e0','#8b9cbd',m)+cut(dPath(32,86,31,48),'#b9c7e0','#8b9cbd')+cut(dPath(168,86,31,48),'#b9c7e0','#8b9cbd')+O(32,88,17,31,'#ffb3c1','')+O(168,88,17,31,'#ffb3c1','')
+   +cut(dPath(100,84,60,60),'#c5d2ea','#93a4c6',[72,46])+face(m,76,25)
+   +(d=>line(d,21,INK)+line(d,13,'#c5d2ea'))(m==='happy'?'M100 98q-4 34 24 30q15 -6 9 -23':'M100 98q-2 28 6 40q8 10 18 2')+feet('#b9c7e0','#8b9cbd'),
+};
+return FRIENDS})();
+/* drawn on a 200x220 card with feet at 100,207: move the feet to 0,0 */
+const friend=(name,mood,k)=>`<g transform="scale(${k}) translate(-100 -207)">${FRIENDS[name](mood)}</g>`;
+/* a fresh copy every time, so clip ids never repeat */
+for(const[ch,name]of[['🐕','Dog'],['🐈','Cat'],['🐢','Turtle'],['🐼','Panda'],['🐘','Elephant']])
+  Object.defineProperty(ART,ch,{get:()=>friend(name,'calm',.34)});
+
+/* ---------- Hoho, the guide ---------- */
+function pipAt(x,y,scale=1){
+  const o=g(x,y),j=svg('g',{class:'cut'},o),b=svg('g',{},j);o.classList.add('ghost');
+  loop(b,[{scale:'1 1'},{scale:'1.02 .975'}],900);
+  o.style.transform+=` scale(${scale})`;o._p=[x,y,0,scale];
+  o.mood=m=>b.innerHTML=friend('Hoho the owl',m,.42);
+  o.jump=()=>{if(!calm)j.animate([{translate:'0 0'},{translate:'0 -34px',scale:'.95 1.08'},{translate:'0 0',scale:'1.12 .88'},{translate:'0 0',scale:'1 1'}],{duration:520,iterations:2})};
+  o.mood('calm');return o}
+
+/* ---------- the picture itself is the button ---------- */
+function tap(e,label,fn){e.setAttribute('role','button');e.setAttribute('tabindex',0);e.setAttribute('aria-label',label);e.classList.add('tap');e.onclick=fn;
+  e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fn(ev)}};return e}
+/* a ring under it, a see-through finger-sized area over it */
+const touch=(e,w,h,dy=0)=>{const r=svg('ellipse',{class:'ring',cy:dy+2,rx:w/2,ry:11},e);e.prepend(r);svg('rect',{x:-w/2,y:dy-h+12,width:w,height:h,fill:'transparent'},e);return e};
+function item(x,y,ch,size,label,fn,parent=S){const o=g(x,y,parent),b=svg('g',{class:'bob'},o);emoji(ch,size,b);touch(o,Math.max(62,size+10),Math.max(62,size+14));return tap(o,label,fn)}
+/* a hanging paper label with a word or a number */
+function sign(x,y,text,fn,w=96){const o=g(x,y);svg('rect',{class:'ring',x:-w/2-5,y:-33,width:w+10,height:66,rx:18},o);const b=svg('g',{class:'cut bob'},o);
+  svg('rect',{x:-w/2,y:-28,width:w,height:56,rx:14,fill:'#fffdf7',stroke:'#3a2a24','stroke-width':2.5},b);svg('text',{y:7,'font-size':19,fill:'#3a2a24'},b,text);return tap(o,text,fn)}
+/* remembers which picture was chosen and rings it */
+function chooser(fn){let chosen=null;const all=[];return{add(key,make){const e=make(()=>{chosen=key;all.forEach(x=>x.setAttribute('aria-pressed',x===e));beep(420);fn?.(key)});e.setAttribute('aria-pressed','false');all.push(e);return e},get:()=>chosen}}
+/* where on the page a finger is */
+function at(ev){const m=S.getScreenCTM?.();return m&&ev.clientX!==undefined?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):null}
+
+/* a piece of paper that springs up from the page */
+function popUp(e,delay){if(!calm)e.animate([{scale:'1 0',rotate:'-4deg'},{scale:'1 1',rotate:'0deg'}],{duration:620,delay,easing:'cubic-bezier(.3,1.7,.5,1)',fill:'backwards'})}
+function piece(markup,delay,sway){const o=svg('g',{class:'pop'}),i=svg('g',{class:'cut pop'},o);i.innerHTML=markup;popUp(o,delay);
+  if(sway)loop(i,[{rotate:-sway+'deg'},{rotate:sway+'deg'}],1800+delay);return o}
+const L='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+/* paper grain, painted once */
+{const c=document.createElement('canvas');const x=c.getContext?.('2d');if(x){c.width=c.height=160;for(let i=0;i<5200;i++){x.fillStyle=`rgba(90,70,50,${Math.random()*.16})`;x.fillRect(Math.random()*160,Math.random()*160,1+Math.random()*2,1)}
+  document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}}
+
+let retry=false;
+function btn(text,fn,cls=''){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;
+  if(ART[text]){b.innerHTML=`<svg viewBox="-36 -74 72 78" aria-hidden="true">${ART[text]}</svg>`;b.setAttribute('aria-label',text)}return b}
+function turnPage(){if(calm)return;const l=document.createElement('div');l.className='leaf';$('book').append(l);
+  l.animate([{transform:'perspective(900px) rotateY(0deg)'},{transform:'perspective(900px) rotateY(-100deg)',opacity:.2}],{duration:600,easing:'cubic-bezier(.5,0,.3,1)'}).finished.then(()=>l.remove()).catch(()=>{})}
+const row=(...k)=>{const d=document.createElement('div');d.className='row';d.append(...k);return d};
+const tools=(...k)=>$('tools').replaceChildren(...k);
+const press=(b,on)=>{b.setAttribute('aria-pressed',on);return b};
+
+/* ========== Angles & Turns, grades 2-3 ========== */
+const INK='#3a2a24';
+const rnd=n=>Math.random()*n|0, pickOne=a=>a[rnd(a.length)], mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let pip;const guide=()=>pip=pipAt(30,298,.45);
+const sad=t=>{pip.mood('hmm');beep(180,.25,'triangle');say(t)};
+const good=t=>{win(200,120,pip);say(t)};
+function bg(sky='#dff3d8'){svg('rect',{width:400,height:300,fill:sky});
+  piece('<path d="M-10 262 V220 C60 180 130 230 200 208 C280 180 340 225 410 200 V262Z" fill="#b5e39a" '+L+'/>',80);
+  piece('<path d="M-10 272 Q100 262 200 270 T410 268 V310 H-10Z" fill="#86c763" '+L+'/>',0);
+  svg('rect',{width:400,height:300,fill:'#fffaf0',opacity:.45})}
+function paper(x,y,w,h,fill='#fffdf7',parent=S){const o=svg('g',{class:'cut'},parent);svg('rect',{x,y,width:w,height:h,rx:12,fill,stroke:INK,'stroke-width':2.5},o);return o}
+const word=(x,y,t,size=17,parent=S,fill=INK)=>{const e=svg('text',{x,y,'font-size':size,fill},parent,t);e.style.pointerEvents='none';return e};
+const shake=e=>{if(!calm)e.animate([{translate:'0 0'},{translate:'-7px 0'},{translate:'7px 0'},{translate:'0 0'}],{duration:300,iterations:2})};
+const hop=e=>{if(!calm)e.animate([{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],{duration:360})};
+/* a ring and a see-through rectangle around anything */
+const boxTap=(o,w,h,label,fn)=>{const ring=svg('rect',{class:'ring',x:-w/2-4,y:-h/2-4,width:w+8,height:h+8,rx:16},o);o.prepend(ring);svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);return tap(o,label,fn)};
+
+/* ----- turning: degrees count clockwise from "up" ----- */
+const pol=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
+const wedgeD=(from,d,r)=>{if(!d)return'';if(Math.abs(d)>=360)d=359.9*Math.sign(d);const[a,b]=pol(from,r),[c,e]=pol(from+d,r);
+  return`M0 0 L${a} ${b} A${r} ${r} 0 ${Math.abs(d)>180?1:0} ${d>0?1:0} ${c} ${e}Z`};
+/* a paper turtle seen from above, nose up */
+const TURTLE=`<g fill="#9fd57a" ${L}><ellipse cx="-27" cy="-18" rx="13" ry="9" transform="rotate(35 -27 -18)"/><ellipse cx="27" cy="-18" rx="13" ry="9" transform="rotate(-35 27 -18)"/><ellipse cx="-27" cy="22" rx="12" ry="9" transform="rotate(-35 -27 22)"/><ellipse cx="27" cy="22" rx="12" ry="9" transform="rotate(35 27 22)"/><path d="M-6 30 L0 46 L6 30Z"/><circle cy="-42" r="16"/></g><circle cx="-6" cy="-47" r="3.5" fill="#3a2a24"/><circle cx="6" cy="-47" r="3.5" fill="#3a2a24"/><ellipse cy="2" rx="28" ry="33" fill="#4f8f46" ${L}/><path d="M-12 -14 H12 L20 4 L10 22 H-10 L-20 4Z" fill="#62a653" ${L}/>`;
+function turtle(x,y,a=0,s=1,parent=S){const o=g(x,y,parent),r=svg('g',{},o),p=svg('g',{class:'cut'},r);p.innerHTML=TURTLE;
+  const t={o,a,face(v){t.a=v;r.style.transform=`rotate(${v}deg) scale(${s})`}};t.face(a);return t}
+/* turn the turtle and paint the slice it sweeps, both at once */
+function turnBy(t,d,trail,ms=900){const from=t.a,me=run;return new Promise(done=>{const t0=performance.now(),dur=calm?1:ms;
+  const step=now=>{if(me!==run)return done();const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-2*(1-k)*(1-k);
+    t.face(from+d*e);trail?.setAttribute('d',wedgeD(from,d*e,70));k<1?requestAnimationFrame(step):done()};requestAnimationFrame(step);
+  const n=Math.abs(d)/90;for(let i=0;i<n;i++)setTimeout(()=>beep(392+i*70,.12),calm?0:i*ms/n)})}
+function pond(x,y,r=78){const o=g(x,y),b=svg('g',{class:'cut'},o);svg('circle',{r,fill:'#a9ddf5',stroke:INK,'stroke-width':2.5},b);
+  [0,90,180,270].forEach(a=>{const[p,q]=pol(a,r-8);svg('circle',{cx:p,cy:q,r:4,fill:'#fffdf7'},b)});return o}
+const trailIn=o=>svg('path',{fill:'#ffd766','fill-opacity':.75,stroke:INK,'stroke-width':1.5},o);
+/* a curved paper arrow: dir 1 goes like a clock */
+function curl(dir,parent,r=22){const b=svg('g',{transform:`scale(${dir} 1)`},parent),[a,c]=pol(-120,r),[d,e]=pol(120,r);
+  svg('path',{d:`M${a} ${c} A${r} ${r} 0 1 1 ${d} ${e}`,fill:'none',stroke:'#047857','stroke-width':7,'stroke-linecap':'round'},b);
+  svg('path',{d:'M-11 0 L8 -10 V10Z',fill:'#047857',stroke:'#047857','stroke-width':3,'stroke-linejoin':'round',transform:`translate(${d} ${e}) rotate(-25)`},b)}
+function waySigns(y,fn){[['clockwise',1,128],['anticlockwise',-1,296]].forEach(([k,dir,x])=>{const o=g(x,y),b=svg('g',{class:'cut bob'},o);
+  svg('rect',{x:-70,y:-36,width:140,height:76,rx:14,fill:'#fffdf7',stroke:INK,'stroke-width':2.5},b);const a=g(0,-7,b);curl(dir,a,19);word(0,34,k,16,b);fn(k,dir,o)})}
+
+/* ----- grade 2 Explore ----- */
+function turnEx(){S.replaceChildren();bg('#c9ecf7');guide();const c=pond(200,150,86),trails=svg('g',{},c);
+  [['🍎',200,58],['🚗',336,175],['🐠',200,292],['🍃',64,175]].forEach(([ch,x,y])=>emoji(ch,40,g(x,y)));
+  const t=turtle(200,150);let n=0;const me=run;
+  roundTap(t.o,56,'Turn the turtle',async()=>{if(busy)return;busy=true;if(n===4){n=0;trails.replaceChildren()}
+    const tr=trailIn(trails);tr.setAttribute('fill',['#ffd766','#f6a24e','#f58b84','#c9a7ff'][n]);await turnBy(t,90,tr,700);if(me!==run)return;
+    const[x,y]=pol(n*90+45,54);word(x,y+8,++n,24,c);busy=false;
+    say(['1 quarter turn.','2 quarter turns. That is a half turn.','3 quarter turns.','4 quarter turns. A whole turn. Back to the start!'][n-1]);if(n===4){burst(200,150);hop(pip)}});
+  say('Tap the turtle. Count the turns.')}
+const roundTap=(o,r,label,fn)=>{const ring=svg('circle',{class:'ring',r:r+7},o);o.prepend(ring);svg('circle',{r:r+6,fill:'transparent'},o);return tap(o,label,fn)};
+function wayEx(){S.replaceChildren();bg();guide();const me=run;
+  const clock=g(100,110),cb=svg('g',{class:'cut'},clock);svg('circle',{r:70,fill:'#fffdf7',stroke:INK,'stroke-width':4},cb);
+  [12,3,6,9].forEach(v=>{const[x,y]=pol(v*30,52);word(x,y+6,v,17,cb)});
+  const hand=svg('g',{},clock);svg('path',{d:'M0 6 L0 -40',stroke:'#e8413a','stroke-width':7,'stroke-linecap':'round'},hand);svg('circle',{r:6,fill:INK},clock);
+  pond(294,110,74);const t=turtle(294,110);let h=0;
+  waySigns(240,(k,dir,o)=>boxTap(o,140,76,k,async()=>{if(busy)return;busy=true;const from=h;h+=dir*360;hand.style.transform=`rotate(${h}deg)`;
+    hand.animate([{transform:`rotate(${from}deg)`},{transform:`rotate(${h}deg)`}],{duration:calm?1:1400,easing:'ease-in-out'});
+    say(dir>0?'Clockwise: the same way as clock hands.':'Anticlockwise: the other way.');await turnBy(t,dir*360,null,1400);if(me!==run)return;busy=false}));
+  say('Tap an arrow. Watch the clock and the turtle.')}
+
+/* ----- grade 2 Challenge ----- */
+let turn=0;
+const playG2=()=>[sizeQ,pointQ,wayQ,makeTurnQ][turn++%4]();
+/* shows a turn, and shows it again when the turtle is tapped */
+function replay(x,y,start,d){const c=pond(x,y),ghost=turtle(x,y,start),trail=trailIn(c);ghost.o.style.opacity=.3;
+  const t=turtle(x,y,start),me=run;const play=async()=>{if(busy)return;busy=true;t.face(start);trail.setAttribute('d','');await wait(350);if(me!==run)return;await turnBy(t,d,null,1300);if(me===run)busy=false};
+  roundTap(t.o,56,'Watch the turn again',play);play();return{t,c,trail}}
+function sizeQ(){const size=pickOne([90,180,360]),dir=pickOne([1,-1]),start=rnd(4)*90;S.replaceChildren();bg('#c9ecf7');guide();const s=replay(200,100,start,size*dir);
+  const ch=chooser();[[90,'quarter'],[180,'half'],[360,'whole']].forEach(([v,k],i)=>ch.add(v,f=>{const o=g(118+i*104,244),b=svg('g',{class:'cut'},o);
+    svg('rect',{x:-46,y:-48,width:92,height:96,rx:14,fill:'#fffdf7',stroke:INK,'stroke-width':2.5},b);const p=g(0,-10,b);svg('circle',{r:28,fill:'#e2e8f0',stroke:INK,'stroke-width':2},p);
+    v===360?svg('circle',{r:28,fill:'#ffd766',stroke:INK,'stroke-width':2},p):svg('path',{d:wedgeD(0,v,28),fill:'#ffd766',stroke:INK,'stroke-width':2},p);word(0,39,k,17,b);return boxTap(o,92,96,k+' turn',f)}));
+  say('How big was the turn? Tap the turtle to watch again.');
+  check=async()=>{const v=ch.get();if(!v)return say('Tap a picture first.');if(v!==size)return sad('Watch again. How far round did the turtle go?');
+    busy=true;s.t.face(start);const me=run;await turnBy(s.t,size*dir,s.trail,1200);if(me!==run)return;busy=false;good(`Yes! A ${size===90?'quarter':size===180?'half':'whole'} turn.`)}}
+function wayQ(){const dir=pickOne([1,-1]),start=rnd(4)*90;S.replaceChildren();bg();guide();const s=replay(200,100,start,90*dir);
+  let v=null;const signs=[];waySigns(244,(k,d,o)=>{signs.push(o);o.setAttribute('aria-pressed','false');boxTap(o,140,76,k,()=>{v=d;signs.forEach(x=>x.setAttribute('aria-pressed',x===o));beep(420)})});
+  say('Which way did the turtle turn?');
+  check=()=>{if(!v)return say('Tap an arrow first.');v===dir?good(`Yes! ${dir>0?'Clockwise, like clock hands.':'Anticlockwise.'}`):sad('Watch again. Do clock hands go that way?')}}
+const PLACES=[['apple','🍎',200,60],['car','🚗',336,178],['fish','🐠',200,294],['leaf','🍃',64,178]];
+function pointQ(){const start=rnd(4),q=pickOne([1,2]),dir=pickOne([1,-1]),want=((start+q*dir)%4+4)%4;S.replaceChildren();bg('#c9ecf7');guide();const c=pond(200,152,72),trail=trailIn(c);
+  const t=turtle(200,152,start*90),ch=chooser();PLACES.forEach(([name,emo,x,y],i)=>ch.add(i,f=>{const o=g(x,y),b=svg('g',{class:'bob'},o);emoji(emo,44,b);touch(o,64,66);return tap(o,name,f)}));
+  say(`The turtle makes a ${q===1?'quarter':'half'} turn ${dir>0?'clockwise':'anticlockwise'}. What will it look at?`);
+  check=async()=>{const v=ch.get();if(v===null)return say('Tap a picture first.');if(v!==want)return sad('Turn one quarter at a time. Which way is it going?');
+    busy=true;const me=run;await turnBy(t,q*90*dir,trail,1200);if(me!==run)return;busy=false;good(`Yes! It looks at the ${PLACES[want][0]}.`)}}
+function makeTurnQ(){const [name,need]=pickOne([['HALF',2],['WHOLE',4]]);S.replaceChildren();bg();guide();pond(200,150,86);const t=turtle(200,150);let n=0;const me=run;
+  roundTap(t.o,58,'Make a quarter turn',async()=>{if(busy)return;busy=true;await turnBy(t,90,null,500);if(me!==run)return;n++;busy=false});
+  say(`Each tap is a quarter turn. Make a ${name} turn.`);
+  check=()=>{if(!n)return say('Tap the turtle first.');if(n===need)return good(`Yes! ${need} quarter turns make a ${name.toLowerCase()} turn.`);
+    sad(n<need?'Not far enough. Turn some more, then check.':'That went too far. Tap Next to try again.')}}
+
+/* ----- grade 3: a paper crocodile whose mouth is the angle ----- */
+function croc(hx,hy,rot,deg,len=125){const o=g(hx,hy),lo=svg('g',{},o),up=svg('g',{},o);
+  const jaw=(parent,top)=>{const b=svg('g',{class:'cut'},parent),s=top?-1:1;svg('path',{d:`M0 0 H${len} Q${len+14} ${s*11} ${len} ${s*22} H8 Q-10 ${s*18} 0 0Z`,fill:'#62a653',stroke:INK,'stroke-width':2.5},b);
+    for(let x=40;x<len-6;x+=18)svg('path',{d:`M${x} 0 l6 ${-s*9} l6 ${s*9}Z`,fill:'#fffdf7',stroke:INK,'stroke-width':1.5},b);
+    if(top){svg('circle',{cx:22,cy:-25,r:11,fill:'#a8dc82',stroke:INK,'stroke-width':2.5},b);svg('circle',{cx:25,cy:-27,r:4.5,fill:INK},b);svg('circle',{cx:len-6,cy:-16,r:3,fill:INK},b)}};
+  jaw(lo,false);jaw(up,true);
+  const c={o,deg,rot,set(v){c.deg=v;lo.style.transform=`rotate(${-rot}deg)`;up.style.transform=`rotate(${-rot-v}deg)`}};c.set(deg);return c}
+/* drag anywhere (or use arrow keys) to open and close; steps of 15 degrees */
+function drag(c,hx,hy,changed){let on=false;const to=v=>{v=Math.max(15,Math.min(150,Math.round(v/15)*15));if(v!==c.deg){c.set(v);beep(260+v*3,.05);changed?.(v)}};
+  const move=ev=>{const p=at(ev);if(p&&on&&!busy)to(Math.atan2(hy-p.y,p.x-hx)*180/Math.PI-c.rot)};
+  S.onpointerdown=ev=>{on=true;move(ev)};S.onpointermove=move;S.onpointerup=S.onpointerleave=()=>on=false;
+  c.o.classList.add('tap');c.o.setAttribute('tabindex',0);c.o.setAttribute('role','slider');c.o.setAttribute('aria-label','Crocodile mouth. Arrow keys open and close it.');
+  c.o.onkeydown=ev=>{const d={ArrowUp:15,ArrowLeft:15,ArrowDown:-15,ArrowRight:-15}[ev.key];if(d){ev.preventDefault();to(c.deg+d)}}}
+const corner=(parent,s=52)=>{const b=svg('g',{class:'cut'},parent);svg('path',{d:`M0 0 H${s} V${-s} H0Z`,fill:'#ffd766','fill-opacity':.7,stroke:INK,'stroke-width':2.5},b);svg('path',{d:`M14 0 V-14 H0`,fill:'none',stroke:INK,'stroke-width':2.5},b);return b};
+const word3=v=>v<90?'smaller than a right angle':v===90?'a right angle':'bigger than a right angle';
+function crocEx(){S.replaceChildren();bg('#c9ecf7');guide();const sq=g(170,220);corner(sq);const c=croc(170,220,0,45);const tag=svg('g');
+  const show=v=>{tag.replaceChildren();paper(70,14,260,44,v===90?'#bbf7d0':'#fffdf7',tag);word(200,43,word3(v),18,tag);if(v===90){burst(196,194);[659,880].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*100))}};
+  drag(c,170,220,v=>{show(v);if(v===90)say('Snap! A right angle. It fits the square corner.')});show(45);say('Drag to open the mouth. Find the right angle.')}
+/* things to test with the square corner: [name, has a square corner, drawing] */
+const P2=(d,f)=>`<path d="${d}" fill="${f}" ${L}/>`;
+const THINGS=[
+ ['book',true,P2('M-26 -32 H26 V32 H-26Z','#5aaef0')+P2('M-18 -32 V32','none')],
+ ['window',true,P2('M-30 -30 H30 V30 H-30Z','#c9ecf7')+P2('M0 -30 V30 M-30 0 H30','none')],
+ ['door',true,P2('M-22 -34 H22 V34 H-22Z','#c98a4b')+'<circle cx="12" cy="2" r="4" fill="#ffd766"/>'],
+ ['star',false,P2('M0 -34 L9 -11 L33 -10 L14 5 L21 29 L0 15 L-21 29 L-14 5 L-33 -10 L-9 -11Z','#ffd23f')],
+ ['party hat',false,P2('M0 -34 L24 30 H-24Z','#f58b84')+'<circle cy="-34" r="6" fill="#6D5BD0"/>'],
+ ['pizza slice',false,P2('M0 32 L-24 -26 Q0 -40 24 -26Z','#ffcf3f')+'<circle cx="-5" cy="-14" r="6" fill="#d8423a"/><circle cx="7" cy="0" r="5" fill="#d8423a"/>']];
+function thing(x,y,i,fn){const o=g(x,y),b=svg('g',{class:'cut'},o),a=svg('g',{},b);a.innerHTML=THINGS[i][2];return boxTap(o,84,80,THINGS[i][0],()=>fn(o))}
+const SPOT=i=>[92+(i%3)*108,66+(i/3|0)*108];
+/* where the square corner lands on each thing: [x, y, turn] */
+const FIT=[[-26,32,0],[-30,30,0],[-22,34,0],[0,-34,135],[0,-34,135],[0,32,-135]];
+function cornerEx(){S.replaceChildren();bg();guide();paper(34,8,336,224);const tool=g(370,276);corner(tool,28);const me=run;
+  mix([...THINGS.keys()]).forEach((i,k)=>{const[x,y]=SPOT(k);thing(x,y,i,async o=>{if(busy)return;busy=true;S.append(tool);const[dx,dy,r]=FIT[i];await go(tool,x+dx,y+dy,{r,ms:600});if(me!==run)return;busy=false;
+    if(THINGS[i][1]){hop(o);beep(880,.2);say(`The ${THINGS[i][0]} fits. It has a square corner: a right angle.`)}else{shake(o);beep(200,.2,'triangle');say(`The ${THINGS[i][0]} does not fit. No right angle there.`)}})});
+  say('Tap a thing. Does the square corner fit?')}
+
+/* ----- grade 3 Challenge ----- */
+let turn3=0;
+const playG3=()=>[compareQ,openQ,cornersQ,compareQ,openQ][turn3++%5]();
+function compareQ(){const want=rnd(3),deg=[pickOne([30,45,60]),90,pickOne([120,135,150])][want],rot=pickOne([0,15,30]);S.replaceChildren();bg('#c9ecf7');guide();
+  const sq=g(356,44);corner(sq,34);const c=croc(178,170,rot,deg,112);S.append(sq);let out=false;const me=run;
+  roundTap(sq,34,'Try the square corner',()=>{if(busy)return;out=!out;out?go(sq,178,170,{r:-rot,s:1.4}):go(sq,356,44)});
+  const ch=chooser();[['smaller',45],['right angle',90],['bigger',135]].forEach(([k,a],i)=>ch.add(i,f=>{const o=g(118+i*104,250),b=svg('g',{class:'cut'},o);
+    svg('rect',{x:-48,y:-44,width:96,height:88,rx:14,fill:'#fffdf7',stroke:INK,'stroke-width':2.5},b);const e=a*Math.PI/180,cx=a>90?6:-16;
+    svg('path',{d:`M${cx+34} 10 H${cx} L${cx+34*Math.cos(e)} ${10-34*Math.sin(e)}`,fill:'none',stroke:'#047857','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'},b);word(0,35,k,16,b);return boxTap(o,96,88,k,f)}));
+  say('Is the mouth smaller, a right angle, or bigger?');
+  check=()=>{const v=ch.get();if(v===null)return say('Tap a picture first.');if(v!==want)return sad('Tap the yellow square corner and compare.');go(sq,178,170,{r:-rot,s:1.4});good(`Yes! It is ${word3(deg)}.`)}}
+function openQ(){const want=rnd(3);S.replaceChildren();bg();guide();const c=croc(200,230,0,want===0?120:want===1?45:60);
+  paper(20,12,360,46);word(200,42,['smaller than a right angle','exactly a right angle','bigger than a right angle'][want],18);drag(c,200,230);
+  say(`Open the mouth: ${['smaller than a right angle','exactly a right angle','bigger than a right angle'][want]}.`);
+  check=()=>{const ok=[c.deg<90,c.deg===90,c.deg>90][want];if(!ok)return sad('Think of a square corner. Open or close a bit more.');good(`Yes! That mouth is ${word3(c.deg)}.`)}}
+function cornersQ(){S.replaceChildren();bg('#c9ecf7');guide();paper(34,8,336,224);const on=new Set(),els=[];
+  mix([...THINGS.keys()]).forEach((i,k)=>{const[x,y]=SPOT(k);const o=thing(x,y,i,o=>{if(busy)return;const was=on.has(i);was?on.delete(i):on.add(i);o.setAttribute('aria-pressed',!was);beep(420)});o.setAttribute('aria-pressed','false');els[i]=o});
+  say('Tap every thing with a right angle.');
+  check=()=>{if(!on.size)return say('Tap a thing first.');if(!THINGS.every((t,i)=>on.has(i)===t[1]))return sad('Look for square corners, like the corner of paper.');
+    [0,1,2].forEach(i=>setTimeout(()=>hop(els[i]),i*120));good('Yes! The book, window and door have square corners.')}}
+
+/* ----- pages ----- */
+const TOPICS={2:{explore:[['Turn it',turnEx],['Which way',wayEx]],play:playG2},
+ 3:{explore:[['Open and close',crocEx],['Square corners',cornerEx]],play:playG3}};
+function render(){busy=false;run++;check=()=>{};tools();turnPage();S.onpointerdown=S.onpointermove=S.onpointerup=S.onpointerleave=null;const t=TOPICS[grade];
+  $('grades').replaceChildren(...[2,3].map(v=>press(btn('Grade '+v,()=>{grade=v;topic=0;render()}),v===grade)));
+  $('modes').replaceChildren(...['explore','play'].map(m=>press(btn(m==='play'?'Challenge':'Explore',()=>{mode=m;topic=0;render()}),m===mode)));
+  const play=mode==='play';$('go').hidden=!play;$('next').hidden=!play;$('topics').hidden=play;
+  $('topics').replaceChildren(...t.explore.map((x,i)=>press(btn(x[0],()=>{topic=i;render()}),i===topic)));
+  play?t.play():t.explore[topic][1]()}
+$('go').onclick=()=>{if(!busy)check()};
+$('next').onclick=()=>{if(!busy)render()};
+$('hear').onclick=speak;
+render();
+</script></body></html>

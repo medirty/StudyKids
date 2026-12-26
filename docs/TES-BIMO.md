@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Chance Spinner kelas 2-3 sudah dipasang, menunggu dicoba Bimo. Berikutnya: Angles & Turns.**
+**Posisi sekarang: Fase 2, T3b: mockup pop-up Angles & Turns kelas 2-3 menunggu dicoba Bimo (belum dipasang di aplikasi).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Chance Spinner kelas 2 dan 3 (di aplikasi): jalankan `npm run dev`, pilih Math, lalu Chance Spinner. Coba tiap tab di Explore, lalu Challenge sampai soalnya berulang (jawab dengan mengetuk gambar, lalu Check). Coba juga satu jawaban salah dan lihat apakah tanggapannya lembut.
+- [ ] Mockup Angles & Turns kelas 2 dan 3: buka `docs/superpowers/mockups/phase2-angles-popup.html` di browser (klik dua kali). Coba tiap tab di Explore, lalu Challenge dengan Next sampai soalnya berulang. Coba satu jawaban salah. Bilang OK kalau boleh dipasang di aplikasi.
