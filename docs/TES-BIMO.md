@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: mockup Angles & Turns kelas 2-3 disetujui Bimo. Berikutnya: pasang di aplikasi.**
+**Posisi sekarang: Fase 2, T3b: Angles & Turns kelas 2-3 sudah dipasang di aplikasi, menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Angles & Turns kelas 2 dan 3: buka `docs/superpowers/mockups/phase2-angles-popup.html` di browser (klik dua kali). Coba tiap tab di Explore, lalu Challenge dengan Next sampai soalnya berulang. Coba satu jawaban salah. Bilang OK kalau boleh dipasang di aplikasi.
+- [ ] Angles & Turns kelas 2 dan 3 di aplikasi (`npm run dev`, Math, Angles & Turns). Coba tiap tab di Explore, lalu Challenge beberapa soal, termasuk satu jawaban salah. Di HP/iPad, coba geser mulut buaya (kelas 3).
