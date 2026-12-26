@@ -2,12 +2,14 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 import { COMPASS, PLAIN, THINGS, fmtMove, waysFor, type Way } from '../../toys/math/treasureMap/shared';
 
-export type MapKind = 'beside' | 'between' | 'relation' | 'move' | 'route' | 'compassWord';
+export type MapKind = 'beside' | 'between' | 'relation' | 'put' | 'move' | 'route' | 'compassWord';
 export interface MapItem { name: string; emoji: string; r: number; c: number }
 /** A map picture: things on a grid. `compass` draws N, E, S, W around it. */
 export interface MapView { rows: number; cols: number; items: MapItem[]; compass?: boolean }
 /** Every question is a short list of choices. `tip` is a soft nudge (no numbers), `note` the explanation. */
-export type MapQuestion = Question & { kind: MapKind; target: string; options: string[]; tip: string; note: string; map: MapView };
+export type MapQuestion = Question & { kind: MapKind; target: string; options: string[]; tip: string; note: string; map: MapView;
+  /** For the scene: the thing to start from (or to put the cat by), the other thing, and the move [across, down]. */
+  from?: string; to?: string; moves?: [number, number] };
 
 type Maker = (rng: Rng, stage: Stage) => Omit<MapQuestion, 'id'>;
 
@@ -62,9 +64,18 @@ const relation: Maker = (rng, stage) => {
     if (!pairs.length) continue;
     const { a, b } = pick(rng, pairs);
     const w = ways.find(k => Math.sign(a.r - b.r) === k.dr && Math.sign(a.c - b.c) === k.dc)!;
-    return { kind: 'relation', map: m, prompt: `Finish the sentence. The ${a.name} is ... the ${b.name}.`, target: cap(w.rel), options: shuffle(rng, ways.map(k => cap(k.rel))),
+    return { kind: 'relation', map: m, from: a.name, to: b.name, prompt: `Finish the sentence. The ${a.name} is ... the ${b.name}.`, target: cap(w.rel), options: shuffle(rng, ways.map(k => cap(k.rel))),
       tip: `Look at where the ${a.name} is. Is it higher, lower, or at the side of the ${b.name}?`, note: `The ${a.name} is ${w.rel} the ${b.name}.` };
   }
+};
+
+// 1Gp.01: put the cat on one side of a thing.
+const put: Maker = rng => {
+  const ways = waysFor(1), [thing, extra] = shuffle(rng, THINGS.filter(t => t.name !== 'cat')), w = pick(rng, ways);
+  // The second thing sits in a corner, never right next to the first.
+  const m: MapView = { rows: 3, cols: 3, items: [{ ...thing, r: 1, c: 1 }, { ...extra, r: pick(rng, [0, 2]), c: pick(rng, [0, 2]) }] };
+  return { kind: 'put', map: m, from: thing.name, prompt: `Put the cat ${w.rel} the ${thing.name}.`, target: cap(w.rel), options: shuffle(rng, ways.map(k => cap(k.rel))),
+    tip: `Look at the ${thing.name}. Which side is ${w.rel.replace('to the ', '').replace(' of', '')}?`, note: `The cat goes ${w.rel} the ${thing.name}.` };
 };
 
 // 2Gp.01, 3Gp.01: follow a move and say where you land.
@@ -74,7 +85,7 @@ const move: Maker = (rng, stage) => {
   const pairs = m.items.flatMap(x => m.items.filter(y => y !== x).map(y => ({ x, y })));
   const { x, y } = pick(rng, pairs);
   const dx = y.c - x.c, dy = y.r - x.r, steps = fmtMove(ways, dx, dy);
-  return { kind: 'move', map: m, prompt: `Start at the ${x.name}. Go ${steps.replace(', ', ', then ')}. Where do you land?`, target: cap(y.name), options: thingOptions(rng, m, y.name, [x.name]),
+  return { kind: 'move', map: m, from: x.name, moves: [dx, dy], prompt: `Start at the ${x.name}. Go ${steps.replace(', ', ', then ')}. Where do you land?`, target: cap(y.name), options: thingOptions(rng, m, y.name, [x.name]),
     tip: `Start on the ${x.name}. Move one square at a time and count each step.`, note: `From the ${x.name}, go ${steps.replace(', ', ', then ')}. You land on the ${y.name}.` };
 };
 
@@ -87,7 +98,7 @@ const route: Maker = (rng, stage) => {
   const dx = y.c - x.c, dy = y.r - x.r, right = fmtMove(ways, dx, dy);
   const wrong = [...new Set([[dy, dx], [-dx, dy], [dx, -dy], [-dx, -dy], [dx + 1, dy], [dx, dy + 1], [dx - 1, dy], [dx, dy - 1]]
     .filter(([a, b]) => (a !== 0 || b !== 0) && (a !== dx || b !== dy)).map(([a, b]) => fmtMove(ways, a, b)))].filter(s => s !== right);
-  return { kind: 'route', map: m, prompt: `Which moves take the ${x.name} to the ${y.name}?`, target: right,
+  return { kind: 'route', map: m, from: x.name, to: y.name, moves: [dx, dy], prompt: `Which moves take the ${x.name} to the ${y.name}?`, target: right,
     options: shuffle(rng, [right, ...shuffle(rng, wrong).slice(0, 3)]),
     tip: 'Count the squares across first. Then count the squares up or down. Try each choice.', note: `To get from the ${x.name} to the ${y.name}, go ${right.replace(', ', ', then ')}.` };
 };
@@ -108,7 +119,7 @@ const compassWord: Maker = (rng, stage) => {
 };
 
 const MAKERS: Record<Stage, Maker[]> = {
-  1: [beside, beside, between, relation, relation],
+  1: [beside, beside, between, relation, put],
   2: [beside, relation, move, move, route, route],
   3: [beside, relation, move, move, route, compassWord],
 } as Record<Stage, Maker[]>;

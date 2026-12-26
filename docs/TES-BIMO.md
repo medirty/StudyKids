@@ -15,6 +15,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Treasure Map kelas 2, move card, arah /atau directionnya, tidak ditengah
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 

@@ -183,6 +183,10 @@ span.body-hot { pointer-events: none; cursor: default; }
 /* Shape Spotter: the chosen picture is ringed in its own outline */
 .sh-pick[aria-pressed='true'] > .mi-ring { fill: #bbf7d0; stroke: #047857; stroke-width: 4; }
 
+/* Treasure Map: the chosen thing glows in its own shape */
+.tm-pick[aria-pressed='true'] { filter: drop-shadow(0 0 6px #F59E0B) drop-shadow(0 0 3px #F59E0B); }
+.tm-pick:focus-visible { filter: drop-shadow(0 0 5px #3b82f6); }
+
 /* The ring around a bobbing paper piece bobs with it */
 .mi-tap:has(.mi-bob) > .mi-ring { animation: mi-bob 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mi-tap:has(.mi-bob) > .mi-ring { animation: none; } }
