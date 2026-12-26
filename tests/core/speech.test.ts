@@ -76,8 +76,8 @@ describe('createSpeech', () => {
     await p1; // superseded, must resolve
     expect(await settled(p2)).toBe(false);
     const u = synth.spoken[1];
-    expect(u.rate).toBe(1.25);
-    expect(u.pitch).toBe(1.1);
+    expect(u.rate).toBe(0.9);
+    expect(u.voice).toBeNull(); // the browser picks its own, natural voice
     expect(u.lang).toBe('en-GB');
     u.onend!();
     await p2;
@@ -160,13 +160,13 @@ describe('createSpeech', () => {
   it('uses voices that load late', () => {
     const synth = fakeSynth([]);
     const sp = make(synth);
-    void sp.speak('a');
+    void sp.speak('a', { onWord() {} });
     expect(synth.spoken[0].voice).toBeNull();
     expect(synth.spoken[0].lang).toBe('en-GB');
     const gb = v('en-AU', true, 'Karen');
     synth.voices = [v('id-ID', true), gb];
     synth.fire('voiceschanged');
-    void sp.speak('b');
+    void sp.speak('b', { onWord() {} });
     expect(synth.spoken[1].voice).toBe(gb);
     expect(synth.spoken[1].lang).toBe('en-AU');
   });
