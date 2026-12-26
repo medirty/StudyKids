@@ -317,7 +317,7 @@ function space(from,to){S.replaceChildren();svg('rect',{width:400,height:300,fil
 function clouds(fn){return JUMPS.map((v,i)=>{const o=g(80+i*68,250),k=svg('g',{class:'cut'},o);svg('path',{d:'M-28 10 C-38 -6 -20 -20 -10 -14 C-6 -28 18 -26 18 -12 C36 -18 40 8 24 12Z',fill:v>0?'#c9ecf7':'#ffd9a8',stroke:INK,'stroke-width':2.5},k);word(0,6,fj(v),19,o);boxTap(o,64,52,'Jump '+fj(v),()=>fn(v,k));return o})}
 const hoho3=()=>{pip=pipAt(28,298,.36)};
 function rocketEx(){const first=between(120,880);let n=first;const s=space(first,first+between(12,48));clouds((v,k)=>{const a=n;n+=v;s.place(n);beep(v>0?520:300,.1);if(!calm)k.animate([{scale:'1.25 .7'},{scale:'1'}],{duration:260});trail.textContent=`${a} ${v>0?'+':'−'} ${Math.abs(v)} = ${n}`;say(`${n}.`)});const trail=word(200,222,'',20,S,'#fff3c4');
-  sign(78,40,'Start again',()=>{n=first;s.place(n);trail.textContent='';beep(240);say(`Back to ${first}. Tap a cloud.`)},128);hoho3();say('Tap a cloud. Watch the number change!')}
+  sign(78,40,'Start again',()=>{beep(240);render()},128);hoho3();say('Tap a cloud. Watch the number change!')}
 function rocketQ(){const back=!rnd(3),b=(back?0:100*rnd(3))+10*between(1,4)+rnd(6),from=back?between(100+b,999):between(100,999-b),to=back?from-b:from+b;const s=space(from,to);let plan=[],done=false;
   const total=()=>from+plan.reduce((x,y)=>x+y,0),trail=word(200,222,'',19,S,'#fff3c4');
   const draw=()=>{s.place(total(),plan.length?'?':from);trail.textContent=plan.map(fj).join('  ')};
