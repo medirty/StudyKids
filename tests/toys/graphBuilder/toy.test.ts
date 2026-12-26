@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { graphBuilderToy } from '../../../src/toys/math/graphBuilder';
-import { MAX_COUNT, SORT_ITEMS, summary, twoWayBox, type GraphQuestion } from '../../../src/packs/math/graphBuilder';
+import { PET_NAMES, TWO_WAY, ZONES, boxName, type GraphQuestion } from '../../../src/packs/math/graphBuilder';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
 import type { Stage, ToyContext } from '../../../src/core/types';
@@ -12,10 +12,9 @@ const mkCtx = (stage: Stage): ToyContext => ({
   celebrate() {},
 });
 const gen = (stage: Stage, n = 300, seed = 5) => graphBuilderToy.generateQuestions(stage, n, mulberry32(seed));
-const $ = (el: HTMLElement, role: string) => el.querySelector<HTMLElement>(`[data-role="${role}"]`)!;
-const all = (el: HTMLElement, role: string) => [...el.querySelectorAll<HTMLElement>(`[data-role="${role}"]`)];
-const cats = (q: GraphQuestion) => { if (q.view.type !== 'chart') throw new Error('no chart'); return q.view.cats; };
-const sum = (q: GraphQuestion) => cats(q).reduce((s, c) => s + c.n, 0);
+const all = (el: HTMLElement, sel: string) => [...el.querySelectorAll<HTMLElement>(sel)];
+const tapAll = (el: HTMLElement, label: string) => (el.querySelector(`[aria-label="${label}"]`) as HTMLElement).dispatchEvent(new Event('click'));
+const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
 
 describe('meta and registry', () => {
   it('is a statistics toy for grades 1 to 3', () => {
@@ -38,100 +37,38 @@ describe('generateQuestions', () => {
   });
 
   it('each grade asks its own kinds of question', () => {
-    expect(new Set(gen(1).map(x => x.kind))).toEqual(new Set(['read', 'most', 'least', 'count', 'sortBox']));
-    expect(new Set(gen(2).map(x => x.kind))).toEqual(new Set(['read', 'most', 'least', 'diff', 'total', 'same', 'count', 'match', 'sortBox']));
-    expect(new Set(gen(3).map(x => x.kind))).toEqual(new Set(['read', 'most', 'least', 'diff', 'range', 'total', 'same', 'match', 'sets']));
+    expect(new Set(gen(1).map(x => x.kind))).toEqual(new Set(['tallest', 'build']));
+    expect(new Set(gen(2).map(x => x.kind))).toEqual(new Set(['more', 'same', 'total', 'table', 'sort']));
+    expect(new Set(gen(3).map(x => x.kind))).toEqual(new Set(['sky', 'who', 'tally']));
   });
 
-  it('grade 1 has 3 kinds of thing and small numbers, grade 3 uses tally and bar charts', () => {
-    for (const x of gen(1).filter(y => y.view.type === 'chart')) {
-      expect(cats(x)).toHaveLength(3);
-      for (const c of cats(x)) expect(c.n).toBeLessThanOrEqual(MAX_COUNT[1]);
-    }
-    const styles = new Set(gen(3).flatMap(x => (x.view.type === 'chart' ? [x.view.style] : [])));
-    expect(styles).toEqual(new Set(['tally', 'bars', 'picto', 'table']));
-    expect(new Set(gen(1).flatMap(x => (x.view.type === 'chart' ? [x.view.style] : [])))).toEqual(new Set(['blocks', 'picto', 'table']));
-  });
-
-  it('read, most, least, diff, range, total and same agree with the data', () => {
+  it('every answer agrees with the data', () => {
     for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 400)) {
-      if (x.view.type !== 'chart') continue;
-      const c = cats(x), n = (l: string) => c.find(k => k.label === l)!.n;
-      const by = [...c].sort((a, b) => b.n - a.n);
-      if (x.kind === 'read') expect(x.target).toBe(String(n(x.prompt.replace('How many chose ', '').replace('?', ''))));
-      if (x.kind === 'most') { expect(x.target).toBe(by[0].label); expect(by[0].n).toBeGreaterThan(by[1].n); }
-      if (x.kind === 'least') { expect(x.target).toBe(by.at(-1)!.label); expect(by.at(-1)!.n).toBeLessThan(by.at(-2)!.n); }
-      if (x.kind === 'range') expect(x.target).toBe(String(by[0].n - by.at(-1)!.n));
-      if (x.kind === 'total') expect(x.target).toBe(String(sum(x)));
-      if (x.kind === 'diff') {
-        const m = /more chose (.+) than (.+)\?/.exec(x.prompt)!;
-        expect(x.target).toBe(String(n(m[1]) - n(m[2])));
-        expect(Number(x.target)).toBeGreaterThan(0);
+      const v = x.view;
+      if (v.type === 'towers') expect(v.counts[PET_NAMES.indexOf(x.target)]).toBe(x.prompt.includes('MOST') ? Math.max(...v.counts) : Math.min(...v.counts));
+      if (x.kind === 'build' || x.kind === 'table') expect(x.target).toBe((v as { counts: number[] }).counts.join(' '));
+      if (v.type === 'rows' && x.kind === 'more') expect(Number(x.target)).toBe(v.counts[v.a] - v.counts[v.b]);
+      if (v.type === 'rows' && x.kind === 'same') {
+        expect(v.counts[PET_NAMES.indexOf(x.target)]).toBe(v.counts[v.a]);
+        expect(PET_NAMES.indexOf(x.target)).not.toBe(v.a);
       }
-      if (x.kind === 'same') {
-        const first = x.prompt.replace('Which one has the same number as ', '').replace('?', '');
-        expect(n(x.target)).toBe(n(first));
-        expect(x.target).not.toBe(first);
-        expect(c.filter(k => k.n === n(first))).toHaveLength(2);
-        expect(x.options).not.toContain(first);
-      }
-    }
-  });
-
-  it('count and match agree with the loose pictures', () => {
-    for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 300)) {
-      if (x.view.type !== 'raw') continue;
-      const items = x.view.items;
-      if (x.kind === 'count') {
-        expect(items.length).toBeLessThanOrEqual(18);
-        expect(new Set(items).size).toBe(stage === 1 ? 2 : 3);
-        // the question names a kind; the right number is how many of that kind's picture there are
-        const counts = Object.values(items.reduce<Record<string, number>>((m, e) => ({ ...m, [e]: (m[e] ?? 0) + 1 }), {}));
-        expect(counts).toContain(Number(x.target));
-      }
-      if (x.kind === 'match') {
-        const counts = new Map<string, number>();
-        for (const e of items) counts.set(e, (counts.get(e) ?? 0) + 1);
-        const found = [...counts.values()].sort().join();
-        const given = x.target.split(', ').map(s => Number(s.split(' ').at(-1))).sort().join();
-        expect(given).toBe(found);
+      if (v.type === 'rows' && x.kind === 'total') expect(Number(x.target)).toBe(v.counts.reduce((a, b) => a + b));
+      if (v.type === 'item') {
+        const it = TWO_WAY.find(i => i.emoji === v.emoji)!;
+        expect(x.target).toBe(boxName(it));
         expect(x.options).toHaveLength(4);
       }
+      if (v.type === 'sky') {
+        const c = v.counts, m = /more (\w+)s than (\w+)s/.exec(x.prompt);
+        const want = m ? c[PET_NAMES.indexOf(m[1])] - c[PET_NAMES.indexOf(m[2])] : x.prompt.includes('range') ? Math.max(...c) - Math.min(...c) : c.reduce((a, b) => a + b);
+        expect(Number(x.target)).toBe(want);
+      }
+      if (v.type === 'who') {
+        const want = x.prompt.includes('BOTH') ? ['both'] : x.prompt.includes('ONLY') ? ['onlyA'] : x.prompt.includes('neither') ? ['neither'] : ['onlyA', 'both'];
+        expect(x.target).toBe(ZONES.map((z, i) => (want.includes(z) ? v.counts[i] : 0)).join(' '));
+      }
+      if (v.type === 'votes') expect(x.target).toBe(v.counts.join(' '));
     }
-  });
-
-  it('sort box: the answer is the colour of the item', () => {
-    for (const x of gen(1, 200).filter(y => y.kind === 'sortBox')) {
-      expect(x.options).toHaveLength(2);
-      expect(x.options).toContain(x.target);
-    }
-  });
-
-  it('sort box grade 2: four boxes, colour and fruit, one right answer', () => {
-    const qs = gen(2, 300).filter(y => y.kind === 'sortBox');
-    expect(qs.length).toBeGreaterThan(0);
-    for (const x of qs) {
-      expect(x.options).toHaveLength(4);
-      expect(new Set(x.options).size).toBe(4);
-      expect(x.options).toContain(x.target);
-      const it = SORT_ITEMS.find(i => x.prompt.includes(`the ${i.name} `))!;
-      expect(x.target).toBe(twoWayBox(it.colour, it.fruit));
-    }
-  });
-
-  it('Venn and Carroll answers agree with the numbers', () => {
-    const qs = gen(3, 400).filter(x => x.kind === 'sets');
-    expect(new Set(qs.map(x => x.view.type === 'sets' && x.view.style))).toEqual(new Set(['venn', 'carroll']));
-    for (const x of qs) {
-      if (x.view.type !== 'sets') throw new Error('no sets');
-      const d = x.view.data;
-      const want = x.prompt.includes(' both ') ? d.both : x.prompt.includes(' only ') ? d.onlyA : x.prompt.includes(' neither ') ? d.neither : d.onlyA + d.both;
-      expect(x.target).toBe(String(want));
-    }
-  });
-
-  it('summary lists the counts in order', () => {
-    expect(summary([{ label: 'Dog', emoji: '🐶', n: 3 }, { label: 'Cat', emoji: '🐱', n: 1 }])).toBe('Dog 3, Cat 1');
   });
 });
 
@@ -148,139 +85,71 @@ describe('check', () => {
 });
 
 describe('challenge view', () => {
-  it('shows the picture and does not mark the answer', () => {
+  it('starts with nothing chosen, and no buttons under the scene', () => {
     for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 80)) {
       const el = document.createElement('div');
       const v = graphBuilderToy.renderChallenge(el, x, mkCtx(stage));
-      expect(all(el, 'graph-picture')).toHaveLength(1);
-      expect(el.innerHTML).not.toContain('is-selected');
+      expect(all(el, '[data-role="scene"]')).toHaveLength(1);
+      expect(all(el, 'button')).toHaveLength(0);
+      expect(all(el, '[aria-pressed="true"]')).toHaveLength(0);
       expect(v.getAnswer()).toBeNull();
-      all(el, 'choice')[0].click();
-      expect(v.getAnswer()).toBe(x.options[0]);
       v.destroy();
     }
   });
-  it('each chart style draws one box, row or bar per kind', () => {
-    const el = document.createElement('div');
-    for (const x of gen(3, 100).filter(y => y.view.type === 'chart')) {
-      const host = document.createElement('div');
-      graphBuilderToy.renderChallenge(host, x, mkCtx(3));
-      expect(host.querySelectorAll('[data-role^="chart-"]')).toHaveLength(1);
-      if (x.view.type === 'chart' && x.view.style === 'tally') expect(host.querySelectorAll('[data-role="tally"]')).toHaveLength(cats(x).length);
-      el.append(host);
+  it('the right answer can be given by tapping the pictures', () => {
+    for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 80)) {
+      const el = document.createElement('div');
+      void graphBuilderToy.demonstrate!(el, x, mkCtx(stage));
+      expect(all(el, '[data-role="scene"]'), x.kind).toHaveLength(1);
     }
+    const el = document.createElement('div');
+    const x = gen(1).find(q => q.kind === 'build')!;
+    const v = graphBuilderToy.renderChallenge(el, x, mkCtx(1));
+    x.target.split(' ').forEach((n, i) => { for (let j = 0; j < Number(n); j++) tapAll(el, `Add block ${PET_NAMES[i]}`); });
+    expect(v.getAnswer()).toBe(x.target);
+    v.destroy();
   });
 });
 
 describe('explore teaches what challenge asks', () => {
   const open = (stage: Stage) => { const el = document.createElement('div'); const v = graphBuilderToy.explore(el, mkCtx(stage)); return { el, v }; };
+  const tabs = (el: HTMLElement) => all(el, '[data-role="scene-topic"]');
 
-  it('grade 1: adding votes changes the graph and says most and least', () => {
+  it('has its own two topics at each grade', () => {
+    const names = ([1, 2, 3] as Stage[]).map(g => { const { el, v } = open(g); const n = tabs(el).map(b => b.textContent); v.destroy(); return n; });
+    expect(names).toEqual([['Block towers', 'Colour baskets'], ['Sticker chart', 'Two-way house'], ['Tally and city', 'Who likes what']]);
+  });
+
+  it('grade 1: a vote adds a block and names the tallest tower', () => {
     const { el, v } = open(1);
-    expect($(el, 'graph-verdict').textContent).toContain('The most is Grapes with 4');
-    expect($(el, 'graph-verdict').textContent).not.toContain('Altogether');
-    $(el, 'vote-1').click();
-    $(el, 'vote-1').click();
-    $(el, 'vote-1').click();
-    expect($(el, 'graph-verdict').textContent).toContain('Banana');
+    tapAll(el, 'Vote cat');
+    expect(all(el, '[data-role="block"]')).toHaveLength(1);
+    expect(said(el)).toContain('cat tower is the tallest');
     v.destroy();
   });
 
-  it('grade 2: says how many more and how many altogether, and can start again', () => {
+  it('grade 2: stickers add up, the chart flips to a table, and the house replies softly', () => {
     const { el, v } = open(2);
-    expect($(el, 'graph-verdict').textContent).toMatch(/more than/);
-    expect($(el, 'graph-verdict').textContent).toContain('Altogether there are 10');
-    $(el, 'style-table').click();
-    expect(all(el, 'chart-table')).toHaveLength(1);
-    $(el, 'graph-clear').click();
-    expect($(el, 'graph-verdict').textContent).toContain('Tap a picture');
+    tapAll(el, 'Sticker dog');
+    expect(said(el)).toContain('Altogether 7');
+    tapAll(el, 'Show table');
+    expect(all(el, '[data-role="table-count"]').map(e => e.textContent)).toEqual(['3', '3', '1']);
+    tabs(el)[1].click();
+    tapAll(el, 'yellow, not fruit'); // the first thing is a red apple
+    expect(said(el)).toContain('Ask two things');
+    expect(said(el)).not.toMatch(/wrong/i);
     v.destroy();
   });
 
-  it('grade 3: tally and bar charts, and a Venn diagram you can tap', () => {
+  it('grade 3: tally sticks become a bar chart, and a child walks into a hoop', () => {
     const { el, v } = open(3);
-    expect(all(el, 'chart-tally')).toHaveLength(1);
-    $(el, 'style-bars').click();
-    expect(all(el, 'chart-bars')).toHaveLength(1);
-    expect($(el, 'graph-verdict').textContent).toContain('more than');
-    el.querySelector<SVGElement>('[data-region="both"]')!.dispatchEvent(new Event('click'));
-    expect($(el, 'sets-verdict').textContent).toContain('in both groups');
-    $(el, 'sets-carroll-btn').click();
-    el.querySelector<HTMLElement>('[data-region="onlyA"]')!.click();
-    expect($(el, 'sets-verdict').textContent).toContain('only pizza');
-    v.destroy();
-  });
-
-  it('grade 2 sorts by colour and fruit into four boxes, with a soft reply when it is wrong', () => {
-    const { el, v } = open(2);
-    $(el, 'box-Red fruit').click();
-    expect($(el, 'sort-verdict').textContent).toContain('Yes!');
-    $(el, 'box-Yellow fruit').click();
-    expect($(el, 'sort-verdict').textContent).toContain('Is it a fruit?');
-    expect($(el, 'sort-verdict').textContent).not.toMatch(/wrong/i);
-    v.destroy();
-  });
-
-  it('grade 1 can sort an item into a box, with a soft reply when it is wrong', () => {
-    const { el, v } = open(1);
-    $(el, 'box-Red things').click();
-    expect($(el, 'sort-verdict').textContent).toContain('Yes!');
-    $(el, 'box-Yellow things').click();
-    expect($(el, 'sort-verdict').textContent).toContain('Which box has that colour?');
-    expect($(el, 'sort-verdict').textContent).not.toMatch(/wrong/i);
-    v.destroy();
-  });
-
-  it.each([2, 3] as Stage[])('grade %i: count loose pictures, then write the counts in a table (what "match" asks)', stage => {
-    const { el, v } = open(stage);
-    expect(all(el, 'count-row')).toHaveLength(3);
-    expect($(el, 'count-cell-0').textContent).toBe('?');
-    $(el, 'count-row-0').click();
-    expect($(el, 'count-cell-0').textContent).toMatch(/^\d+$/);
-    expect($(el, 'count-cell-1').textContent).toBe('?');
-    expect($(el, 'count-verdict').textContent).not.toContain('matches');
-    $(el, 'count-row-1').click();
-    $(el, 'count-row-2').click();
-    expect($(el, 'count-verdict').textContent).toContain('matches the pictures');
-    const total = all(el, 'count-pictures')[0].querySelectorAll('span').length;
-    expect([0, 1, 2].reduce((s, i) => s + Number($(el, `count-cell-${i}`).textContent), 0)).toBe(total);
-    $(el, 'count-next').click();
-    expect($(el, 'count-cell-0').textContent).toBe('?');
-    v.destroy();
-  });
-
-  it('grade 1: count loose pictures of two kinds (what "count" asks), no table', () => {
-    const { el, v } = open(1);
-    expect(all(el, 'count-row')).toHaveLength(2);
-    expect($(el, 'count-cell-0').textContent).toBe('?');
-    $(el, 'count-row-0').click();
-    expect($(el, 'count-cell-0').textContent).toMatch(/^\d+$/);
-    expect($(el, 'count-cell-1').textContent).toBe('?');
-    expect($(el, 'count-verdict').textContent).not.toContain('table');
-    $(el, 'count-row-1').click();
-    expect($(el, 'count-verdict').textContent).toContain('You counted every kind');
-    const total = all(el, 'count-pictures')[0].querySelectorAll('span').length;
-    expect([0, 1].reduce((s, i) => s + Number($(el, `count-cell-${i}`).textContent), 0)).toBe(total);
-    $(el, 'count-next').click();
-    expect($(el, 'count-cell-0').textContent).toBe('?');
-    v.destroy();
-  });
-
-  it('grade 3 Make a graph is not the same as grade 2: bigger numbers and the range', () => {
-    const g2 = open(2), g3 = open(3);
-    expect($(g2.el, 'graph-verdict').textContent).toContain('Altogether there are 10');
-    expect($(g2.el, 'graph-verdict').textContent).not.toContain('range');
-    expect($(g3.el, 'graph-verdict').textContent).toContain('Altogether there are 24');
-    expect($(g3.el, 'graph-verdict').textContent).toContain('The range is 6');
-    expect($(g3.el, 'graph-verdict').textContent).not.toBe($(g2.el, 'graph-verdict').textContent);
-    expect(all(g2.el, 'chart-tally')).toHaveLength(0);
-    g2.v.destroy(); g3.v.destroy();
-  });
-
-  it('the vote buttons stop at the top of the graph', () => {
-    const { el, v } = open(1);
-    for (let i = 0; i < 20; i++) $(el, 'vote-0').click();
-    expect($(el, 'graph-verdict').textContent).toContain('most the graph can hold');
+    tapAll(el, 'Count dog');
+    expect(all(el, '[data-role="stick"]')).toHaveLength(1);
+    tapAll(el, 'Show bar chart');
+    expect(said(el)).toContain('Bar chart');
+    tabs(el)[1].click();
+    tapAll(el, 'Child who likes 🥪');
+    expect(said(el)).toContain('outside both hoops');
     v.destroy();
   });
 });

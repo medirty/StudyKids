@@ -65,7 +65,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Mirror Move | 1-3 | adegan pop-up. 1: putar balok ke lubang. 2: lipat kertas, kincir, katak di kolam. 3: cat lalu lipat, taruh tongkat cermin di petak | dimainkan di adegan. 1: papan It fits / No fit, ketuk kotak. 2: papan Yes/No, sakelar dua garis, ketuk petak kolam, hitung putaran kincir (− / +). 3: warnai separuh yang hilang, pilih garis simetri di petak | ya (mockup `phase2-mirror-popup.html`, kelas 3 `phase2-mirror-grade3.html`) |
 | Treasure Map | 1-3 | WK; kelas 1 ketuk dua benda | PK | ya |
 | Patterns | 1-3 | ketuk angka; unit gambar | UB dan PK | ya |
-| Graph Builder | 1-3 | ? | PK | ? |
+| Graph Builder | 1-3 | adegan pop-up. 1: menara balok, keranjang warna. 2: stiker (balik ke tabel), rumah dua arah. 3: turus lalu kota batang, anak masuk lingkaran atau tabel | dimainkan di adegan. 1: ketuk menara, bangun menara. 2: ketuk stiker lebih, ketuk baris, ketuk angka, pilih tabel, ketuk kotak rumah. 3: ketuk angka dari gedung, ketuk anak, buat turus | ya (mockup `phase2-graph-popup.html`) |
 | Chance Spinner | 2-3 | putar, lihat hasil | PK | ? |
 | Area Perimeter | 3 | GR | PK | 1 kelas |
 
