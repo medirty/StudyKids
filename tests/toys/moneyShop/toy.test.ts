@@ -171,6 +171,24 @@ describe('explore', () => {
     expect($(el, 'total-result').textContent).toMatch(/^Rp [\d,]+ \+ Rp [\d,]+ = Rp [\d,]+$/);
   });
 
+  it('grade 3: the change is counted only after the price has been said', async () => {
+    vi.useFakeTimers();
+    let spoken = () => {};
+    const speech = { speak: () => new Promise<void>(r => { spoken = r; }), stop() {}, available: true };
+    const el = document.createElement('div');
+    const v = moneyShopToy.explore(el, { ...ctx(3), autoRead: true, speech });
+    tab(el, 'Change');
+    const price = $(el, 'demo-total').textContent;
+    click(el.querySelector('[aria-label="Count the change"]')!);
+    await vi.advanceTimersByTimeAsync(3000); // the voice is still talking
+    expect($(el, 'demo-total').textContent).toBe(price);
+    spoken();
+    await vi.advanceTimersByTimeAsync(100);
+    expect($(el, 'demo-total').textContent).not.toBe(price);
+    v.destroy();
+    vi.useRealTimers();
+  });
+
   it('switching to Dollar changes the wallet and is remembered', () => {
     const el = document.createElement('div');
     moneyShopToy.explore(el, ctx(2));

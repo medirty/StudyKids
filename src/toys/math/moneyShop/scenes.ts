@@ -9,7 +9,7 @@ import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { sad, type Hoho } from '../mirrorMove/page';
 import { box, cut, word } from '../count20/scenes';
-import { narrator } from '../numberLine/scenes';
+import { narrator, sleep } from '../numberLine/scenes';
 import {
   CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
 } from './money';
@@ -17,7 +17,7 @@ import {
 const INK = '#3a2a24';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 const FILL = ['#ffe08a', '#d8e0e8', '#ffd257', '#f6b778', '#9fd8f5', '#a8e6b0', '#ffb3bd', '#cdbdf5', '#d3ec8a', '#9fe0d5'];
-type Say = (text: string) => void;
+type Say = (text: string) => void | Promise<void>; // the promise ends when the voice does
 type Grade = 1 | 2 | 3;
 
 /** Coins and notes offered in the wallet, by grade. */
@@ -358,8 +358,8 @@ function changeTopic({ st, ctx, cur, say, fmt }: Page) {
   tap(dog, 'Count the change', async () => {
     if (going) return;
     going = true;
-    say(`Start at ${spokenMoney(cur, price)}. Count up.`);
-    await st.wait(900);
+    // Count only after the whole sentence: the next line would cut it off. 8 s covers a voice that never reports its end.
+    await Promise.all([st.wait(900), Promise.race([say(`Start at ${spokenMoney(cur, price)}. Count up.`), sleep(8000)])]);
     if (!await countUp(st, ctx, coins, values, total, fmt, price)) return;
     total.set(`${fmt(paid)} − ${fmt(price)} = ${fmt(paid - price)}`);
     hop(st, inner(dog), 26);
@@ -396,7 +396,7 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
     const say: Say = text => {
       if (!page.alive()) return;
       out.textContent = text;
-      if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+      if (ready && ctx.autoRead) return ctx.speech.speak(text).catch(() => {});
     };
     holder.replaceChildren(page.root);
     const c = cur;
