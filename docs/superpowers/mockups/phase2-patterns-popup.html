@@ -1,0 +1,439 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patterns grades 1-3: pop-up mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:600 17px/1.4 Fredoka,sans-serif;color:#3a2a24;background:#f5eedc;padding:12px 12px 32px;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+button{font:700 17px Fredoka,sans-serif;min-height:56px;border-radius:18px;border:2px solid #CBD5E1;background:#fff;color:#334155;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);padding:4px}
+button:active{translate:0 3px;box-shadow:0 1px 0 rgba(0,0,0,.14)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #3B82F6;outline-offset:3px}
+button[aria-pressed=true]{background:#3a2a24;border-color:#3a2a24;color:#fff}
+.icon{font-size:32px}
+.primary{background:#047857;border-color:#047857;color:#fff}
+.book{position:relative;background:#1f5566;border-radius:18px;padding:8px 8px 12px;box-shadow:0 12px 24px -8px rgba(58,42,36,.5),inset 0 0 0 2px #e0b456}
+#s{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation;background:#f5eedc}
+.book::after{content:"";position:absolute;inset:8px 8px 12px;border-radius:10px;pointer-events:none;background:var(--grain),linear-gradient(90deg,transparent 46%,rgba(58,42,36,.14) 50%,transparent 54%),radial-gradient(ellipse at 40% 20%,rgba(255,232,170,.25),transparent 55%,rgba(58,42,36,.28));mix-blend-mode:multiply}
+.leaf{position:absolute;inset:8px 8px 12px;background:#f5eedc var(--grain);border-radius:10px;transform-origin:left;pointer-events:none;box-shadow:12px 0 24px rgba(58,42,36,.4);z-index:2}
+.cut{filter:url(#cut)}
+.pop{transform-box:fill-box;transform-origin:50% 100%}
+.lids{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
+@keyframes blink{0%,93%,100%{scale:1 1}96%{scale:1 .08}}
+@media(prefers-reduced-motion:reduce){.lids{animation:none}}
+button svg{height:42px;width:100%;display:block}
+svg text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle}
+.say{display:flex;gap:8px;align-items:center;min-height:56px}
+.say p{flex:1;text-align:center;font-size:19px}
+.say button{width:56px;flex:none}
+input[type=range]{width:100%;height:56px;accent-color:#047857}
+.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.ring{fill:none}.ghost{pointer-events:none}
+.tap[aria-pressed=true]>.ring{fill:#bbf7d0;stroke:#047857;stroke-width:5}.tap:focus-visible>.ring{stroke:#3B82F6;stroke-width:5}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+</style></head><body><main>
+<div class="row" id="grades"></div>
+<div class="row" id="modes"></div>
+<div class="row" id="topics"></div>
+<div class="row" id="subs"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-50%" y="-60%" width="200%" height="230%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/>
+<feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/>
+<feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/>
+<feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/>
+<feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<div class="book" id="book"><svg id="s" viewBox="0 0 400 300" role="img" aria-label="Animated scene"></svg></div>
+<div class="say"><p id="say" role="status"></p><button id="hear" aria-label="Hear it again">🔊</button></div>
+<div id="tools" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="row"><button id="go" class="primary">Check</button><button id="next">Next ➜</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), S=$('s');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let grade=1,mode='explore',topic=0,job=0,run=0,busy=false,check=()=>{};
+
+/* ---------- helpers ---------- */
+function svg(tag,attrs={},parent=S,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;parent.append(e);return e}
+const g=(x=0,y=0,parent=S)=>{const e=svg('g',{},parent);place(e,x,y);return e};
+function place(e,x,y,r=0,s=1){e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e._p=[x,y,r,s]}
+/* move from where it is to a new place; frames can override the path */
+function go(e,x,y,{r=0,s=1,ms=500,ease='cubic-bezier(.34,1.56,.64,1)',delay=0}={}){
+  const from=e.style.transform;place(e,x,y,r,s);
+  return e.animate([{transform:from},{transform:e.style.transform}],{duration:calm?1:ms,delay:calm?0:delay,easing:ease,fill:'backwards'}).finished.catch(()=>{})}
+const loop=(e,frames,ms)=>{if(!calm)e.animate(frames,{duration:ms,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})};
+const wait=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,150):ms));
+let spoken='';
+function say(t){spoken=t;$('say').textContent=t;speak()}
+function speak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken.replace(/[^\p{L}\p{N}\s.,!?']/gu,''));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch{}}
+let ac;function beep(f,d=.12,type='sine'){try{ac??=new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+/* our own cut-paper drawings, feet at 0,0, about 60 wide */
+const K='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.8" fill="#3a2a24"/><circle cx="${x+1.2}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
+const face=(y,d=9)=>eye(-d,y)+eye(d,y)+`<path d="M-4 ${y+9} Q0 ${y+13} 4 ${y+9}" fill="none" ${K}/><circle cx="${-d-6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/><circle cx="${d+6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/>`;
+const ART={
+ '🪶':`<path d="M-18 -2 C-14 -30 4 -52 22 -54 C22 -32 10 -10 -18 -2Z" fill="#7cc6ef" ${K}/><path d="M-22 2 L14 -42" fill="none" ${K}/>`,
+ '🍎':`<path d="M0 -38 C10 -50 30 -40 26 -18 C22 0 8 2 0 -3 C-8 2 -22 0 -26 -18 C-30 -40 -10 -50 0 -38Z" fill="#e8413a" ${K}/><path d="M0 -38 Q2 -50 8 -52" fill="none" ${K}/><path d="M4 -46 q10 -10 18 -3 q-9 9 -18 3Z" fill="#62c24c" ${K}/>${face(-24)}`,
+ '🐕':`<ellipse cy="-14" rx="24" ry="15" fill="#d9a25f" ${K}/><path d="M22 -18 q14 -4 12 -18" fill="none" stroke="#d9a25f" stroke-width="7" stroke-linecap="round"/><circle cy="-36" r="21" fill="#e8b878" ${K}/><path d="M-18 -50 q-18 6 -8 30 q10 -4 12 -20Z M18 -50 q18 6 8 30 q-10 -4 -12 -20Z" fill="#8a5a34" ${K}/>${face(-39,8)}`,
+ '🚗':`<path d="M-32 -10 V-24 Q-30 -28 -20 -28 L-12 -44 H14 L24 -28 Q32 -28 32 -20 V-10Z" fill="#d8423a" ${K}/><path d="M-9 -40 H1 V-29 H-15Z M5 -40 H12 L19 -29 H5Z" fill="#c9ecf7" ${K}/><circle cx="-18" cy="-8" r="9" fill="#3a2a24"/><circle cx="18" cy="-8" r="9" fill="#3a2a24"/><circle cx="-18" cy="-8" r="3.5" fill="#ffd766"/><circle cx="18" cy="-8" r="3.5" fill="#ffd766"/>`,
+ '🐘':`<path d="M-24 0 V-14 H-10 V0Z M10 0 V-14 H24 V0Z" fill="#8f9fbc" ${K}/><ellipse cy="-28" rx="32" ry="23" fill="#a9b8d4" ${K}/><ellipse cx="-27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/><ellipse cx="27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/>${face(-42,10)}<path d="M0 -32 q-2 22 12 22" fill="none" stroke="#a9b8d4" stroke-width="9" stroke-linecap="round"/>`,
+ '🐈':`<path d="M20 -8 q22 -2 14 -28" fill="none" stroke="#f0a24a" stroke-width="8" stroke-linecap="round"/><ellipse cy="-18" rx="23" ry="19" fill="#f6b45e" ${K}/><path d="M-19 -52 L-20 -70 L-4 -59Z M19 -52 L20 -70 L4 -59Z" fill="#f6b45e" ${K}/><circle cy="-45" r="20" fill="#f9c27a" ${K}/>${face(-48,8)}`,
+ '🐠':`<path d="M12 -12 L28 -24 V0Z" fill="#ffcf3f" ${K}/><ellipse cy="-12" rx="18" ry="13" fill="#ff8a3c" ${K}/><path d="M-1 -24 q4 11 0 24 M8 -22 q4 10 0 20" fill="none" stroke="#fffdf7" stroke-width="4"/>${eye(-8,-15)}`,
+ '🐢':`<circle cx="-22" cy="-30" r="13" fill="#9fd57a" ${K}/><ellipse cx="-12" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><ellipse cx="18" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><path d="M-18 -8 Q-16 -40 6 -40 Q30 -38 30 -8Z" fill="#4f8f46" ${K}/><path d="M-4 -36 L4 -24 L-6 -12 M14 -36 L4 -24 L18 -12" fill="none" ${K}/>${eye(-27,-32)}${eye(-17,-32)}`,
+ '🐼':`<ellipse cy="-18" rx="25" ry="20" fill="#3a2a24"/><ellipse cy="-16" rx="15" ry="15" fill="#fffdf7"/><circle cx="-18" cy="-64" r="9" fill="#3a2a24"/><circle cx="18" cy="-64" r="9" fill="#3a2a24"/><circle cy="-48" r="24" fill="#fffdf7" ${K}/><ellipse cx="-9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><ellipse cx="9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><circle cx="-8" cy="-51" r="3" fill="#fff"/><circle cx="10" cy="-51" r="3" fill="#fff"/><path d="M-6 -35 Q0 -29 6 -35" fill="none" ${K}/>`,
+ '🍃':`<path d="M-22 0 C-24 -30 2 -40 22 -34 C20 -8 2 6 -22 0Z" fill="#62c24c" ${K}/><path d="M-22 0 L14 -28" fill="none" ${K}/>`,
+ '🪚':`<path d="M-4 -30 L30 -6 L24 -6 L20 -2 L16 -8 L12 -3 L8 -13 L3 -9 L0 -19 L-8 -15Z" fill="#c9d3da" ${K}/><path d="M-22 -36 Q-6 -44 -2 -30 L-10 -14 Q-28 -16 -22 -36Z" fill="#8a5a34" ${K}/>`,
+ '📏':`<rect x="-30" y="-30" width="60" height="18" rx="3" fill="#ffd766" ${K}/><path d="M-20 -30 v8 M-10 -30 v5 M0 -30 v8 M10 -30 v5 M20 -30 v8" fill="none" ${K}/>`,
+ '⚖️':`<rect x="-26" y="-18" width="52" height="18" rx="6" fill="#d8423a" ${K}/><rect x="-30" y="-30" width="60" height="9" rx="4" fill="#c9d3da" ${K}/><circle cy="-9" r="6" fill="#fffdf7" ${K}/>`,
+ '🫗':`<path d="M-18 -44 H16 L14 0 H-16Z" fill="#c9ecf7" ${K}/><path d="M-15 -20 H14 L13 -2 H-14Z" fill="#4fb3ea"/><path d="M16 -36 q16 2 0 22" fill="none" ${K}/>`,
+ '🍚':`<path d="M-20 0 Q-30 -26 -8 -36 L-14 -48 H14 L8 -36 Q30 -26 20 0Z" fill="#ecd49a" ${K}/><path d="M-10 -36 H10" fill="none" ${K}/>`,
+ '🧃':`<path d="M-17 0 V-34 L-9 -44 H9 L17 -34 V0Z" fill="#ff8a3c" ${K}/><circle cy="-17" r="9" fill="#ffd766" ${K}/><path d="M4 -44 L12 -56" fill="none" ${K}/>`,
+ '🎀':`<path d="M0 -22 L-28 -38 V-6Z M0 -22 L28 -38 V-6Z" fill="#e8413a" ${K}/><circle cy="-22" r="8" fill="#d8423a" ${K}/>`,
+ '👣':`<ellipse cx="-13" cy="-14" rx="9" ry="14" fill="#8a5a34" ${K}/><ellipse cx="13" cy="-30" rx="9" ry="14" fill="#8a5a34" ${K}/>`,
+};
+function emoji(ch,size,parent){if(!ART[ch])return svg('text',{'font-size':size,y:0},parent,ch);
+  const o=svg('g',{},parent),a=svg('g',{class:'cut',transform:`scale(${size/48})`},o);a.innerHTML=ART[ch];return o}
+function burst(x,y,colors=['#e8413a','#ffcf3f','#4fb3ea','#62c24c'],n=18){for(let i=0;i<n;i++){const p=g(x,y);svg('path',{d:i%3?'M-6 -4 L7 -6 L4 6 L-5 4Z':'M0 -9 L3 -3 L9 -2 L4 3 L6 9 L0 5 L-6 9 L-4 3 L-9 -2 L-3 -3Z',fill:colors[i%colors.length],stroke:'#fffdf7','stroke-width':1.5},p);const a=i/n*6.28,d=60+i%3*30;
+  go(p,x+Math.cos(a)*d,y+Math.sin(a)*d-30,{r:i*40,ms:700,ease:'cubic-bezier(.2,.8,.4,1)'}).then(()=>go(p,p._p[0],p._p[1]+90,{s:0,ms:500,ease:'ease-in'})).then(()=>p.remove())}}
+function win(x,y,pip){burst(x,y);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110));pip?.mood('happy');pip?.jump()}
+
+/* ---------- the approved characters (same code as phase2-characters-paper.html) ---------- */
+const FRIENDS=(()=>{
+const INK='#3a2a24',K=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const el=(tag,at,fill,extra=K)=>`<${tag} ${at} fill="${fill}" ${extra}/>`;
+const P=(d,fill,extra)=>el('path',`d="${d}"`,fill,extra);
+const O=(x,y,rx,ry,fill,extra)=>el('ellipse',`cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`,fill,extra);
+const line=(d,w=5,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dPath=(cx,cy,rx,ry)=>`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${rx*2} 0a${rx} ${ry} 0 1 0 ${-rx*2} 0Z`;
+let uid=0;
+/* the paper-book look: a hard crescent of shade on one side, then the ink line, then a small gloss */
+function cut(d,base,shade,gloss){const id='c'+uid++;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(-13 -9)"/></g>`
+    +P(d,'none')+(gloss?O(gloss[0],gloss[1],9,6,'#fff',`opacity=".55" transform="rotate(-35 ${gloss[0]} ${gloss[1]})"`):'');}
+/* one face for everyone: tall oval eyes, two lights, wide pink cheeks */
+function face(mood,y,dx=27,k=1){
+  const eye=x=>mood==='happy'?line(`M${x-11} ${y+4}q11 -20 22 0`,6)
+    :`<g class="lids"><ellipse cx="${x}" cy="${y}" rx="${(mood==='wow'?12:10)*k}" ry="${(mood==='wow'?18:15)*k}" fill="${INK}"/><ellipse cx="${x-3*k}" cy="${y-6*k}" rx="${3.8*k}" ry="${5.5*k}" fill="#fff"/><circle cx="${x+3*k}" cy="${y+7*k}" r="${2*k}" fill="#fff"/></g>`;
+  const brow=mood==='hmm'?line(`M${100-dx-12} ${y-22}l21 -7`)+line(`M${100+dx-9} ${y-28}l21 7`):'';
+  return eye(100-dx)+eye(100+dx)+brow+O(100-dx-16,y+19,13,8,'#ff7878','opacity=".5"')+O(100+dx+16,y+19,13,8,'#ff7878','opacity=".5"');}
+const mouth=(mood,y)=>mood==='happy'?P(`M86 ${y}q14 26 28 0z`,'#8a2a2a')+O(100,y+10,7,4,'#ef6f6f','')
+  :mood==='wow'?O(100,y+8,7,9,'#8a2a2a'):mood==='hmm'?line(`M87 ${y+9}c8 -10 16 8 26 -3`):line(`M89 ${y+1}q11 11 22 0`);
+const shadow=O(100,207,52,7,INK,'opacity=".2"');
+const feet=(c,s)=>cut(dPath(80,197,19,10),c,s)+cut(dPath(120,197,19,10),c,s);
+const body=(c,s,belly)=>cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z',c,s)+(belly?O(100,176,19,17,belly,''):'');
+const arms=(c,s,mood)=>(mood==='happy'?['M74 160Q40 150 36 122Q58 116 82 148Z','M126 160Q160 150 164 122Q142 116 118 148Z']
+  :mood==='hmm'?['M74 156Q50 178 68 188Q82 180 86 162Z','M128 158Q142 170 108 150Q108 138 122 142Z']
+  :['M74 154Q52 172 58 190Q76 186 84 164Z','M126 154Q148 172 142 190Q124 186 116 164Z']).map(d=>cut(d,c,s)).join('');
+const HEAD=dPath(100,88,70,63);
+const FRIENDS={
+ 'Hoho the owl':m=>body('#6D5BD0','#4C3FA6')+O(100,174,25,21,'#F4ECFF','')+line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0',3.5,'#B9A8F0')+arms('#6D5BD0','#4C3FA6',m)
+   +cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z','#6D5BD0','#4C3FA6',[64,44])
+   +O(72,88,31,33,'#F4ECFF','')+O(128,88,31,33,'#F4ECFF','')+face(m,86,28)
+   +(m==='happy'||m==='wow'?P('M89 108q11 -8 22 0l-11 24z','#F59E0B')+P('M94 118h12l-6 11z','#8a2a2a',''):P('M90 108q10 -6 20 0l-10 17z','#F59E0B'))+feet('#F59E0B','#c9780a'),
+ 'Dog':m=>body('#eebd7a','#c99150','#fff1d8')+arms('#eebd7a','#c99150',m)+cut(HEAD,'#eebd7a','#c99150',[68,46])
+   +cut('M50 38C12 38 10 108 30 122C54 118 62 80 70 42Z','#9a6038','#77462a')+cut('M150 38C188 38 190 108 170 122C146 118 138 80 130 42Z','#9a6038','#77462a')
+   +O(100,116,31,23,'#fff1d8','')+face(m,88)+O(100,106,10,7,INK)+mouth(m,118)+feet('#eebd7a','#c99150'),
+ 'Cat':m=>line('M128 182q52 6 40 -50',18,INK)+line('M128 182q52 6 40 -50',11,'#f6a24e')+body('#f9b561','#d98a34','#fff1d8')+arms('#f9b561','#d98a34',m)
+   +cut('M38 68L34 10L86 30Z','#f9b561','#d98a34')+cut('M162 68L166 10L114 30Z','#f9b561','#d98a34')+P('M45 46L43 24L64 34Z','#ff9a9a','')+P('M155 46L157 24L136 34Z','#ff9a9a','')
+   +cut(HEAD,'#f9b561','#d98a34',[66,48])+line('M87 30v14M100 27v19M113 30v14',6,'#d98a34')+face(m,88)+P('M94 108h12l-6 7z','#e8413a')+mouth(m,118)
+   +line('M36 104l22 3M38 120l21 -4M164 104l-22 3M162 120l-21 -4',3)+feet('#f9b561','#d98a34'),
+ 'Panda':m=>body('#4a3830','#2a1d18','#fffdf7')+arms('#4a3830','#2a1d18',m)+cut(dPath(48,36,23,23),'#4a3830','#2a1d18')+cut(dPath(152,36,23,23),'#4a3830','#2a1d18')
+   +cut(HEAD,'#fffdf7','#e4d8c4')+O(72,90,22,27,'#4a3830','transform="rotate(32 72 90)"')+O(128,90,22,27,'#4a3830','transform="rotate(-32 128 90)"')
+   +(m==='happy'?line('M62 92q11 -18 22 0M116 92q11 -18 22 0',6,'#fffdf7')+O(56,111,13,8,'#ff7878','opacity=".5"')+O(144,111,13,8,'#ff7878','opacity=".5"'):face(m,88,27,.85).replace(/fill="#3a2a24"/g,'fill="#160f0c"'))+O(100,110,9,6,INK)+mouth(m,120)+feet('#4a3830','#2a1d18'),
+ 'Turtle':m=>cut('M46 192C36 140 62 120 100 120S164 140 154 192Z','#62a653','#3f7d38')+body('#ecd49a','#c9a864')+line('M80 168h40M82 182h36',3,'#c9a864')+arms('#9fd57a','#6fb553',m)
+   +cut(HEAD,'#a8dc82','#76b95a',[66,48])+O(80,38,9,6,'#76b95a','')+O(98,33,5,4,'#76b95a','')+face(m,86)+mouth(m,112)+feet('#9fd57a','#6fb553'),
+ 'Elephant':m=>body('#b9c7e0','#8b9cbd','#e3e9f6')+arms('#b9c7e0','#8b9cbd',m)+cut(dPath(32,86,31,48),'#b9c7e0','#8b9cbd')+cut(dPath(168,86,31,48),'#b9c7e0','#8b9cbd')+O(32,88,17,31,'#ffb3c1','')+O(168,88,17,31,'#ffb3c1','')
+   +cut(dPath(100,84,60,60),'#c5d2ea','#93a4c6',[72,46])+face(m,76,25)
+   +(d=>line(d,21,INK)+line(d,13,'#c5d2ea'))(m==='happy'?'M100 98q-4 34 24 30q15 -6 9 -23':'M100 98q-2 28 6 40q8 10 18 2')+feet('#b9c7e0','#8b9cbd'),
+};
+return FRIENDS})();
+/* drawn on a 200x220 card with feet at 100,207: move the feet to 0,0 */
+const friend=(name,mood,k)=>`<g transform="scale(${k}) translate(-100 -207)">${FRIENDS[name](mood)}</g>`;
+/* a fresh copy every time, so clip ids never repeat */
+for(const[ch,name]of[['🐕','Dog'],['🐈','Cat'],['🐢','Turtle'],['🐼','Panda'],['🐘','Elephant']])
+  Object.defineProperty(ART,ch,{get:()=>friend(name,'calm',.34)});
+
+/* ---------- Hoho, the guide ---------- */
+function pipAt(x,y,scale=1){
+  const o=g(x,y),j=svg('g',{class:'cut'},o),b=svg('g',{},j);o.classList.add('ghost');
+  loop(b,[{scale:'1 1'},{scale:'1.02 .975'}],900);
+  o.style.transform+=` scale(${scale})`;o._p=[x,y,0,scale];
+  o.mood=m=>b.innerHTML=friend('Hoho the owl',m,.42);
+  o.jump=()=>{if(!calm)j.animate([{translate:'0 0'},{translate:'0 -34px',scale:'.95 1.08'},{translate:'0 0',scale:'1.12 .88'},{translate:'0 0',scale:'1 1'}],{duration:520,iterations:2})};
+  o.mood('calm');return o}
+
+/* ---------- the picture itself is the button ---------- */
+function tap(e,label,fn){e.setAttribute('role','button');e.setAttribute('tabindex',0);e.setAttribute('aria-label',label);e.classList.add('tap');e.onclick=fn;
+  e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fn(ev)}};return e}
+/* a ring under it, a see-through finger-sized area over it */
+const touch=(e,w,h,dy=0)=>{const r=svg('ellipse',{class:'ring',cy:dy+2,rx:w/2,ry:11},e);e.prepend(r);svg('rect',{x:-w/2,y:dy-h+12,width:w,height:h,fill:'transparent'},e);return e};
+function item(x,y,ch,size,label,fn,parent=S){const o=g(x,y,parent),b=svg('g',{class:'bob'},o);emoji(ch,size,b);touch(o,Math.max(62,size+10),Math.max(62,size+14));return tap(o,label,fn)}
+/* a hanging paper label with a word or a number */
+function sign(x,y,text,fn,w=96){const o=g(x,y);svg('rect',{class:'ring',x:-w/2-5,y:-33,width:w+10,height:66,rx:18},o);const b=svg('g',{class:'cut bob'},o);
+  svg('rect',{x:-w/2,y:-28,width:w,height:56,rx:14,fill:'#fffdf7',stroke:'#3a2a24','stroke-width':2.5},b);svg('text',{y:7,'font-size':19,fill:'#3a2a24'},b,text);return tap(o,text,fn)}
+/* remembers which picture was chosen and rings it */
+function chooser(fn){let chosen=null;const all=[];return{add(key,make){const e=make(()=>{chosen=key;all.forEach(x=>x.setAttribute('aria-pressed',x===e));beep(420);fn?.(key)});e.setAttribute('aria-pressed','false');all.push(e);return e},get:()=>chosen}}
+/* where on the page a finger is */
+function at(ev){const m=S.getScreenCTM?.();return m&&ev.clientX!==undefined?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):null}
+
+/* a piece of paper that springs up from the page */
+function popUp(e,delay){if(!calm)e.animate([{scale:'1 0',rotate:'-4deg'},{scale:'1 1',rotate:'0deg'}],{duration:620,delay,easing:'cubic-bezier(.3,1.7,.5,1)',fill:'backwards'})}
+function piece(markup,delay,sway){const o=svg('g',{class:'pop'}),i=svg('g',{class:'cut pop'},o);i.innerHTML=markup;popUp(o,delay);
+  if(sway)loop(i,[{rotate:-sway+'deg'},{rotate:sway+'deg'}],1800+delay);return o}
+const L='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+/* paper grain, painted once */
+{const c=document.createElement('canvas');const x=c.getContext?.('2d');if(x){c.width=c.height=160;for(let i=0;i<5200;i++){x.fillStyle=`rgba(90,70,50,${Math.random()*.16})`;x.fillRect(Math.random()*160,Math.random()*160,1+Math.random()*2,1)}
+  document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}}
+
+let retry=false;
+function btn(text,fn,cls=''){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;
+  if(ART[text]){b.innerHTML=`<svg viewBox="-36 -74 72 78" aria-hidden="true">${ART[text]}</svg>`;b.setAttribute('aria-label',text)}return b}
+function turnPage(){if(calm)return;const l=document.createElement('div');l.className='leaf';$('book').append(l);
+  l.animate([{transform:'perspective(900px) rotateY(0deg)'},{transform:'perspective(900px) rotateY(-100deg)',opacity:.2}],{duration:600,easing:'cubic-bezier(.5,0,.3,1)'}).finished.then(()=>l.remove()).catch(()=>{})}
+const row=(...k)=>{const d=document.createElement('div');d.className='row';d.append(...k);return d};
+const tools=(...k)=>$('tools').replaceChildren(...k);
+const press=(b,on)=>{b.setAttribute('aria-pressed',on);return b};
+
+
+
+/* ========== Shared helpers ========== */
+const INK='#3a2a24';
+const rnd=n=>Math.random()*n|0, pickOne=a=>a[rnd(a.length)], mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let pip;const guide=()=>pip=pipAt(30,298,.45);
+const sad=t=>{pip.mood('hmm');beep(180,.25,'triangle');say(t)};
+const good=t=>{win(200,110,pip);say(t)};
+function bg(sky='#fdeccd'){svg('rect',{width:400,height:300,fill:sky});
+  piece('<path d="M-10 70 Q40 34 90 70 T190 70 T290 70 T410 70 V-10 H-10Z" fill="#f0a08a" '+L+'/>',80);
+  piece('<path d="M-10 236 H410 V310 H-10Z" fill="#c98a4b" '+L+'/><path d="M-10 250 H410" stroke="#8a5a34" stroke-width="3"/>',0);
+  svg('rect',{width:400,height:300,fill:'#fffaf0',opacity:.45})}
+const box=(x,y,w,h,fill,parent=S,rx=12,cls='cut')=>{const o=svg('g',{class:cls},parent);svg('rect',{x,y,width:w,height:h,rx,fill,stroke:INK,'stroke-width':2.5},o);return o};
+const word=(x,y,t,size=17,parent=S,fill=INK)=>{const e=svg('text',{x,y,'font-size':size,fill},parent,t);e.style.pointerEvents='none';return e};
+const shake=e=>{if(!calm)e.animate([{translate:'0 0'},{translate:'-7px 0'},{translate:'7px 0'},{translate:'0 0'}],{duration:300,iterations:2})};
+const hop=e=>{if(!calm)e.animate([{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],{duration:360})};
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const PART={2:['half','halves'],3:['third','thirds'],4:['quarter','quarters'],5:['fifth','fifths'],6:['sixth','sixths'],8:['eighth','eighths'],10:['tenth','tenths']};
+const fw=(n,d)=>`${NUM[n]} ${PART[d][n===1?0:1]}`;
+const chalk=(x,y,t)=>{box(x-44,y-22,88,40,'#fffdf7');return word(x,y+6,t,22)};
+/* small reset tag, top left */
+const again=fn=>{const o=g(56,18);svg('rect',{class:'ring',x:-52,y:-18,width:104,height:36,rx:12},o);box(-46,-14,92,28,'#fffdf7',o,10);word(0,5,'↻ Start again',13,o);
+  svg('rect',{x:-52,y:-18,width:104,height:52,fill:'transparent'},o);return tap(o,'Start again',()=>{beep(240);fn()})};
+
+const pet=(ch,x,y,k=.3,parent=S)=>{const o=g(x,y,parent),b=svg('g',{class:'bob'},o);b.innerHTML=`<g class="cut">${friend({'🐕':'Dog','🐈':'Cat','🐢':'Turtle','🐼':'Panda','🐘':'Elephant'}[ch],'calm',k)}</g>`;return o};
+function pick_(ch,key,x,y,label,r=28,size=22){return ch.add(key,f=>{const o=g(x,y),ring=svg('circle',{class:'ring',r:r+7},o),b=svg('g',{class:'cut'},o);svg('circle',{r,fill:'#fffdf7',stroke:INK,'stroke-width':2.5},b);word(0,size/3,label,size,b);svg('circle',{r:r+6,fill:'transparent'},o);return tap(o,label,f)})}
+function picture(ch,key,x,y,w,h,label,draw){return ch.add(key,f=>{const o=g(x,y);svg('rect',{class:'ring',x:-w/2,y:-h/2,width:w,height:h,rx:h/2},o);draw(o);svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);return tap(o,label,f)})}
+const choose=(ch,want,yes,no,done)=>{check=()=>{const v=ch.get();if(v===null)return sad('Tap your answer first.');if(v===want){done?.();good(yes)}else sad(no)}};
+const stepper=(x,y,label,get,set,half=46)=>{[['−',-half],['+',half]].forEach(([t,dx])=>{const o=g(x+dx,y),b=svg('g',{class:'cut'},o);svg('circle',{class:'ring',r:30},o);o.append(b);svg('circle',{r:23,fill:'#047857',stroke:INK,'stroke-width':2.5},b);word(0,9,t,27,b,'#fffdf7');svg('circle',{r:28,fill:'transparent'},o);tap(o,label+' '+t,()=>{if(!busy){set(t==='+'?1:-1);beep(t==='+'?520:380)}})})};
+
+/* ========== Patterns & Sequences, grades 1-3 ========== */
+const FRUIT=['🍎','🍃','🍇','⭐'];
+const FILL={'🍎':'#e8413a','🍃':'#62c24c','🍇':'#8a63c9','⭐':'#ffcf3f'};
+const NAME={'🍎':'apple','🍃':'leaf','🍇':'grapes','⭐':'star'};
+const SHAPE={'🍎':'M0 -11 C6 -18 18 -12 16 2 C14 15 4 17 0 13 C-4 17 -14 15 -16 2 C-18 -12 -6 -18 0 -11Z M0 -11 L4 -19',
+  '🍃':'M-17 13 C-19 -10 0 -19 18 -16 C16 6 0 19 -17 13Z M-17 13 L9 -8',
+  '🍇':'M-8 -9a7 7 0 1 0 .1 0Z M8 -9a7 7 0 1 0 .1 0Z M0 3a7 7 0 1 0 .1 0Z M-9 0a6 6 0 1 0 .1 0Z M9 0a6 6 0 1 0 .1 0Z',
+  '⭐':'M0 -18 L5 -6 L18 -5 L8 4 L11 17 L0 10 L-11 17 L-8 4 L-18 -5 L-5 -6Z'};
+function fruit(x,y,k,parent=S,s=1){const o=g(x,y,parent),c=svg('g',{class:'cut'},o);
+  svg('path',{d:SHAPE[k],fill:FILL[k],stroke:INK,'stroke-width':2,'stroke-linejoin':'round',transform:`scale(${s})`},c);return o}
+const dot=(x,y,fill,parent,r=8)=>svg('circle',{cx:x,cy:y,r,fill,stroke:INK,'stroke-width':1.8},parent);
+/* a picture button with its own hit area */
+function thing(x,y,w,h,label,fn,draw,parent=S){const o=g(x,y,parent);svg('rect',{class:'ring',x:-w/2,y:-h/2,width:w,height:h,rx:16},o);draw(o);
+  svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);return tap(o,label,fn)}
+/* choose one paper card: a number or a word */
+const card=(ch,key,x,y,label,w=74,h=52,size=22)=>ch.add(key,f=>thing(x,y,w,h,label,f,o=>{box(-w/2+5,-h/2+5,w-10,h-10,'#fffdf7',o);word(0,size/3,label,size,o)}));
+const distinct=(want,extra)=>mix([...new Set([want,...mix(extra.filter(v=>v>=0&&v!==want)).slice(0,3)])]);
+function numbers(ch,want,extra,y=266){distinct(want,extra).forEach((v,i)=>card(ch,v,106+i*82,y,String(v),76,56))}
+
+/* ----- grade 1 ----- */
+/* dancers come in one by one and take a partner */
+function danceEx(){S.replaceChildren();bg('#e3f1da');guide();again(render);let n=0;const area=svg('g'),t=word(200,66,'',21);
+  const who=['🐕','🐈','🐢','🐼','🐘'];
+  const draw=()=>{area.replaceChildren();for(let p=0;p<Math.ceil(n/2);p++){const x=58+(p%5)*72,y=p<5?150:216,full=2*p+1<n;
+      svg('ellipse',{cx:x,cy:y+2,rx:34,ry:9,fill:full?'#9fd57a':'#f6a0a0',stroke:INK,'stroke-width':1.5},area);
+      pet(who[(2*p)%5],x-15,y,.2,area);if(full)pet(who[(2*p+1)%5],x+15,y,.2,area)}
+    t.textContent=n?`${n} is ${n%2?'odd':'even'}`:''};
+  const bell=(x,label,d)=>thing(x,264,150,52,label,()=>{const v=Math.max(0,Math.min(10,n+d));if(v===n)return;n=v;beep(360+n*40);draw();
+      if(n){pip.mood(n%2?'hmm':'happy');say(n%2?`${n} is odd. One has no partner.`:`${n} is even. Everyone has a partner.`)}else say('The floor is empty.')},
+    o=>{box(-68,-20,136,40,'#fffdf7',o);word(0,6,label,18,o)});
+  bell(150,'One more',1);bell(306,'One less',-1);draw();say('Invite dancers. Does everyone get a partner?')}
+/* frog jumps over one stone each time */
+function frogEx(){S.replaceChildren();bg('#cdeafb');guide();again(render);let at_=0;const t=word(200,66,'Pick a first stone',20);
+  const pos=n=>[50+((n-1)%5)*74+((n-1)/5|0)%2*10,108+((n-1)/5|0)*40];
+  const stones=[...Array(20)].map((_,i)=>{const n=i+1,[x,y]=pos(n),o=g(x,y),c=svg('g',{class:'cut'},o),e=svg('ellipse',{rx:28,ry:16,fill:'#d9d2c4',stroke:INK,'stroke-width':2},c);word(0,6,String(n),17,o);o.stone=e;return o});
+  const frog=g(360,270);svg('g',{class:'cut'},frog).innerHTML=`<ellipse cy="-12" rx="17" ry="13" fill="#62c24c" ${L}/><circle cx="-9" cy="-25" r="7" fill="#62c24c" ${L}/><circle cx="9" cy="-25" r="7" fill="#62c24c" ${L}/>${eye(-9,-25)}${eye(9,-25)}<path d="M-7 -9 Q0 -3 7 -9" fill="none" ${L}/><rect x="-28" y="-38" width="56" height="48" fill="transparent"/>`;
+  const land=n=>{at_=n;stones[n-1].stone.setAttribute('fill','#ffd766');const[x,y]=pos(n);go(frog,x,y-8,{ms:450});beep(330+n*20)};
+  [1,2].forEach(n=>tap(stones[n-1],'Start on '+n,()=>{stones.forEach(s=>s.stone.setAttribute('fill','#d9d2c4'));land(n);t.textContent=n%2?'Odd numbers':'Even numbers';say(`Start on ${n}. Now tap the frog.`)}));
+  tap(frog,'Jump two',()=>{if(!at_)return sad('Tap stone 1 or stone 2 first.');if(at_+2>20){pip.mood('happy');pip.jump();return say('Every other number. The frog is done.')}land(at_+2);say(String(at_))});
+  S.append(frog);say('Tap stone 1 or stone 2. Then tap the frog.')}
+/* beads that repeat: pick the unit, then grow the string */
+function beadEx(){S.replaceChildren();bg();guide();again(render);let unit=['🍎','🍃'],n=0;const area=svg('g'),t=word(200,200,'',18);
+  const draw=()=>{area.replaceChildren();svg('path',{d:'M14 132 Q200 176 386 132',fill:'none',stroke:'#8a5a34','stroke-width':4},area);
+    [...Array(n)].forEach((_,i)=>fruit(36+i*41,134+Math.sin((i+.5)/9*3.14)*20,unit[i%unit.length],area))};
+  const ch=chooser(k=>{unit=k;n=0;draw();t.textContent='';say('Tap the string to add the next one.')});
+  [['🍎','🍃'],['🍎','🍎','🍃'],['🍎','🍃','🍇']].forEach((u,i)=>ch.add(u,f=>thing(118+i*104,262,100,44,u.map(k=>NAME[k]).join(' '),f,o=>u.forEach((k,j)=>fruit((j-(u.length-1)/2)*28,0,k,o,.62)))));
+  const hit=thing(200,142,390,70,'Add the next one',()=>{if(n>=9){pip.mood('happy');pip.jump();return say('Look. This part repeats.')}n++;draw();beep(300+(n-1)%unit.length*130);say(NAME[unit[(n-1)%unit.length]]);
+    t.textContent=n>=unit.length?'This part repeats: '+unit.map(k=>NAME[k]).join(', '):''},()=>{});
+  draw();say('Pick a pattern. Then tap the string.')}
+
+/* wagons with an empty one at the end */
+function wagonQ(){const unit=pickOne([[0,1],[0,0,1],[0,1,2]]),set=mix(FRUIT),len=unit.length*2+1,seq=[...Array(len+1)].map((_,i)=>set[unit[i%unit.length]]),want=seq[len];
+  S.replaceChildren();bg('#cdeafb');guide();let slot;
+  const w=Math.min(52,388/(len+1)),x0=200-(len)*w/2;
+  seq.forEach((k,i)=>{const x=x0+i*w,last=i===len;box(x-w/2+2,104,w-4,46,last?'#fffdf7':'#f6b45e');dot(x-w/4,155,'#3a2a24',S,7);dot(x+w/4,155,'#3a2a24',S,7);
+    if(last){slot=g(x,127);word(0,8,'?',24,slot)}else fruit(x,127,k,S,.82)});
+  svg('path',{d:'M0 164 H400',stroke:INK,'stroke-width':4});
+  const ch=chooser(k=>{slot.replaceChildren();fruit(0,0,k,slot,.82)});
+  mix([...new Set([...seq,set[3]])]).forEach((k,i,a)=>ch.add(k,f=>thing(200+(i-(a.length-1)/2)*76,238,68,60,NAME[k],f,o=>{box(-28,-24,56,48,'#fffdf7',o);fruit(0,0,k,o)})));
+  say('What comes next? Tap it.');choose(ch,want,'Yes! You found the part that repeats.','Find the part that repeats, then carry on.')}
+/* n children: does everyone get a partner? */
+function partyQ(){const n=3+rnd(10);S.replaceChildren();bg();guide();chalk(52,64,String(n));
+  const balls=[...Array(n)].map((_,i)=>{const o=g(112+(i%6)*48,70+(i/6|0)*40);const c=svg('g',{class:'cut'},o);dot(0,0,'#5aaef0',c,14);return o});
+  const ch=chooser();[['even','Even: all pairs',118,2],['odd','Odd: one left',290,1]].forEach(([k,t,x,c])=>ch.add(k,f=>thing(x,236,160,86,t,f,o=>{box(-74,-38,148,76,'#fffdf7',o);
+    dot(c===2?-13:0,-13,'#5aaef0',o,10);if(c===2)dot(13,-13,'#5aaef0',o,10);word(0,26,t,15,o)})));
+  say(`Is ${n} odd or even? Tap a box.`);choose(ch,n%2?'odd':'even',`Yes! ${n} is ${n%2?'odd':'even'}.`,'Put them in pairs. Is one left over?',
+    ()=>balls.forEach((o,i)=>go(o,132+((i/2|0)%5)*46+(i%2)*14,84+((i/2|0)/5|0)*44)))}
+function hopQ(){const even=Math.random()<.5,a=even?2*(1+rnd(5)):2*rnd(5)+1,want=a+6;S.replaceChildren();bg('#cdeafb');guide();word(200,70,`${even?'Even':'Odd'} numbers`,20);
+  let last;[a,a+2,a+4,'?'].forEach((v,i)=>{const o=g(56+i*96,140),c=svg('g',{class:'cut'},o);svg('ellipse',{rx:36,ry:24,fill:i<3?'#ffd766':'#fffdf7',stroke:INK,'stroke-width':2.5},c);last=word(0,8,String(v),22,o)});
+  const ch=chooser(v=>last.textContent=v);numbers(ch,want,[want-1,want+1,want-2,want+2,want+3],224);
+  say('What number comes next?');choose(ch,want,`Yes! ${a+4} and 2 more is ${want}.`,'Every other number counts. Skip the one in between.')}
+function balloonQ(){const even=Math.random()<.5;const set=new Set();const make=e=>{let n=1+rnd(20);if((n%2===0)!==e)n=n<20?n+1:n-1;return n};
+  const want=make(even);set.add(want);while(set.size<4)set.add(make(!even));S.replaceChildren();bg('#e3f1da');guide();const ch=chooser();
+  mix([...set]).forEach((n,i)=>ch.add(n,f=>thing(62+i*92,130+(i%2)*46,80,100,String(n),f,o=>{const b=svg('g',{class:'bob'},o),c=svg('g',{class:'cut'},b);svg('path',{d:'M0 26 q8 12 -2 22',fill:'none',stroke:INK,'stroke-width':2},c);
+    svg('ellipse',{cy:-8,rx:30,ry:36,fill:['#f0a08a','#ffd766','#cdeafb','#c9b8f4'][i],stroke:INK,'stroke-width':2.5},c);word(0,0,String(n),24,b)})));
+  say(`Pop the ${even?'even':'odd'} number. Tap a balloon.`);choose(ch,want,`Yes! ${want} is ${even?'even':'odd'}.`,even?'Even numbers make pairs with none left over.':'Odd numbers always have one left over.')}
+
+/* ----- grade 2 ----- */
+/* socks on a washing line, slide to change how many */
+function socksEx(){S.replaceChildren();bg('#e3f1da');guide();again(render);const area=svg('g'),t=word(200,262,'',21);
+  const sock=(x,y,fill)=>{const o=g(x,y,area),c=svg('g',{class:'cut'},o);svg('path',{d:'M-6 0 H6 V20 Q14 22 12 30 Q8 34 -4 30 Q-7 28 -6 22Z',fill,stroke:INK,'stroke-width':1.8},c)};
+  const draw=n=>{area.replaceChildren();for(let p=0;p<Math.ceil(n/2);p++){const x=44+(p%5)*78,y=72+(p/5|0)*58,full=2*p+1<n;
+      if(p%5===0)svg('path',{d:`M8 ${y} H392`,stroke:'#8a5a34','stroke-width':3},area);sock(x-9,y,full?'#5aaef0':'#f0635a');if(full)sock(x+11,y,'#5aaef0')}
+    t.textContent=`${n} is ${n%2?'odd':'even'}`};
+  const r=document.createElement('input');r.type='range';r.min=1;r.max=30;r.value=7;r.setAttribute('aria-label','Number of socks');
+  r.oninput=()=>{draw(+r.value);beep(300+r.value*15,.05)};r.onchange=()=>say(t.textContent+'.');tools(r);draw(7);say('Slide to hang more socks. Watch the last one.')}
+/* stamp your own repeating pattern */
+function stampEx(){S.replaceChildren();bg();guide();again(render);let unit=[];const area=svg('g'),t=word(200,206,'',18);
+  const draw=rep=>{area.replaceChildren();box(12,66,376,60,'#fffdf7',area);const list=rep?[...Array(9)].map((_,i)=>unit[i%unit.length]):unit;
+    list.forEach((k,i)=>{const e=fruit(38+i*40.5,96,k,area);popUp(e.firstChild,i*60)})};
+  FRUIT.forEach((k,i)=>thing(52+i*66,166,58,54,'Stamp '+NAME[k],()=>{if(unit.length>=4)unit=[];unit.push(k);beep(380+i*80);t.textContent='';draw()},o=>{box(-24,-22,48,44,'#cdeafb',o);fruit(0,0,k,o)}));
+  thing(348,166,80,54,'Repeat',()=>{if(unit.length<2)return sad('Stamp two or more first.');draw(true);pip.mood('happy');pip.jump();t.textContent='Your part repeats again and again.';say('This part repeats.')},o=>{box(-36,-22,72,44,'#ffd766',o);word(0,6,'Repeat',17,o)});
+  draw();say('Stamp a few pictures. Then tap Repeat.')}
+/* a kangaroo that jumps in 2s, 5s or 10s, both ways shown on the signs */
+function kangaEx(){S.replaceChildren();bg('#e3f1da');guide();again(render);let step=2,terms=[rnd(10)];const area=svg('g'),t=word(200,208,'',19);
+  const draw=()=>{area.replaceChildren();svg('path',{d:'M10 140 H390',stroke:INK,'stroke-width':4},area);const shown=terms.slice(-5);
+    shown.forEach((v,i)=>{const x=44+i*78;if(i){svg('path',{d:`M${x-78} 128 Q${x-39} 76 ${x} 128`,fill:'none',stroke:'#047857','stroke-width':3,'stroke-dasharray':'6 5'},area);word(x-39,96,'+'+step,16,area)}
+      const f=svg('g',{class:'cut'},area);svg('rect',{x:x-24,y:142,width:48,height:34,rx:8,fill:'#fffdf7',stroke:INK,'stroke-width':2},f);word(x,166,String(v),19,area)});
+    t.textContent=terms.length>1?`Rule: add ${step}`:''};
+  const ch=chooser(v=>{step=v;terms=[terms[0]];draw();say(`Jump in ${v}s.`)});
+  [2,5,10].forEach((v,i)=>card(ch,v,104+i*78,262,v+'s',76,52,20));
+  thing(348,262,70,52,'Jump',()=>{terms.push(terms[terms.length-1]+step);draw();beep(400+terms.length*25);say(String(terms[terms.length-1]))},o=>{box(-30,-20,60,40,'#ffd766',o);word(0,6,'Jump',17,o)});
+  draw();say('Pick a jump. Then tap Jump.')}
+
+function buntingQ(){const unit=pickOne([[0,1],[0,0,1],[0,1,1],[0,0,1,1],[0,1,2]]),set=mix(FRUIT),len=unit.length*2+1,seq=[...Array(len+1)].map((_,i)=>set[unit[i%unit.length]]),want=seq[len];
+  S.replaceChildren();bg();guide();svg('path',{d:'M6 82 Q200 130 394 82',fill:'none',stroke:'#8a5a34','stroke-width':3});let slot;
+  const w=388/(len+1);seq.forEach((k,i)=>{const x=6+w*i+w/2,y=84+Math.sin((i+.5)/(len+1)*3.14)*22,c=svg('g',{class:'cut'});
+    svg('path',{d:`M${x-w/2+2} ${y} H${x+w/2-2} L${x} ${y+56}Z`,fill:i===len?'#fff':'#fdeccd',stroke:INK,'stroke-width':2},c);
+    if(i===len){slot=g(x,y+18);word(0,7,'?',20,slot)}else fruit(x,y+18,k,S,Math.min(.75,w/44))});
+  const ch=chooser(k=>{slot.replaceChildren();fruit(0,0,k,slot,Math.min(.75,w/44))});
+  mix([...new Set([...seq,set[3]])]).forEach((k,i,a)=>ch.add(k,f=>thing(200+(i-(a.length-1)/2)*76,244,68,60,NAME[k],f,o=>{box(-28,-24,56,48,'#fffdf7',o);fruit(0,0,k,o)})));
+  say('Which flag comes next?');choose(ch,want,'Yes! The same part repeats.','Find the part that repeats.')}
+/* odd or even, up to 100: two post boxes */
+function postQ(){const n=10+rnd(90);S.replaceChildren();bg('#cdeafb');guide();const letter=g(200,82);box(-40,-26,80,52,'#fffdf7',letter);word(0,9,String(n),26,letter);
+  const ch=chooser(k=>go(letter,k==='odd'?110:290,128,{ms:500}));
+  [['odd','Odd',110,'#f0a08a'],['even','Even',290,'#9fd57a']].forEach(([k,t,x,c])=>ch.add(k,f=>thing(x,200,130,100,t+' post box',f,o=>{box(-52,-40,104,88,c,o);box(-32,-28,64,10,'#3a2a24',o,4);word(0,24,t,24,o)})));
+  say(`Post ${n}. Odd or even?`);choose(ch,n%2?'odd':'even',`Yes! ${n} ends in ${n%10}, so it is ${n%2?'odd':'even'}.`,'Look at the last digit.')}
+function ticketQ(){const even=Math.random()<.5;const make=e=>{let n=10+rnd(89);if((n%2===0)!==e)n++;return n};const want=make(even),set=new Set([want]);while(set.size<4)set.add(make(!even));
+  S.replaceChildren();bg();guide();pet('🐼',200,140,.34);word(200,62,`I only take ${even?'even':'odd'} tickets.`,19);const ch=chooser();
+  mix([...set]).forEach((n,i)=>card(ch,n,104+i*82,220,String(n),76,66,24));
+  say(`Which ticket is ${even?'even':'odd'}?`);choose(ch,want,`Yes! ${want} is ${even?'even':'odd'}.`,'Look at the last digit of each ticket.')}
+const seqOf=(steps,max,downRate=.35)=>{const step=pickOne(steps),down=Math.random()<downRate,start=down?5*step+rnd(max):rnd(max),d=down?-step:step;return{step,down,d,t:[0,1,2,3].map(i=>start+i*d)}};
+/* a train of numbers, one wagon hidden (hole = 4 means "what comes next") */
+function trainQ(hole){const s=seqOf([2,5,10],40),list=[...s.t,s.t[3]+s.d],shown=list.slice(0,hole===4?5:4),want=list[hole];S.replaceChildren();bg('#e3f1da');guide();let slot;
+  const w=76,x0=200-(shown.length-1)*w/2;svg('path',{d:'M0 160 H400',stroke:INK,'stroke-width':4});
+  shown.forEach((v,i)=>{const x=x0+i*w,h=i===hole;box(x-34,100,68,48,h?'#fffdf7':'#f6b45e');dot(x-18,152,'#3a2a24',S,8);dot(x+18,152,'#3a2a24',S,8);const t=word(x,133,h?'?':String(v),23);if(h)slot=t});
+  const ch=chooser(v=>slot.textContent=v);numbers(ch,want,[want+1,want-1,want-s.d,want+2,want+s.d],230);
+  say(hole===4?'What comes next?':'What number is missing?');choose(ch,want,`Yes! Each number is ${s.step} ${s.down?'less':'more'} than the one before.`,'Find the jump between two numbers you can see.')}
+function signQ(){const s=seqOf([2,5,10],40),want=`${s.down?'take away':'add'} ${s.step}`;S.replaceChildren();bg();guide();
+  s.t.forEach((v,i)=>{const x=56+i*96,y=s.down?70+i*22:136-i*22;box(x-34,y,68,40,'#fffdf7');word(x,y+27,String(v),21)});
+  const ch=chooser(),other=s.down?'add':'take away',same=s.down?'take away':'add';
+  mix([want,`${other} ${s.step}`,`${same} ${s.step+1}`,`${same} ${s.step>2?s.step-1:s.step+2}`]).forEach((t,i)=>card(ch,t,(i%2)*150+148,212+(i/2|0)*56,t,144,52,19));
+  say('What is the rule? Tap a sign.');choose(ch,want,`Yes! The rule is ${want}.`,'Look at the jump. Do the numbers get bigger or smaller?')}
+
+/* ----- grade 3 ----- */
+/* a big number: only the last digit decides */
+function digitEx(){S.replaceChildren();bg('#e3f1da');guide();again(render);const d=[1+rnd(9),rnd(10),rnd(10)],area=svg('g'),t=word(200,272,'',20);
+  const draw=()=>{area.replaceChildren();const one=d[2];for(let i=0;i<one;i++){const p=i/2|0,x=96+p*50,y=182+(i%2)*26,c=svg('g',{class:'cut'},area);dot(x,y,(i===one-1&&one%2)?'#f0635a':'#5aaef0',c,11)}
+    t.textContent=`${d.join('')} is ${one%2?'odd':'even'}`};
+  d.forEach((_,i)=>{const o=g(120+i*80,104),c=svg('g',{class:'cut'},o);svg('rect',{x:-32,y:-40,width:64,height:80,rx:14,fill:i===2?'#ffd766':'#fffdf7',stroke:INK,'stroke-width':2.5},c);const n=word(0,14,String(d[i]),40,o);
+    tap(o,['Hundreds','Tens','Ones'][i]+' digit',()=>{d[i]=(d[i]+1)%10||(i?0:1);n.textContent=d[i];beep(320+d[i]*40);draw();say(t.textContent+'.'+(i===2?'':' The last digit did not change.'))})});
+  draw();say('Tap a digit. Which one changes odd or even?')}
+function liftEx(){S.replaceChildren();bg('#cdeafb');guide();again(render);let step=3,down=false,terms=[40+rnd(20)];const area=svg('g');
+  const draw=()=>{area.replaceChildren();box(120,54,160,200,'#c9d3da',area);terms.slice(-5).forEach((v,i)=>{const y=218-i*38;box(130,y,140,32,i===Math.min(terms.length,5)-1?'#ffd766':'#fffdf7',area,6,'');word(200,y+23,String(v),20,area)});
+    word(340,132,`${down?'take away':'add'}`,16,area);word(340,156,String(step),26,area)};
+  thing(60,110,88,56,'Up or down',()=>{down=!down;terms=[terms[terms.length-1]];beep(down?300:520);draw();say(down?'Going down.':'Going up.')},o=>{box(-40,-24,80,48,'#fffdf7',o);word(0,7,'Up / Down',15,o)});
+  stepper(340,190,'Jump',0,x=>{step=Math.max(2,Math.min(10,step+x));terms=[terms[terms.length-1]];draw()},30);
+  thing(200,274,140,44,'Ride',()=>{const v=terms[terms.length-1]+(down?-step:step);if(v<0)return sad('The lift is at the bottom. Go up.');terms.push(v);draw();beep(380+terms.length*30);say(String(v))},o=>{box(-64,-18,128,36,'#047857',o);word(0,6,'Ride',18,o,'#fffdf7')});
+  draw();say('Ride the lift. Watch the jump.')}
+/* a star box hides a number */
+function starEx(){S.replaceChildren();bg();guide();again(render);const secret=4+rnd(7),add=2+rnd(6),total=secret+add;let taken=0;const area=svg('g'),t=word(200,232,'',24),t2=word(200,262,'',20);
+  const draw=()=>{area.replaceChildren();box(30,80,96,96,'#ffd766',area);fruit(78,128,'⭐',area,1.6);word(150,136,'+',30,area);
+    [...Array(add)].forEach((_,i)=>dot(184+(i%3)*26,104+(i/3|0)*26,i<add-taken?'#5aaef0':'none',area,10));
+    word(276,136,'=',30,area);[...Array(total)].forEach((_,i)=>{if(i<total-taken)dot(306+(i%4)*24,86+(i/4|0)*24,'#6D5BD0',area,9)});
+    t.textContent=`⭐ + ${add} = ${total}`;t2.textContent=taken===add?`⭐ = ${total} − ${add} = ${secret}`:''};
+  thing(200,206,230,40,'Take one from both sides',()=>{if(taken>=add)return;taken++;beep(520-taken*30);draw();say(taken<add?'Take one from both sides.':`The star is ${secret}.`);if(taken===add){pip.mood('happy');pip.jump()}},o=>{box(-112,-17,224,34,'#fffdf7',o);word(0,6,'Take 1 from both sides',16,o)});
+  draw();say('What is inside the star box?')}
+function towerEx(){S.replaceChildren();bg('#e3f1da');guide();again(render);let step=2,n=1;const area=svg('g'),t=word(200,62,'',19);
+  const tower=(x,count)=>{[...Array(count)].forEach((_,i)=>svg('rect',{x:x-32+(i%4)*16,y:212-(i/4|0)*16,width:14,height:14,rx:3,fill:'#5aaef0',stroke:INK,'stroke-width':1.5},area))};
+  const draw=()=>{area.replaceChildren();[...Array(n)].forEach((_,i)=>{tower(52+i*76,2+i*step);word(52+i*76,246,String(2+i*step),18,area)});t.textContent=n>1?`Each one adds ${step}.`:''};
+  const ch=chooser(v=>{step=v;n=1;draw()});[1,2,3,4].forEach((v,i)=>card(ch,v,112+i*58,276,'+'+v,56,44,18));
+  thing(352,276,80,44,'Build next',()=>{if(n>=5)return say('Each tower grows by the same amount.');n++;draw();beep(360+n*60);say(String(2+(n-1)*step))},o=>{box(-36,-18,72,36,'#ffd766',o);word(0,6,'Build',17,o)});
+  draw();say('Pick how many to add. Then tap Build.')}
+
+/* grade 3 answers are built, not picked */
+function lampQ(){const n=100+rnd(900);S.replaceChildren();bg('#cdeafb');guide();const panel=box(130,66,140,70,'#fffdf7');word(200,116,String(n),44);
+  const ch=chooser();[['odd','Odd',120],['even','Even',280]].forEach(([k,t,x])=>ch.add(k,f=>thing(x,210,120,100,t,f,o=>{const c=svg('g',{class:'cut'},o);svg('circle',{cy:-14,r:28,fill:'#ffe9a8',stroke:INK,'stroke-width':2.5},c);box(-12,12,24,14,'#c9d3da',o,4);word(0,46,t,20,o)})));
+  say(`Is ${n} odd or even? Switch on a lamp.`);choose(ch,n%2?'odd':'even',`Yes! It ends in ${n%10}, so it is ${n%2?'odd':'even'}.`,'Look only at the last digit.')}
+/* build a number with + and - on tens and ones */
+function builder(y,max=999){let tens=0,ones=0;const value=()=>tens*10+ones;const out=word(200,y+8,'0',30);
+  stepper(82,y,'Ten',0,x=>{tens=Math.max(0,Math.min(max/10|0,tens+x));out.textContent=value()},34);
+  stepper(318,y,'One',0,x=>{ones=Math.max(0,Math.min(9,ones+x));out.textContent=value()},34);
+  word(82,y+42,'tens',15);word(318,y+42,'ones',15);return value}
+const built=(value,want,yes,no)=>{check=()=>value()===want?good(yes):sad(value()===0?'Build your number with plus first.':no)};
+function starQ(){const sub=Math.random()<.5,want=8+rnd(40),n=2+rnd(sub?want-2:19),total=sub?want-n:want+n;S.replaceChildren();bg();guide();
+  box(60,80,280,66,'#fffdf7');fruit(106,113,'⭐');word(218,124,`${sub?'−':'+'} ${n} = ${total}`,32);const v=builder(200);
+  say(`What number is the star? Build it.`);built(v,want,`Yes! The star is ${want}.`,sub?'Undo the taking away.':'Undo the adding.')}
+function floorQ(hole){const s=seqOf([2,3,4,5,6,7,8,9,10],60),list=[...s.t,s.t[3]+s.d],shown=list.slice(0,hole===4?5:4),want=list[hole];S.replaceChildren();bg('#cdeafb');guide();
+  shown.forEach((v,i)=>{const x=200+(i-(shown.length-1)/2)*76,h=i===hole;box(x-34,72,68,48,h?'#fffdf7':'#ffd766');word(x,104,h?'?':String(v),23)});
+  const v=builder(194);say(hole===4?'What comes next? Build it.':'What number is missing? Build it.');
+  built(v,want,`Yes! The rule is ${s.down?'take away':'add'} ${s.step}.`,'Find the jump between two numbers you can see.')}
+function ruleQ(){const s=seqOf([2,3,4,5,6,7,8,9,10],60);S.replaceChildren();bg();guide();s.t.forEach((v,i)=>{box(20+i*94,66,78,46,'#fffdf7');word(59+i*94,97,String(v),23)});
+  let down=null,n=1;const ch=chooser(k=>down=k);[[false,'add',120],[true,'take away',280]].forEach(([k,t,x])=>card(ch,k,x,156,t,140,54,20));
+  const out=word(200,234,'1',34);stepper(200,224,'Rule number',0,x=>{n=Math.max(1,Math.min(10,n+x));out.textContent=n},70);
+  say('Make the rule.');check=()=>down===null?sad('Tap add or take away first.'):(down===s.down&&n===s.step)?good(`Yes! The rule is ${s.down?'take away':'add'} ${n}.`):sad('Look at the jump between two numbers.')}
+function blockQ(){const start=1+rnd(5),step=1+rnd(4),counts=[0,1,2].map(i=>start+i*step),want=start+3*step;S.replaceChildren();bg('#e3f1da');guide();
+  const tower=(x,count,parent)=>[...Array(count)].forEach((_,i)=>svg('rect',{x:x-32+(i%4)*16,y:178-(i/4|0)*16,width:14,height:14,rx:3,fill:'#5aaef0',stroke:INK,'stroke-width':1.5},parent));
+  counts.forEach((c,i)=>{tower(56+i*90,c,S);word(56+i*90,214,'Pattern '+(i+1),14)});word(326,214,'Pattern 4',14);let k=0;const area=svg('g');
+  const draw=()=>{area.replaceChildren();tower(326,k,area);if(!k)word(326,186,'?',26,area)};draw();
+  stepper(326,260,'Block',0,x=>{k=Math.max(0,Math.min(20,k+x));draw()},38);
+  say('Build pattern 4.');check=()=>k===want?good(`Yes! Each pattern adds ${step}.`):sad('Count how many each pattern adds.')}
+
+/* ----- pages ----- */
+const cycle=list=>{let i=0;return()=>list[i++%list.length]()};
+const TOPICS={
+ 1:{explore:[['Pairs',danceEx],['Every other',frogEx],['Repeat',beadEx]],play:cycle([wagonQ,partyQ,hopQ,balloonQ])},
+ 2:{explore:[['Pairs',socksEx],['Repeat',stampEx],['Jumps',kangaEx]],play:cycle([buntingQ,postQ,()=>trainQ(4),ticketQ,()=>trainQ(1+rnd(2)),signQ])},
+ 3:{explore:[['Last digit',digitEx],['Lift',liftEx],['Star box',starEx],['Towers',towerEx]],play:cycle([lampQ,starQ,()=>floorQ(4),blockQ,()=>floorQ(1+rnd(2)),ruleQ,balloonQ3])}};
+function balloonQ3(){const even=Math.random()<.5;const make=e=>{let n=100+rnd(899);if((n%2===0)!==e)n++;return n};const want=make(even),set=new Set([want]);while(set.size<4)set.add(make(!even));
+  S.replaceChildren();bg();guide();const ch=chooser();mix([...set]).forEach((n,i)=>card(ch,n,62+i*92,160+(i%2)*40,String(n),84,70,25));
+  say(`Which number is ${even?'even':'odd'}?`);choose(ch,want,`Yes! ${want} is ${even?'even':'odd'}.`,'Look only at the last digit.')}
+function render(){busy=false;run++;check=()=>{};tools();turnPage();const t=TOPICS[grade],play=mode==='play';
+  $('grades').replaceChildren(...[1,2,3].map(v=>press(btn('Grade '+v,()=>{grade=v;topic=0;render()}),v===grade)));
+  $('modes').replaceChildren(...['explore','play'].map(m=>press(btn(m==='play'?'Challenge':'Explore',()=>{mode=m;topic=0;render()}),m===mode)));
+  $('go').hidden=!play;$('next').hidden=!play;$('topics').hidden=play;
+  $('topics').replaceChildren(...t.explore.map((x,i)=>press(btn(x[0],()=>{topic=i;render()}),i===topic)));
+  play?t.play():t.explore[topic][1]()}
+$('go').onclick=()=>{if(!busy)check()};
+$('next').onclick=()=>{if(!busy)render()};
+$('hear').onclick=speak;
+render();
+</script></body></html>

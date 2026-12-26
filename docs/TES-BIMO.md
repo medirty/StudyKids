@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Fraction Pizza pop-up kelas 1-3 disetujui Bimo.**
+**Posisi sekarang: Fase 2, T3b: mockup Patterns pop-up kelas 1-3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,3 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Patterns (Math) kelas 1-3, MOCKUP saja: buka `docs/superpowers/mockups/phase2-patterns-popup.html` (klik dua kali), coba Explore dan Challenge tiap kelas. Kalau setuju, baru dipasang di aplikasi.
