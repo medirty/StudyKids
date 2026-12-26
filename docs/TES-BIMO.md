@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Money Shop kelas 1-3 (buku pop-up): buka file `docs/superpowers/mockups/phase2-money-popup.html` di browser (klik dua kali). Coba Explore dan Challenge kelas 1, 2, 3, Rupiah dan Dollar. Belum dipasang di aplikasi.
+- [ ] Mockup Money Shop kelas 1-3 (buku pop-up), sudah diperbaiki: buka lagi (muat ulang) `docs/superpowers/mockups/phase2-money-popup.html`. Cek kelas 3 Change (tulisan You give tidak tertutup), suara 🔊 (Rp 50,000 dibaca "fifty thousand"), angka jawaban muat di kotaknya. Coba juga Explore dan Challenge kelas 1, 2, 3, Rupiah dan Dollar. Belum dipasang di aplikasi.
