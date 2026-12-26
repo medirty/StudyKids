@@ -214,4 +214,5 @@ span.body-hot { pointer-events: none; cursor: default; }
 @keyframes mi-bob { 50% { translate: 0 -5px; } }
 @keyframes mi-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
 @media (prefers-reduced-motion: reduce) { .mi-scene .lids { animation: none; } .mi-water { transition: none; } .mi-bob { animation: none; } }
+.mm-chip[aria-pressed='true'] { background: #bbf7d0; border-color: #047857; }
 [data-role='scene-topic'][aria-pressed='true'], [data-role='game-pick'][aria-pressed='true'] { background: #3a2a24; border-color: #3a2a24; color: #fff; }

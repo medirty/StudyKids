@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3: mockup buku pop-up Mirror Move kelas 1-3 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3: Mirror Move kelas 1-3 gaya buku pop-up sudah di aplikasi, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Mirror Move kelas 1-3 (belum masuk aplikasi). Buka file `docs/superpowers/mockups/phase2-mirror-popup.html` dengan klik dua kali. Coba Explore dan Challenge tiap kelas. Kelas 1: putar balok ke lubang. Kelas 2: lipat, kincir, katak di kolam. Kelas 3: lipat dua arah, cermin dua arah. Setuju untuk dipasang?
+- [ ] Mirror Move kelas 1-3 di aplikasi (`npm run dev`, Math, Mirror & Move). Coba Explore dan Challenge tiap kelas. Kelas 1: putar balok ke lubang. Kelas 2: lipat, kincir, katak di kolam. Kelas 3: lipat dan cermin dua arah. Beda dari mockup: kalau jawaban percobaan pertama salah, adegan tidak memperlihatkan jawabannya.

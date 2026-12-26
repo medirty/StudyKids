@@ -58,27 +58,27 @@ const SYM_OPTIONS = ['Vertical (up and down)', 'Horizontal (across)', 'Both', 'N
 
 // ---------- questions ----------
 
-const SAME = 'Yes, just turned';
-const DIFFERENT = 'No, a different shape';
+const SAME = 'It fits';
+const DIFFERENT = 'No fit';
 
-// 1Gg.07: is the second shape the first one turned?
+// 1Gg.07: does the block (b) fit the hole (a) when it is turned?
 const sameTurned: Maker = rng => {
   const name = pick(rng, SHAPE_NAMES);
   const same = rng() < 0.5;
   const other = same ? name : pick(rng, SHAPE_NAMES.filter(n => n !== name));
   const a = turnCells(SOLIDS[name], randInt(rng, 0, 3));
   const b = turnCells(SOLIDS[other], same ? randInt(rng, 1, 3) : randInt(rng, 0, 3));
-  return { kind: 'sameTurned', view: { type: 'pair', a, b }, prompt: 'Is the second shape the same as the first one, just turned round?',
+  return { kind: 'sameTurned', view: { type: 'pair', a, b }, prompt: 'Can the blue block fit the hole, if you turn it?',
     target: same ? SAME : DIFFERENT, options: [SAME, DIFFERENT],
-    tip: 'Turn the first shape round in your mind. Does it fit the second one?',
-    note: same ? 'It is the same shape, only turned round. Turning does not change a shape.' : 'It is a different shape. Turning the first one round would not make it look like the second.' };
+    tip: 'Turn the block round in your mind. Can it match the hole?',
+    note: same ? 'It is the same shape, only turned round. Turning does not change a shape.' : 'It is a different shape. Turning the block round will never make it fit.' };
 };
 
 // 1Gg.07: name a shape that has been turned.
 const nameTurned: Maker = rng => {
   const name = pick(rng, SHAPE_NAMES);
   return { kind: 'nameTurned', view: { type: 'single', cells: turnCells(SOLIDS[name], randInt(rng, 0, 3)) },
-    prompt: 'This shape has been turned round. Which shape is it?', target: name, options: shuffle(rng, SHAPE_NAMES),
+    prompt: 'Where does this block belong? Tap its box.', target: name, options: shuffle(rng, SHAPE_NAMES),
     tip: 'Turn it round in your mind until it is the right way up.',
     note: `Turned round, it is still the ${inSentence(name)}. A turned shape is the same shape.` };
 };
@@ -89,17 +89,17 @@ const symLine: Maker = (rng, stage) => {
   const choices = (POOL[stage] ?? POOL[2]).flatMap(rows => (['vertical', 'horizontal'] as Axis[]).map(axis => ({ rows, axis })))
     .filter(x => hasSymmetry(x.rows, x.axis) === wantYes);
   const { rows, axis } = pick(rng, choices);
-  return { kind: 'symLine', view: { type: 'sym', rows, line: axis }, prompt: 'Is the dashed line a line of symmetry?',
+  return { kind: 'symLine', view: { type: 'sym', rows, line: axis }, prompt: 'Is the red line a line of symmetry?',
     target: wantYes ? 'Yes' : 'No', options: ['Yes', 'No'],
-    tip: 'Imagine folding the shape along the dashed line. Do the two halves fit on top of each other?',
-    note: wantYes ? 'Fold it along the dashed line and both halves match. So it is a line of symmetry.' : 'Fold it along the dashed line and the halves do not match. So it is not a line of symmetry.' };
+    tip: 'Imagine folding the shape along the red line. Do the two halves fit on top of each other?',
+    note: wantYes ? 'Fold it along the red line and both halves match. So it is a line of symmetry.' : 'Fold it along the red line and the halves do not match. So it is not a line of symmetry.' };
 };
 
 // 2Gg.09 and 3Gg.09: which lines of symmetry does the shape have?
 const symWhich: Maker = (rng, stage) => {
   const rows = pick(rng, POOL[stage] ?? POOL[2]);
   const target = symmetryName(rows);
-  return { kind: 'symWhich', view: { type: 'sym', rows }, prompt: 'Which lines of symmetry does this shape have?', target, options: SYM_OPTIONS,
+  return { kind: 'symWhich', view: { type: 'sym', rows }, prompt: 'Switch on every line of symmetry. There may be none.', target, options: SYM_OPTIONS,
     tip: 'Imagine folding it up and down, then across. When do the halves match?',
     note: target === 'Both' ? 'It matches when folded up and down, and when folded across. It has both lines.'
       : target === 'None' ? 'The halves never match, up and down or across. It has no line of symmetry.'
@@ -111,9 +111,9 @@ const turnRepeat: Maker = rng => {
   const n = randInt(rng, 2, 6);
   const options = [n, ...shuffle(rng, [2, 3, 4, 5, 6].filter(x => x !== n)).slice(0, 3)].sort((a, b) => a - b).map(String);
   return { kind: 'turnRepeat', view: { type: 'petals', n, rot: randInt(rng, 0, 11) * 15 },
-    prompt: 'This shape turns all the way round, one whole turn. How many times does it look the same?', target: String(n), options,
-    tip: 'Count the matching parts. Each one is a place where the shape looks the same again.',
-    note: `It has ${n} matching parts, so it looks the same ${n} times in a whole turn.` };
+    prompt: 'The pinwheel makes one whole turn. How many times does it look the same?', target: String(n), options,
+    tip: 'Count the blades. Each one is a place where it looks the same again.',
+    note: `It has ${n} matching blades, so it looks the same ${n} times in a whole turn.` };
 };
 
 // 2Gp.02 and 3Gp.02: where is the reflection of the dot?
@@ -129,9 +129,9 @@ const reflectPoint: Maker = (rng, stage) => {
   const names = [...new Set(wrong.map(cellName))].filter(n => n !== cellName(mirror) && n !== cellName(dot));
   const target = cellName(mirror), d = mirrorDistance(dot, axis);
   return { kind: 'reflectPoint', view: { type: 'mirror', axis, dot },
-    prompt: `The dot is at ${cellName(dot)}. The dashed line is a mirror. Where is the reflection of the dot?`,
+    prompt: `The frog is at ${cellName(dot)}. The orange line is a mirror. Tap the square where you see the frog in the mirror.`,
     target, options: shuffle(rng, [target, ...names.slice(0, 3)]),
-    tip: 'The reflection is the same distance from the mirror as the dot, on the other side.',
+    tip: 'The reflection is the same distance from the mirror as the frog, on the other side.',
     note: `${cellName(dot)} is ${d} square${d === 1 ? '' : 's'} from the mirror. The reflection is ${d} square${d === 1 ? '' : 's'} on the other side, at ${target}.` };
 };
 

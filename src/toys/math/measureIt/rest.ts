@@ -50,7 +50,7 @@ function backdrop(st: Stage2D, key: string) {
 }
 
 // ---------- the picture is the button ----------
-function tap(e: SVGElement, label: string, fn: (ev: Event) => void) {
+export function tap(e: SVGElement, label: string, fn: (ev: Event) => void) {
   e.setAttribute('role', 'button');
   e.setAttribute('tabindex', '0');
   e.setAttribute('aria-label', label);
@@ -69,7 +69,7 @@ export function item(st: Stage2D, x: number, y: number, ch: string, size: number
   return tap(o, label, fn) as Piece;
 }
 /** A hanging paper label with a word or a number. */
-function sign(st: Stage2D, x: number, y: number, text: string, fn: () => void, w = 96) {
+export function sign(st: Stage2D, x: number, y: number, text: string, fn: () => void, w = 96) {
   const o = st.g(x, y);
   st.el('rect', { class: 'mi-ring', x: -w / 2 - 5, y: -33, width: w + 10, height: 66, rx: 18 }, o);
   const b = st.paper(st.el('g', { class: 'mi-bob' }, o));
@@ -78,7 +78,7 @@ function sign(st: Stage2D, x: number, y: number, text: string, fn: () => void, w
   return tap(o, text, fn);
 }
 /** Remembers which picture was chosen and rings it. */
-function chooser(ctx: ToyContext, onPick?: (key: string) => void) {
+export function chooser(ctx: ToyContext, onPick?: (key: string) => void) {
   let chosen: string | null = null;
   const all: SVGElement[] = [];
   return {

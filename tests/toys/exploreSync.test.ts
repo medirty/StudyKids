@@ -234,12 +234,16 @@ describe('Explore differs per grade: Times Tables, Shape Spotter, Tick-Tock, Tre
     g3.v.destroy();
   });
 
-  it('Mirror & Move: grade 3 tests both lines and says which row or column stays', () => {
-    const g2 = open(mirrorMoveToy, 2);
-    expect(g2.el.querySelector('[data-role="sym-both"]')).toBeNull();
-    g2.v.destroy();
-    const g3 = open(mirrorMoveToy, 3);
-    expect(text(g3.el, '[data-role="sym-both"]')).toMatch(/^Both lines: up and down (yes|no), across (yes|no)\.$/);
-    g3.v.destroy();
+  it('Mirror & Move: grade 1 turns, grade 2 also spins a pinwheel, grade 3 folds and mirrors', () => {
+    const topics = (stage: Stage) => {
+      const g = open(mirrorMoveToy, stage);
+      const names = [...g.el.querySelectorAll('[data-role="scene-topic"]')].map(b => b.textContent);
+      const turn = g.el.querySelector('[data-role="turn-it"]') !== null;
+      g.v.destroy();
+      return { names, turn };
+    };
+    expect(topics(1)).toEqual({ names: [], turn: true });
+    expect(topics(2)).toEqual({ names: ['Fold it', 'Spin it', 'Pond mirror'], turn: false });
+    expect(topics(3)).toEqual({ names: ['Fold it', 'Pond mirror'], turn: false });
   });
 });

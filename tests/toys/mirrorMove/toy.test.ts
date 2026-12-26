@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { mirrorMoveToy } from '../../../src/toys/math/mirrorMove';
 import { GRID, SOLIDS, hasSymmetry, mirrorDistance, reflectCell, turnCells, symmetryName, type Cell } from '../../../src/packs/math/mirrorMove';
 import { toysFor } from '../../../src/content/registry';
@@ -64,7 +64,7 @@ describe('generateQuestions', () => {
 
   it('grade 1: answers agree with the pictures', () => {
     for (const x of gen(1, 400)) {
-      if (x.kind === 'sameTurned' && x.view.type === 'pair') expect(x.target).toBe(sameShape(x.view.a, x.view.b) ? 'Yes, just turned' : 'No, a different shape');
+      if (x.kind === 'sameTurned' && x.view.type === 'pair') expect(x.target).toBe(sameShape(x.view.a, x.view.b) ? 'It fits' : 'No fit');
       if (x.kind === 'nameTurned' && x.view.type === 'single') {
         const found = Object.entries(SOLIDS).filter(([, cells]) => sameShape(cells, (x.view as { cells: Cell[] }).cells)).map(([n]) => n);
         expect(found).toEqual([x.target]);
@@ -112,17 +112,52 @@ describe('check', () => {
   });
 });
 
+const fire = (el: Element) => el.dispatchEvent(new Event('click'));
+const q = <T extends Element>(el: HTMLElement, sel: string) => el.querySelector<T & HTMLElement>(sel)!;
+
 describe('challenge view', () => {
-  it('shows the picture and does not mark the answer', () => {
+  const answerOnScreen = (el: HTMLElement, kind: string, target: string) => {
+    if (kind === 'turnRepeat') for (let i = 0; i < Number(target); i++) $(el, 'spin-more').click();
+    else if (kind === 'reflectPoint') fire(q(el, `[data-cell="${target}"]`));
+    else if (kind === 'symWhich') {
+      if (target === 'Both' || target.startsWith('Vertical')) fire($(el, 'switch-vertical'));
+      if (target === 'Both' || target.startsWith('Horizontal')) fire($(el, 'switch-horizontal'));
+    } else fire(all(el, 'game-pick').find(e => e.getAttribute('aria-label')!.replace(/ box$/, '') === target)!);
+  };
+
+  it('draws the scene, marks nothing, and reads back what the child does', () => {
     for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 60)) {
       const el = document.createElement('div');
       const v = mirrorMoveToy.renderChallenge(el, x, mkCtx(stage));
-      expect(all(el, 'mirror-picture')).toHaveLength(1);
-      expect(el.querySelectorAll('svg')).toHaveLength(x.view.type === 'pair' ? 2 : 1);
-      expect(el.innerHTML).not.toContain('is-selected');
-      expect(v.getAnswer()).toBeNull();
-      all(el, 'choice')[0].click();
-      expect(v.getAnswer()).toBe(x.options[0]);
+      expect(all(el, 'scene')).toHaveLength(1);
+      expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
+      // Both switches off already means "None", so that question can be checked at once.
+      expect(v.hasAnswer!()).toBe(x.kind === 'symWhich');
+      answerOnScreen(el, x.kind, x.target);
+      expect(v.getAnswer(), x.prompt).toBe(x.target);
+      v.destroy();
+      expect(el.children).toHaveLength(0);
+    }
+  });
+
+  it('a wrong try does not give the answer away', () => {
+    for (const x of gen(2, 80).concat(gen(3, 80))) {
+      if (x.kind !== 'symLine' && x.kind !== 'turnRepeat' && x.kind !== 'reflectPoint') continue;
+      const el = document.createElement('div');
+      const v = mirrorMoveToy.renderChallenge(el, x, mkCtx(2));
+      answerOnScreen(el, x.kind, x.options.find(o => o !== x.target)!);
+      v.getAnswer();
+      expect(el.querySelector('[data-role="flap"]')).toBeNull();
+      expect(el.querySelectorAll('[data-role="reflection"]')).toHaveLength(x.kind === 'reflectPoint' ? 1 : 0);
+      v.destroy();
+    }
+  });
+
+  it('shows the right answer on demand and stops listening', async () => {
+    for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 30)) {
+      const el = document.createElement('div');
+      const v = await mirrorMoveToy.demonstrate!(el, x, mkCtx(stage));
+      expect(all(el, 'scene')[0].style.pointerEvents).toBe('none');
       v.destroy();
     }
   });
@@ -130,69 +165,56 @@ describe('challenge view', () => {
 
 describe('explore teaches what challenge asks', () => {
   const open = (stage: Stage) => { const el = document.createElement('div'); const v = mirrorMoveToy.explore(el, mkCtx(stage)); return { el, v }; };
+  const said = (el: HTMLElement) => $(el, 'scene-say').textContent ?? '';
 
-  it('grade 1: turns a shape and says it is still the same shape', () => {
+  it('grade 1: turns a block until it fits its hole', async () => {
     const { el, v } = open(1);
-    expect($(el, 'turn-verdict').textContent).toContain('L shape');
-    $(el, 'turn-it').click();
-    expect($(el, 'turn-verdict').textContent).toContain('still the L shape');
+    expect(all(el, 'scene-topic')).toHaveLength(0);
+    for (const expected of ['Still the L shape', 'Still the L shape', 'It fits']) {
+      $(el, 'turn-it').click();
+      await new Promise(r => setTimeout(r, 300));
+      expect(said(el)).toContain(expected);
+    }
     $(el, 'shape-T shape').click();
-    expect($(el, 'turn-verdict').textContent).toContain('This is the T shape');
-    expect(all(el, 'sym-verdict')).toHaveLength(0);
+    expect(said(el)).toBe('Turn the block. Can it fit in the hole?');
     v.destroy();
   });
 
-  it('grade 2: tests lines of symmetry', () => {
+  it('grade 2: folds paper to test a line of symmetry', async () => {
     const { el, v } = open(2);
+    expect(all(el, 'scene-topic').map(b => b.textContent)).toEqual(['Fold it', 'Spin it', 'Pond mirror']);
     $(el, 'sym-vertical').click();
-    expect($(el, 'sym-verdict').textContent).toContain('is a line of symmetry'); // the first shape is a triangle
+    await vi.waitFor(() => expect(said(el)).toContain('It is a line of symmetry'));
+    expect(q(el, '[data-role="flap"]').style.scale).toBe('-1 1');
     $(el, 'sym-horizontal').click();
-    expect($(el, 'sym-verdict').textContent).toContain('is not a line of symmetry');
+    await vi.waitFor(() => expect(said(el)).toContain('Not a line of symmetry'));
     v.destroy();
   });
 
-  it('grade 2: the fold animation turns one half over the dashed line', () => {
+  it('grade 2: blows a pinwheel and counts the matches', async () => {
     const { el, v } = open(2);
-    expect(el.querySelector('clipPath')).toBeNull(); // no line picked yet, nothing to fold
-    $(el, 'sym-vertical').click();
-    expect(el.querySelectorAll('clipPath')).toHaveLength(2);
-    $(el, 'sym-fold').click();
-    const flap = el.querySelector('g[clip-path]')!.nextElementSibling as SVGElement;
-    expect(flap.style.transform).toBe('scaleX(-1)');
-    $(el, 'sym-horizontal').click();
-    $(el, 'sym-fold').click();
-    expect((el.querySelector('g[clip-path]')!.nextElementSibling as SVGElement).style.transform).toBe('scaleY(-1)');
-    v.destroy();
-  });
-
-  it('grade 2: turns a flower and counts the repeats', () => {
-    const { el, v } = open(2);
-    for (let i = 0; i < 2; i++) $(el, 'petal-next').click();
-    expect($(el, 'petal-verdict').textContent).toContain('2 times');
+    all(el, 'scene-topic')[1].click();
+    $(el, 'petals-2').click();
     $(el, 'petal-next').click();
-    expect($(el, 'petal-verdict').textContent).toContain('A whole turn! It looked the same 3 times');
-    $(el, 'petals-5').click();
-    expect($(el, 'petal-verdict').textContent).toContain('5 petals');
+    await vi.waitFor(() => expect(said(el)).toContain('Same shape again. 1.'));
+    $(el, 'petal-next').click();
+    await vi.waitFor(() => expect(said(el)).toContain('It looked the same 2 times'));
     v.destroy();
   });
 
-  it('grade 2: tapping a square shows its reflection and distance', () => {
-    const { el, v } = open(2);
-    el.querySelector<SVGElement>('[data-cell="B2"]')!.dispatchEvent(new Event('click'));
-    expect($(el, 'mirror-verdict').textContent).toContain('B2 is 2 squares from the mirror');
-    expect($(el, 'mirror-verdict').textContent).toContain('E2');
-    expect(all(el, 'mirror-horizontal')).toHaveLength(0);
-    v.destroy();
+  it('grade 2 and 3: the frog is reflected in the pond, and grade 3 can turn the mirror', async () => {
+    const g2 = open(2);
+    all(g2.el, 'scene-topic')[2].click();
+    fire(q(g2.el, '[data-cell="B2"]'));
+    await vi.waitFor(() => expect(said(g2.el)).toContain('B2 is 2 squares from the mirror'), { timeout: 3000 });
+    expect(said(g2.el)).toContain('E2');
+    expect(all(g2.el, 'mirror-horizontal')).toHaveLength(0);
+    g2.v.destroy();
+    const g3 = open(3);
+    all(g3.el, 'scene-topic')[1].click();
+    $(g3.el, 'mirror-horizontal').click();
+    fire(q(g3.el, '[data-cell="B1"]'));
+    await vi.waitFor(() => expect(said(g3.el)).toContain('B6'), { timeout: 3000 });
+    g3.v.destroy();
   });
-
-  it('grade 3: can switch the mirror across', () => {
-    const { el, v } = open(3);
-    $(el, 'mirror-horizontal').click();
-    el.querySelector<SVGElement>('[data-cell="B1"]')!.dispatchEvent(new Event('click'));
-    expect($(el, 'mirror-verdict').textContent).toContain('B1 is 3 squares from the mirror');
-    expect($(el, 'mirror-verdict').textContent).toContain('B6');
-    expect(all(el, 'petal-next')).toHaveLength(0);
-    v.destroy();
-  });
-
 });
