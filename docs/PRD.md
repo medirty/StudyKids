@@ -82,7 +82,7 @@ Status awal: fitur yang sudah ada di prototipe ditandai (ada).
 - F-1.10 Poles tampilan ringan (spasi, warna, tipografi, animasi), bukan desain ulang
 - F-1.11 Responsif dari 360px sampai laptop, dicek di HP dan iPad
 - F-1.14 Kelas 4-6 disembunyikan lewat satu pengaturan (bukan dihapus): konten dan mainan kelas 4-6 tetap di kode, hanya tidak tampil di pemilih kelas, supaya bisa dibuka lagi kalau permintaan tinggi
-- F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, gambar, dengan suara) di Explore dan Challenge (saat jawaban salah), untuk semua mapel, kelas, dan mainan. Bentuknya sederhana tapi menjelaskan isi yang mau disampaikan, tidak harus benda bergerak. Explore membantu anak memahami pelajaran, bukan membocorkan isi Challenge. Fase 1 hanya Math kelas 1-3, mapel lain ikut fasenya. Kartu "Good to know" dan tombol "Show me" di Explore dihapus dari semua mapel dan kelas (Bimo 2026-12-15). Disetujui Bimo
+- F-1.15 Penjelasan visual singkat (animasi, cerita, infographic, gambar, dengan suara) di Explore dan Challenge (saat jawaban salah), untuk semua mapel, kelas, dan mainan. Bentuknya sederhana tapi menjelaskan isi yang mau disampaikan, harus beranimasi (lihat §8). Explore membantu anak memahami pelajaran, bukan membocorkan isi Challenge. Fase 1 hanya Math kelas 1-3, mapel lain ikut fasenya. Kartu "Good to know" dan tombol "Show me" di Explore dihapus dari semua mapel dan kelas (Bimo 2026-12-15). Disetujui Bimo
 
 **Fase 2: Global Perspectives dan Art & Design (demo lengkap)**
 - F-2.1 Global Perspectives kelas 1-3 mencakup semua tujuan belajar Cambridge Primary, tanpa batas jumlah mainan per kelas
@@ -230,7 +230,9 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Mobile first. Responsif dari layar terbesar sampai terkecil (sekitar 360px).
 - Kotak dan kartu berukuran sama rata. Tidak ada kotak yang tidak sejajar.
 - Teks singkat. Tidak ada kalimat panjang untuk anak kecil, tidak ada layar penuh tulisan.
-- Animasi ringan dan sederhana. Tidak boleh memberatkan.
+- Visual dulu, baru teks (Bimo 2026-12-26).
+- Setiap Explore dan Challenge punya animasi yang menarik dan menjelaskan isinya: benda atau tokoh bereaksi, berubah, tumbuh, atau terisi, bukan sekadar bergeser. Berlaku di semua mapel dan kelas, menggantikan "tidak harus benda bergerak" di F-1.15. Di Challenge, animasi tidak boleh membocorkan jawaban sebelum anak menjawab.
+- Animasi tetap ringan: tidak boleh memberatkan, dan dimatikan jika perangkat diatur mengurangi gerak.
 - Poles, bukan desain ulang. Gaya prototipe dipertahankan.
 - Jawaban salah ditanggapi lembut. Dilarang memakai kata "Salah!" yang keras.
 - Alur pendek, tidak berputar-putar. Login dan daftar berbentuk pop up.
