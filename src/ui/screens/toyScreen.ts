@@ -162,8 +162,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
     const open = tabs().findIndex(t => t.getAttribute('aria-pressed') === 'true');
     ctx.speech.stop();
     clearBody();
-    const reset = button('↺', showExplore, 'explore-reset bg-white border-2 border-slate-200 text-xl', 'explore-reset');
-    reset.setAttribute('aria-label', 'Start again');
+    const reset = button('↻ Start again', showExplore, 'explore-reset', 'explore-reset');
     const holder = h('div', { class: 'w-full' });
     const frame = h('div', { class: 'explore-frame' }, reset, holder);
     body.append(frame);
