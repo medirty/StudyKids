@@ -28,6 +28,9 @@ svg text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle}
 .say p{flex:1;text-align:center;font-size:19px}
 .say button{width:56px;flex:none}
 input[type=range]{width:100%;height:56px;accent-color:#047857}
+.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.ring{fill:none}.ghost{pointer-events:none}
+.tap[aria-pressed=true]>.ring{fill:#bbf7d0;stroke:#047857;stroke-width:5}.tap:focus-visible>.ring{stroke:#3B82F6;stroke-width:5}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.bob{animation:none}}
 </style></head><body><main>
 <div class="row" id="grades"></div>
 <div class="row" id="modes"></div>
@@ -152,12 +155,26 @@ for(const[ch,name]of[['🐕','Dog'],['🐈','Cat'],['🐢','Turtle'],['🐼','Pa
 
 /* ---------- Hoho, the guide ---------- */
 function pipAt(x,y,scale=1){
-  const o=g(x,y),j=svg('g',{class:'cut'},o),b=svg('g',{},j);
+  const o=g(x,y),j=svg('g',{class:'cut'},o),b=svg('g',{},j);o.classList.add('ghost');
   loop(b,[{scale:'1 1'},{scale:'1.02 .975'}],900);
   o.style.transform+=` scale(${scale})`;o._p=[x,y,0,scale];
   o.mood=m=>b.innerHTML=friend('Hoho the owl',m,.42);
   o.jump=()=>{if(!calm)j.animate([{translate:'0 0'},{translate:'0 -34px',scale:'.95 1.08'},{translate:'0 0',scale:'1.12 .88'},{translate:'0 0',scale:'1 1'}],{duration:520,iterations:2})};
   o.mood('calm');return o}
+
+/* ---------- the picture itself is the button ---------- */
+function tap(e,label,fn){e.setAttribute('role','button');e.setAttribute('tabindex',0);e.setAttribute('aria-label',label);e.classList.add('tap');e.onclick=fn;
+  e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fn(ev)}};return e}
+/* a ring under it, a see-through finger-sized area over it */
+const touch=(e,w,h,dy=0)=>{const r=svg('ellipse',{class:'ring',cy:dy+2,rx:w/2,ry:11},e);e.prepend(r);svg('rect',{x:-w/2,y:dy-h+12,width:w,height:h,fill:'transparent'},e);return e};
+function item(x,y,ch,size,label,fn,parent=S){const o=g(x,y,parent),b=svg('g',{class:'bob'},o);emoji(ch,size,b);touch(o,Math.max(62,size+10),Math.max(62,size+14));return tap(o,label,fn)}
+/* a hanging paper label with a word or a number */
+function sign(x,y,text,fn,w=96){const o=g(x,y);svg('rect',{class:'ring',x:-w/2-5,y:-33,width:w+10,height:66,rx:18},o);const b=svg('g',{class:'cut bob'},o);
+  svg('rect',{x:-w/2,y:-28,width:w,height:56,rx:14,fill:'#fffdf7',stroke:'#3a2a24','stroke-width':2.5},b);svg('text',{y:7,'font-size':19,fill:'#3a2a24'},b,text);return tap(o,text,fn)}
+/* remembers which picture was chosen and rings it */
+function chooser(fn){let chosen=null;const all=[];return{add(key,make){const e=make(()=>{chosen=key;all.forEach(x=>x.setAttribute('aria-pressed',x===e));beep(420);fn?.(key)});e.setAttribute('aria-pressed','false');all.push(e);return e},get:()=>chosen}}
+/* where on the page a finger is */
+function at(ev){const m=S.getScreenCTM?.();return m&&ev.clientX!==undefined?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):null}
 
 /* a piece of paper that springs up from the page */
 function popUp(e,delay){if(!calm)e.animate([{scale:'1 0',rotate:'-4deg'},{scale:'1 1',rotate:'0deg'}],{duration:620,delay,easing:'cubic-bezier(.3,1.7,.5,1)',fill:'backwards'})}
@@ -206,52 +223,54 @@ function g1Explore(){
   scenery('#c9ecf7','#86c763');
   if(topic===0){const see=seesaw(),pip=pipAt(48,268,.8);let on=[];
     say('Drop two friends on the seesaw!');
-    tools(row(...THINGS.map(t=>btn(t[0],async()=>{if(on.length>1){on=[];see.put(see.L);see.put(see.R);see.tilt(0)}
+    THINGS.forEach((t,i)=>item(50+i*75,80,t[0],46,t[1],async()=>{if(on.length>1){on=[];see.put(see.L);see.put(see.R);see.tilt(0)}
       on.push(t);const k=on.length;see.put(k===1?see.L:see.R,t);const id=run;await wait(470);if(id!==run)return;
       const[a,b]=on,d=b?Math.sign(b[2]-a[2]):-1;see.tilt(d);pip.mood('wow');pip.jump();
-      say(!b?'Down it goes! Add one more.':d===0?'Same weight. It stays flat.':'The '+(d>0?b:a)[1]+' is heavier!')},'icon'))));
+      say(!b?'Down it goes! Add one more.':d===0?'Same weight. It stays flat.':'The '+(d>0?b:a)[1]+' is heavier!')}));
   }else if(topic===1){const pip=pipAt(360,268,.8);let n=[2,4];
     const worm=(y,c,count)=>{const w=g(40,y);for(let i=0;i<count;i++){const seg=g(i*30,0,w);seg.setAttribute('class','cut');svg('circle',{r:17,fill:c},seg);svg('text',{y:6,'font-size':16,fill:'#fff'},seg,i+1);loop(seg.firstChild,[{translate:'0 0'},{translate:'0 -5px'}],500+i*40)}
       const head=g(count*30+4,-4,w);head.setAttribute('class','cut');svg('circle',{r:21,fill:c},head);for(const x of[-7,7]){svg('circle',{cx:x,cy:-5,r:6,fill:'#fff'},head);svg('circle',{cx:x+2,cy:-5,r:3,fill:'#3a2a24'},head)}svg('path',{d:'M-7 7 Q0 15 7 7',fill:'none',stroke:'#3a2a24','stroke-width':3},head);return w};
     let a=worm(150,'#16A34A',n[0]),b=worm(220,'#F59E0B',n[1]);
-    say('Feed the caterpillars. Watch them grow!');
+    say('Tap a caterpillar to feed it!');
     const feed=k=>async()=>{if(n[k]>8||busy)return;busy=true;const id=run,y=k?220:150,leaf=g(330,-30);emoji('🍃',34,leaf);
       await go(leaf,40+n[k]*30+4,y,{r:220,ms:600,ease:'ease-in'});if(id!==run)return;leaf.remove();n[k]++;beep(250+n[k]*60,.15);
-      (k?b:a).remove();const w=worm(y,k?'#F59E0B':'#16A34A',n[k]);k?b=w:a=w;if(!calm)w.childNodes[n[k]-1].firstChild.animate([{scale:0},{scale:1.5},{scale:1}],{duration:400});
+      (k?b:a).remove();const w=worm(y,k?'#F59E0B':'#16A34A',n[k]);k?b=w:a=w;arm(k);if(!calm)w.childNodes[n[k]-1].firstChild.animate([{scale:0},{scale:1.5},{scale:1}],{duration:400});
       busy=false;pip.jump();say(n[0]===n[1]?'Now they are the same length.':'The '+(n[0]>n[1]?'green':'orange')+' one is longer.')};
-    tools(row(btn('🍃 Green',feed(0),'icon'),btn('🍃 Orange',feed(1),'icon')));
+    function arm(k){const w=k?b:a,len=n[k]*30+40;svg('rect',{x:-24,y:-30,width:len+10,height:60,fill:'transparent'},w);tap(w,(k?'Orange':'Green')+' caterpillar',feed(k))}
+    arm(0);arm(1);
   }else{const set=tank(162,90,160,4,0),pip=pipAt(322,268,.9);let lv=0;
-    say('Pour water. The fish wants to swim!');
+    say('Tap the water tap. The fish wants to swim!');
     const pour=d=>()=>{lv=Math.max(0,Math.min(4,lv+d));set(lv,true);pip.mood(lv===4?'happy':lv?'wow':'calm');
       say(['Empty. The fish is waiting.','A little water.','Half full.','Nearly full.','Full! Swim, fish, swim!'][lv]);if(lv===4)win(200,90,pip)};
-    tools(row(btn('⬆️ Tip out',pour(-1),'icon'),btn('🚰 Pour',pour(1),'icon primary')));
+    item(150,66,'🚰',48,'Pour water',pour(1));item(70,262,'🪣',50,'Tip water out',pour(-1));
   }
 }
 function g1Play(){
   scenery('#c9ecf7','#86c763');const j=['heavy','long','half','tool'][job%4];
   if(j==='heavy'){const see=seesaw(),pip=pipAt(48,268,.8);let pick;see.put(see.R,THINGS[2]);see.tilt(1);
-    say('Lift the dog up into the air!');
-    tools(row(...[0,3,1].map(i=>btn(THINGS[i][0],()=>{pick=THINGS[i];see.put(see.L,pick);see.tilt(1)},'icon'))));
+    say('Lift the dog up into the air! Tap a friend.');
+    const c=chooser(i=>{pick=THINGS[i];see.put(see.L,pick);see.tilt(1)});[0,3,1].forEach((t,i)=>c.add(t,fn=>item(100+i*100,80,THINGS[t][0],50,THINGS[t][1],fn)));
     check=async()=>{if(!pick)return say('Pick a friend first.');const ok=pick[2]>3,id=run;see.tilt(ok?-1:1);await wait(600);if(id!==run)return;
       if(ok){win(300,110,pip);say('Wheee! The car is heavier. Up goes the dog!')}else{pip.mood('hmm');see.tilt(.6);say('The dog is still down. Try something heavier.')}};
   }else if(j==='long'){const pip=pipAt(360,268,.8);let n=2;
     const flag=g(40+5*30+22,0);svg('line',{y1:90,y2:250,stroke:'#475569','stroke-width':3,'stroke-dasharray':'6 6'},flag);
     let train;const car=(y,c,count)=>{const t=g(40,y);for(let i=0;i<count;i++){const u=g(i*30,0,t);u.setAttribute('class','cut');svg('rect',{x:-14,y:-18,width:28,height:30,rx:8,fill:c},u);for(const x of[-7,7])svg('circle',{cx:x,cy:16,r:6,fill:'#334155'},u)}return t};
-    car(130,'#F59E0B',5);const draw=()=>{train?.remove();train=car(215,'#16A34A',n)};draw();
-    say('Make your train longer than the orange train.');
+    car(130,'#F59E0B',5);const draw=()=>{train?.remove();train=car(215,'#16A34A',n);const end=train.lastChild;svg('rect',{x:-30,y:-34,width:60,height:64,fill:'transparent'},end);tap(end,'Take the last carriage off',()=>add(-1)())};draw();
+    say('Make your train longer. Tap the new carriage to add one.');
     const add=d=>()=>{if(busy)return;n=Math.max(1,Math.min(9,n+d));draw();const last=train.lastChild;if(d>0){place(last,(n-1)*30+200,0);go(last,(n-1)*30,0,{ms:400})}beep(200+n*60)};
-    tools(row(btn('➖',add(-1),'icon'),btn('➕ 🚃',add(1),'icon')));
+    const spare=g(330,60);spare.classList.add('bob');car(0,'#16A34A',1);const art=S.lastChild;spare.append(art);place(art,0,0);svg('text',{y:-28,'font-size':22},spare,'➕');svg('rect',{x:-34,y:-52,width:68,height:80,fill:'transparent'},spare);tap(spare,'Add a carriage',add(1));
     check=async()=>{if(busy)return;busy=true;const ok=n>5,id=run;await go(train,40+(ok?18:0),215,{ms:600,ease:'ease-in-out'});if(id!==run)return;busy=false;
       if(ok){win(240,160,pip);say('Choo choo! Yours is longer.')}else{pip.mood('hmm');go(train,40,215);say('Look at the line. Yours stops before it or at it.')}};
   }else if(j==='half'){const set=tank(162,90,160,4,0),pip=pipAt(322,268,.9);let lv=0;
-    say('Fill the jug half full for the fish.');
+    say('Fill the jug half full. Tap the water tap.');
     const pour=d=>()=>{lv=Math.max(0,Math.min(4,lv+d));set(lv,true)};
-    tools(row(btn('⬆️ Tip out',pour(-1),'icon'),btn('🚰 Pour',pour(1),'icon')));
+    item(150,66,'🚰',48,'Pour water',pour(1));item(70,262,'🪣',50,'Tip water out',pour(-1));
     check=()=>{const line=svg('line',{x1:150,x2:250,y1:170,y2:170,stroke:'#DC2626','stroke-width':4,'stroke-dasharray':'8 6'});if(!calm)line.animate([{opacity:0},{opacity:1}],{duration:300,iterations:3});
       if(lv===2){win(200,110,pip);say('Half full. The fish is happy!')}else{pip.mood('hmm');say('Look at the red middle line. Is your water there?')}};
   }else{const pip=pipAt(90,268,1),cat=g(280,230);emoji('🐈',70,cat);loop(cat.firstChild,[{scale:'1 1'},{scale:'1.04 .95'}],800);let pick,tool;
-    say('How heavy is the cat? Give Hoho a tool.');
-    tools(row(...[['📏','ruler'],['⚖️','scales'],['🫗','jug']].map(([e,n])=>btn(e,()=>{pick=e;tool?.remove();tool=g(90,230);emoji(e,54,tool);go(tool,185,235,{ms:500});go(cat,280,230);pip.jump()},'icon'))));
+    say('How heavy is the cat? Tap a tool for Hoho.');
+    const c=chooser(e=>{pick=e;tool?.remove();tool=g(90,230);emoji(e,54,tool);go(tool,185,235,{ms:500});go(cat,280,230);pip.jump()});
+    [['📏','ruler'],['⚖️','scales'],['🫗','jug']].forEach(([e,n],i)=>c.add(e,fn=>item(100+i*100,82,e,52,n,fn)));
     check=async()=>{if(!pick||busy)return say('Pick a tool first.');busy=true;const id=run;
       if(pick==='⚖️'){await go(tool,280,240,{s:1.6});await go(cat,280,195,{ms:600});if(id!==run)return;go(cat,280,205);win(280,160,pip);say('Boing! Scales tell how heavy it is.')}
       else{await go(tool,262,210,{r:30});await go(cat,300,230,{r:12});if(id!==run)return;go(cat,280,230);go(tool,185,235);pip.mood('hmm');say('The cat is puzzled. Does that tool feel weight?')}busy=false};
@@ -265,12 +284,13 @@ function rulerAt(y){svg('rect',{x:X0-14,y,width:12*CM+28,height:34,rx:6,fill:'#e
 function g2Explore(){
   scenery('#f5eedc','#c9a88a');const nums=rulerAt(214),pip=pipAt(cmx(0),208,.6);let thing;
   say('Pick a thing. Hoho will walk along it.');
-  tools(row(...[['crayon',7,'#EF4444'],['worm',4,'#EC4899'],['brush',11,'#8B5CF6']].map(([name,len,c])=>btn(name,async()=>{
+  [['crayon',7,'#EF4444'],['worm',4,'#EC4899'],['brush',11,'#8B5CF6']].forEach(([name,len,c],i)=>{const o=g(75+i*125,56);svg('rect',{class:'ring',x:-58,y:-32,width:116,height:62,rx:18},o);const b=svg('g',{class:'cut bob'},o);
+    svg('rect',{x:-len*4.5,y:-20,width:len*9,height:18,rx:9,fill:c},b);svg('text',{y:20,'font-size':17,fill:'#3a2a24'},b,name);svg('rect',{x:-60,y:-34,width:120,height:66,fill:'transparent'},o);tap(o,name,async()=>{
     if(busy)return;busy=true;const id=run;thing?.remove();nums.forEach(t=>t.setAttribute('fill','#78350F'));
     thing=g(X0,-40);thing.setAttribute('class','cut');svg('rect',{width:len*CM,height:26,rx:13,fill:c},thing);
     go(pip,cmx(0),130,{s:.6,ms:300});await go(thing,X0,176,{ms:500,ease:'cubic-bezier(.3,1.4,.5,1)'});if(id!==run)return;say('Start at zero.');pip.style.zIndex=1;S.append(pip);
     for(let i=1;i<=len;i++){await go(pip,cmx(i),170,{s:.6,ms:380});if(id!==run)return;beep(300+i*50);nums[i].setAttribute('fill','#DC2626');const t=svg('text',{x:cmx(i)-CM/2,y:196,'font-size':15,fill:'#fff'},thing.parentNode,i);thing.append(t);t.setAttribute('x',(i-.5)*CM);t.setAttribute('y',19)}
-    win(cmx(len),130,pip);say('The '+name+' is '+len+' centimetres long.');busy=false}))));
+    win(cmx(len),130,pip);say('The '+name+' is '+len+' centimetres long.');busy=false})});
 }
 function g2Play(){
   const k=job%3;
@@ -282,9 +302,12 @@ function g2Play(){
     const friend=g(18,172,bank);emoji('🐢',34,friend);
     const nums=rulerAt(236),pip=pipAt(20,178,.6);
     const plank=g(X0,60),wood=svg('rect',{width:12*CM,height:18,rx:5,fill:'#d9a25f',stroke:'#3a2a24','stroke-width':2},plank),saw=g(cmx(12),62);emoji('🪚',34,saw);
-    say('Cut a bridge '+want+' centimetres long, so Hoho can cross.');
-    const r=document.createElement('input');r.type='range';r.min=1;r.max=12;r.value=12;r.setAttribute('aria-label','Move the saw');
-    r.oninput=()=>{if(busy)return;go(saw,cmx(+r.value),62,{ms:150,ease:'ease-out'})};tools(r);
+    say('Cut a bridge '+want+' centimetres long. Drag the saw!');
+    const r={value:12,disabled:false},hit=svg('rect',{x:26,y:26,width:340,height:90,fill:'transparent'});hit.style.touchAction='none';saw.classList.add('ghost');
+    const cutAt=v=>{if(busy)return;r.value=Math.max(1,Math.min(12,v));go(saw,cmx(r.value),62,{ms:150,ease:'ease-out'})};
+    const drag=ev=>{const p=at(ev);if(p)cutAt(Math.round((p.x-X0)/CM))};
+    tap(hit,'Saw. Drag it, or use the arrow keys.',drag);hit.onpointerdown=ev=>{hit.setPointerCapture?.(ev.pointerId);drag(ev)};hit.onpointermove=ev=>{if(ev.buttons)drag(ev)};
+    hit.addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft')cutAt(r.value-1);if(ev.key==='ArrowRight')cutAt(r.value+1)});
     check=async()=>{if(busy)return;busy=true;r.disabled=true;const id=run,v=+r.value;
       for(let i=0;i<6;i++){await go(saw,cmx(v)+(i%2?6:-6),62+i*2,{ms:110});beep(140+i%2*60,.08,'sawtooth');const d=g(cmx(v),74);svg('circle',{r:3,fill:'#ecd49a'},d);go(d,cmx(v)+(i-3)*12,130,{ms:500,ease:'ease-in'}).then(()=>d.remove())}
       if(id!==run)return;const off=svg('rect',{x:v*CM,width:(12-v)*CM,height:18,rx:5,fill:'#B45309'},plank);wood.setAttribute('width',v*CM);
@@ -296,9 +319,9 @@ function g2Play(){
       $('next').textContent=v===want?'Next ➜':'↻ Again';retry=v!==want};
   }else{scenery('#c9ecf7','#86c763');const set=tank(150,70,180,100,0),pip=pipAt(322,268,.9);let ml=0;
     [0,20,40,60,80,100].forEach(n=>{const y=247-174*n/100;svg('line',{x1:228,x2:240,y1:y,y2:y,stroke:'#3a2a24','stroke-width':3});svg('text',{x:260,y:y+5,'font-size':14},S,n)});
-    say('Give the fish 70 millilitres of water.');
+    say('Give the fish 70 millilitres. Tap the water tap.');
     const pour=d=>()=>{ml=Math.max(0,Math.min(100,ml+d));set(ml,true)};
-    tools(row(btn('⬆️ Tip out',pour(-10),'icon'),btn('🚰 Pour',pour(10),'icon')));
+    item(130,52,'🚰',46,'Pour 10 millilitres',pour(10));item(80,262,'🪣',50,'Tip 10 millilitres out',pour(-10));
     check=()=>{if(ml===70){win(188,90,pip);say('70 millilitres. Just right!')}else{pip.mood('hmm');say('The fish checks the lines. Find 60, then count one more step.')}};
   }
 }
@@ -314,10 +337,10 @@ function g3Explore(){
   const big=g(70,130);svg('circle',{r:52,fill:'#fff',stroke:'#F97316','stroke-width':5},big);const bt=svg('text',{y:-4,'font-size':30},big,ch);svg('text',{y:30,'font-size':20},big,name);loop(big.firstChild,[{scale:'1'},{scale:'1.05'}],900);
   const slot=i=>[170+i%5*46,90+Math.floor(i/5)*60];for(let i=0;i<10;i++){const[x,y]=slot(i);svg('rect',{x:x-20,y:y-22,width:40,height:44,rx:8,fill:'none',stroke:'#C2410C','stroke-width':2,'stroke-dasharray':'5 4'})}
   const count=svg('text',{x:262,y:230,'font-size':30},S,'0 '+u),pip=pipAt(70,268,.8);
-  say('Break '+name+' into ten small parts. Tap!');
-  tools(btn('✂️ '+ch,async()=>{if(n>9||busy)return;busy=true;const id=run,i=n,[x,y]=slot(i);const p=g(70,130);emoji(ch,30,p);p.firstChild.setAttribute('y',10);
+  say('Break '+name+' into ten small parts. Tap it!');
+  touch(big,116,116,50);tap(big,'Cut a part off '+name,async()=>{if(n>9||busy)return;busy=true;const id=run,i=n,[x,y]=slot(i);const p=g(70,130);emoji(ch,30,p);p.firstChild.setAttribute('y',10);
     await go(p,x,y,{r:360,ms:450,ease:'cubic-bezier(.3,0,.2,1)'});if(id!==run)return;n++;busy=false;beep(300+n*60);count.textContent=n*step+' '+u;pip.jump();
-    go(big,70,130,{s:1-n*.06,ms:250});if(n===10){win(262,140,pip);count.textContent=total+' '+u+' = '+name;say('Ten parts of '+step+' make '+name+' again!')}else say(n*step+' '+u)},'icon'));
+    go(big,70,130,{s:1-n*.06,ms:250});if(n===10){win(262,140,pip);count.textContent=total+' '+u+' = '+name;say('Ten parts of '+step+' make '+name+' again!')}else say(n*step+' '+u)});
 }
 const ORDERS=[{t:'1 kg 300 g of rice',want:1300,parts:[1000,500,100],u:'g',b:'kg',ch:'🍚'},{t:'1 l 250 ml of juice',want:1250,parts:[1000,250,100],u:'ml',b:'l',ch:'🧃'}];
 function g3Play(){
@@ -327,12 +350,12 @@ function g3Play(){
   const pan=g(170,210);svg('rect',{x:-90,y:0,width:180,height:12,rx:6,fill:'#94A3B8'},pan);
   svg('rect',{x:120,y:222,width:100,height:30,rx:8,fill:'#1f5566'});const q=svg('text',{x:170,y:244,'font-size':20,fill:'#fff'},S,'? ? ?');
   const pip=pipAt(40,268,.8),label=p=>p>=1000?'1 '+o.b:p+' '+o.u;
-  say('Panda wants '+o.t+'. Fill the order!');
+  say('Panda wants '+o.t+'. Tap the weights!');
   const draw=drop=>{items.forEach(e=>e.remove());items=on.map((p,i)=>{const w=p>=1000?74:p>=250?52:38,e=g(-64+i%4*44,-22-Math.floor(i/4)*42,pan);e.setAttribute('class','cut');
     svg('rect',{x:-w/2+4,y:-18,width:w-8,height:40,rx:10,fill:'#0F766E'},e);svg('text',{y:7,'font-size':14,fill:'#fff'},e,label(p));e.style.cursor='pointer';
     e.onclick=()=>{if(busy)return;on.splice(i,1);draw()};return e});
     if(drop){const e=items.at(-1),[x,y]=e._p;place(e,x,y-220);go(e,x,y,{ms:420,ease:'cubic-bezier(.5,0,.9,.6)'}).then(()=>{go(pan,170,216,{ms:90}).then(()=>go(pan,170,210,{ms:350}));beep(160,.15,'square')})}};
-  tools(row(...o.parts.map(p=>btn('+ '+label(p),()=>{if(busy||on.length>=12)return;on.push(p);draw(true)}))));
+  o.parts.forEach((p,i)=>sign(48,58+i*68,'+ '+label(p),()=>{if(busy||on.length>=12)return;on.push(p);beep(420);draw(true)},78));
   check=async()=>{if(busy)return;busy=true;const id=run,s=on.reduce((a,b)=>a+b,0);let c=0;
     for(const p of on){c+=p;q.textContent=c+' '+o.u;beep(300+c/4);await wait(380);if(id!==run)return}
     busy=false;if(!on.length)q.textContent='0 '+o.u;

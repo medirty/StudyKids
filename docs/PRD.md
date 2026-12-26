@@ -236,6 +236,7 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Gaya default permainan (Bimo 2026-12-26): buku pop-up kertas buatan sendiri (potongan kertas bertepi krem, serat kertas, lapisan yang berdiri, tokoh Hoho dan teman). Berlaku untuk Explore dan Challenge semua mainan Math, Global Perspectives, dan Art & Design kelas 1-3, dikerjakan satu mainan per satu, Measure It dulu sebagai standar. Semua materi tetap ada, hanya bentuknya yang berubah. Tidak menyalin gambar atau dokumen gaya pihak lain.
 - Latar adegan pucat dan diam; hanya benda yang dijelaskan atau ditanyakan dan tokohnya yang berwarna penuh dan bergerak (Bimo 2026-12-26).
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah untuk pindah materi (Bimo 2026-12-26).
+- Gambar adalah tombolnya (Bimo 2026-12-26): anak mengetuk benda di adegan, tidak ada tombol kembar di bawahnya. Jawaban angka atau kata jadi label di dalam adegan, aksi dilakukan pada bendanya (keran, gergaji, anak tangga). Benda yang dipilih bercincin, lalu Check. Tetap tombol: tab, Check, Next, 🔊. Benda yang bisa diketuk bergoyang pelan, ukuran sentuh minimal sekitar 48 px, paling banyak sekitar 5 per adegan.
 - Di luar permainan (halaman depan, menu): poles, bukan desain ulang.
 - Jawaban salah ditanggapi lembut. Dilarang memakai kata "Salah!" yang keras.
 - Alur pendek, tidak berputar-putar. Login dan daftar berbentuk pop up.

@@ -93,7 +93,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Math Times Tables (Multiply): kelas 2 Bakery (kotak kue, nampan) dan kelas 3 Chocolate (putar dan patah, kunci angka); tes ditunda ke /gate. Disetujui Bimo
   - [x] Math Measure It: adegan buku pop-up kelas 1-3 dipasang (opsi A: materi lama tetap ada di Explore dan Challenge); menunggu dicoba Bimo. Tes ditunda ke /gate
   - [x] T-3 Animasi menarik: contoh Measure It kelas 1-3 (`phase2-measure-anim.html`). Disetujui Bimo
-  - [ ] Math Measure It: materi lama jadi adegan pop-up (mockup `phase2-measure-rest.html` dibuat, menunggu dicoba Bimo)
+  - [ ] Math Measure It: materi lama jadi adegan pop-up (mockup `phase2-measure-rest.html` disetujui Bimo; gambar-adalah-tombol di kedua mockup menunggu dicoba; belum di aplikasi)
   - [ ] Math Mirror Move
   - [ ] Math Graph Builder
   - [ ] Math Chance Spinner
