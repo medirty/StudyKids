@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Fraction Pizza pop-up kelas 1-3 sudah dipasang, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T3b: Fraction Pizza pop-up kelas 1-3 disetujui Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Fraction Pizza kelas 1 (Math): Explore (Cut it, Share, Join) dan Challenge dalam gaya buku pop-up, sesuai mockup.
-- [ ] Fraction Pizza kelas 2 (Math): Explore (Fold it, Bowls, Same) dan Challenge. Cek juga soal "half of" angka besar (di atas 20): pilih kartu angka, bukan memindahkan kelereng.
-- [ ] Fraction Pizza kelas 3 (Math): Explore (Big small, Group, Add, Share) dan Challenge.
