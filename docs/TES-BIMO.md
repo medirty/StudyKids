@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Number Line Hops kelas 1-3 versi pop-up disetujui Bimo. Tidak ada yang menunggu dicoba.**
+**Posisi sekarang: Fase 2, T3b: Number Line Hops kelas 1-3 versi pop-up disetujui Bimo. Menunggu dicoba: garis pilihan hitam dihapus.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,3 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Garis hitam di sekeliling pilihan sudah dihapus di semua permainan. Coba Measure It kelas 1-3 (pilih gambar di Explore dan Challenge) dan Mirror Move (tombol angka): apakah masih jelas mana yang dipilih?

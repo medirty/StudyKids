@@ -188,25 +188,14 @@ span.body-hot { pointer-events: none; cursor: default; }
 .mi-water { transition: y 0.5s ease-out, height 0.5s ease-out; }
 .mi-tap { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .mi-ring { fill: none; }
-.mi-tap[aria-pressed="true"] { filter: var(--mi-line); }
 .mi-tap:focus-visible > .mi-ring { stroke: #3b82f6; stroke-width: 5; }
 .mi-ghost { pointer-events: none; }
 .mi-bob { animation: mi-bob 1.6s ease-in-out infinite; }
 @keyframes mi-bob { 50% { translate: 0 -5px; } }
 @keyframes mi-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
 @media (prefers-reduced-motion: reduce) { .mi-scene .lids { animation: none; } .mi-water { transition: none; } .mi-bob { animation: none; } }
-.mm-chip[aria-pressed='true'] { outline: 4px solid #3a2a24; outline-offset: 2px; border-color: #3a2a24; }
 [data-role='scene-topic'][aria-pressed='true'], [data-role='game-pick'][aria-pressed='true'] { background: #3a2a24; border-color: #3a2a24; color: #fff; }
 
 /* The ring around a bobbing paper piece bobs with it */
 .mi-tap:has(.mi-bob) > .mi-ring { animation: mi-bob 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mi-tap:has(.mi-bob) > .mi-ring { animation: none; } }
-
-/* In every game, the chosen item gets a thick ink-brown outline that follows its shape; it moves with the item. Tabs and shaded squares keep their own look. */
-[data-subject] :is([aria-pressed='true'], [data-selected='true'], .is-selected, button.border-ocean):not(svg *, .bg-ocean, .border-dashed:not(.body-hot), [data-role='scene-topic'], [data-role='game-pick'], [data-role='tab'], [data-role='mode'], [data-role='cell'], [aria-label='Read the story aloud']) {
-  outline: 4px solid #3a2a24;
-  outline-offset: 2px;
-}
-[data-subject] :is([aria-pressed='true'], [data-selected='true'], .is-selected, button.border-ocean):not(svg *, .is-correct, .is-hint, .border-amber-toy, .bg-ocean, .border-dashed, [data-role='scene-topic'], [data-role='game-pick'], [data-role='tab'], [data-role='mode'], [data-role='cell'], [aria-label='Read the story aloud']) {
-  border-color: #3a2a24;
-}
