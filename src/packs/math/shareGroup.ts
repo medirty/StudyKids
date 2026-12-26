@@ -12,33 +12,31 @@ export type ShareGroupQuestion = Question & {
   total: number; parts: number; answer: number; tip: string;
 };
 
-const THINGS = ['stickers', 'apples', 'beads', 'coins', 'shells', 'cookies'];
-const FRIENDS = ['friends', 'children', 'bags', 'boxes'];
 const DIVISORS_2 = [2, 3, 4, 5, 10];
 const DIVISORS_3 = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 const MAX_TOTAL_2 = 30;
+const MAX_GROUPS_ASKED = 10; // bags and boats that fit on one page
 
 type Maker = (rng: Rng) => Omit<ShareGroupQuestion, 'id'>;
 
 // 2Ni.06 and 3Ni.05: division as sharing, and as grouping.
-const share = (divisors: readonly number[], maxTotal: number): Maker => rng => {
+// The words match the picture: grade 2 plates and bags, grade 3 chests and boats.
+const share = (divisors: readonly number[], maxTotal: number, things: string, holders: string): Maker => rng => {
   const parts = pick(rng, divisors), each = randInt(rng, 2, Math.floor(maxTotal / parts)), total = parts * each;
-  const thing = pick(rng, THINGS), who = pick(rng, FRIENDS);
   return {
     kind: 'share', total, parts, answer: each,
-    prompt: `${total} ${thing} are shared equally between ${parts} ${who}. How many does each one get?`,
-    spoken: `${total} ${thing} are shared equally between ${parts} ${who}. How many does each one get`,
+    prompt: `${total} ${things} are shared equally between ${parts} ${holders}. How many go in each one?`,
+    spoken: `${total} ${things} are shared equally between ${parts} ${holders}. How many go in each one`,
     tip: 'Deal them out one at a time, so every group gets the same.',
   };
 };
 
-const group = (divisors: readonly number[], maxTotal: number): Maker => rng => {
-  const size = pick(rng, divisors), count = randInt(rng, 2, Math.floor(maxTotal / size)), total = size * count;
-  const thing = pick(rng, THINGS);
+const group = (divisors: readonly number[], maxTotal: number, things: string, holders: string): Maker => rng => {
+  const size = pick(rng, divisors), count = randInt(rng, 2, Math.min(MAX_GROUPS_ASKED, Math.floor(maxTotal / size))), total = size * count;
   return {
     kind: 'group', total, parts: size, answer: count,
-    prompt: `${total} ${thing} are put in groups of ${size}. How many groups are there?`,
-    spoken: `${total} ${thing} are put in groups of ${size}. How many groups are there`,
+    prompt: `${total} ${things} are put in ${holders} of ${size}. How many ${holders} are there?`,
+    spoken: `${total} ${things} are put in ${holders} of ${size}. How many ${holders} are there`,
     tip: 'Make groups of the same size and count them.',
   };
 };
@@ -71,8 +69,11 @@ const calc: Maker = rng => {
 };
 
 const MAKERS: Record<number, Maker[]> = {
-  2: [share(DIVISORS_2, MAX_TOTAL_2), share(DIVISORS_2, MAX_TOTAL_2), group(DIVISORS_2, MAX_TOTAL_2), group(DIVISORS_2, MAX_TOTAL_2)],
-  3: [share(DIVISORS_3, 40), group(DIVISORS_3, 40), family, family, calc, calc],
+  2: [
+    ...Array<Maker>(2).fill(share(DIVISORS_2, MAX_TOTAL_2, 'cookies', 'plates')),
+    ...Array<Maker>(2).fill(group(DIVISORS_2, MAX_TOTAL_2, 'cookies', 'bags')),
+  ],
+  3: [share(DIVISORS_3, 40, 'shells', 'chests'), group(DIVISORS_3, 40, 'ducks', 'boats'), family, family, calc, calc],
 };
 
 function generateQuestions(stage: Stage, count: number, rng: Rng): ShareGroupQuestion[] {

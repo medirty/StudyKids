@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Share & Group kelas 2-3: buka `docs/superpowers/mockups/phase2-sharegroup-popup.html`, coba Explore (kelas 2: Share, Bags; kelas 3: Boats, Family, Treasure) dan Challenge. Belum dipasang di aplikasi.
+- [x] Mockup Share & Group kelas 2-3: buka `docs/superpowers/mockups/phase2-sharegroup-popup.html`, coba Explore (kelas 2: Share, Bags; kelas 3: Boats, Family, Treasure) dan Challenge. Belum dipasang di aplikasi.
