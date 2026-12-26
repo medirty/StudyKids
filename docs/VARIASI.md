@@ -62,7 +62,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Measure It | 1-3 | satu buku pop-up, satu tombol per pembahasan. Kelas 1: jungkat-jungkit, ulat, teko ikan, banding dua benda, tiga teko, rak alat. Kelas 2: penggaris Hoho, banding, massa, tabung skala, seberapa besar, tangga. Kelas 3: pecah 1 kg/l/m/km, tabung skala, rak alat, seberapa besar, tangga, pita. Tanpa kartu penjelasan di bawah adegan | semua soal dimainkan di adegan (gambar adalah tombolnya): jungkat-jungkit, kereta (ST), teko, beri alat, gergaji jembatan (SL), takaran ml, pesanan Panda (DR), ketuk benda, papan nama, tabung skala, penggaris, tangga, pita | ya |
 | Shapes | 1-6 | ketuk bentuk, panel | UB dan PK | ya |
 | Angles | 2-3 | SVG | PK | ? |
-| Mirror Move | 1-3 | adegan pop-up. 1: putar balok ke lubang. 2: lipat kertas, kincir, katak di kolam. 3: lipat dua arah, cermin dua arah | dimainkan di adegan. 1: papan It fits / No fit, ketuk kotak. 2 dan 3: papan Yes/No, sakelar dua garis, ketuk petak kolam. 2: hitung putaran kincir (− / +) | ya (mockup `phase2-mirror-popup.html`) |
+| Mirror Move | 1-3 | adegan pop-up. 1: putar balok ke lubang. 2: lipat kertas, kincir, katak di kolam. 3: lipat dua arah, cermin dua arah | dimainkan di adegan. 1: papan It fits / No fit, ketuk kotak. 2 dan 3: papan Yes/No, sakelar dua garis, ketuk petak kolam. 2: hitung putaran kincir (− / +) | 1-2 ya, 3 belum (sama dengan 2). Usulan kelas 3 menunggu Bimo: cat lipat + tongkat cermin, warnai separuh + pilih garis (`phase2-mirror-grade3.html`) |
 | Treasure Map | 1-3 | WK; kelas 1 ketuk dua benda | PK | ya |
 | Patterns | 1-3 | ketuk angka; unit gambar | UB dan PK | ya |
 | Graph Builder | 1-3 | ? | PK | ? |

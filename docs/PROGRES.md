@@ -96,6 +96,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Math Measure It: materi lama jadi adegan pop-up kelas 1-3 dipasang (`rest.ts`, mockup `phase2-measure-rest.html`); kartu arti huruf satuan dan tangga ukur penuh dipertahankan karena tidak ada di mockup. Menunggu dicoba Bimo. Tes ditunda ke /gate
   - [x] Perbaikan Measure It kelas 2 (masukan Bimo): benda di Ruler diketuk lewat gambar, penggaris ganda di Scales dan dua kartu lama dihapus (kelas 3 juga). Kelas 1-3 disetujui Bimo 2026-12-26. Tes ditunda ke /gate
   - [x] Math Mirror Move: mockup pop-up kelas 1-3 disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), menunggu dicoba Bimo. Tes ditunda ke /gate (cek tipe: Mirror Move bersih, Mood Board masih error)
+  - [ ] Math Mirror Move kelas 3: permainan sendiri (cat + tongkat cermin), karena sama dengan kelas 2 (masukan Bimo 2026-12-26). Mockup `phase2-mirror-grade3.html` menunggu disetujui Bimo, belum dipasang
   - [ ] Math Graph Builder
   - [ ] Math Chance Spinner
   - [ ] Math Angles & Turns
