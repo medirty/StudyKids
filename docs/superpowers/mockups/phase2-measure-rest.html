@@ -295,12 +295,12 @@ function measureTwo(fam,two){const pip=pipAt(362,268,.7);
   return pip}
 const FAMBG={length:'garden',mass:'playground',capacity:'pond'};
 const compareScene={name:'🐘 Compare',
-  explore(){backdrop(FAMBG[fam]);const fam=sub||'length',f=FAM[fam];let two=[];say('Tap two things to compare.');
+  explore(){const fam=sub||'length',f=FAM[fam];backdrop(FAMBG[fam]);let two=[];say('Tap two things to compare.');
     const els=f.set.map((t,i)=>item(80+i*120,268,t[0],62+i*10,t[1],()=>{if(two.includes(t))return;two.push(t);els[i].setAttribute('aria-pressed','true');beep(350+t[2]*40);
       if(two.length<2)return say('Now tap another one.');
       const id=run;S.replaceChildren();backdrop(FAMBG[fam]);measureTwo(fam,two);const big=two[0][2]>two[1][2]?two[0]:two[1];sign(200,40,'↻ Again',render,110);
       setTimeout(()=>{if(id===run)say('The '+big[1]+' '+(fam==='capacity'?'holds more.':'is '+f.ask[0]+'.'))},1300)}))},
-  play(){backdrop(FAMBG[fam]);const fam=pick(Object.keys(FAM)),f=FAM[fam],two=mix(f.set).slice(0,2),pip=pipAt(200,268,.7),c=chooser();say(f.ask[1]+' Tap it.');
+  play(){const fam=pick(Object.keys(FAM)),f=FAM[fam];backdrop(FAMBG[fam]);const two=mix(f.set).slice(0,2),pip=pipAt(200,268,.7),c=chooser();say(f.ask[1]+' Tap it.');
     two.forEach((t,i)=>c.add(t[0],fn=>item(95+i*210,264,t[0],86,t[1],fn)));
     check=()=>{if(!c.get())return say('Tap one first.');const big=two[0][2]>two[1][2]?two[0]:two[1],ok=c.get()===big[0],id=run;
       S.replaceChildren();backdrop(FAMBG[fam]);const p=measureTwo(fam,two);
