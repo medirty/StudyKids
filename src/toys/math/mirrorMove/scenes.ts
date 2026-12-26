@@ -1,11 +1,13 @@
 // Mirror & Move as pop-up book scenes (approved mockup phase2-mirror-popup.html).
-// Grade 1 turns a block into its hole, grades 2 and 3 fold paper and use a pond mirror, grade 2 also blows a pinwheel.
+// Grade 1 turns a block into its hole, grade 2 folds paper, blows a pinwheel and uses a pond mirror, grade 3 is in grid.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MirrorQuestion } from '../../../packs/math/mirrorMove';
 import { button, h } from '../../../ui/dom';
 import { L } from '../measureIt/art';
 import { chooser, sign, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
+import { blotTopic, findGame, halfGame, stickTopic } from './grid';
+import { BLUE_SKY, PALE_GREEN, guide, meadow, sad, type Hoho } from './page';
 import {
   GRID, SHAPE_NAMES, SOLIDS, cellName, hasSymmetry, inSentence, mirrorDistance, reflectCell, turnCells, type Axis, type Cell,
 } from './shared';
@@ -15,18 +17,7 @@ const INK = '#3a2a24';
 const row = (...kids: HTMLElement[]) => h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...kids);
 const column = (...kids: HTMLElement[]) => h('div', { class: 'flex flex-col gap-2 w-full min-w-0' }, ...kids);
 const press = (b: HTMLButtonElement, on: boolean) => { b.setAttribute('aria-pressed', String(on)); return b; };
-type Hoho = ReturnType<Stage2D['hohoAt']>;
 type Say = (text: string) => void;
-
-function meadow(st: Stage2D, sky: string) {
-  st.el('rect', { width: 400, height: 300, fill: sky });
-  st.piece(`<path d="M-10 262 V210 C60 170 130 220 200 196 C280 165 340 215 410 190 V262Z" fill="#b5e39a" ${L}/>`, 80);
-  st.piece(`<path d="M-10 258 Q100 246 200 256 T410 254 V310 H-10Z" fill="#86c763" ${L}/>`, 0);
-  st.el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.45 });
-}
-const BLUE_SKY = '#c9ecf7', PALE_GREEN = '#dff3d8';
-const guide = (st: Stage2D, x = 44, y = 296) => st.hohoAt(x, y, 0.62);
-function sad(st: Stage2D, pip: Hoho) { if (st.alive()) pip.mood('hmm'); }
 
 /** A paper disc or tag with words on it. */
 function tag(st: Stage2D, x: number, y: number, text: string | number, size = 40) {
@@ -224,10 +215,9 @@ function shapeButton(name: string, on: boolean, onTap: () => void) {
 const PAPERS: Record<string, string[]> = {
   butterfly: ['#...#', '##.##', '#####', '.###.'], tree: ['..#..', '.###.', '#####', '..#..'],
   plus: ['..#..', '..#..', '#####', '..#..', '..#..'], cup: ['#...#', '#...#', '.###.'],
-  H: ['#.#', '###', '#.#'], flag: ['###.', '###.', '#...', '#...'], stairs: ['#..', '##.', '###'], ring: ['###', '#.#', '###'],
 };
-function foldTopic(st: Stage2D, stage: number, ctx: ToyContext, say: Say): HTMLElement {
-  const list = stage === 2 ? ['butterfly', 'tree', 'plus', 'cup'] : ['butterfly', 'H', 'flag', 'stairs', 'plus', 'ring'];
+function foldTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
+  const list = ['butterfly', 'tree', 'plus', 'cup'];
   let i = 0, busy = false, page = 0;
   let sheet: ReturnType<typeof paper>, pip: Hoho;
   const draw = () => {
@@ -291,18 +281,13 @@ function spinTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
   return column(row(button('💨 Blow', () => { void blow(); }, PLAIN, 'petal-next')), chips);
 }
 
-function pondTopic(st: Stage2D, stage: number, ctx: ToyContext, say: Say): HTMLElement {
-  let axis: Axis = 'vertical', busy = false, page = 0;
-  const axes = h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' });
+function pondTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
+  const axis: Axis = 'vertical';
+  let busy = false, page = 0;
   const draw = (cell: Cell | null) => {
     const mine = ++page;
     st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
     const pip = pond(st, axis, c => { if (!busy) { ctx.sfx.tick(); draw(c); } });
-    if (stage === 3) {
-      axes.replaceChildren(
-        press(button('↕ Mirror line', () => { axis = 'vertical'; busy = false; draw(null); }, `${PLAIN} mm-chip`, 'mirror-vertical'), axis === 'vertical'),
-        press(button('↔ Mirror line', () => { axis = 'horizontal'; busy = false; draw(null); }, `${PLAIN} mm-chip`, 'mirror-horizontal'), axis === 'horizontal'));
-    }
     if (!cell) return say('Tap the water to put the frog down.');
     busy = true;
     const line = axis, image = reflectCell(cell, line), d = mirrorDistance(cell, line), squares = `${d} square${d === 1 ? '' : 's'}`;
@@ -319,16 +304,15 @@ function pondTopic(st: Stage2D, stage: number, ctx: ToyContext, say: Say): HTMLE
     })();
   };
   draw(null);
-  return column(axes);
+  return column();
 }
 
 export function sceneExplore(stage: number, ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
   type Topic = [string, (st: Stage2D, say: Say) => HTMLElement];
-  const fold: Topic = ['Fold it', (st, say) => foldTopic(st, stage, ctx, say)];
-  const water: Topic = ['Pond mirror', (st, say) => pondTopic(st, stage, ctx, say)];
   const topics: Topic[] = stage === 1 ? [['Turn it', (st, say) => turnTopic(st, ctx, say)]]
-    : stage === 2 ? [fold, ['Spin it', (st, say) => spinTopic(st, ctx, say)], water]
-    : [fold, water];
+    : stage === 2 ? [['Fold it', (st, say) => foldTopic(st, ctx, say)], ['Spin it', (st, say) => spinTopic(st, ctx, say)], ['Pond mirror', (st, say) => pondTopic(st, ctx, say)]]
+    // Grade 3 plays on the picture itself, so there is nothing below the scene.
+    : [['Ink blot', (st, say) => { blotTopic(st, ctx, say); return column(); }], ['Mirror stick', (st, say) => { stickTopic(st, ctx, say); return column(); }]];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div'), tools = h('div');
@@ -526,6 +510,7 @@ const pondGame: Maker = (st, q, ctx) => {
 
 const GAMES: Record<MirrorQuestion['kind'], Maker> = {
   sameTurned: fitGame, nameTurned: boxGame, symLine: lineGame, symWhich: whichGame, turnRepeat: spinGame, reflectPoint: pondGame,
+  paintHalf: (st, q, ctx) => ({ tools: none(), ...halfGame(st, q, ctx) }), findLine: (st, q, ctx) => ({ tools: none(), ...findGame(st, q, ctx) }),
 };
 
 function build(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext) {

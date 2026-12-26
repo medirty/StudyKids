@@ -22,7 +22,7 @@ export const mirrorMoveEngine: ToyEngine<MirrorQuestion, string | null> = {
   },
   explore,
   renderChallenge: gameChallenge,
-  describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
+  describeAnswer: (q, answer) => (answer === null ? 'nothing yet' : q.kind === 'paintHalf' ? `${answer.split(' ').length} painted squares` : answer),
   async demonstrate(el, q, ctx) {
     const view = gameShow(el, q, ctx);
     if (ctx.autoRead) say(ctx, q.note);

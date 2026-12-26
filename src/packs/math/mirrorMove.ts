@@ -1,29 +1,34 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
 import {
-  GRID, SHAPE_NAMES, SOLIDS, cellName, hasSymmetry, inSentence, mirrorDistance, reflectCell, turnCells, type Axis, type Cell,
+  GRID, SHAPE_NAMES, SOLIDS, cellName, hasSymmetry, inSentence, lineName, matchesAcross, mirrorDistance, reflectCell, symShape, turnCells,
+  type Axis, type Cell, type MirrorLine,
 } from '../../toys/math/mirrorMove/shared';
 
 export { GRID, SHAPE_NAMES, SOLIDS, cellName, hasSymmetry, inSentence, mirrorDistance, reflectCell, turnCells, type Axis, type Cell };
-export type MirrorKind = 'sameTurned' | 'nameTurned' | 'symLine' | 'symWhich' | 'turnRepeat' | 'reflectPoint';
+export type MirrorKind = 'sameTurned' | 'nameTurned' | 'symLine' | 'symWhich' | 'turnRepeat' | 'reflectPoint' | 'paintHalf' | 'findLine';
 /**
  * What the picture shows.
  * pair: two shapes side by side (first, second). single: one shape.
  * sym: a pattern of squares, with a dashed line if `line` is set.
  * petals: a flower of `n` petals, turned by `rot` degrees.
  * mirror: a 6 by 6 grid with a mirror line down or across the middle and one dot.
+ * half: the grid with a mirror line in the middle and one side painted.
+ * lines: the grid with a painted shape and some lines that could be its line of symmetry.
  */
 export type MirrorView =
   | { type: 'pair'; a: Cell[]; b: Cell[] }
   | { type: 'single'; cells: Cell[] }
   | { type: 'sym'; rows: string[]; line?: Axis }
   | { type: 'petals'; n: number; rot: number }
-  | { type: 'mirror'; axis: Axis; dot: Cell };
+  | { type: 'mirror'; axis: Axis; dot: Cell }
+  | { type: 'half'; axis: Axis; cells: Cell[] }
+  | { type: 'lines'; cells: Cell[]; lines: MirrorLine[] };
 export type MirrorQuestion = Question & { kind: MirrorKind; target: string; options: string[]; tip: string; note: string; view: MirrorView };
 
 type Maker = (rng: Rng, stage: Stage) => Omit<MirrorQuestion, 'id'>;
 
-// ---------- lines of symmetry (2Gg.09, 3Gg.09) ----------
+// ---------- lines of symmetry (2Gg.09) ----------
 
 const transpose = (rows: string[]): string[] => [...rows[0]].map((_, c) => rows.map(r => r[c]).join(''));
 
@@ -43,12 +48,7 @@ const BASE: string[][] = [
   ['###', '..#', '..#'], // hook
   ['##.', '###', '#..'], // lopsided
 ];
-const BIGGER: string[][] = [
-  ['#...#', '##.##', '#####', '.###.'], // butterfly
-  ['.#.#.', '#####', '#####', '.###.', '..#..'], // heart
-];
-const withTurned = (list: string[][]) => [...list, ...list.map(transpose)];
-const POOL: Record<number, string[][]> = { 2: withTurned(BASE), 3: withTurned([...BASE, ...BIGGER]) };
+const POOL: string[][] = [...BASE, ...BASE.map(transpose)];
 
 export const symmetryName = (rows: string[]): string => {
   const v = hasSymmetry(rows, 'vertical'), h = hasSymmetry(rows, 'horizontal');
@@ -83,10 +83,10 @@ const nameTurned: Maker = rng => {
     note: `Turned round, it is still the ${inSentence(name)}. A turned shape is the same shape.` };
 };
 
-// 2Gg.09 and 3Gg.09: is the dashed line a line of symmetry?
-const symLine: Maker = (rng, stage) => {
+// 2Gg.09: is the dashed line a line of symmetry?
+const symLine: Maker = rng => {
   const wantYes = rng() < 0.5;
-  const choices = (POOL[stage] ?? POOL[2]).flatMap(rows => (['vertical', 'horizontal'] as Axis[]).map(axis => ({ rows, axis })))
+  const choices = POOL.flatMap(rows => (['vertical', 'horizontal'] as Axis[]).map(axis => ({ rows, axis })))
     .filter(x => hasSymmetry(x.rows, x.axis) === wantYes);
   const { rows, axis } = pick(rng, choices);
   return { kind: 'symLine', view: { type: 'sym', rows, line: axis }, prompt: 'Is the red line a line of symmetry?',
@@ -95,9 +95,9 @@ const symLine: Maker = (rng, stage) => {
     note: wantYes ? 'Fold it along the red line and both halves match. So it is a line of symmetry.' : 'Fold it along the red line and the halves do not match. So it is not a line of symmetry.' };
 };
 
-// 2Gg.09 and 3Gg.09: which lines of symmetry does the shape have?
-const symWhich: Maker = (rng, stage) => {
-  const rows = pick(rng, POOL[stage] ?? POOL[2]);
+// 2Gg.09: which lines of symmetry does the shape have?
+const symWhich: Maker = rng => {
+  const rows = pick(rng, POOL);
   const target = symmetryName(rows);
   return { kind: 'symWhich', view: { type: 'sym', rows }, prompt: 'Switch on every line of symmetry. There may be none.', target, options: SYM_OPTIONS,
     tip: 'Imagine folding it up and down, then across. When do the halves match?',
@@ -116,14 +116,14 @@ const turnRepeat: Maker = rng => {
     note: `It has ${n} matching blades, so it looks the same ${n} times in a whole turn.` };
 };
 
-// 2Gp.02 and 3Gp.02: where is the reflection of the dot?
-const reflectPoint: Maker = (rng, stage) => {
-  const axis: Axis = stage === 3 ? pick(rng, ['vertical', 'horizontal'] as Axis[]) : 'vertical';
+// 2Gp.02: where is the reflection of the dot?
+const reflectPoint: Maker = rng => {
+  const axis: Axis = 'vertical';
   const dot: Cell = [randInt(rng, 0, GRID - 1), randInt(rng, 0, GRID - 1)];
   const mirror = reflectCell(dot, axis);
   const [r, c] = dot;
-  const shift: Cell[] = axis === 'vertical' ? [[mirror[0], mirror[1] + 1], [mirror[0], mirror[1] - 1]] : [[mirror[0] + 1, mirror[1]], [mirror[0] - 1, mirror[1]]];
-  const otherWay: Cell = axis === 'vertical' ? [GRID - 1 - r, c] : [r, GRID - 1 - c];
+  const shift: Cell[] = [[mirror[0], mirror[1] + 1], [mirror[0], mirror[1] - 1]];
+  const otherWay: Cell = [GRID - 1 - r, c];
   const wrong: Cell[] = [otherWay, [GRID - 1 - r, GRID - 1 - c] as Cell, ...shift]
     .filter(([y, x]) => y >= 0 && y < GRID && x >= 0 && x < GRID);
   const names = [...new Set(wrong.map(cellName))].filter(n => n !== cellName(mirror) && n !== cellName(dot));
@@ -135,10 +135,39 @@ const reflectPoint: Maker = (rng, stage) => {
     note: `${cellName(dot)} is ${d} square${d === 1 ? '' : 's'} from the mirror. The reflection is ${d} square${d === 1 ? '' : 's'} on the other side, at ${target}.` };
 };
 
+const names = (cells: Cell[]) => cells.map(cellName).sort().join(' ');
+const someAxis = (rng: Rng): Axis => pick(rng, ['vertical', 'horizontal'] as Axis[]);
+
+// 3Gp.02: paint the reflection of a whole shape.
+const paintHalf: Maker = rng => {
+  const axis = someAxis(rng), v = axis === 'vertical', middle = GRID / 2;
+  const shape = symShape(rng, axis, middle);
+  const given = shape.filter(([r, c]) => (v ? c : r) < middle), missing = shape.filter(([r, c]) => (v ? c : r) >= middle);
+  const slid = given.map(([r, c]): Cell => (v ? [r, c + middle] : [r + middle, c]));
+  const target = names(missing);
+  return { kind: 'paintHalf', view: { type: 'half', axis, cells: given }, prompt: 'Paint the other half, so both sides of the red line match.',
+    target, options: shuffle(rng, [...new Set([target, names(missing.slice(1)), names(missing.slice(0, -1)), names(slid)])]),
+    tip: 'Each painted square has a partner the same distance from the line, on the other side.',
+    note: 'The red line is a mirror. Every square has a partner the same distance away on the other side.' };
+};
+
+// 3Gg.09: which line is the line of symmetry?
+const findLine: Maker = rng => {
+  const right: MirrorLine = { axis: someAxis(rng), at: randInt(rng, 2, 4) };
+  const cells = symShape(rng, right.axis, right.at);
+  const others = (['vertical', 'horizontal'] as Axis[]).flatMap(axis => [1, 2, 3, 4, 5].map((at): MirrorLine => ({ axis, at })))
+    .filter(line => !matchesAcross(cells, line));
+  const lines = [right, ...shuffle(rng, others).slice(0, 3)].sort((a, b) => a.axis.localeCompare(b.axis) || a.at - b.at);
+  return { kind: 'findLine', view: { type: 'lines', cells, lines }, prompt: 'Where is the line of symmetry? Tap its mirror.',
+    target: lineName(right), options: lines.map(lineName),
+    tip: 'Imagine folding the page along a line. Do the two halves fit on top of each other?',
+    note: `Fold along ${lineName(right)} and both halves match.` };
+};
+
 const MAKERS: Record<number, Maker[]> = {
   1: [sameTurned, sameTurned, nameTurned, nameTurned],
   2: [symLine, symLine, symWhich, symWhich, turnRepeat, turnRepeat, reflectPoint, reflectPoint],
-  3: [symLine, symLine, symWhich, symWhich, reflectPoint, reflectPoint, reflectPoint],
+  3: [paintHalf, findLine],
 };
 
 const keyOf = (q: Omit<MirrorQuestion, 'id'>) => `${q.prompt}|${JSON.stringify(q.view)}|${q.target}`;
@@ -162,6 +191,7 @@ export const mirrorMovePack: ContentPack<MirrorQuestion, string | null> = {
     return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
-    return { why: answer === null ? 'No answer was picked yet.' : `You picked ${answer}.`, how: q.note };
+    const picked = q.kind === 'paintHalf' ? `painted ${answer?.split(' ').length} squares` : `picked ${answer}`;
+    return { why: answer === null ? 'No answer was picked yet.' : `You ${picked}.`, how: q.note };
   },
 };
