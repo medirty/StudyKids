@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Shape Spotter pop-up kelas 1-3 sudah di aplikasi, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Shape Spotter pop-up disetujui Bimo, berikutnya mockup Tick-Tock Time.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Shape Spotter pop-up kelas 1-3 di aplikasi (Math): `npm run dev`, coba semua tab Explore dan beberapa soal Challenge tiap kelas, di HP dan iPad.
+(tidak ada)
