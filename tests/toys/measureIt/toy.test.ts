@@ -37,14 +37,14 @@ describe('generateQuestions', () => {
   });
 
   it('grade 1: compare words, a jug, and measuring tools (no thermometer yet)', () => {
-    expect(kinds(gen(1))).toEqual(new Set(['compare', 'jugLevel', 'chooseTool']));
+    expect(kinds(gen(1))).toEqual(new Set(['compare', 'jugLevel', 'chooseTool', 'seesaw', 'train', 'halfJug', 'toolGame']));
     for (const x of gen(1).filter(y => y.kind === 'chooseTool')) expect(x.options).not.toContain('thermometer');
     const words = gen(1).filter(y => y.kind === 'compare').map(y => y.prompt).join(' ');
     for (const w of ['longer', 'heavier', 'holds more']) expect(words).toContain(w);
   });
 
   it('grade 2: rulers, scales, mass, capacity and a sensible length', () => {
-    expect(kinds(gen(2))).toEqual(new Set(['compare', 'massStuff', 'capHalf', 'lineRead', 'lineEnd', 'scaleRead', 'sensible']));
+    expect(kinds(gen(2))).toEqual(new Set(['compare', 'massStuff', 'capHalf', 'lineRead', 'lineEnd', 'scaleRead', 'sensible', 'bridge', 'pourMl']));
     const text = gen(2).filter(y => y.kind === 'compare').map(y => y.prompt).join(' ');
     expect(text).toContain('more mass');
     expect(text).toContain('greater capacity');
@@ -52,7 +52,7 @@ describe('generateQuestions', () => {
   });
 
   it('grade 3: scales, estimates, units, conversions and the thermometer', () => {
-    expect(kinds(gen(3))).toEqual(new Set(['scaleRead', 'sensible', 'bestUnit', 'convert', 'unitCompare', 'chooseTool']));
+    expect(kinds(gen(3))).toEqual(new Set(['scaleRead', 'sensible', 'bestUnit', 'convert', 'unitCompare', 'chooseTool', 'order']));
     expect(gen(3).some(x => x.kind === 'chooseTool' && x.options.includes('thermometer'))).toBe(true);
     expect(gen(3).some(x => x.kind === 'scaleRead' && x.scale!.unit === '°C')).toBe(true);
   });
@@ -112,6 +112,28 @@ describe('challenge view', () => {
       all(el, 'choice')[0].click();
       expect(v.getAnswer()).toBe(x.options[0]);
       v.destroy();
+    }
+  });
+});
+
+describe('scene games', () => {
+  const games = ['seesaw', 'train', 'halfJug', 'toolGame', 'bridge', 'pourMl', 'order'];
+  it('draws a scene and can show the right answer for every game', async () => {
+    for (const g of GRADES) for (const x of gen(g, 120).filter(y => games.includes(y.kind))) {
+      const el = document.createElement('div');
+      const v = measureItToy.renderChallenge(el, x, mkCtx(g));
+      expect(all(el, 'scene'), x.kind).toHaveLength(1);
+      v.destroy();
+      const shown = await measureItToy.demonstrate!(el, x, mkCtx(g));
+      expect(all(el, 'scene'), x.kind).toHaveLength(1);
+      shown.destroy();
+    }
+  });
+
+  it('accepts any train that is longer than the orange one', () => {
+    for (const x of gen(1).filter(y => y.kind === 'train')) {
+      expect(measureItToy.check(x, '9 cars').correct).toBe(true);
+      expect(measureItToy.check(x, x.given!).correct).toBe(false);
     }
   });
 });

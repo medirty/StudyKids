@@ -4,17 +4,22 @@ import {
   CONVERT, LADDERS, MASS_PAIRS, TOOLS, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, thingsForStage, unitsForStage,
   type Family, type ScaleDef,
 } from '../../toys/math/measureIt/words';
+import { isRight } from '../../toys/math/measureIt/right';
 
 export type MeasureKind =
   | 'compare' | 'jugLevel' | 'chooseTool'
   | 'lineRead' | 'lineEnd' | 'massStuff' | 'capHalf' | 'scaleRead'
-  | 'sensible' | 'bestUnit' | 'convert' | 'unitCompare';
+  | 'sensible' | 'bestUnit' | 'convert' | 'unitCompare'
+  // Played inside a scene instead of picked from cards.
+  | 'seesaw' | 'train' | 'halfJug' | 'toolGame' | 'bridge' | 'pourMl' | 'order';
 /** A scale picture. `value` draws the filled bar; leave it out to show an empty scale. */
 export interface ScaleView { unit: string; max: number; step: number; labelEvery: number; color: ScaleDef['color']; value?: number }
 /** Every question is a short list of choices. `tip` is a soft nudge (no new numbers), `note` the explanation. */
 export type MeasureQuestion = Question & {
   kind: MeasureKind; target: string; options: string[]; tip: string; note: string;
   scale?: ScaleView; jug?: number; // jug: how full, 0 to 1
+  given?: string; // scene games: what is already on the page
+  order?: { parts: number[]; unit: string; big: string; ch: string };
 };
 
 type Maker = (rng: Rng, stage: Stage) => Omit<MeasureQuestion, 'id'>;
@@ -113,10 +118,54 @@ const unitCompare: Maker = rng => {
     note: `${n} ${c.big} is ${n * c.n} ${c.small}. ${cap(hi)} is ${W[0]} than ${lo}.` };
 };
 
+// Scene games. The options list the answers a child could end up with.
+const seesawQ: Maker = rng => {
+  const d = pick(rng, [{ down: 'a dog', heavy: ['a car', 'an elephant'], light: ['a feather', 'an apple'] }, { down: 'a car', heavy: ['an elephant'], light: ['a feather', 'an apple', 'a dog'] }]);
+  const target = pick(rng, d.heavy), down = d.down.replace(/^an? /, '');
+  return { kind: 'seesaw', given: d.down, prompt: `Lift the ${down} up into the air!`, target, options: shuffle(rng, [target, ...shuffle(rng, d.light).slice(0, 2)]),
+    tip: 'It is still down. Try something heavier.', note: `${cap(target)} is heavier than ${d.down}, so it lifts the ${down}.` };
+};
+const trainQ: Maker = rng => {
+  const n = randInt(rng, 3, 7);
+  return { kind: 'train', given: `${n} cars`, prompt: 'Make your train longer than the orange train.', target: `${n + 1} cars`, options: [`${n - 1} cars`, `${n} cars`, `${n + 1} cars`],
+    tip: 'Look at the line. Yours must go past it.', note: `The orange train has ${n} cars. A longer train has more than ${n} cars.` };
+};
+const halfJug: Maker = rng => {
+  const target = pick(rng, ['half full', 'full']);
+  return { kind: 'halfJug', prompt: `Fill the jug ${target} for the fish.`, target, options: ['empty', 'half full', 'full'],
+    tip: 'Look at how high the water reaches.', note: target === 'full' ? 'Full means the water reaches the top.' : 'Half full means the water reaches the middle.' };
+};
+const toolGameQ: Maker = rng => {
+  const t = pick(rng, [{ tool: 'scales', ask: 'How heavy is the cat?', note: 'Scales tell how heavy it is.' }, { tool: 'ruler', ask: 'How long is the turtle?', note: 'A ruler tells how long it is.' }, { tool: 'jug', ask: 'How much juice is there?', note: 'A measuring jug tells how much liquid there is.' }]);
+  return { kind: 'toolGame', prompt: `${t.ask} Give Hoho a tool.`, target: t.tool, options: shuffle(rng, ['ruler', 'scales', 'jug']),
+    tip: 'Think about what each tool is made for.', note: t.note };
+};
+const bridge: Maker = rng => {
+  const v = randInt(rng, 3, 11);
+  return { kind: 'bridge', prompt: `Cut a bridge ${v} cm long, so Hoho can cross.`, target: `${v} cm`, options: [v - 1, v, v + 1].map(x => `${x} cm`),
+    tip: 'Start at zero and count along the ruler.', note: `The bridge starts at 0, so for ${v} cm you cut at the ${v} mark.` };
+};
+const pourMl: Maker = rng => {
+  const v = randInt(rng, 1, 9) * 10;
+  return { kind: 'pourMl', prompt: `Give the fish ${v} ml of water.`, target: `${v} ml`, options: [v - 10, v, v + 10].map(x => `${x} ml`),
+    tip: 'Find a number on the jug, then count the small steps.', note: `Each pour adds 10 ml. Stop when the water reaches ${v} ml.` };
+};
+const order: Maker = rng => {
+  const mass = rng() < 0.5;
+  const o = mass ? { parts: [1000, 500, 100], unit: 'g', big: 'kg', ch: '🍚', food: 'rice' } : { parts: [1000, 250, 100], unit: 'ml', big: 'l', ch: '🧃', food: 'juice' };
+  const extra = pick(rng, mass ? [200, 300, 400, 600, 700] : [200, 250, 350, 500, 600]), v = 1000 + extra;
+  const given = `1 ${o.big} ${extra} ${o.unit}`;
+  return { kind: 'order', given, order: { parts: o.parts, unit: o.unit, big: o.big, ch: o.ch }, prompt: `Panda wants ${given} of ${o.food}. Fill the order!`,
+    target: `${v} ${o.unit}`, options: [v - 100, v, v + 100].map(x => `${x} ${o.unit}`),
+    tip: 'Put the big one on first, then add the small ones.', note: `1 ${o.big} is 1000 ${o.unit}, so ${given} is ${v} ${o.unit}.` };
+};
+
+const twice = (m: Maker) => [m, m];
+
 const MAKERS: Partial<Record<Stage, Maker[]>> = {
-  1: [compare('length'), compare('length'), compare('mass'), compare('mass'), compare('capacity'), compare('capacity'), jugLevel, chooseTool, chooseTool],
-  2: [compare('length'), compare('mass'), compare('capacity'), massStuff, capHalf, lineRead, lineRead, lineEnd, scaleRead, scaleRead, sensible],
-  3: [scaleRead, scaleRead, sensible, sensible, bestUnit, bestUnit, convert, convert, unitCompare, chooseTool],
+  1: [compare('length'), compare('length'), compare('mass'), compare('mass'), compare('capacity'), compare('capacity'), jugLevel, chooseTool, chooseTool, ...twice(seesawQ), ...twice(trainQ), ...twice(halfJug), ...twice(toolGameQ)],
+  2: [compare('length'), compare('mass'), compare('capacity'), massStuff, capHalf, lineRead, lineRead, lineEnd, scaleRead, scaleRead, sensible, ...twice(bridge), bridge, ...twice(pourMl), pourMl],
+  3: [scaleRead, scaleRead, sensible, sensible, bestUnit, bestUnit, convert, convert, unitCompare, chooseTool, ...twice(order), ...twice(order)],
 };
 
 const keyOf = (q: Omit<MeasureQuestion, 'id'>) => `${q.prompt}|${q.scale?.value ?? ''}|${q.jug ?? ''}|${q.target}`;
@@ -137,9 +186,9 @@ export const measureItPack: ContentPack<MeasureQuestion, string | null> = {
   generateQuestions,
   check(q, answer) {
     if (answer === null) return { correct: false, hint: 'Tap an answer first!' };
-    return answer === q.target ? { correct: true } : { correct: false, hint: q.tip };
+    return isRight(q, answer) ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {
-    return { why: answer === null ? 'No answer was picked yet.' : `You picked ${answer}.`, how: q.note };
+    return { why: answer === null ? 'No answer was picked yet.' : `${q.order || q.given || q.kind === 'bridge' || q.kind === 'pourMl' || q.kind === 'halfJug' ? 'You made' : 'You picked'} ${answer}.`, how: q.note };
   },
 };

@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3: mockup Measure It di-OK; berikutnya dipasang di aplikasi. Tes ditunda ke /gate.**
+**Posisi sekarang: Fase 2, Measure It kelas 1-3: adegan buku pop-up sudah di aplikasi, menunggu dicoba Bimo. Tes ditunda ke /gate.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] Measure It kelas 1-3 di aplikasi (`npm run dev`): adegan buku pop-up di Explore dan Challenge. Coba Explore tiap topik, lalu 1-2 ronde Challenge per kelas; soal kartu lama sengaja masih tercampur. Nilai: gambar tidak menutupi, gerakan setelah Check terlihat sampai selesai, tombol pas di HP dan iPad.

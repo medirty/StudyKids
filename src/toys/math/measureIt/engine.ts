@@ -2,11 +2,13 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { measureItPack, MeasureQuestion, ScaleView } from '../../../packs/math/measureIt';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
+import { isRight } from './right';
 import { button, h } from '../../../ui/dom';
 import {
   CONVERT, DEFINE, DEFINE1, EMOJI, FAMILIES, FAMILY_NAME, FULL_STAIRS, LADDERS, MASS_PAIRS, STAIRS, TOOLS, TOOL_EMOJI, UNIT_NAME, UNIT_RULE, cap, compareWords, fmtVal, scalesForStage, speakUnits, thingsForStage, withNames,
   type Family, type Step, type Unit,
 } from './words';
+import { gameChallenge, gameShow, isGame, sceneExplore } from './scenes';
 
 export type { MeasureQuestion };
 
@@ -290,9 +292,11 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
       h('p', { class: 'text-sm font-bold text-slate-600 text-center', text: 'To compare, change both to the same unit. 2 m = 200 cm, so 2 m is more than 150 cm.' })));
   }
 
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, ...cards);
+  // The pop-up book scene comes first; the cards below keep teaching the rest of the round.
+  const scene = sceneExplore(stage, ctx, speak);
+  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el, ...cards);
   el.append(root);
-  return { destroy: () => root.remove() };
+  return { destroy: () => { scene.destroy(); root.remove(); } };
 }
 
 
@@ -305,6 +309,7 @@ function renderBody(el: HTMLElement, q: MeasureQuestion): { root: HTMLElement; b
 }
 
 function renderChallenge(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  if (isGame(q)) return gameChallenge(el, q, ctx, a => isRight(q, a));
   const { root, box } = renderBody(el, q);
   const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })), onSelect: () => ctx.sfx.tick() });
   return { getAnswer: () => cards.selected(), reset: () => cards.reset(), destroy: () => root.remove() };
@@ -323,6 +328,11 @@ export const measureItEngine: ToyEngine<MeasureQuestion, string | null> = {
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
   async demonstrate(el, q, ctx) {
+    if (isGame(q)) {
+      const view = gameShow(el, q, ctx);
+      if (ctx.autoRead) say(ctx, speakUnits(q.note));
+      return view;
+    }
     const { root, box } = renderBody(el, q);
     const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
     cards.setLocked(true);

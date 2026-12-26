@@ -59,7 +59,7 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Time Trip | 1 | hari, bulan, lama waktu (chip) | UB (urut hari/bulan), SD (cepat atau lama), sisanya PK | ya |
 | Time Trip | 2 | satuan waktu, kalender | UB (urut satuan), ketuk tanggal di kalender, sisanya PK | ya |
 | Time Trip | 3 | jadwal bus (ketuk sel), awal-lama-akhir | ketuk sel jadwal, ST (hitung maju 15 menit), SD (jam atau lama), sisanya PK | ya |
-| Measure It | 1-3 | ? | PK | ? |
+| Measure It | 1-3 | adegan buku pop-up: kelas 1 jungkat-jungkit, ulat, teko ikan; kelas 2 Hoho berjalan di penggaris; kelas 3 pecah 1 kg, 1 l, 1 m, 1 km; kartu lama di bawahnya | kelas 1 jungkat-jungkit, kereta (ST), teko, beri alat; kelas 2 gergaji jembatan (SL), takaran ml; kelas 3 pesanan Panda (DR); dicampur soal PK lama | ya |
 | Shapes | 1-6 | ketuk bentuk, panel | UB dan PK | ya |
 | Angles | 2-3 | SVG | PK | ? |
 | Mirror Move | 1-3 | ketuk kotak, lihat cermin | PK | ? |
