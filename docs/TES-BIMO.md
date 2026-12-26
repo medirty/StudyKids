@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Contoh animasi Measure It kelas 1-3 (mockup, belum di aplikasi). Jalankan `start docs\superpowers\mockups\phase2-measure-anim.html`, coba Explore dan Challenge tiap kelas. Nilai: apakah gaya animasinya sudah menarik?
+- [ ] Contoh animasi Measure It kelas 1-3 (mockup, belum di aplikasi). Jalankan `start docs\superpowers\mockups\phase2-measure-anim.html`, coba Explore dan Challenge tiap kelas. Nilai: apakah gaya kertas pop-up dan animasinya sudah pas?
