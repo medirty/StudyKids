@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3: mockup Measure It dengan ketuk-gambar menunggu dicoba Bimo; sesudah OK dipasang di aplikasi. Tes ditunda ke /gate.**
+**Posisi sekarang: Fase 2, T-3: mockup Measure It disetujui; berikutnya dipasang di aplikasi (setelah suara baru di-OK). Tes ditunda ke /gate.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Measure It kelas 1-3, gambar adalah tombolnya (ketuk benda, label di adegan, geser gergaji), latar mengikuti pembahasan. Jalankan `start docs\superpowers\mockups\phase2-measure-anim.html` dan `start docs\superpowers\mockups\phase2-measure-rest.html`, coba Explore dan Challenge, sebaiknya di HP atau iPad. Nilai: jelas mana yang bisa diketuk, tidak ada yang menumpuk atau susah diketuk?
 - [ ] Suara di aplikasi (semua mapel) disamakan dengan mockup: pilihan browser, santai. Jalankan `npm run dev`, ketuk 🔊 di satu soal, di laptop dan di HP atau iPad. Nilai: sudah suara yang sama seperti di mockup?
