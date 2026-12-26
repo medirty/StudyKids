@@ -298,7 +298,6 @@ function bridgeQ(){const gap=10*between(1,3)+between(1,9),a=between(11,100-gap),
   const sum=()=>planks.reduce((x,y)=>x+y,0),trail=word(200,56,'',20);
   const draw=()=>{r.set(planks,false,()=>{if(busy||done)return;planks.pop();beep(240);draw()});trail.textContent=planks.map(v=>'+'+v).join(' ')};
   [[10,128,108],[1,272,46]].forEach(([v,x,w])=>{const o=g(x,256),k=svg('g',{class:'cut'},o);[8,0,-8].forEach(dy=>svg('rect',{x:-w/2,y:dy-7,width:w,height:13,rx:4,fill:v===10?'#e8a24a':'#ffcf3f',stroke:INK,'stroke-width':1.8},k));word(0,-20,'+'+v,19,o);boxTap(o,Math.max(w+8,64),56,'Add a plank of '+v,()=>{if(busy||done)return;if(sum()+v>gap+10)return say('The bridge is very long now. Tap the last plank to take it away.');planks.push(v);beep(v===10?330:520,.1);draw()})});
-  again(()=>{if(busy||done)return;planks=[];draw()});
   draw();say(`How long is the bridge from ${a} to ${to}? Tap the wood to build it.`);
   check=async()=>{const n=sum(),me=run;if(done)return;if(!n)return say('Tap the wood first.');busy=true;trail.textContent='';say('Let us count the bridge.');
     const tag=await countUp(r,planks,gap,()=>me===run);if(!tag)return;
