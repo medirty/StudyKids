@@ -100,7 +100,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Math Graph Builder: mockup pop-up kelas 1-3 disetujui Bimo dan dipasang (`scenes.ts`), disetujui Bimo 2026-12-26. Tombol topik di Challenge dihapus dari 4 mockup (disetujui Bimo 2026-12-26). Tes ditunda ke /gate
   - [x] Math Chance Spinner: mockup pop-up kelas 2-3 disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Tes ditunda ke /gate
   - [x] Math Angles & Turns: mockup pop-up kelas 2-3 disetujui Bimo 2026-12-26 dan dipasang (`scenes.ts`), disetujui Bimo. Tes ditunda ke /gate (cek tipe: Angles bersih, Mood Board masih error)
-  - [ ] Math Count20: mockup pop-up kelas 1-3 dibuat (`phase2-count20-popup.html`), direvisi agar tiap kelas beda (catatan Bimo), menunggu dicoba Bimo; belum dipasang di aplikasi
+  - [ ] Math Count20: mockup pop-up kelas 1-3 dibuat (`phase2-count20-popup.html`), direvisi agar tiap kelas beda (catatan Bimo), disetujui Bimo; belum dipasang di aplikasi (task berikutnya)
   - [ ] Art Color Lab (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] Art Line Texture (Challenge kelas 1 dan 2 sama-sama pilih kartu)
   - [ ] GP Whose View? (Challenge kelas 2 dan 3 sama-sama seret ke kotak)

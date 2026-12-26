@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: mockup pop-up Count20 (Counting Jar) kelas 1-3 versi bervariasi, menunggu dicoba.**
+**Posisi sekarang: Fase 2, T3b: mockup Counting Jar kelas 1-3 disetujui, berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Counting Jar kelas 1-3, versi bervariasi: buka `docs/superpowers/mockups/phase2-count20-popup.html` di browser. Kelas 1: petik apel, lihat lalu tiru, pilih toples yang mirip. Kelas 2: kereta, kura-kura loncat di daun angka, pin di meteran. Kelas 3: seret balok, tumpuk toples kecil. Kalau setuju, baru dipasang di aplikasi.
