@@ -1,7 +1,5 @@
 // Shared words and data for Measure It (used by the engine and the content pack).
 export type Family = 'length' | 'mass' | 'capacity';
-export const FAMILIES: Family[] = ['length', 'mass', 'capacity'];
-export const FAMILY_NAME: Record<Family, string> = { length: 'Length', mass: 'Mass', capacity: 'Capacity' };
 
 /** Things from smallest to biggest, for comparing. */
 export const LADDERS: Record<Family, string[]> = {
@@ -119,20 +117,8 @@ export const CONVERT: { big: Unit; small: Unit; n: number; fam: Family }[] = [
   { big: 'l', small: 'ml', n: 1000, fam: 'capacity' },
 ];
 
-/** Adds the unit name after each number with a unit: "5 g" becomes "5 g (grams)". */
-export const withNames = (s: string): string => s.replace(/(\d)°C(?! \()/g, '$1°C (degrees Celsius)').replace(/\b(\d+(?:\.\d+)?) (km|kg|cm|ml|g|m|l)\b(?! \()/g,
-  (_, n: string, u: Unit) => `${n} ${u} (${UNIT_NAME[u].name}${n === '1' ? '' : 's'})`);
 /** For speech: "5 g (grams)" is read as "5 grams". */
 export const speakUnits = (s: string): string => s.replace(/°C \(degrees Celsius\)/g, ' degrees Celsius').replace(/\b(km|kg|cm|ml|g|m|l) \(([a-z]+)\)/g, '$2');
-
-/** The measuring staircase: from the biggest unit down to the smallest. */
-export const STAIRS: Record<Family, Unit[]> = { length: ['km', 'm', 'cm'], mass: ['kg', 'g'], capacity: ['l', 'ml'] };
-
-/** The full metric staircase: kilo, hecto, deca, the base unit, deci, centi, milli. pow is the power of 10 compared with the base unit. */
-export interface Step { sym: string; name: string; pow: number }
-const PREFIXES: [string, string, number][] = [['k', 'kilo', 3], ['h', 'hecto', 2], ['da', 'deca', 1], ['', '', 0], ['d', 'deci', -1], ['c', 'centi', -2], ['m', 'milli', -3]];
-const fullStairs = (sym: string, name: string): Step[] => PREFIXES.map(([p, pn, pow]) => ({ sym: p + sym, name: pn + name, pow }));
-export const FULL_STAIRS: Record<Family, Step[]> = { length: fullStairs('m', 'metre'), mass: fullStairs('g', 'gram'), capacity: fullStairs('l', 'litre') };
 
 /** A scale to read: ticks every `step`, a number on every `labelEvery`-th tick. */
 export interface ScaleDef { id: string; name: string; unit: string; max: number; step: number; labelEvery: number; color: 'blue' | 'amber' | 'rose'; ask: string }

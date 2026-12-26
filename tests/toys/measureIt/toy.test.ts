@@ -164,20 +164,6 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 3 staircase: the very first tap on a step speaks that step, not the one before', () => {
-    const said: string[] = [];
-    const ctx: ToyContext = { ...mkCtx(3), autoRead: true, speech: { speak: async (t: string) => { said.push(t); }, stop() {}, available: true } };
-    const el = document.createElement('div');
-    const v = measureItToy.explore(el, ctx);
-    $(el, 'stair-all').click();
-    said.length = 0;
-    all(el, 'stair-step')[1].click(); // hm
-    expect(said.at(-1)).toContain('2 kilometres is 20 hectometres');
-    all(el, 'stair-step')[3].click(); // m
-    expect(said.at(-1)).toContain('2 kilometres is 2,000 metres');
-    v.destroy();
-  });
-
   it('grade 2: ruler, scale, mass, a sensible size and the stairs, with no old cards', () => {
     const { el, v } = open(2);
     expect(said(el)).toContain('Hoho will walk along it');
@@ -199,7 +185,7 @@ describe('explore teaches what challenge asks', () => {
     v.destroy();
   });
 
-  it('grade 3: scales with a thermometer, sizes, ribbons, the staircase and the thermometer tool', () => {
+  it('grade 3: scales with a thermometer, sizes, ribbons, the stairs and the thermometer tool, with no old cards', () => {
     const { el, v } = open(3);
     topic(el, 'Scales');
     expect(all(el, 'scene-sub').map(b => b.textContent)).toEqual(['🌡️ Hot', '⚖️ Grams', '🫗 Water']);
@@ -209,15 +195,10 @@ describe('explore teaches what challenge asks', () => {
     topic(el, 'Tools');
     tapOn(el, 'thermometer');
     expect(said(el)).toContain('how hot the drink is');
-    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['km', 'm', 'cm']);
-    all(el, 'stair-fam')[1].click();
-    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['kg', 'g']);
-    all(el, 'stair-step')[1].click();
-    expect($(el, 'stair-verdict').textContent).toContain('2 kg (kilograms) = 2,000 g (grams)');
-    $(el, 'stair-all').click();
-    expect(all(el, 'stair-step').map(b => b.textContent)).toEqual(['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg']);
-    all(el, 'stair-step')[6].click();
-    expect($(el, 'stair-verdict').textContent).toContain('2 kg (kilograms) = 2,000,000 mg (milligrams)');
+    topic(el, 'Stairs');
+    expect(all(el, 'scene-sub')).toHaveLength(3);
+    expect(el.querySelector('.mi-tap[aria-label="Step kilometre"]')).not.toBeNull();
+    for (const old of ['unit-chip', 'stair-step']) expect(all(el, old)).toHaveLength(0);
     v.destroy();
   });
 });
