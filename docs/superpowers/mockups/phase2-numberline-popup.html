@@ -281,10 +281,12 @@ function river(from,to,showTo){S.replaceChildren();bg('#c9ecf7');
 async function countUp(r,planks,gap,alive){const tag=g(200,54),b=svg('g',{},tag);box(-45,-30,90,58,'#fffdf7',b);const num=word(0,11,'',32,b,'#d8423a');let n=0,x=68;
   for(const v of planks){x+=v/gap*264;n+=v;move(r.cat,Math.min(378,x),114,360);if(!calm){r.cat.firstChild.animate([{translate:'0 0'},{translate:'0 -26px'},{translate:'0 0'}],{duration:360});b.animate([{scale:'1.2'},{scale:'1'}],{duration:220})}
     num.textContent=n;beep(330+n*8,.1);await wait(v===10?650:450);if(!alive())return}
-  const t=planks.join(' + ')+' = '+n;b.replaceChildren();box(-192,-30,384,58,'#fffdf7',b);word(0,8,t,Math.min(28,700/t.length),b,'#d8423a');popUp(b.firstChild,0);await wait(500);return alive()?tag:undefined}
+  const t=planks.join(' + ')+' = '+n;b.replaceChildren();box(-192,-20,384,48,'#fffdf7',b);word(0,13,t,Math.min(28,700/t.length),b,'#d8423a');popUp(b.firstChild,0);await wait(500);return alive()?tag:undefined}
 /* three random rivers, each fish with a different number */
 function rivers(){const all=[];while(all.length<3){const gap=10*between(1,3)+between(1,9),a=between(11,99-gap);if(all.every(r=>r[1]!==a+gap))all.push([a,a+gap])}return all}
-const again=fn=>sign(200,178,'Start again',()=>{beep(240);fn()},128);
+/* small reset tag in the top left corner; the unseen area under it stays finger sized */
+const again=fn=>{const o=g(56,18);svg('rect',{class:'ring',x:-52,y:-18,width:104,height:36,rx:12},o);const b=box(-46,-14,92,28,'#fffdf7',o,10);word(0,5,'↻ Start again',13,b);
+  svg('rect',{x:-52,y:-18,width:104,height:52,fill:'transparent'},o);return tap(o,'Start again',()=>{beep(240);fn()})};
 function bridgeEx(){const me=run,RIVERS=rivers();let job2=0,r=river(...RIVERS[0],false),cards=[];
   const show=async i=>{const mine=++job2,[a,b]=RIVERS[i];r=river(a,b,true);guide();fishes(i);again(render);const planks=[];
     for(const v of planksFor(b-a)){await wait(550);if(mine!==job2||me!==run)return;planks.push(v);r.set(planks,true);beep(300+planks.length*60,.1)}
@@ -319,7 +321,7 @@ function space(from,to){S.replaceChildren();svg('rect',{width:400,height:300,fil
 function clouds(fn){return JUMPS.map((v,i)=>{const o=g(80+i*68,250),k=svg('g',{class:'cut'},o);svg('path',{d:'M-28 10 C-38 -6 -20 -20 -10 -14 C-6 -28 18 -26 18 -12 C36 -18 40 8 24 12Z',fill:v>0?'#c9ecf7':'#ffd9a8',stroke:INK,'stroke-width':2.5},k);word(0,6,fj(v),19,o);boxTap(o,64,52,'Jump '+fj(v),()=>fn(v,k));return o})}
 const hoho3=()=>{pip=pipAt(28,298,.36)};
 function rocketEx(){const first=between(120,880);let n=first;const s=space(first,first+between(12,48));clouds((v,k)=>{const a=n;n+=v;s.place(n);beep(v>0?520:300,.1);if(!calm)k.animate([{scale:'1.25 .7'},{scale:'1'}],{duration:260});trail.textContent=`${a} ${v>0?'+':'−'} ${Math.abs(v)} = ${n}`;say(`${n}.`)});const trail=word(200,222,'',20,S,'#fff3c4');
-  sign(78,40,'Start again',()=>{beep(240);render()},128);hoho3();say('Tap a cloud. Watch the number change!')}
+  again(render);hoho3();say('Tap a cloud. Watch the number change!')}
 function rocketQ(){const back=!rnd(3),b=(back?0:100*rnd(3))+10*between(1,4)+rnd(6),from=back?between(100+b,999):between(100,999-b),to=back?from-b:from+b;const s=space(from,to);let plan=[],done=false;
   const total=()=>from+plan.reduce((x,y)=>x+y,0),trail=word(200,222,'',19,S,'#fff3c4');
   const draw=()=>{s.place(total(),plan.length?'?':from);trail.textContent=plan.map(fj).join('  ')};
