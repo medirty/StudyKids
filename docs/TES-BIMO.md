@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b: Graph Builder kelas 1-3 sudah dipasang, menunggu dicoba Bimo. Berikutnya: Chance Spinner.**
+**Posisi sekarang: Fase 2, T3b: Chance Spinner kelas 2-3, mockup menunggu disetujui Bimo. Berikutnya: pasang mockup itu ke aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Graph Builder kelas 1-3 (`npm run dev`, Math, Graph Builder). Explore: coba kedua tombol topik di tiap kelas. Challenge: jawab dengan mengetuk gambar, lalu Check, coba juga satu jawaban salah. Belum saya jalankan di browser.
+- [ ] Mockup Chance Spinner kelas 2-3: buka file `docs/superpowers/mockups/phase2-chance-popup.html` (klik dua kali). Coba tiap tombol topik di Explore, lalu Challenge: jawab dengan mengetuk gambar, Check, Next sampai soalnya berulang. Setujui sebelum dipasang ke aplikasi.
