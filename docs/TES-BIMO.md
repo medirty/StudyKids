@@ -15,6 +15,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Measure It kelas 1-3: materi lama di Explore dan Challenge masih bentuk lama; ubah jadi lebih visual bergaya buku pop-up. (Usul Bimo: gaya pop-up ini jadi default semua mainan, menunggu keputusan cakupan.)
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
