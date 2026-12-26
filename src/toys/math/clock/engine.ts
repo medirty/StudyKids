@@ -5,6 +5,7 @@ import { correctRead24 } from './shared';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { button, h } from '../../../ui/dom';
 import { createClockFace, type ClockFace } from './face';
+import { gameChallenge, gameShow, sceneExplore } from './scenes';
 import { digital24, digitalTime, hour24, hourMinute, spokenDigital, spokenTime } from './time';
 
 export type { ClockAnswer, ClockQuestion };
@@ -36,7 +37,14 @@ function legend(): HTMLElement {
     pill('w-5 h-2 bg-ocean', 'bg-blue-50 border-blue-200 text-blue-700', 'Long hand = ', 'Minutes'));
 }
 
+/** Grades 1-3 play on pop-up pages (scenes.ts); grade 4 keeps the clock below. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage <= 3) {
+    const scene = sceneExplore(ctx, t => { if (ctx.autoRead) void ctx.speech.speak(t).catch(() => {}); });
+    const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
+    el.append(root);
+    return { destroy: () => { scene.destroy(); root.remove(); } };
+  }
   const stage1 = ctx.stage === 1;
   let useQuarter = false;
   let showDigital = true;
@@ -194,6 +202,7 @@ function renderRead24(el: HTMLElement, q: Extract<ClockQuestion, { kind: 'read24
 
 function renderChallenge(el: HTMLElement, q: ClockQuestion, ctx: ToyContext): ChallengeView<ClockAnswer> {
   if (q.kind === 'read24') return renderRead24(el, q, ctx, true);
+  if (ctx.stage <= 3) return gameChallenge(el, q, ctx);
   const snap = ctx.stage === 1 ? 30 : 5;
   const { box, face } = mountFace(el, {
     minutes: 0, snap, zones: false, interactive: true, fit: true,
@@ -227,9 +236,14 @@ export const clockEngine: ToyEngine<ClockQuestion, ClockAnswer> = {
       if (ctx.autoRead) void ctx.speech.speak(`It's ${spokenDigital(hour24(q.target, q.pm), q.target % 60, true)}!`).catch(() => {});
       return v;
     }
-    const { box, face } = mountFace(el, { minutes: 0, snap: 1, zones: q.format === 'words', interactive: false, fit: true });
-    const view: View = { destroy: () => { face.destroy(); box.remove(); } };
-    await face.setMinutes(q.target, 1500);
+    const show = () => {
+      if (ctx.stage <= 3) return gameShow(el, q, ctx);
+      const { box, face } = mountFace(el, { minutes: 0, snap: 1, zones: q.format === 'words', interactive: false, fit: true });
+      const view: View = { destroy: () => { face.destroy(); box.remove(); } };
+      return { box, view, done: face.setMinutes(q.target, 1500) };
+    };
+    const { box, view, done } = show();
+    await done;
     if (!box.isConnected) return view; // removed (self or any ancestor) mid-way: stay silent
     const { hour12, minute } = hourMinute(q.target);
     if (ctx.autoRead) void ctx.speech.speak(`It's ${q.format === 'words' ? phraseOf(q.target) : spokenDigital(hour12, minute, false)}!`).catch(() => {});
