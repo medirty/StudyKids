@@ -132,11 +132,11 @@ function treasure(st: Stage2D, m: Sheet, at: Cell) {
   st.burst(x, y - 10, ['#ffcf3f', '#ffd766', '#f59e0b'], 14);
 }
 /** A round green key with a sign on it. */
-function key(st: Stage2D, x: number, y: number, sym: string, label: string, role: string, fn: () => void) {
+function key(st: Stage2D, x: number, y: number, turn: number, label: string, role: string, fn: () => void) {
   const o = st.g(x, y), b = st.paper(st.el('g', {}, o));
   o.setAttribute('data-role', role);
   st.el('circle', { r: 21, fill: '#047857', stroke: INK, 'stroke-width': 2.5 }, b);
-  word(st, 0, 8, sym, 23, b, WHITE);
+  st.el('path', { d: 'M11 0L-5.5 -10V10Z', fill: WHITE, transform: `rotate(${turn})` }, b);
   st.el('circle', { r: 23, fill: 'transparent' }, o);
   return tap(o, label, fn);
 }
@@ -146,17 +146,17 @@ function movePad(st: Stage2D, ctx: ToyContext, ways: Way[], y: number) {
   const card = st.el('g');
   const paint = () => {
     card.replaceChildren();
-    paper(st, 226, y - 2, 154, 44, WHITE, card);
+    paper(st, 200, y - 2, 154, 44, WHITE, card);
     const text = fmtMove(ways, dx, dy) || 'No move yet';
-    word(st, 226, y + 4, text.replace(', ', ' · '), text.length > 12 ? 14 : 17, card);
+    word(st, 200, y + 4, text.replace(', ', ' · '), text.length > 12 ? 14 : 17, card);
   };
-  const add = (x: number, ky: number, sym: string, way: Way) => key(st, x, ky, sym, `one ${way.go}`, `move-${way.go}`, () => {
+  const add = (x: number, ky: number, turn: number, way: Way) => key(st, x, ky, turn, `one ${way.go}`, `move-${way.go}`, () => {
     dx = Math.max(-4, Math.min(4, dx + way.dc));
     dy = Math.max(-3, Math.min(3, dy + way.dr));
     ctx.sfx.tick();
     paint();
   });
-  add(96, y, '◀', ways[2]); add(356, y, '▶', ways[3]); add(120, y + 46, '▲', ways[0]); add(332, y + 46, '▼', ways[1]);
+  add(74, y, 180, ways[2]); add(326, y, 0, ways[3]); add(98, y + 46, -90, ways[0]); add(302, y + 46, 90, ways[1]);
   paint();
   return { get: (): [number, number] => [dx, dy], set(a: number, b: number) { dx = a; dy = b; paint(); } };
 }
@@ -242,8 +242,8 @@ function walkTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   const hops: string[] = [], card = st.el('g');
   const paint = () => {
     card.replaceChildren();
-    paper(st, 226, 356, 300, 40, WHITE, card);
-    word(st, 226, 362, hops.slice(-3).join(', ') || 'Your moves', 17, card).setAttribute('data-role', 'path');
+    paper(st, 200, 356, 256, 40, WHITE, card);
+    word(st, 200, 362, hops.slice(-3).join(', ') || 'Your moves', 17, card).setAttribute('data-role', 'path');
   };
   paint();
   let moving = false;
@@ -274,7 +274,7 @@ function cardTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   const dog = explorer(st, ctx, m, { r: 1, c: 0 });
   const pad = movePad(st, ctx, ways, 316);
   let moving = false;
-  const go = st.g(226, 372), face = st.paper(st.el('g', { class: 'mi-bob' }, go));
+  const go = st.g(200, 372), face = st.paper(st.el('g', { class: 'mi-bob' }, go));
   go.setAttribute('data-role', 'plan-go');
   st.el('rect', { x: -42, y: -19, width: 84, height: 38, rx: 18, fill: CORAL, stroke: INK, 'stroke-width': 2.5 }, face);
   word(st, 0, 7, 'Go!', 20, face, WHITE);
@@ -302,8 +302,8 @@ function compassTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   const hops: string[] = [], card = st.el('g');
   const paint = () => {
     card.replaceChildren();
-    paper(st, 226, 376, 300, 36, WHITE, card);
-    word(st, 226, 382, hops.slice(-3).join(', ') || 'Your path', 16, card).setAttribute('data-role', 'path');
+    paper(st, 200, 376, 256, 36, WHITE, card);
+    word(st, 200, 382, hops.slice(-3).join(', ') || 'Your path', 16, card).setAttribute('data-role', 'path');
   };
   paint();
   let moving = false;
@@ -483,7 +483,7 @@ function routeGame(b: Built): Game {
   q.map.items.filter(i => i !== from).forEach(i => stand(st, m, i));
   const rider = explorer(st, ctx, m, from, sea);
   const pad = movePad(st, ctx, ways, sea ? 332 : 320);
-  st.place(pip, 30, sea ? 300 : 310, 0, 0.4);
+  st.place(pip, 26, sea ? 296 : 302, 0, 0.32);
   const answer = () => { const [dx, dy] = pad.get(); return dx || dy ? fmtMove(ways, dx, dy) : null; };
   return {
     answer,

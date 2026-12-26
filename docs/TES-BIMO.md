@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Time Trip pop-up kelas 1-3 disetujui Bimo. mockup Treasure Map kelas 1-3 menunggu persetujuan Bimo.**
+**Posisi sekarang: Fase 2, T-3 Time Trip pop-up kelas 1-3 disetujui Bimo. Treasure Map pop-up kelas 1-3 dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,9 +15,9 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- Treasure Map kelas 2, move card, arah /atau directionnya, tidak ditengah
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Treasure Map pop-up kelas 1-3: buka `docs/superpowers/mockups/phase2-treasuremap-popup.html` di browser (klik dua kali), coba Explore dan Challenge tiap kelas
+- [ ] Treasure Map kelas 1-3 di aplikasi (`npm run dev`): adegan buku pop-up, coba Explore (tiap tombol topik) dan satu ronde Challenge per kelas
+- [ ] Treasure Map kelas 2, Explore "Move card": tombol arah, tulisan gerak, dan Go! sekarang di tengah, segitiga pas di tengah bulatan
 
