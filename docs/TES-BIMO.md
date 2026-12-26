@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Time Trip pop-up kelas 1-3 disetujui Bimo. Treasure Map pop-up kelas 1-3 disetujui Bimo. Berikutnya mainan berikutnya lewat /next.**
+**Posisi sekarang: Fase 2, T-3 Treasure Map pop-up kelas 1-3 disetujui Bimo. Berikutnya mainan pop-up selanjutnya lewat /next.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
