@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Art: Mood Board pop-up kelas 1-3 disetujui Bimo, berikutnya task T3b yang masih terbuka di PROGRES.**
+**Posisi sekarang: Fase 2, T3b GP Whose View? mockup pop-up kelas 1-3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Art, Mood Board pop-up, kelas 1, 2, 3: `npm run dev`, pilih Art & Design lalu Mood Board. Coba Explore (kelas 2 ada dua tab) dan beberapa soal Challenge. Gambar yang belum ada di mockup: gurita, ayam, traktor, astronaut, satelit, rusa, tupai (kelas 1), pohon, mobil, kupu-kupu (kelas 2), kursi beroda, tas payung, kasur balon, sketsa roket, taman, badai (kelas 3).
+- [ ] Mockup GP Whose View? pop-up, kelas 1, 2, 3: buka `docs/superpowers/mockups/phase2-whoseview-popup.html` (klik dua kali). Coba Explore dan Challenge tiap kelas (tombol Next untuk soal kedua). Yang baru: kelas 3 Challenge tidak lagi seret, sekarang ketuk 2 kalimat yang hanya ada di satu tempat, jadi beda dari kelas 2. Belum dipasang di aplikasi.
 
 
