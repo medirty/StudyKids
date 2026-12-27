@@ -28,8 +28,8 @@ svg text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle}
 .say p{flex:1;text-align:center;font-size:19px}
 .say button{width:56px;flex:none}
 input[type=range]{width:100%;height:56px;accent-color:#047857}
-.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.ring{fill:none}.ghost{pointer-events:none}
-.tap[aria-pressed=true]>.ring{fill:#bbf7d0;stroke:#047857;stroke-width:5}.tap:focus-visible>.ring{stroke:#3B82F6;stroke-width:5}
+.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.ghost{pointer-events:none}
+.tap[aria-pressed=true]>.art{filter:url(#chosen)}.tap:focus-visible>.art{filter:url(#focus)}
 .bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.bob{animation:none}}
 #again{position:absolute;left:14px;top:14px;z-index:3;min-height:44px;font-size:14px;padding:4px 10px}
 </style></head><body><main>
@@ -40,7 +40,7 @@ input[type=range]{width:100%;height:56px;accent-color:#047857}
 <feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/>
 <feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/>
 <feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/>
-<feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="chosen" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="6"/><feGaussianBlur stdDeviation="2.5" result="a"/><feFlood flood-color="#10b981"/><feComposite in2="a" operator="in" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="focus" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="6"/><feGaussianBlur stdDeviation="2.5" result="a"/><feFlood flood-color="#3B82F6"/><feComposite in2="a" operator="in" result="h"/><feMerge><feMergeNode in="h"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 <div class="book" id="book"><svg id="s" viewBox="0 0 400 300" role="img" aria-label="Animated scene"></svg><button id="again">↻ Start again</button></div>
 <div class="say"><p id="say" role="status"></p><button id="hear" aria-label="Hear it again">🔊</button></div>
 <div id="tools"></div>
@@ -193,178 +193,262 @@ function turnPage(){if(calm)return;const l=document.createElement('div');l.class
 const row=(...k)=>{const d=document.createElement('div');d.className='row';d.append(...k);return d};
 const tools=(...k)=>$('tools').replaceChildren(...k);
 const press=(b,on)=>{b.setAttribute('aria-pressed',on);return b};
-/* ========== Whose View?, grades 1-3 ========== */
-const rnd=n=>Math.random()*n|0, pickOne=a=>a[rnd(a.length)], mixUp=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+/* ========== Whose View?, grades 1-3: told with pictures; the full sentence is spoken ========== */
+const mixUp=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]), rnd=n=>Math.random()*n|0;
 const INK='#3a2a24';
-let pip;
-const sad=t=>{pip.mood('hmm');beep(180,.25,'triangle');say(t)};
-const good=(x,y,t)=>{win(x,y,pip);say(t)};
-const move=(e,kf,o)=>{if(!calm)e.animate(kf,{fill:'backwards',easing:'ease-out',...o})};
-function room(sky,floor='#cfe3a4',h=300,py){S.setAttribute('viewBox','0 0 400 '+h);S.replaceChildren();svg('rect',{width:400,height:h,fill:sky});
-  piece(`<path d="M-10 232 Q100 222 200 232 T410 228 V${h+10} H-10Z" fill="${floor}" ${L}/>`,0);
-  svg('rect',{width:400,height:h,fill:'#fffaf0',opacity:.3});pip=pipAt(36,py??h-6,.5)}
-function art(parent,markup,x=0,y=0,k=1){const o=g(x,y,parent);place(o,x,y,0,k);const b=svg('g',{class:'cut'},o);b.innerHTML=markup;o.b=b;return o}
-const card=(parent,w,h,fill='#fffdf7')=>svg('rect',{class:'cut',x:-w/2,y:-h/2,width:w,height:h,rx:12,fill,stroke:INK,'stroke-width':2.5},parent);
-function pic(x,y,w,h,label,fn,draw,parent=S){const o=g(x,y,parent);svg('rect',{class:'ring',x:-w/2-4,y:-h/2-4,width:w+8,height:h+8,rx:16},o);const b=svg('g',{},o);draw(b);
-  svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);return tap(o,label,fn)}
-const on=(e,v)=>e.setAttribute('aria-pressed',v);
-/* words on paper, wrapped to a number of letters per line, centred on 0,0 */
-function words(parent,text,max=18,size=16,y=0){const lines=[''];for(const w of text.split(' ')){const i=lines.length-1;if(lines[i]&&(lines[i]+' '+w).length>max)lines.push(w);else lines[i]=lines[i]?lines[i]+' '+w:w}
-  const t=svg('text',{'font-size':size,fill:INK},parent);lines.forEach((l,i)=>svg('tspan',{x:0,y:y+(i-(lines.length-1)/2)*(size+3)+size*.35},t,l));return t}
+let pip,timers=[];
+/* a few words on screen, the whole story in the voice */
+function tell(short,long){spoken=long||short;$('say').textContent=short;speak()}
+const later=(ms,fn)=>{const j=job;timers.push(setTimeout(()=>{if(j===job)fn()},calm?0:ms))};
+const sad=(t,long)=>{pip.mood('hmm');beep(180,.25,'triangle');tell(t,long)};
+const good=(x,y,t,long)=>{win(x,y,pip);tell(t,long)};
+const move=(e,kf,o)=>{if(!calm)e.animate(kf,{easing:'ease-in-out',...o})};
+const forever=(e,kf,ms,o={})=>move(e,kf,{duration:ms,iterations:Infinity,...o});
+const HOP=[{translate:'0 0'},{translate:'0 -20px'},{translate:'0 0'}], SHAKE=[{translate:'-4px 0'},{translate:'4px 0'},{translate:'0 0'}];
 
-/* ---------- paper people and things, feet at 0,0 ---------- */
-const P=(d,f)=>`<path d="${d}" fill="${f}" ${L}/>`, C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${L}/>`;
+const P=(d,f,extra='')=>`<path d="${d}" fill="${f}" ${L} ${extra}/>`, C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${L}/>`;
+const line=(d,c=INK,w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ---------- paper people, feet at 0,0 ---------- */
 const MOUTH={calm:'M-5 -41 q5 4 10 0',happy:'M-7 -43 q7 11 14 0',sad:'M-6 -38 q6 -7 12 0'};
-const person=(shirt,hair,extra='',mood='calm')=>P('M-10 -8 V0 M10 -8 V0','none')+P('M-19 -6 Q-19 -34 0 -34 Q19 -34 19 -6Z',shirt)+C(0,-50,19,'#f6cfa6')
-  +P('M-19 -52 Q-20 -74 0 -71 Q22 -74 19 -52 Q8 -64 -19 -52Z',hair)+eye(-7,-50)+eye(7,-50)+`<path d="${MOUTH[mood]}" fill="none" ${L}/>`+extra;
+const person=(shirt,hair,extra='',mood='calm')=>line('M-10 -8 V0 M10 -8 V0')+P('M-19 -6 Q-19 -34 0 -34 Q19 -34 19 -6Z',shirt)+C(0,-50,19,'#f6cfa6')
+  +P('M-19 -52 Q-20 -74 0 -71 Q22 -74 19 -52 Q8 -64 -19 -52Z',hair)+eye(-7,-50)+eye(7,-50)+line(MOUTH[mood])+extra
+  +(mood==='sad'?P('M11 -45 q6 8 0 11 q-6 -3 0 -11Z','#4fb3ea'):'');
 const FIG={
-  farmer:m=>person('#4f8f46','#8a5a34',P('M-24 -64 H24 L14 -68 Q12 -82 0 -82 Q-12 -82 -14 -68Z','#f2d38a'),m),
-  kid:m=>person('#4fb3ea','#3a2a24',P('M30 -74 L42 -56 L30 -40 L18 -56Z','#e8413a')+P('M30 -40 Q22 -28 18 -24','none'),m),
-  washer:m=>person('#8b6fd0','#d9a25f',P('M14 -28 H38 L35 -10 H17Z','#c98b52')+P('M16 -28 q10 -12 20 0Z','#fffdf7'),m),
+  farmer:m=>person('#4f8f46','#8a5a34',P('M-24 -64 H24 L14 -68 Q12 -82 0 -82 Q-12 -82 -14 -68Z','#f2d38a')+line('M24 2 V-44','#8a5a34',5)+P('M18 -46 H34 V-38 H18Z','#c9d3da'),m),
+  kid:m=>person('#4fb3ea','#3a2a24','',m),
+  washer:m=>person('#8b6fd0','#d9a25f',P('M10 -30 H40 L36 -10 H14Z','#c98b52')+P('M12 -30 q13 -16 26 0Z','#fffdf7'),m),
   girl:m=>person('#e8413a','#3a2a24',C(-20,-62,7,'#3a2a24')+C(20,-62,7,'#3a2a24'),m),
   boy:m=>person('#ff9a3c','#8a5a34','',m),
   teacher:m=>person('#1f5566','#8a5a34',`<circle cx="-7" cy="-50" r="6.5" fill="none" ${L}/><circle cx="7" cy="-50" r="6.5" fill="none" ${L}/>`,m),
-  mayor:m=>person('#3a3f6b','#c9d3da',P('M-16 -34 L14 -10','none')+C(2,-20,5,'#ffcf3f'),m),
+  neighbour:m=>person('#62a653','#c9d3da','',m),
+  mayor:m=>person('#3a3f6b','#c9d3da',line('M-16 -34 L14 -10')+C(2,-20,5,'#ffcf3f'),m),
   builder:m=>person('#f58b3c','#8a5a34',P('M-20 -62 Q0 -88 20 -62Z','#ffcf3f'),m),
   baby:m=>person('#ffb3c1','#d9a25f',C(0,-40,5,'#4fb3ea'),m),
-  frog:m=>P('M-24 0 Q-30 -30 0 -32 Q30 -30 24 0Z','#62c24c')+C(-13,-34,9,'#62c24c')+C(13,-34,9,'#62c24c')+eye(-13,-35)+eye(13,-35)+`<path d="${m==='sad'?'M-10 -10 q10 -8 20 0':'M-12 -16 q12 12 24 0'}" fill="none" ${L}/>`,
+  frog:m=>P('M-24 0 Q-30 -30 0 -32 Q30 -30 24 0Z','#62c24c')+C(-13,-34,9,'#62c24c')+C(13,-34,9,'#62c24c')+eye(-13,-35)+eye(13,-35)+line(m==='sad'?'M-10 -10 q10 -8 20 0':'M-12 -16 q12 12 24 0'),
   dog:m=>friend('Dog',m==='sad'?'hmm':m,.36),
 };
-const RAIN=`<g>${P('M-32 0 Q-46 -2 -40 -16 Q-36 -30 -18 -24 Q-6 -40 12 -28 Q34 -34 36 -14 Q46 0 28 2Z','#c9d3da')}<path d="M-22 12 l-5 12 M0 12 l-5 12 M22 12 l-5 12" stroke="#4fb3ea" stroke-width="5" stroke-linecap="round"/></g>`;
-const BELL=P('M-20 8 Q-12 2 -14 -14 Q-12 -32 0 -32 Q12 -32 14 -14 Q12 2 20 8Z','#ffcf3f')+C(0,13,5,'#c9780a');
-function cake(sizes){let a=-Math.PI/2,out=C(0,0,30,'#f6b45e');sizes.forEach((s,i)=>{const b=a+s*Math.PI*2;out+=P(`M0 0 L${30*Math.cos(a)} ${30*Math.sin(a)} A30 30 0 ${s>.5?1:0} 1 ${30*Math.cos(b)} ${30*Math.sin(b)}Z`,['#f9c27a','#ffb3c1','#c9ecf7'][i]);a=b});return out}
-/* a standing person with a paper name tag */
-function figure(parent,x,y,key,name,mood='calm',k=.9){const o=g(x,y,parent),b=svg('g',{class:'bob'},o),p=art(b,FIG[key](mood),0,0,k);
-  const tag=g(0,17,o);card(tag,86,24);words(tag,name,12,13);o.set=m=>{p.b.innerHTML=FIG[key](m);popUp(p.b,0)};return o}
 
-/* ---------- Explore 1: tap each one to see how they feel ---------- */
-function feelings(sky,thing,scene,who){return()=>{room(sky);const t=art(S,thing,200,62,1.3);popUp(t.b,0);loop(t.b,[{translate:'0 -3px'},{translate:'0 5px'}],1200);
-  const seen=new Set();who.forEach(([key,name,mood,line],i)=>{const o=figure(S,92+i*118,224,key,name);touch(o,96,112,14);tap(o,name,()=>{o.set(mood);beep(mood==='sad'?260:560);seen.add(i);
-    move(o,mood==='sad'?[{rotate:'0deg'},{rotate:'-5deg'},{rotate:'4deg'},{rotate:'0deg'}]:[{translate:'0 0'},{translate:'0 -22px'},{translate:'0 0'}],{duration:460,iterations:2,composite:'add'});
-    seen.size===who.length?good(200,110,line+' Same thing, different views.'):say(line)});on(o,false)});
-  say(scene+' Tap each one.')}}
-function cakeExplore(){room('#f7e4f0','#e3c79a');const seen=new Set();
-  const kids=['girl','boy','washer'].map((k,i)=>figure(S,92+i*118,130,k,['Ava','Ben','Cleo'][i]));
-  const WAYS=[['Even slices',[1/3,1/3,1/3],['happy','happy','happy'],'Fair. Everyone gets the same.'],['One big slice',[.8,.1,.1],['happy','sad','sad'],'Not fair. Two children get very little.'],['All for one',[1],['sad','happy','sad'],'Not fair. Two children get none.']];
-  WAYS.forEach(([name,cut,moods,line],i)=>{const o=pic(92+i*118,224,100,104,name,()=>{kids.forEach((k,j)=>k.set(moods[j]));beep(moods.includes('sad')?260:560);seen.add(i);WAYS.forEach((_,j)=>on(all[j],j===i));
-      seen.size===3?good(200,100,line+' You tried every way.'):say(line)},b=>{card(b,96,100);art(b,cake(cut),0,-12,1);words(b,name,13,13,36)});all.push(o);on(o,false)});
-  say('One cake, three children. Tap a way to cut it.')}
-const all=[];
+/* ---------- paper things, centred on 0,0 ---------- */
+const CLOUDG=P('M-34 8 Q-48 2 -42 -14 Q-38 -28 -20 -22 Q-8 -38 10 -26 Q32 -32 34 -12 Q46 2 28 10Z','#c9d3da');
+const DROP=P('M0 -12 Q10 2 7 7 Q4 12 0 12 Q-4 12 -7 7 Q-10 2 0 -12Z','#4fb3ea');
+const HEART=P('M0 12 C-22 -4 -8 -20 0 -7 C8 -20 22 -4 0 12Z','#e8413a');
+const SPROUT=line('M0 14 V-6','#4f8f46',4)+P('M0 -4 Q-20 -2 -18 -18 Q0 -20 0 -4Z','#62c24c')+P('M0 -6 Q2 -24 20 -22 Q20 -6 0 -6Z','#62c24c')+P('M-16 14 H16 V20 H-16Z','#8a5a34');
+const KITE=P('M0 -24 L16 -2 L0 16 L-16 -2Z','#e8413a')+line('M0 -24 V16 M-16 -2 H16')+line('M0 16 q-10 8 0 14 q8 6 -2 12');
+const SHIRT=line('M-30 -16 Q0 -10 30 -16')+P('M-18 -13 L-8 -15 H4 L14 -13 L10 -3 L5 -5 V14 H-9 V-5 L-14 -3Z','#fffdf7');
+const PUDDLE=`<ellipse rx="34" ry="8" fill="#8fd0ee" ${L}/>`;
+const BELL=P('M-24 10 Q-14 4 -16 -16 Q-14 -34 0 -34 Q14 -34 16 -16 Q14 4 24 10Z','#ffcf3f')+C(0,16,6,'#c9780a');
+const JAG=line('M-20 -12 L-10 0 L-20 12 M0 -16 L10 0 L0 16 M20 -12 L30 0 L20 12','#d8423a',4);
+const DOOR=P('M-20 18 V-10 L0 -26 L20 -10 V18Z','#f6e3bd')+P('M-7 18 V0 H7 V18Z','#d8423a')+P('M-25 -8 L0 -30 L25 -8','none');
+const CRY=C(0,0,17,'#f6cfa6')+line('M-10 -5 l6 3 l-6 3 M10 -5 l-6 3 l6 3')+`<ellipse cy="9" rx="5" ry="6" fill="#8a2a2a"/>`+DROP.replace('<path','<path transform="translate(-19 6) scale(.6)"')+DROP.replace('<path','<path transform="translate(19 6) scale(.6)"');
+const CROWN=P('M-16 8 L-20 -12 L-8 -2 L0 -16 L8 -2 L20 -12 L16 8Z','#ffcf3f');
+const SWING=line('M-36 36 L-24 -36 H24 L36 36','#8a5a34',5);
+const SEAT=line('M-10 -36 V8 M10 -36 V8')+P('M-16 8 H16 V15 H-16Z','#d8423a');
+const SPIDER=(()=>{let s='';for(let i=0;i<4;i++){const y=-12+i*9;s+=line(`M-10 ${y} q-14 ${-12+i*4} -26 ${-2+i*5} M10 ${y} q14 ${-12+i*4} 26 ${-2+i*5}`,INK,3.5)}return s+C(0,4,17,'#6b5648')+C(0,-16,11,'#6b5648')+eye(-4,-18)+eye(4,-18)})();
+const BROC=P('M-8 26 L-5 0 H5 L8 26Z','#9fd57a')+C(-15,-2,13,'#4f8f46')+C(15,-2,13,'#4f8f46')+C(0,-14,17,'#4f8f46');
+const SUN=C(0,0,17,'#ffcf3f')+line('M0 -23 V-30 M0 23 V30 M-23 0 H-30 M23 0 H30 M-16 -16 L-21 -21 M16 -16 L21 -21 M-16 16 L-21 21 M16 16 L21 21','#e8a013',4);
+const POT=P('M-16 0 H16 L11 22 H-11Z','#c96b42');
+const LEAFY=up=>line(up?'M0 0 V-34':'M0 0 Q2 -24 20 -22','#4f8f46',4)+(up?P('M0 -20 Q-22 -16 -22 -34 Q-2 -36 0 -20Z','#62c24c')+P('M0 -30 Q0 -50 22 -48 Q24 -30 0 -30Z','#62c24c'):P('M20 -22 Q34 -14 24 2 Q14 -8 20 -22Z','#c9b84a'));
+const LENS=line('M12 12 L32 34','#8a5a34',10)+C(-4,-4,23,'#c9ecf7');
+const THOUGHT=P('M-28 8 Q-44 4 -36 -10 Q-36 -28 -14 -24 Q-2 -40 16 -26 Q38 -28 36 -8 Q46 8 24 12 Q6 24 -10 14 Q-22 20 -28 8Z','#fffdf7')+C(-24,26,5,'#fffdf7')+C(-34,36,3,'#fffdf7')+HEART;
+const POOL=P('M-24 -8 H24 L18 16 H-18Z','#4fb3ea')+line('M-16 2 q6 -6 12 0 t12 0 t12 0','#fffdf7')+line('M12 -16 V0 M22 -16 V0 M12 -10 H22');
+const RING=`<ellipse cy="0" rx="20" ry="9" fill="none" stroke="#e8413a" stroke-width="8"/>`;
+const ROAD=P('M-10 -18 H10 L22 18 H-22Z','#6b7280')+line('M0 -14 V-6 M0 2 V12','#ffcf3f',4);
+const HAMMER=line('M-14 16 L8 -6','#8a5a34',7)+P('M-2 -18 L20 4 L12 12 L-10 -10Z','#c9d3da');
+const PLAY=P('M-26 24 L-12 -20 H4 V24','none')+P('M4 -20 Q28 -14 26 24 H16 Q18 -2 4 -8Z','#ffcf3f')+line('M-22 12 H4 M-17 -4 H4');
+const CAT4=line('M-20 6 V22 M-10 8 V22 M10 8 V22 M20 6 V22','#d98a34',6)+`<ellipse rx="26" ry="14" fill="#f6b45e" ${L}/>`+line('M-24 -4 q-14 -2 -10 -20','#d98a34',6)+P('M12 -18 L12 -34 L22 -26Z M36 -18 L36 -34 L26 -26Z','#f6b45e')+C(24,-14,14,'#f9c27a')+eye(19,-16)+eye(29,-16);
+const WEEK=P('M-32 -20 H32 V22 H-32Z','#fffdf7')+P('M-32 -20 H32 V-8 H-32Z','#d8423a')+[0,1,2,3,4,5,6].map(i=>`<rect x="${-28+(i%4)*15}" y="${-3+(i>3)*13}" width="11" height="9" rx="2" fill="#4fb3ea"/>`).join('');
+const BUCKET=P('M-18 -8 H18 L13 22 H-13Z','#e8413a')+line('M-18 -8 Q0 -30 18 -8')+P('M-18 -8 Q0 -16 18 -8 Q0 0 -18 -8Z','#d8423a');
+const SCHOOL=DOOR+line('M0 -30 V-40')+P('M0 -40 H12 L0 -34Z','#4fb3ea');
+const MEAL=C(-14,-14,8,'#f6cfa6')+C(14,-14,8,'#f6cfa6')+C(0,-20,8,'#f6cfa6')+P('M-26 2 H26 V8 H-26Z','#c98b52')+line('M-18 8 V22 M18 8 V22','#8a5a34',4)+P('M-10 2 Q0 -12 10 2Z','#ffcf3f');
+const FISH=P('M10 0 L26 -12 V12Z','#ffcf3f')+`<ellipse rx="17" ry="12" fill="#ff8a3c" ${L}/>`+eye(-7,-3);
+const GOAT=line('M-12 8 V22 M10 8 V22')+`<ellipse rx="20" ry="13" fill="#fffdf7" ${L}/>`+C(18,-10,11,'#fffdf7')+line('M14 -20 q-6 -10 -12 -6 M24 -20 q4 -10 10 -8','#8a5a34',4)+eye(21,-11)+line('M20 1 v8');
+const BOAT=P('M-26 4 H26 L16 18 H-16Z','#c98b52')+P('M0 4 V-24 L20 -2 H0','#fffdf7');
+const SNOW=C(0,8,15,'#fffdf7')+C(0,-13,10,'#fffdf7')+eye(-4,-15)+eye(4,-15)+P('M0 -12 L12 -9 L0 -7Z','#ff8a3c')+line('M-22 -22 h8 m-4 -4 v8 M18 -2 h8 m-4 -4 v8','#4fb3ea');
+const BIKE=C(-18,4,13,'#fffdf7')+C(18,4,13,'#fffdf7')+line('M-18 4 L-4 -14 H12 L18 4 M-4 -14 L4 4 H-18 M12 -14 L10 -22 H18');
+const TAPW=P('M-22 -20 H2 Q12 -20 12 -8 H2 V-12 H-22Z','#c9d3da')+line('M-10 -20 V-28 M-16 -28 H-4')+P('M-2 2 H16 L13 22 H1Z','#c9ecf7');
 
-/* ---------- Challenge 1: tap a picture, then Check ---------- */
-function choosing(opts,right,prompt,yes,hint){place(pip,30,128,0,.5);let got=null;const els=opts.map(([label,draw],i)=>pic(78+i*122,212,112,138,label,()=>{if(busy)return;got=i;beep(420);els.forEach((e,j)=>on(e,i===j))},b=>{card(b,108,134);draw(b)}));
-  els.forEach(e=>on(e,false));say(prompt);
-  check=async()=>{if(got===null)return say('Tap a picture first.');busy=true;
-    if(got===right){move(els[got],[{translate:'0 0'},{translate:'0 -18px'},{translate:'0 0'}],{duration:500});good(200,120,yes)}
-    else{move(els[got],[{rotate:'-4deg'},{rotate:'4deg'},{rotate:'0deg'}],{duration:450,composite:'add'});sad(hint);await wait(1500);on(els[got],false);got=null;pip.mood('calm')}busy=false}}
-const quote=text=>{const q=g(216,66);art(q,P('M-126 -40 H126 Q136 -40 136 -30 V26 Q136 36 126 36 H10 L-6 56 L-10 36 H-126 Q-136 36 -136 26 V-30 Q-136 -40 -126 -40Z','#fffdf7'));words(q,text,24,19,-2);popUp(q,0)};
-function playWho(){room('#c9ecf7');art(S,RAIN,50,44,.8);quote('“Rain! My plants will grow!”');
-  const o=mixUp([['farmer','A farmer'],['kid','A child with a kite'],['washer','Washing day']]);
-  choosing(o.map(([k,n])=>[n,b=>{art(b,FIG[k]('calm'),-6,28,1);words(b,n,11,14,49)}]),o.findIndex(x=>x[0]==='farmer'),'Rain! My plants will grow! Who might say this?',
-    'Yes! A farmer wants rain for the plants.','Think about whose day gets better with rain.')}
-function playFair(){room('#dff3d8');
-  const two=(a,b,extra)=>art(b,a,0,0,1);const swing=P('M-34 30 L-22 -40 H22 L34 30','none')+P('M-10 -40 V4 M10 -40 V4','none')+P('M-16 4 H16','none');
-  const WAYS=mixUp([['Swap turns',b=>{art(b,swing,0,-14,.9);art(b,FIG.girl('happy'),0,-2,.45);art(b,P('M-26 0 q26 -18 52 0 M20 -10 l8 10 l-13 2 M26 8 q-26 18 -52 0','none'),0,30,.8);words(b,'Swap turns',12,14,54)}],
-    ['Ava all day',b=>{art(b,swing,0,-14,.9);art(b,FIG.girl('happy'),0,-2,.45);art(b,FIG.boy('sad'),36,30,.45);words(b,'Ava all day',12,14,54)}],
-    ['Nobody plays',b=>{art(b,swing,0,-14,.9);art(b,FIG.girl('sad'),-30,32,.45);art(b,FIG.boy('sad'),30,32,.45);words(b,'No one plays',13,14,54)}]]);
-  quote('One swing. Ava and Ben both want it.');
-  choosing(WAYS,WAYS.findIndex(x=>x[0]==='Swap turns'),'One swing. Ava and Ben both want it. What is fair?','Yes! Swapping turns gives both a go.','Fair means both children get a chance.')}
+/* ---------- scene helpers ---------- */
+function room(sky,floor,h){S.setAttribute('viewBox','0 0 400 '+h);S.replaceChildren();svg('rect',{width:400,height:h,fill:sky});
+  svg('path',{d:`M-10 ${h-80} Q100 ${h-92} 200 ${h-80} T410 ${h-84} V${h+10} H-10Z`,fill:floor});
+  svg('rect',{width:400,height:h,fill:'#fffaf0',opacity:.45});pip=pipAt(34,h-6,.45)}
+function art(parent,markup,x=0,y=0,k=1){const o=g(x,y,parent);place(o,x,y,0,k);const b=svg('g',{class:'cut'},o);b.innerHTML=markup;o.b=b;return o}
+const pop=(e,delay=0)=>{popUp(e.b||e,delay);return e};
+/* the drawing is the button; the chosen mark follows its shape */
+function pic(x,y,w,h,label,fn,draw,parent=S){const o=g(x,y,parent),b=svg('g',{class:'art'},o);o.b=b;draw(b);
+  svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);return tap(o,label,fn)}
+const on=(e,v)=>e.setAttribute('aria-pressed',v);
+function word(parent,x,y,t,size=14){return svg('text',{x,y,'font-size':size,fill:INK},parent,t)}
+/* a thought or speech bubble with pictures inside */
+function bubble(x,y,w,h,inside,delay=0,parent=S){const o=g(x,y,parent),b=svg('g',{},o);o.b=b;
+  art(b,P(`M${-w/2+14} ${-h/2} H${w/2-14} Q${w/2} ${-h/2} ${w/2} ${-h/2+14} V${h/2-14} Q${w/2} ${h/2} ${w/2-14} ${h/2} H10 L0 ${h/2+14} L-6 ${h/2} H${-w/2+14} Q${-w/2} ${h/2} ${-w/2} ${h/2-14} V${-h/2+14} Q${-w/2} ${-h/2} ${-w/2+14} ${-h/2}Z`,'#fffdf7'));
+  o.in=g(0,0,b);if(inside)inside(o.in);popUp(b,delay);return o}
+/* drops that keep falling */
+function rain(x,y,w,fall,n=7){for(let i=0;i<n;i++){const d=art(S,DROP,x-w/2+i*w/(n-1),y,.55);if(calm){d.b.setAttribute('transform',`translate(0 ${i%3*30})`);continue}
+  forever(d.b,[{translate:'0 0',opacity:1},{translate:`0 ${fall*1.8}px`,opacity:0}],900,{delay:i*137%900,easing:'ease-in'})}}
 
-/* ---------- Explore 2a: fact or opinion ---------- */
-const JUDGE=[['Spiders have eight legs.',true,'We can count the legs, so it is a fact.'],['Broccoli is yucky.',false,'Some people love broccoli. It is what someone thinks.'],['Plants need light to grow.',true,'We can test it, so it is a fact.']];
-const LENS=P('M12 12 L34 36','none')+`<path d="M12 12 L32 34" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>`+C(-4,-4,23,'#c9ecf7');
-const CLOUD=P('M-28 8 Q-44 4 -36 -10 Q-36 -28 -14 -24 Q-2 -40 16 -26 Q38 -28 36 -8 Q46 8 24 12 Q6 24 -10 14 Q-22 20 -28 8Z','#fffdf7')+C(-24,26,5,'#fffdf7')+C(-34,36,3,'#fffdf7')+P('M0 4 C-20 -10 -6 -22 0 -11 C6 -22 20 -10 0 4Z','#e8413a');
-function judge(){room('#f7efd6','#e3c79a');let n=0;const sheet=g(200,112);card(sheet,300,104);const txt=g(0,0,sheet);
-  const show=()=>{txt.replaceChildren();words(txt,JUDGE[n][0],20,22);popUp(sheet,0);els.forEach(e=>on(e,false))};
-  const els=[['Fact',LENS,true,116],['Opinion',CLOUD,false,284]].map(([name,draw,v,x])=>pic(x,232,128,112,name,async()=>{if(busy)return;const[,fact,why]=JUDGE[n],el=els[v?0:1];on(el,true);
-    if(v!==fact){sad('Hmm. Can we check it? Try the other one.');await wait(900);on(el,false);return}
-    busy=true;const last=n===JUDGE.length-1;good(200,90,why);await wait(2600);if(!last){n++;pip.mood('calm');show();say(JUDGE[n][0])}busy=false},b=>{card(b,124,108);art(b,draw,0,-14,.95);words(b,name,10,18,38)}));
-  show();say('Can we check it? Tap Fact or Opinion.')}
+/* ---------- Explore 1: one event, three views. Tap a friend to see their story ---------- */
+function feelings(sky,thing,opening,who){return()=>{room(sky,'#cfe3a4',350);opening.draw();tell(opening.short,opening.long+' Tap each one.');const seen=new Set();
+  who.forEach(([key,name,mood,story,short,long],i)=>{const x=78+i*122;
+    const o=pic(x,268,100,110,name,()=>{if(o.done){move(o.b,HOP,{duration:420});tell(short,long);return}o.done=true;
+      fig.b.innerHTML=FIG[key](mood);pop(fig);beep(mood==='sad'?260:560);move(o.b,mood==='sad'?SHAKE:HOP,{duration:380,iterations:3});
+      const bb=bubble(x,142,112,96,c=>story(c));bb.classList.add('ghost');seen.add(i);
+      seen.size===who.length?(good(200,110,'Same '+thing+', three views!',long+' Same '+thing+', different views.')):tell(short,long)},b=>{fig=art(b,FIG[key]('calm'),0,30,.95)});
+    var fig;word(o,0,48,name,13);on(o,false)})}}
+const fallingKite=c=>{const k=art(c,KITE,0,-4,.9);move(k.b,[{translate:'0 -26px',rotate:'0deg'},{translate:'6px 22px',rotate:'70deg'}],{duration:1400,fill:'forwards',easing:'ease-in'});if(calm)k.b.style.rotate='70deg';art(c,CLOUDG,-28,-30,.4)};
+const growing=c=>{const s=art(c,SPROUT,0,10,1.4);move(s.b,[{scale:'.2'},{scale:'1'}],{duration:1300,fill:'backwards'});const d=art(c,DROP,0,-28,.7);forever(d.b,[{translate:'0 -6px',opacity:1},{translate:'0 30px',opacity:0}],900)};
+const splash=c=>{art(c,PUDDLE,0,24,1);const f=art(c,FIG.frog('happy'),0,22,.7);forever(f.b,[{translate:'0 0'},{translate:'0 -52px'},{translate:'0 0'}],1000);[-30,30].forEach((x,i)=>{const d=art(c,DROP,x,12,.6);forever(d.b,[{translate:'0 0',opacity:1},{translate:`${x/2}px -28px`,opacity:0}],1000,{delay:i*200})})};
+const tooLoud=c=>{const j=art(c,JAG,-4,0,1.1);forever(j.b,[{scale:'.8'},{scale:'1.15'}],260,{direction:'alternate'})};
+const classTime=c=>{art(c,DOOR,22,4,1.1);const k=art(c,FIG.boy('happy'),-30,28,.55);move(k.b,[{translate:'0 0'},{translate:'80px 0'}],{duration:1600,iterations:Infinity})};
+const woken=c=>{const f=art(c,CRY,0,2,1.3);forever(f.b,[{rotate:'-9deg'},{rotate:'9deg'}],300,{direction:'alternate'})};
+const rainOpen={short:'It is raining.',long:'Look, it is raining.',draw(){const c=art(S,CLOUDG,200,44,1.7);forever(c.b,[{translate:'-8px 0'},{translate:'8px 0'}],2200,{direction:'alternate'});rain(200,72,110,50)}};
+const bellOpen={short:'Ding! Ding!',long:'A loud bell rings.',draw(){const b=art(S,BELL,200,56,1.4);forever(b.b,[{rotate:'-22deg'},{rotate:'22deg'}],420,{direction:'alternate'});
+  [-1,1].forEach(d=>{const w=art(S,line('M0 -18 Q14 0 0 18 M12 -28 Q34 0 12 28','#e8a013',4),200+d*56,56);if(d<0)place(w,144,56,180);forever(w.b,[{opacity:0},{opacity:1}],420,{direction:'alternate'})});later(100,()=>{beep(880,.6);beep(1320,.4)})}};
+function cakeExplore(){room('#f7e4f0','#e3c79a',350);const seen=new Set();
+  const kids=['girl','boy','washer'].map((k,i)=>{const x=92+i*108,o=art(S,FIG[k]('calm'),x,128,.95);art(S,`<ellipse rx="34" ry="9" fill="#fffdf7" ${L}/>`,x,142);return o});
+  const slices=g(0,0);
+  const WAYS=[['Even slices',[1/3,1/3,1/3],['happy','happy','happy'],'Fair!','Everyone gets the same. That is fair.'],['One big slice',[.8,.1,.1],['happy','sad','sad'],'Not fair.','Two children get only a tiny piece.'],['All for one',[1,0,0],['happy','sad','sad'],'Not fair.','One child gets it all. Two children get none.']];
+  const wedge=(share,fill)=>share>=1?C(0,0,30,fill):P(`M0 0 L30 0 A30 30 0 ${share>.5?1:0} 1 ${30*Math.cos(share*6.283)} ${30*Math.sin(share*6.283)}Z`,fill);
+  const all=WAYS.map(([name,cut,moods,short,long],i)=>pic(92+i*108,272,92,92,name,()=>{all.forEach((e,j)=>on(e,j===i));slices.replaceChildren();kids.forEach(k=>k.b.innerHTML=FIG[k===kids[0]?'girl':k===kids[1]?'boy':'washer']('calm'));
+      cut.forEach((s,j)=>{if(!s)return;const w=art(slices,wedge(s,'#f6b45e'),92+i*108,272);go(w,92+j*108,142,{s:.8,ms:650,delay:j*220})});
+      later(1100,()=>{kids.forEach((k,j)=>{k.b.innerHTML=FIG[['girl','boy','washer'][j]](moods[j]);move(k.b,moods[j]==='sad'?SHAKE:HOP,{duration:380,iterations:3})});
+        beep(moods.includes('sad')?260:560);seen.add(i);seen.size===3?good(200,90,short,long+' You tried every way.'):tell(short,long)})},
+    b=>{art(b,`<ellipse rx="42" ry="42" fill="#fffdf7" ${L}/>`);let a=0;cut.forEach((s,j)=>{if(!s)return;const w=art(b,wedge(s,['#f9c27a','#ffb3c1','#c9ecf7'][j]));w.b.setAttribute('transform',`rotate(${a*360})`);a+=s})}));
+  all.forEach(e=>on(e,false));tell('Cut the cake!','One cake, three children. Tap a way to cut it.')}
+
+/* ---------- Challenge 1: watch the story, tap a picture, then Check ---------- */
+function choosing(spots,prompt,long,right,yes,no){let got=null;const els=spots.map((s,i)=>{const o=pic(...s.at,s.w,s.h,s.label,()=>{if(busy)return;got=i;beep(420);els.forEach((e,j)=>on(e,i===j))},s.draw);on(o,false);return o});
+  tell(prompt,long);
+  check=async()=>{if(got===null)return tell('Tap a picture first.');busy=true;const s=spots[got];s.after?.();
+    if(got===right){move(els[got].b,HOP,{duration:480,iterations:2});good(200,150,...yes)}
+    else{move(els[got].b,SHAKE,{duration:300,iterations:2});sad(...no);await wait(2200);on(els[got],false);s.reset?.();got=null;pip.mood('calm')}busy=false}}
+function playWho(){room('#c9ecf7','#cfe3a4',360);const c=art(S,CLOUDG,58,52,1);rain(58,70,56,56,5);
+  const shade=art(S,P('M-19 -6 Q-19 -34 0 -34 Q19 -34 19 -6Z','#8b8178')+C(0,-50,19,'#8b8178')+`<text y="-42" font-size="24" fill="#fffdf7">?</text>`,156,196,1.15);
+  bubble(268,74,188,100,b=>{const d=art(b,DROP,-62,-8,1.3);forever(d.b,[{translate:'0 -8px'},{translate:'0 8px'}],700,{direction:'alternate'});word(b,-30,8,'➜',26);
+    const s=art(b,SPROUT,8,8,1.3);forever(s.b,[{scale:'.55'},{scale:'1'}],1500,{direction:'alternate'});const h=art(b,HEART,58,-4,1.3);forever(h.b,[{scale:'.85'},{scale:'1.15'}],600,{direction:'alternate'})},500);
+  const O=mixUp([['farmer','Farmer'],['kid','Child with a kite'],['washer','Washing day']]);
+  const spots=O.map(([k,name],i)=>{let fig,extra;return{at:[92+i*118,286],w:104,h:120,label:name,
+    draw:b=>{fig=art(b,FIG[k]('calm'),-6,44,1);extra=art(b,k==='kid'?KITE:k==='washer'?SHIRT:'',k==='kid'?32:2,k==='kid'?-30:-46,.85)},
+    after(){fig.b.innerHTML=FIG[k](k==='farmer'?'happy':'sad');
+      if(k==='farmer'){shade.b.innerHTML=FIG.farmer('happy');pop(shade);[100,212,250].forEach((x,j)=>pop(art(S,SPROUT,x,190,1.1),j*150))}
+      else move(extra.b,[{translate:'0 0',rotate:'0deg'},{translate:'0 26px',rotate:k==='kid'?'80deg':'14deg'}],{duration:900,fill:'forwards'})},
+    reset(){fig.b.innerHTML=FIG[k]('calm');extra.b.getAnimations?.().forEach(a=>a.cancel())}}});
+  choosing(spots,'Who said it?','Someone is happy. The rain will make the plants grow. Who is it?',O.findIndex(x=>x[0]==='farmer'),
+    ['A farmer!','Yes! A farmer wants rain for the plants.'],['Look again.','Think about whose day gets better with rain.'])}
+function playFair(){room('#dff3d8','#cfe3a4',360);
+  art(S,SWING,200,100,1.1);const s=art(S,SEAT,200,100,1.1);s.b.style.transformOrigin='0 -36px';forever(s.b,[{rotate:'-9deg'},{rotate:'9deg'}],1100,{direction:'alternate'});
+  [['girl',100,1],['boy',300,-1]].forEach(([k,x,d],i)=>{const f=art(S,FIG[k]('calm'),x,140,1);move(f.b,[{translate:`${-d*70}px 0`},{translate:'0 0'}],{duration:900,fill:'backwards'});
+    bubble(x,42,62,48,c=>{art(c,SWING,0,0,.45);art(c,SEAT,0,0,.45)},900+i*300)});
+  const WAYS=mixUp(['Swap turns','Ava all day','Nobody plays']);
+  const spots=WAYS.map((way,i)=>{let a,b2,seat;return{at:[78+i*122,268],w:114,h:124,label:way,
+    draw(b){art(b,SWING,0,-4,1);seat=art(b,way==='Nobody plays'?SEAT:SEAT,0,-4,1);seat.b.style.transformOrigin='0 -36px';
+      a=art(b,FIG.girl('calm'),way==='Nobody plays'?-42:0,way==='Nobody plays'?48:6,.5);b2=art(b,FIG.boy('calm'),way==='Nobody plays'?42:40,48,.5);
+      const sw={duration:900,iterations:Infinity,direction:'alternate'};
+      if(way==='Ava all day'){move(seat.b,[{rotate:'-14deg'},{rotate:'14deg'}],sw);move(a.b,[{translate:'-22px -6px'},{translate:'22px -6px'}],sw)}
+      if(way==='Swap turns'){move(a.b,[{translate:'0 0'},{translate:'0 0',offset:.35},{translate:'-80px 84px',offset:.65},{translate:'-80px 84px'}],{duration:2400,iterations:Infinity,direction:'alternate'});
+        move(b2.b,[{translate:'0 0'},{translate:'0 0',offset:.35},{translate:'-80px -84px',offset:.65},{translate:'-80px -84px'}],{duration:2400,iterations:Infinity,direction:'alternate'})}},
+    after(){const m=way==='Swap turns'?['happy','happy']:way==='Ava all day'?['happy','sad']:['sad','sad'];a.b.innerHTML=FIG.girl(m[0]);b2.b.innerHTML=FIG.boy(m[1])},
+    reset(){a.b.innerHTML=FIG.girl('calm');b2.b.innerHTML=FIG.boy('calm')}}});
+  choosing(spots,'What is fair?','One swing. Ava and Ben both want it. What is fair?',WAYS.indexOf('Swap turns'),
+    ['Take turns!','Yes! Swapping turns gives both a go.'],['Not quite.','Fair means both children get a go.'])}
+
+/* ---------- Explore 2a: check it, or just think it ---------- */
+const JUDGE=[
+  {t:'8 legs',long:'Spiders have eight legs.',fact:true,why:'We can count the legs, so it is a fact.',draw:c=>art(c,SPIDER,0,0,1.7),
+    show(c){[[-62,-30],[-68,-6],[-66,20],[-54,46],[62,-30],[68,-6],[66,20],[54,46]].forEach(([x,y],i)=>later(i*260,()=>{const n=g(x,y,c);art(n,C(0,0,12,'#ffcf3f'));word(n,0,5,i+1,15);popUp(n,0);beep(400+i*50,.08)}))}},
+  {t:'Yucky?',long:'Broccoli is yucky.',fact:false,why:'Some love it, some do not. It is what someone thinks.',draw:c=>art(c,BROC,0,6,1.6),
+    show(c){[['girl','happy',-110,HEART],['boy','sad',110,JAG]].forEach(([k,m,x,i],n)=>{art(c,FIG[k](m),x,62,.95).b.animate?.([{translate:`${x/2}px 0`},{translate:'0 0'}],{duration:calm?1:500});bubble(x,-44,62,48,b=>art(b,i,-3,0,.8),500+n*500,c)})}},
+  {t:'Needs light',long:'Plants need light to grow.',fact:true,why:'We can test it, so it is a fact.',draw:c=>art(c,POT+LEAFY(true),0,30,1.2),
+    show(c){c.replaceChildren();art(c,SUN,-124,-34);const a=art(c,LEAFY(true),-70,36,1.2);art(c,POT,-70,36,1.2);move(a.b,[{scale:'.2'},{scale:'1'}],{duration:1400,fill:'backwards'});
+      art(c,P('M-46 -52 H46 V40 H-46Z','#6b5648'),74,14);const d=art(c,LEAFY(false),74,36,1.2);art(c,POT,74,36,1.2);move(d.b,[{rotate:'-40deg'},{rotate:'0deg'}],{duration:1400,fill:'backwards'})}}];
+function judge(){room('#f7efd6','#e3c79a',380);let n=0;const tag=g(200,40),scene=g(200,142);
+  const show=()=>{const j=JUDGE[n];tag.replaceChildren();art(tag,P('M-70 -20 H70 V20 H-70Z','#fffdf7'));word(tag,0,7,j.t,20);scene.replaceChildren();pop(j.draw(scene));els.forEach(e=>on(e,false));tell(j.t,j.long+' Can we check it?')};
+  const els=[['Fact',LENS,true,120],['Opinion',THOUGHT,false,284]].map(([name,draw,v,x])=>pic(x,296,120,96,name,async()=>{if(busy)return;const j=JUDGE[n],el=els[v?0:1];on(el,true);
+    if(v!==j.fact){sad('Try the other one.','Can we check it? Try the other one.');move(el.b,SHAKE,{duration:300,iterations:2});await wait(900);on(el,false);return}
+    busy=true;j.show(scene);await wait(2400);const last=n===JUDGE.length-1;good(200,120,name+'!',j.why);await wait(2600);if(!last){n++;pip.mood('calm');show()}busy=false},b=>{art(b,draw,0,-12,1);word(b,0,44,name,17)}));
+  show()}
 /* ---------- Explore 2b: who was not asked? ---------- */
-function meeting(){room('#c9ecf7');art(S,P('M-30 0 Q-30 -40 0 -44 Q30 -40 30 0Z','#62c24c')+P('M-44 0 H44 V10 H-44Z','#4fb3ea'),200,70,1.3);
-  figure(S,78,168,'mayor','Mayor','happy');figure(S,200,168,'builder','Builder','happy');art(S,P('M-118 0 H118 L108 16 H-108Z M-90 16 V44 M90 16 V44','#c98b52'),200,196);
-  const seat=g(322,190),empty=art(seat,P('M-20 -50 V0 M-20 -24 H18 V0','none'),0,0,1);words(g(0,-40,seat),'?',3,30);touch(seat,84,96,8);
-  tap(seat,'The empty chair',()=>{seat.replaceChildren();const who=figure(seat,0,0,'kid','Children','happy');popUp(who,0);good(322,140,'The children will swim there, but nobody asked them.')});
-  say('The town plans a new pool. The mayor and the builder spoke. Who else should we ask? Tap the chair.')}
+function meeting(){room('#c9ecf7','#cfe3a4',350);
+  const who=[['mayor',70],['builder',170]].map(([k,x],i)=>{const f=art(S,FIG[k]('happy'),x,230,1.15);bubble(x,96,80,70,c=>art(c,POOL,0,0,1),400+i*900);later(400+i*900,()=>{beep(300+i*80,.3);move(f.b,HOP,{duration:300,iterations:2})});return f});
+  art(S,P('M-118 0 H118 L108 16 H-108Z M-90 16 V44 M90 16 V44','#c98b52'),150,224);
+  const seat=g(322,240),waves=art(S,line('M-16 0 q8 -9 16 0 t16 0','#4fb3ea',4),322,148);forever(waves.b,[{opacity:.15,translate:'0 6px'},{opacity:1,translate:'0 -4px'}],900,{direction:'alternate'});
+  const chair=pic(0,-30,90,96,'The empty chair',()=>{seat.replaceChildren();waves.remove();const c=art(seat,FIG.kid('happy'),0,0,1.1);art(seat,RING,0,-14,1.1);move(c.b,[{translate:'70px -30px'},{translate:'0 0'}],{duration:600});beep(560);
+      bubble(316,96,104,80,b=>{art(b,P('M-40 8 H40 V22 H-40Z','#8fd0ee'),0,0,1);const k=art(b,FIG.girl('happy'),0,16,.5);art(b,RING,0,8,.6);forever(k.b,[{translate:'-10px 0'},{translate:'10px 0'}],800,{direction:'alternate'})},500);
+      later(900,()=>who.forEach((f,i)=>{f.b.innerHTML=FIG[['mayor','builder'][i]]('calm');move(f.b,HOP,{duration:360})}));
+      good(322,190,'The children!','The children will swim there, but nobody asked them.')},b=>{art(b,line('M-20 -20 V30 M-20 6 H18 V30','#8a5a34',6),0,0,1);word(b,4,-6,'?',34)},seat);
+  chair.removeAttribute('aria-pressed');
+  tell('Who else?','The town plans a new pool. The mayor and the builder spoke. Who else should we ask? Tap the chair.')}
 
-/* ---------- sorting: drag a card, or tap the card then the place ---------- */
-function sorting(cards,bins,w,h,prompt,onRight,hint,top=56){const cx=[102,298],binY=300;let held=null;const where=cards.map(()=>null),home=i=>[102+(i%2)*196,top+(i>1?h+12:0)];
-  cx.forEach((x,k)=>{pic(x,binY,184,150,bins[k][0],()=>held!==null&&put(held,k),b=>{card(b,184,150,k?'#fff1d8':'#e5f6ea');art(b,bins[k][1],-58,-46,.55);words(b,bins[k][0],12,18,-52)}).removeAttribute('aria-pressed')});
-  const els=cards.map((cd,i)=>{const o=g(...home(i));svg('rect',{class:'ring',x:-w/2-4,y:-h/2-4,width:w+8,height:h+8,rx:16},o);const b=svg('g',{},o);card(b,w,h);cd.draw(b);
-    svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);o.style.touchAction='none';tap(o,cd.label,()=>{});o.onclick=null;on(o,false);
-    let from=null,moved=false;
+/* ---------- sorting: drag a picture, or tap it then tap the place ---------- */
+function sorting(cards,bins,w,h,home,binY,prompt,long,onRight,no){const cx=[102,298];let held=null;const where=cards.map(()=>null);
+  cx.forEach((x,k)=>pic(x,binY,184,140,bins[k][0],()=>held!==null&&put(held,k),b=>{art(b,P('M-90 -52 L-70 -66 H-10 L2 -52 H90 V64 H-90Z',k?'#fff1d8':'#e5f6ea'));art(b,bins[k][1],-56,-26,.55);word(b,22,-22,bins[k][0],17)}).removeAttribute('aria-pressed'));
+  const els=cards.map((cd,i)=>{const o=pic(...home(i),w,h,cd.label,()=>{},cd.draw);o.onclick=null;on(o,false);o.style.touchAction='none';let from=null,moved=false;
     o.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}};
     o.onpointerdown=e=>{if(busy)return;from=at(e);moved=false;o.setPointerCapture(e.pointerId)};
     o.onpointermove=e=>{if(!from)return;const q=at(e);if(q&&Math.hypot(q.x-from.x,q.y-from.y)>8)moved=true;if(moved&&q){S.append(o);place(o,q.x,q.y,-3)}};
-    o.onpointerup=o.onpointercancel=e=>{if(!from)return;from=null;const q=at(e);if(!moved)return pick(i);
-      const k=q&&q.y>binY-80?(q.x<200?0:1):-1;if(k>=0)put(i,k);else back(i)};
+    o.onpointerup=o.onpointercancel=e=>{if(!from)return;from=null;const q=at(e);if(!moved)return pick(i);const k=q&&q.y>binY-80?(q.x<200?0:1):-1;if(k>=0)put(i,k);else back(i)};
     return o});
   const pick=i=>{if(busy)return;if(where[i]!==null)return back(i);held=i;beep(420);els.forEach((e,j)=>on(e,i===j))};
-  const lay=()=>cx.forEach((x,k)=>where.map((v,i)=>v===k?i:-1).filter(i=>i>=0).forEach((i,n)=>{S.append(els[i]);go(els[i],x,binY-24+n*30,{s:.55,ms:350})}));
+  const lay=()=>cx.forEach((x,k)=>where.map((v,i)=>v===k?i:-1).filter(i=>i>=0).forEach((i,n,a)=>{S.append(els[i]);go(els[i],x+(n-(a.length-1)/2)*(170/Math.max(a.length,2)),binY+22,{s:.6,ms:350})}));
   function put(i,k){where[i]=k;held=null;on(els[i],false);beep(520);lay()}
   function back(i){where[i]=null;held=null;on(els[i],false);go(els[i],...home(i),{ms:350});lay()}
-  say(prompt);
-  check=async()=>{if(where.includes(null))return say('Move all the cards first.');busy=true;const wrong=cards.map((cd,i)=>cd.bin!==where[i]?i:-1).filter(i=>i>=0);
-    if(!wrong.length){els.forEach((e,i)=>move(e,[{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],{duration:450,delay:i*90}));good(200,200,onRight)}
-    else{sad(hint);await wait(1400);wrong.forEach(back);pip.mood('calm')}busy=false}}
-function playFact(){room('#f7efd6','#e3c79a',430);
-  const cards=mixUp([['A cat has four legs.',0],['A week has seven days.',0],['Cats are the best pets.',1],['Red is the prettiest colour.',1]]);
-  sorting(cards.map(([t,bin])=>({bin,label:t,draw:b=>words(b,t,18,17)})),[['Fact',LENS],['Opinion',CLOUD]],184,68,'Drag each sentence to Fact or Opinion.',
-    'Yes! We can check the facts. Opinions are what people think.','Can we check it? Or is it what someone thinks?')}
-function playMissing(){room('#c9ecf7','#cfe3a4',430);
-  const MIC=P('M-12 2 V-20 Q-12 -34 0 -34 Q12 -34 12 -20 V2 Q0 12 -12 2Z','#c9d3da')+P('M-20 -6 Q-18 20 0 20 Q18 20 20 -6 M0 20 V34 M-12 34 H12','none');
-  const CHAIR=P('M-20 -30 V30 M-20 2 H18 V30','none')+`<text x="6" y="-12" font-size="34" fill="#3a2a24">?</text>`;
-  const note=g(200,32);card(note,360,48);words(note,'A new playground. Mayor: “Build it by the road.” Builder: “It is quick.”',42,14);
-  const cards=mixUp([['mayor','Mayor',0],['builder','Builder',0],['kid','Children who play',1],['teacher','Neighbours',1]]);
-  sorting(cards.map(([k,n,bin])=>({bin,label:n,draw:b=>{art(b,FIG[k]('calm'),-58,30,.72);words(g(32,0,b),n,11,15)}})),[['Spoke',MIC],['Not asked',CHAIR]],184,72,
-    'Who spoke, and who was not asked?','Yes! The children and the neighbours were not asked.','Read the note again. Whose words are there?',96)}
+  tell(prompt,long);
+  check=async()=>{if(where.includes(null))return tell('Move them all first.');busy=true;const wrong=cards.map((cd,i)=>cd.bin!==where[i]?i:-1).filter(i=>i>=0);
+    if(!wrong.length){els.forEach((e,i)=>move(e.b,HOP,{duration:450,delay:i*90}));good(200,200,...onRight)}
+    else{sad(...no);wrong.forEach(i=>move(els[i].b,SHAKE,{duration:300,iterations:2}));await wait(1400);wrong.forEach(back);pip.mood('calm')}busy=false}}
+function playFact(){room('#f7efd6','#e3c79a',420);
+  const cards=mixUp([['A cat has four legs.','4 legs',CAT4,0],['A week has seven days.','7 days',WEEK,0],['Cats are the best pets.','Best pet',CAT4.replace(/M-20 6 V22[^"]*/,'M0 0')+CROWN.replace('<path','<path transform="translate(24 -38) scale(.8)"'),1],['Red is the prettiest colour.','Prettiest',BUCKET+CROWN.replace('<path','<path transform="translate(0 -26) scale(.8)"'),1]]);
+  sorting(cards.map(([label,short,draw,bin])=>({bin,label,draw:b=>{art(b,draw,0,-6,.95);word(b,0,38,short,15)}})),[['Fact',LENS],['Opinion',THOUGHT]],150,92,i=>[102+(i%2)*196,66+(i>1?104:0)],312,
+    'Fact or opinion?','A cat has four legs. A week has seven days. Cats are the best pets. Red is the prettiest colour. Drag each picture to Fact or Opinion.',
+    ['Well sorted!','Yes! We can check the facts. Opinions are what people think.'],['Check again.','Can we check it? Or is it what someone thinks?'])}
+function playMissing(){room('#c9ecf7','#cfe3a4',420);
+  art(S,PLAY,296,108,1.2);[['kid',256,0],['girl',338,400]].forEach(([k,x,d])=>{const f=art(S,FIG[k]('happy'),x,142,.6);forever(f.b,[{translate:'0 0'},{translate:'0 -16px'},{translate:'0 0'}],1000,{delay:d})});
+  art(S,FIG.neighbour('calm'),378,134,.6);art(S,line('M-20 0 V-24 M0 0 V-24 M20 0 V-24 M-26 -16 H26','#8a5a34',5),376,144);
+  [['mayor',48,ROAD],['builder',140,HAMMER]].forEach(([k,x,icon],i)=>{const f=art(S,FIG[k]('calm'),x,142,.85);bubble(x,42,64,50,c=>art(c,icon,0,0,.95),500+i*1100);later(500+i*1100,()=>{f.b.innerHTML=FIG[k]('happy');beep(300+i*90,.3);move(f.b,HOP,{duration:300,iterations:2})})});
+  const cards=mixUp([['mayor','Mayor',0],['builder','Builder',0],['kid','Children',1],['neighbour','Neighbour',1]]);
+  sorting(cards.map(([k,name,bin])=>({bin,label:name,draw:b=>{art(b,FIG[k]('calm'),0,24,.8);word(b,0,40,name,13)}})),[['Spoke',P('M-22 -18 H22 V10 H4 L-6 22 L-6 10 H-22Z','#fffdf7')],['Not asked',`<text y="14" font-size="46" fill="#3a2a24">?</text>`]],90,96,i=>[50+i*100,208],330,
+    'Who did not speak?','The town plans a playground. Who spoke, and who was not asked?',
+    ['Found them!','Yes! The children and the neighbour were not asked.'],['Watch again.','Who had a speech bubble?'])}
 
-/* ---------- grade 3: two places ---------- */
-const HILL=(c)=>P('M-88 40 Q-30 -56 0 -24 Q40 -60 88 40Z',c);
-const SEA=P('M-88 24 q22 -14 44 0 t44 0 t44 0 t44 0 V46 H-88Z','#8fd0ee');
+/* ---------- grade 3: two places, shown as moving pictures ---------- */
+const HILL=P('M-84 30 Q-34 -54 0 -20 Q38 -58 84 30Z','#9fbf6a'),SEA=P('M-84 14 q21 -13 42 0 t42 0 t42 0 t42 0 V34 H-84Z','#8fd0ee');
 const HUT=(x,y,c)=>`<g transform="translate(${x} ${y})">${P('M-16 14 V-8 H16 V14Z','#f6e3bd')+P('M-22 -8 L0 -26 L22 -8Z',c)}</g>`;
-const BOAT=P('M-24 0 H24 L14 14 H-14Z','#c98b52')+P('M0 0 V-30 L20 -6 H0','#fffdf7');
-const BIKE=C(-18,4,13,'#fffdf7')+C(18,4,13,'#fffdf7')+P('M-18 4 L-4 -14 H12 L18 4 M-4 -14 L4 4 H-18 M12 -14 L10 -22 H18','none');
-const DROP=P('M0 -26 Q22 4 16 14 Q10 26 0 26 Q-10 26 -16 14 Q-22 4 0 -26Z','#4fb3ea');
-function places(a,b,y,lit){return [[a,104],[b,296]].map(([p,x],i)=>{const o=g(x,y),s=art(o,p.draw);popUp(s.b,i*120);const t=g(0,64,o);card(t,150,28,lit===i?'#ffcf3f':'#fffdf7');words(t,p.name,18,15);if(lit!==undefined&&lit!==i)o.style.opacity=.45;return o})}
-const LAKE={name:'Lake village',draw:SEA+HUT(-40,6,'#d8423a')+HUT(36,8,'#4f8f46')},TOWN={name:'Hill town',draw:HILL('#9fbf6a')+HUT(-34,6,'#d8423a')+HUT(30,0,'#8b6fd0')};
-function compare(){room('#c9ecf7');const[a,b]=places(LAKE,TOWN,84),seen=new Set();
-  const T=[['Water',DROP,DROP,DROP,true,'Same! Every place needs clean water.'],['Travel',BIKE,BOAT,BIKE,false,'Different. The land shapes how people travel.'],['Homes',HUT(0,0,'#d8423a'),P('M-14 4 V26 M14 4 V26','none')+HUT(0,-10,'#4f8f46'),P('M-30 26 Q0 -6 30 26Z','#9fbf6a')+HUT(0,-8,'#8b6fd0'),false,'Different. Homes fit the place.']];
-  const shown=[g(104,190),g(296,190)];
-  const els=T.map(([name,icon,l,r,same,line],i)=>pic(116+i*96,262,86,66,name,()=>{els.forEach((e,j)=>on(e,i===j));shown.forEach((s,k)=>{s.replaceChildren();const o=art(s,k?r:l);popUp(o.b,k*150);move(o.b,[{translate:'-8px 0'},{translate:'8px 0'}],{duration:900,iterations:4,direction:'alternate'})});
-      beep(same?600:380);seen.add(i);const t=line;seen.size===T.length?good(200,150,t+' You looked at all three.'):say(t)},c=>{card(c,82,62);art(c,icon,0,-8,.6);words(c,name,10,13,22)}));
-  els.forEach(e=>on(e,false));say('Tap a topic. Is it the same in both places?')}
-/* pick two notes, then Check; right notes fly to where they belong */
-function picking(notes,prompt,target,yes,hint,top=206){const got=[];
-  const home=i=>[102+(i%2)*196,top+(i>1?80:0)];
-  const els=notes.map(([t],i)=>pic(...home(i),184,70,t,()=>{if(busy)return;const k=got.indexOf(i);if(k>=0)got.splice(k,1);else{got.push(i);if(got.length>2)got.shift()}beep(420+got.length*60);els.forEach((e,j)=>on(e,got.includes(j)))},b=>{card(b,184,70);words(b,t,20,15)}));
-  els.forEach(e=>on(e,false));say(prompt);
-  check=async()=>{if(got.length<2)return say('Tap 2 sentences first.');busy=true;
-    if(got.every(i=>notes[i][1])){got.forEach((i,k)=>{S.append(els[i]);go(els[i],target,30+k*34,{s:.62,ms:700,delay:k*200})});await wait(900);good(200,130,yes)}
-    else{sad(hint);await wait(1500);got.length=0;els.forEach(e=>on(e,false));pip.mood('calm')}busy=false}}
-const SEATOWN={name:'Sea town',draw:SEA+HUT(-40,6,'#d8423a')+`<g transform="translate(34 18)">${BOAT}</g>`},MOUNT={name:'Mountain village',draw:HILL('#a9b8d4')+HUT(-34,14,'#8a5a34')+HUT(30,12,'#4f8f46')};
-const STORY='Sea town: children go to school, families eat together, people catch fish. Mountain village: children go to school, families eat together, people keep goats.';
-function playBoth(){room('#f7efd6','#e3c79a',470);places(SEATOWN,MOUNT,76);
-  [['Children go to school. Families eat together. People catch fish.',102],['Children go to school. Families eat together. People keep goats.',298]].forEach(([t,x])=>{const n=g(x,204);card(n,184,100,'#fff1d8');words(n,t,22,14)});
-  art(S,P('M-40 6 Q0 -22 40 6','none'),200,80);
-  picking(mixUp([['Children go to school.',1],['Families eat together.',1],['People catch fish.',0],['People keep goats.',0]]),'Tap the 2 things that are true in both places.',200,
-    'Yes! Both places have school and family meals.','Listen again. Which ones happen in both places?',300);
-  spoken=STORY+' Tap the 2 things that are true in both places.';$('say').textContent='Tap the 2 things that are true in both places.';speak()}
-function playOnly(){room('#c9ecf7','#cfe3a4',470);const i=rnd(2);places(SEATOWN,MOUNT,76,i);
-  const tales=['Children go to school. People catch fish. Boats sit in the harbour.','Children go to school. People keep goats. Snow falls in winter.'];
-  tales.forEach((t,k)=>{const n=g(k?298:102,204);card(n,184,100,'#fff1d8');words(n,t,22,14)});
-  const place2=i?'mountain village':'sea town';
-  picking(mixUp([['People catch fish.',i===0],['Boats sit in the harbour.',i===0],['People keep goats.',i===1],['Snow falls in winter.',i===1]]),
-    'Tap the 2 things that are only in the '+place2+'.',i?296:104,'Yes! Those are only in the '+place2+'.','Read both notes again. Which one says it?',300);
-  spoken='Sea town: '+tales[0]+' Mountain village: '+tales[1]+' Tap the 2 things that are only in the '+place2+'.';$('say').textContent='Tap the 2 things that are only in the '+place2+'.';speak()}
+const LAND={sea:{name:'Sea town',draw:SEA+HUT(-40,0,'#d8423a')+HUT(34,2,'#4f8f46')},mount:{name:'Mountain',draw:HILL+HUT(-36,10,'#8a5a34')+HUT(32,8,'#8b6fd0')}};
+const places=(y,lit)=>['sea','mount'].map((k,i)=>{const o=g(104+i*192,y),s=art(o,LAND[k].draw);popUp(s.b,i*150);word(o,0,56,LAND[k].name,15);if(lit===i)art(o,`<text font-size="30">⭐</text>`,0,-50);else if(lit!==undefined)o.style.opacity=.4;return o});
+function compare(){room('#c9ecf7','#cfe3a4',380);places(84);const seen=new Set(),stage=g(0,0);
+  const drink=(x,k)=>{art(stage,TAPW,x+16,196,1.1);const d=art(stage,DROP,x+25,196,.6);forever(d.b,[{translate:'0 0',opacity:1},{translate:'0 20px',opacity:0}],700);const f=art(stage,FIG[k]('happy'),x-32,226,.8);move(f.b,HOP,{duration:420,iterations:2,delay:500})};
+  const travel=(x,icon,under,dy)=>{art(stage,under,x,214,.9);const v=art(stage,icon,x,200,1.2);move(v.b,[{translate:`-44px ${dy}px`},{translate:`44px ${-dy}px`}],{duration:1600,iterations:Infinity,direction:'alternate'})};
+  const home=(x,parts)=>parts.forEach((m,i)=>pop(art(stage,m,x,200,1.3),i*400));
+  const T=[['Water',DROP,()=>{drink(104,'girl');drink(296,'boy')},true,'Same!','Every place needs clean water.'],
+    ['Travel',BIKE,()=>{travel(104,BOAT,SEA,0);travel(296,BIKE,line('M-56 14 L56 -12','#8a5a34',5),12)},false,'Different!','Boats on the sea, bikes on the hill. The land shapes travel.'],
+    ['Homes',HUT(0,4,'#d8423a'),()=>{home(104,[SEA,line('M-14 0 V26 M14 0 V26','#8a5a34',5),HUT(0,-10,'#d8423a')]);home(296,[P('M-40 30 Q0 -4 40 30Z','#9fbf6a'),HUT(0,-4,'#8b6fd0')])},false,'Different!','Homes fit the place. Stilts by the sea, stone on the hill.']];
+  const els=T.map(([name,icon,play,same,short,long],i)=>pic(116+i*96,316,80,76,name,()=>{els.forEach((e,j)=>on(e,i===j));stage.replaceChildren();play();beep(same?600:380);seen.add(i);
+      if(same)pop(art(stage,line('M-60 8 Q0 -30 60 8','#e8a013',7)+HEART,200,190),300);else pop(art(stage,line('M4 -30 L-8 -8 L8 8 L-4 30','#d8423a',5),200,196),300);
+      seen.size===T.length?good(200,160,short,long+' You looked at all three.'):tell(short,long)},b=>{art(b,icon,0,-8,1);word(b,0,34,name,14)}));
+  els.forEach(e=>on(e,false));tell('Same or different?','Two places. Tap a picture. Is it the same in both places?')}
+/* each place acts out its day, one picture after another */
+const LIFE={school:[SCHOOL,'School',HOP],meal:[MEAL,'Meals',SHAKE],fish:[FISH,'Fishing',[{translate:'-6px 4px'},{translate:'6px -8px'},{translate:'-6px 4px'}]],goat:[GOAT,'Goats',HOP],boat:[BOAT,'Boats',[{rotate:'-9deg'},{rotate:'9deg'},{rotate:'-9deg'}]],snow:[SNOW,'Snow',SHAKE]};
+const days=lists=>lists.forEach((list,p)=>list.forEach((k,i)=>later(400+(p*3+i)*500,()=>{const a=art(S,LIFE[k][0],46+p*192+i*58,172,.95);pop(a);beep(360+i*90,.08);later(700,()=>forever(a.b,LIFE[k][2],1400))})));
+function picking(keys,right,prompt,long,target,yes,no){const got=[],home=i=>[50+i*100,276];
+  const els=keys.map((k,i)=>pic(...home(i),92,100,LIFE[k][1],()=>{if(busy)return;const n=got.indexOf(i);if(n>=0)got.splice(n,1);else{got.push(i);if(got.length>2)got.shift()}beep(420+got.length*60);els.forEach((e,j)=>on(e,got.includes(j)))},b=>{art(b,LIFE[k][0],0,-8,1.25);word(b,0,42,LIFE[k][1],15)}));
+  els.forEach(e=>on(e,false));tell(prompt,long);
+  check=async()=>{if(got.length<2)return tell('Tap 2 pictures.');busy=true;
+    if(got.every(i=>right.includes(keys[i]))){got.forEach((i,n)=>{S.append(els[i]);go(els[i],target+(n?38:-38),214,{s:.55,ms:700,delay:n*200})});await wait(900);good(200,150,...yes)}
+    else{sad(...no);got.forEach(i=>move(els[i].b,SHAKE,{duration:300,iterations:2}));await wait(1500);got.length=0;els.forEach(e=>on(e,false));pip.mood('calm')}busy=false}}
+function playBoth(){room('#f7efd6','#e3c79a',380);places(72);days([['school','meal','fish'],['school','meal','goat']]);
+  picking(mixUp(['school','meal','fish','goat']),['school','meal'],'In both places?','Watch the two places. Tap the 2 things that happen in both.',200,
+    ['In both!','Yes! Both places have school and family meals.'],['Watch again.','Which ones happen in both places?'])}
+function playOnly(){room('#c9ecf7','#cfe3a4',380);const i=rnd(2),name=i?'mountain':'sea town';places(72,i);days([['school','fish','boat'],['school','goat','snow']]);
+  picking(mixUp(['fish','boat','goat','snow']),i?['goat','snow']:['fish','boat'],'Only at the ⭐?','Tap the 2 things that are only in the '+name+'.',i?296:104,
+    ['Only there!','Yes! Those are only in the '+name+'.'],['Watch again.','Look at the place with the star.'])}
 
 /* ---------- pages ---------- */
 const PAGES={
- 1:{explore:[['Rain',feelings('#c9d9e8',RAIN,'Rain is falling.',[['farmer','Farmer','happy','The farmer is happy. The plants get water.'],['kid','Child','sad','The child is sad. The kite cannot fly.'],['frog','Frog','happy','The frog is very happy. It loves puddles.']])],
-   ['Bell',feelings('#f7efd6',BELL,'A loud bell rings.',[['dog','Dog','sad','The dog is scared. It is too loud.'],['teacher','Teacher','happy','The teacher is glad. It is time for class.'],['baby','Baby','sad','The baby is woken up. Not happy.']])],['Cake',cakeExplore]],play:[playWho,playFair]},
+ 1:{explore:[['Rain',feelings('#c9d9e8','rain',rainOpen,[['farmer','Farmer','happy',growing,'Plants drink!','The farmer is happy. The plants get water.'],['kid','Child','sad',fallingKite,'No kite today.','The child is sad. The kite cannot fly.'],['frog','Frog','happy',splash,'Puddles!','The frog is very happy. It loves puddles.']])],
+   ['Bell',feelings('#f7efd6','bell',bellOpen,[['dog','Dog','sad',tooLoud,'Too loud!','The dog is scared. It is too loud.'],['teacher','Teacher','happy',classTime,'Class time!','The teacher is glad. It is time for class.'],['baby','Baby','sad',woken,'Woken up!','The baby is woken up. Not happy.']])],['Cake',cakeExplore]],play:[playWho,playFair]},
  2:{explore:[['Fact or opinion',judge],['Who is missing?',meeting]],play:[playFact,playMissing]},
  3:{explore:[['Same or different?',compare]],play:[playBoth,playOnly]}};
-function render(){job++;busy=false;check=()=>{};tools();turnPage();all.length=0;
+function render(){job++;busy=false;check=()=>{};timers.forEach(clearTimeout);timers=[];tools();turnPage();
   $('grades').replaceChildren(...[1,2,3].map(n=>press(btn('Grade '+n,()=>{grade=n;topic=0;render()}),n===grade)));
   $('modes').replaceChildren(...['explore','play'].map(m=>press(btn(m==='play'?'Challenge':'Explore',()=>{mode=m;topic=0;render()}),m===mode)));
   const play=mode==='play',ex=PAGES[grade].explore;$('go').hidden=!play;$('next').hidden=!play;$('again').hidden=play;
