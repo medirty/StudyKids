@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Art: mockup Line Texture pop-up kelas 1-2 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Art: mockup Line Texture pop-up kelas 1-2 disetujui Bimo. Berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Line Texture pop-up, kelas 1 dan 2 (belum dipasang di aplikasi). Buka `docs/superpowers/mockups/phase2-linetexture-popup.html` di browser, coba Explore dan kedua Challenge (tombol Next) tiap kelas. Claude belum melihat tampilannya di layar, jadi perhatikan juga posisi gambar, terutama di HP.
+- [x] Mockup Line Texture pop-up, kelas 1 dan 2 (belum dipasang di aplikasi). Buka `docs/superpowers/mockups/phase2-linetexture-popup.html` di browser, coba Explore dan kedua Challenge (tombol Next) tiap kelas. Claude belum melihat tampilannya di layar, jadi perhatikan juga posisi gambar, terutama di HP.
 
