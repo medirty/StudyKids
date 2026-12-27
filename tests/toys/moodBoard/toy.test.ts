@@ -50,36 +50,34 @@ describe('Mood Board', () => {
   it('grade 1 Explore: two subjects and both feelings finish', () => {
     const el = document.createElement('div');
     const v = moodBoardToy.explore(el, mkCtx(1));
-    const subjects = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    const feelings = [...el.querySelectorAll<HTMLElement>('[data-role="tick"]')];
-    subjects[0].click(); feelings[0].click(); subjects[1].click(); feelings[1].click();
+    const subjects = [...el.querySelectorAll('[data-role="line"]')];
+    const feelings = [...el.querySelectorAll('[data-role="tick"]')];
+    for (const e of [subjects[0], feelings[0], subjects[1], feelings[1]]) e.dispatchEvent(new MouseEvent('click'));
     expect(el.textContent).toMatch(/chose subjects and feelings/);
     v.destroy();
   });
-  it('grade 1: the voice hears colour names, never "red circle" emojis', () => {
-    const said: string[] = [];
-    const el = document.createElement('div');
-    const ctx: ToyContext = { ...mkCtx(1), autoRead: true, speech: { speak: async t => { said.push(t); }, stop() {}, available: true } };
-    const v = moodBoardToy.explore(el, ctx);
-    el.querySelector<HTMLElement>('[data-role="tick"]')!.click();
-    expect(said.at(-1)).toBe('Warm colours, red, orange, yellow, feel happy.');
-    v.destroy();
+  it('grade 1: describeAnswer says colour names, not emojis', () => {
     const q = gen(1).find(x => x.kind === 'feel')!;
     expect(moodBoardToy.describeAnswer(q, right(q))).not.toMatch(/[🔴🟠🟡🔵🟢🟣]/u);
   });
-  it('grade 2 Explore: all steps finish', () => {
+  it('grade 2 Explore: the four steps in order finish the plan', async () => {
     const el = document.createElement('div');
     const v = moodBoardToy.explore(el, mkCtx(2));
-    for (let i = 0; i < 6; i++) el.querySelector<HTMLElement>('[data-role="next"]')!.click();
-    expect(el.textContent).toMatch(/many ways/);
+    for (let i = 0; i < 4; i++) {
+      el.querySelectorAll('[data-role="next"]')[i].dispatchEvent(new MouseEvent('click'));
+      await new Promise(r => setTimeout(r, 50));
+    }
+    expect(el.textContent).toMatch(/plan is done/);
     v.destroy();
   });
-  it('grade 3 Explore: one design and three fixes finish', () => {
+  it('grade 3 Explore: one design and three fixes finish', async () => {
     const el = document.createElement('div');
     const v = moodBoardToy.explore(el, mkCtx(3));
-    el.querySelector<HTMLElement>('[data-role="line"]')!.click();
-    el.querySelector<HTMLElement>('[data-role="tick"]')!.click();
-    el.querySelectorAll<HTMLElement>('[data-role="fix"]').forEach(b => b.click());
+    const click = (e: Element) => e.dispatchEvent(new MouseEvent('click'));
+    click(el.querySelector('[data-role="line"]')!);
+    click(el.querySelector('[data-role="tick"]')!);
+    await new Promise(r => setTimeout(r, 50));
+    el.querySelectorAll('[data-role="fix"]').forEach(click);
     expect(el.textContent).toMatch(/sketch got better/);
     v.destroy();
   });

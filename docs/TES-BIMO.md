@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Art: mockup Mood Board pop-up kelas 1-3 disetujui, berikutnya dipasang di aplikasi.**
+**Posisi sekarang: Fase 2, T-3 Art: Mood Board pop-up kelas 1-3 sudah dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Art, Mood Board pop-up kelas 1-3: buka `docs/superpowers/mockups/phase2-moodboard-popup.html` (klik dua kali), coba Explore dan Challenge tiap kelas (tombol Next untuk soal kedua). Kalau setuju, baru dipasang di aplikasi.
+- [ ] Art, Mood Board pop-up, kelas 1, 2, 3: `npm run dev`, pilih Art & Design lalu Mood Board. Coba Explore (kelas 2 ada dua tab) dan beberapa soal Challenge. Gambar yang belum ada di mockup: gurita, ayam, traktor, astronaut, satelit, rusa, tupai (kelas 1), pohon, mobil, kupu-kupu (kelas 2), kursi beroda, tas payung, kasur balon, sketsa roket, taman, badai (kelas 3).
 
 

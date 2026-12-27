@@ -10,12 +10,13 @@ export interface Card { id: string; emoji: string; bin: string }
  * Grade 2 orders a plan and picks new ways to try one idea (plan, ways).
  * Grade 3 ticks two ideas to combine, or two changes that improve a sketch (combine, improve).
  */
-type Base = Question & { kind: MoodKind; topic: string; emoji: string; tip: string; note: string };
-export type MoodBoardQuestion = Base & (
-  | { kind: 'feel' | 'subject'; bins: Bin[]; cards: Card[] }
-  | { kind: 'plan' | 'ways'; tiles: string[]; order: string[] }
-  | { kind: 'combine' | 'improve'; options: string[]; right: string[] }
-);
+type Base = Question & { topic: string; emoji: string; tip: string; note: string };
+/** One branch per kind, so TypeScript can tell them apart. */
+type Of<K extends MoodKind, F> = K extends unknown ? Base & { kind: K } & F : never;
+export type MoodBoardQuestion =
+  | Of<'feel' | 'subject', { bins: Bin[]; cards: Card[] }>
+  | Of<'plan' | 'ways', { tiles: string[]; order: string[] }>
+  | Of<'combine' | 'improve', { options: string[]; right: string[] }>;
 /** Sort: card id to bin id. Tiles and ticks: the chosen texts. */
 export type MoodBoardAnswer = Record<string, string> | string[] | null;
 
@@ -94,7 +95,7 @@ const SKETCHES = [
 
 function combineIdeas(rng: Rng): Made {
   const b = pick(rng, BRIEFS);
-  return { kind: 'combine', topic: b.topic, emoji: '💡', prompt: `Design ${b.brief}. Tick the 2 ideas to put together.`,
+  return { kind: 'combine', topic: b.topic, emoji: '💡', prompt: `Design ${b.brief}. Tap the 2 ideas to put together.`,
     options: shuffle(rng, [...b.right, ...b.other]), right: b.right,
     tip: 'Read the design again. Which idea does each part of it need?',
     note: `${b.right.join(' + ')} makes ${b.brief}.` };
@@ -102,7 +103,7 @@ function combineIdeas(rng: Rng): Made {
 
 function improveSketch(rng: Rng): Made {
   const s = pick(rng, SKETCHES);
-  return { kind: 'improve', topic: s.topic, emoji: s.emoji, prompt: `Look at your sketch. ${s.goal} Tick 2 changes that help.`,
+  return { kind: 'improve', topic: s.topic, emoji: s.emoji, prompt: `Look at your sketch. ${s.goal} Tap 2 changes that help.`,
     options: shuffle(rng, [...s.right, ...s.other]), right: s.right,
     tip: 'Read the goal again. Does this change help it?',
     note: `${s.right.join(' and ')}. Both help the goal.` };
@@ -128,48 +129,55 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): MoodBoardQues
 
 // ---------- Explore (own examples) ----------
 export interface Explore1 {
-  title: string; intro: string; done: string;
-  subjects: { emoji: string; name: string; things: string }[];
-  feelings: { emoji: string; name: string; paper: string; fact: string }[];
+  intro: string; first: string; pour: string; done: string;
+  subjects: { id: string; name: string }[];
+  feelings: { id: string; pot: string; fact: string }[];
 }
-export interface Explore2 { title: string; intro: string; button: string; steps: { card: string; fact: string }[]; done: string }
+export interface Explore2 {
+  intro: string; notYet: string; steps: { name: string; fact: string }[]; done: string;
+  waysIntro: string; ways: { name: string; fact: string }[]; waysDone: string;
+}
 export interface Explore3 {
-  title: string; intro: string; animals: string[]; machines: string[];
+  intro: string; first: string; other: string; better: string; compare: string; animals: string[]; machines: string[];
   fixes: { name: string; fact: string }[]; done: string;
 }
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 export const EXPLORE: ExploreAll = {
   1: {
-    title: '🖼️ My picture', intro: 'Pick a subject. Then pick a feeling.', done: '🎉 You chose subjects and feelings!',
-    subjects: [
-      { emoji: '🌊', name: 'Sea', things: '🐠 🐚 ⛵' }, { emoji: '🏡', name: 'Farm', things: '🐄 🚜 🌽' },
-      { emoji: '🌌', name: 'Space', things: '🚀 🪐 🛰️' }, { emoji: '🌳', name: 'Forest', things: '🍄 🦉 🦌' },
-    ],
+    intro: 'Pick a picture. Then pour in a feeling.', first: 'Pick a picture first.', pour: 'Now pick a paint pot.', done: 'You chose subjects and feelings!',
+    subjects: [{ id: 'sea', name: 'Sea' }, { id: 'farm', name: 'Farm' }, { id: 'space', name: 'Space' }, { id: 'forest', name: 'Forest' }],
     feelings: [
-      { emoji: '😄', name: 'Happy', paper: '#ffd9a0', fact: 'Warm colours 🔴🟠🟡 feel happy.' },
-      { emoji: '😌', name: 'Calm', paper: '#bfe3ff', fact: 'Cool colours 🔵🟢🟣 feel calm.' },
+      { id: 'happy', pot: 'Happy paint', fact: 'Red, orange and yellow feel happy.' },
+      { id: 'calm', pot: 'Calm paint', fact: 'Blue, green and purple feel calm.' },
     ],
   },
   2: {
-    title: '📝 Plan board', intro: 'Press the button to plan a fish picture.', button: '➡️ Next step',
+    intro: 'Plan a fish picture. What do you do first?', notYet: 'Not yet. What comes before that?',
     steps: [
-      { card: '💭 Idea', fact: 'First, think: I will make a fish.' },
-      { card: '✏️ Sketch', fact: 'Next, draw a quick sketch.' },
-      { card: '🖌️ Colour', fact: 'Then add colour.' },
-      { card: '🖼️ Show', fact: 'Show it to someone.' },
-      { card: '🐟 clay', fact: 'Same idea, new way: a clay fish.' },
-      { card: '🐟 torn paper', fact: 'Same idea, new way: a paper fish.' },
+      { name: 'Idea', fact: 'First, think: I will make a fish.' },
+      { name: 'Sketch', fact: 'Next, draw a quick sketch.' },
+      { name: 'Colour', fact: 'Then add colour.' },
+      { name: 'Show', fact: 'Show it to someone.' },
     ],
-    done: '🎉 One idea, many ways!',
+    done: 'Your plan is done!',
+    waysIntro: 'Tap a picture below to make the fish again.',
+    ways: [
+      { name: 'clay', fact: 'Same idea, new way: a clay fish.' },
+      { name: 'torn paper', fact: 'Same idea, new way: a torn paper fish.' },
+      { name: 'printing', fact: 'Same idea, new way: a printing fish.' },
+    ],
+    waysDone: 'One idea, many ways!',
   },
   3: {
-    title: '💡 Design lab', intro: 'Mix an animal and a machine.', animals: ['🐢 Turtle', '🐘 Elephant', '🐝 Bee'], machines: ['🚌 Bus', '🚿 Shower', '🚁 Helicopter'],
+    intro: 'Mix an animal and a machine.', first: 'Mix an animal and a machine first.', other: 'Now pick the other part.',
+    better: 'Now make it better.', compare: 'Tap again to compare.',
+    animals: ['Turtle', 'Elephant', 'Bee'], machines: ['Bus', 'Shower', 'Helicopter'],
     fixes: [
       { name: 'Bigger', fact: 'Bigger: the design is easy to see.' },
       { name: 'Colour', fact: 'Colour: the parts stand out.' },
       { name: 'Background', fact: 'Background: we see where it is.' },
     ],
-    done: '🎉 Your sketch got better!',
+    done: 'Your sketch got better!',
   },
 };
 
