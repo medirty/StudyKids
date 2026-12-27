@@ -18,6 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup pop-up GP Question Quest kelas 1-3 (belum dipasang di aplikasi): klik dua kali `docs/superpowers/mockups/phase2-questionquest-popup.html`, coba Explore dan Challenge tiap kelas. Cek: gambarnya bisa dimengerti, tulisannya tidak terlalu banyak (soalnya memang berupa kalimat, 🔊 membacakannya), dan cara mainnya enak.
+- [ ] Mockup pop-up GP Question Quest kelas 1-3 (belum dipasang di aplikasi): klik dua kali `docs/superpowers/mockups/phase2-questionquest-popup.html`. Sudah diperbaiki sesuai catatanmu: Explore sekarang bercerita dengan gambar bergerak (kalimatnya dibacakan, tidak ditulis), dan halaman menunggu kalimat selesai sebelum lanjut. Nyalakan suara, coba Explore tiap kelas (kelas 1: apakah kalimatnya masih terpotong?), lalu satu ronde Challenge tiap kelas.
 
 

@@ -305,27 +305,51 @@ const COW=P('M-20 -16 q-10 -14 2 -18 M20 -16 q10 -14 -2 -18','none')+C(0,0,24,'#
 const MILK=P('M-14 -16 H14 L11 24 H-11Z','#c9ecf7')+P('M-13 -4 H13 L11 22 H-11Z','#fffdf7');
 const BASKET=P('M-28 0 H28 L20 22 H-20Z','#c98b52')+line('M-24 8 H24 M-10 0 V22 M10 0 V22')+`<text x="18" y="-8" font-size="22" fill="#3a2a24">z z</text>`;
 
-/* ---------- Grade 1 Explore: does the line ask, or tell? An asking line gets an answer back ---------- */
+/* wait long enough for the voice to finish the sentence (by its length), so nothing is cut off */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const heard=()=>sleep(1500+spoken.length*85);
+/* small moving pictures: each returns nothing, it only brings its drawing to life */
+const swim=e=>forever(e.b,[{translate:'-8px 0'},{translate:'8px -3px'}],900,{direction:'alternate'});
+const beat=e=>forever(e.b,[{scale:'.8'},{scale:'1.15'}],600,{direction:'alternate'});
+const rise=(e,ms=1400)=>forever(e.b,[{translate:'0 8px',opacity:0},{opacity:1},{translate:'0 -14px',opacity:0}],ms);
+const fall=(e,ms=1300,delay=0)=>forever(e.b,[{translate:'0 -10px',opacity:0},{opacity:1},{translate:'0 14px',opacity:0}],ms,{delay});
+const rock=(e,d=8,ms=500)=>forever(e.b,[{rotate:-d+'deg'},{rotate:d+'deg'}],ms,{direction:'alternate'});
+const zz=(c,x,y)=>{const z=art(c,'<text font-size="20" fill="#3a2a24">z z</text>',x,y);rise(z)};
+const flake=(c,x,y,d=0)=>fall(art(c,line('M-6 0 H6 M0 -6 V6 M-4 -4 L4 4 M-4 4 L4 -4','#4fb3ea',2),x,y),1300,d);
+const cat=(c,x,y,k=.3,mood='calm')=>art(c,buddy('Cat',mood,k),x,y);
+const ele=(c,x,y,k,mood='calm')=>art(c,buddy('Elephant',mood,k),x,y);
+
+/* ---------- Grade 1 Explore: the cat talks in pictures, the voice says the line ---------- */
 const MARKS=[
-  {t:'What do cats eat?',ask:true,pic:FISH,reply:'Fish!'},
-  {t:'Cats like milk.',ask:false,pic:MILK},
-  {t:'Where do cats sleep?',ask:true,pic:BASKET,reply:'In a basket!'},
-  {t:'Cats can climb.',ask:false,pic:TREE}];
+  {t:'What do cats eat?',ask:true,
+    say(c){cat(c,-70,26);const f=art(c,FISH,20,0,1.3);swim(f);const d=art(c,C(0,0,4,'#8a5a34')+C(14,0,4,'#8a5a34')+C(28,0,4,'#8a5a34'),62,4);beat(d)},
+    after(c){const f=art(c,FISH,318,190,1.5);go(f,150,222,{ms:1100});later(1100,()=>{f.remove();beep(520)})}},
+  {t:'Cats like milk.',ask:false,
+    say(c){cat(c,-70,26);beat(art(c,HEART,0,0,1.4));art(c,MILK,62,0,1.1)},
+    after(c,me){art(c,MILK,190,232,1.3);move(me.b,[{rotate:'0deg'},{rotate:'16deg'},{rotate:'0deg'}],{duration:700,iterations:3});[0,1,2].forEach(i=>rise(art(c,HEART,96+i*24,140,.6),1200+i*250))}},
+  {t:'Where do cats sleep?',ask:true,
+    say(c){cat(c,-70,26);zz(c,-32,0);const h=art(c,DOOR,48,2,.9);rock(h,5,700)},
+    after(c,me){art(c,BASKET,190,238,1.6);go(me,190,238,{s:1,ms:900});later(900,()=>zz(c,216,170))}},
+  {t:'Cats can climb.',ask:false,
+    say(c){const k=cat(c,-20,26);art(c,TREE,30,2,1.1);move(k.b,[{translate:'0 0'},{translate:'26px -22px'}],{duration:900,iterations:Infinity,direction:'alternate'})},
+    after(c,me){art(c,TREE,240,200,2.6);S.append(me);go(me,222,190,{s:1,ms:1100});later(1100,()=>move(me.b,HOP,{duration:400,iterations:2}))}}];
 function askTell(){room('#c9ecf7','#cfe3a4',400);let n=0,locked=false;
   const scene=g(0,0),strip=g(0,0);
   const show=()=>{const m=MARKS[n];scene.replaceChildren();locked=false;
-    const cat=art(scene,buddy('Cat','calm',.5),112,256);pop(cat);
-    const b=bubble(200,96,330,70,c=>wrap(c,0,8,full(m.t),24,30),120,scene);pop(art(scene,m.pic,200,222,1.1),200);
+    const me=art(scene,buddy('Cat','calm',.5),112,256);pop(me);m.me=me;
+    bubble(214,96,290,84,m.say,120,scene);
     els.forEach(e=>on(e,false));tell('Ask or tell?',m.t+' Is the cat asking, or telling?')};
   const els=[['Ask',true,160,'?'],['Tell',false,300,'.']].map(([name,v,x,mark],i)=>pic(x,338,116,100,name,async()=>{if(locked)return;const m=MARKS[n],e=els[i];on(e,true);
-    if(v!==m.ask){sad('Try the other one.','Does it want an answer?');move(e.b,SHAKE,{duration:300,iterations:2});await wait(900);on(e,false);return}
+    if(v!==m.ask){sad('Try again.','Does it want an answer?');move(e.b,SHAKE,{duration:300,iterations:2});await wait(900);on(e,false);return}
     locked=true;const j=job;pip.mood('happy');beep(660);
-    pop(art(scene,card(46,46,'#ffcf3f',23)+`<text y="${mark==='.'?4:11}" font-size="${mark==='.'?54:32}" fill="#3a2a24">${mark}</text>`,370,96));
-    if(m.ask){pop(art(scene,buddy('Panda','happy',.4),336,256));bubble(310,156,140,42,c=>word(c,0,7,m.reply,18),300,scene);tell('It asks!','It asks, so someone answers. '+m.reply+' We put a question mark.')}
-    else tell('It tells.','It just tells us something. We put a full stop.');
-    await wait(3200);if(j!==job)return;const d=art(strip,card(38,38,'#e5f6ea',19)+`<text y="${m.ask?9:2}" font-size="${m.ask?26:40}" fill="#3a2a24">${mark}</text>`,120+n*46,268,.8);pop(d);
+    const stamp=art(scene,card(52,52,'#ffcf3f',26)+`<text y="${mark==='.'?4:12}" font-size="${mark==='.'?60:36}" fill="#3a2a24">${mark}</text>`,368,100);
+    move(stamp.b,[{scale:'3',opacity:0},{scale:'1',opacity:1}],{duration:450,easing:'cubic-bezier(.3,1.8,.5,1)',fill:'backwards'});
+    if(m.ask){const friendP=art(scene,buddy('Panda','happy',.4),336,256);pop(friendP);move(friendP.b,HOP,{duration:420,iterations:2,delay:600})}
+    m.after(scene,m.me);
+    tell(m.ask?'Ask!':'Tell!',m.ask?'It asks, so a friend answers. We put a question mark.':'It just tells us something. We put a full stop.');
+    await heard();if(j!==job)return;const d=art(strip,card(38,38,'#e5f6ea',19)+`<text y="${m.ask?9:2}" font-size="${m.ask?26:40}" fill="#3a2a24">${mark}</text>`,120+n*46,268,.8);pop(d);
     if(++n<MARKS.length){pip.mood('calm');show()}else good(200,160,'All done!','Questions ask. Statements tell.')},
-    b=>{art(b,card(108,92,i?'#fff1d8':'#e5f6ea'));word(b,0,12,mark,i?64:48);word(b,0,38,name,17)}));
+    b=>{art(b,card(108,92,i?'#fff1d8':'#e5f6ea'));word(b,0,i?10:20,mark,i?90:60)}));
   show()}
 
 /* ---------- Grade 1 Challenge: four friends talk, tap the 2 who ask ---------- */
@@ -343,18 +367,25 @@ function playQuestions(){const R=G1PLAY[topic];room('#f7e4f0','#cfe3a4',440);con
     if(!wrong.length){got.forEach(i=>move(els[i].b,HOP,{duration:450,iterations:2}));good(200,220,'Two questions!','Yes! Both of them ask for an answer.')}
     else{sad('Listen again.','A question asks for an answer.');wrong.forEach(i=>move(els[i].b,SHAKE,{duration:300,iterations:2}));await wait(1600);got.length=0;els.forEach(e=>on(e,false));pip.mood('calm')}busy=false}}
 
-/* ---------- Grade 2 Explore: pick a picture, then tap the question balloons that belong to it ---------- */
-function balloons(){room('#c9ecf7','#cfe3a4',500);let active=null,found=0;const count=[0,0,0];
-  const T=[['Snow',SNOW],['Ducks',DUCK],['Cows',COW]];
-  const tops=T.map(([name,draw],i)=>pic(80+i*120,114,108,104,name,()=>{active=i;beep(420);tops.forEach((e,j)=>on(e,i===j));tell(name,'Tap every question about '+name+'.')},
-    b=>{art(b,card(102,98,'#fff1d8',49));art(b,draw,0,-8,.95);word(b,0,38,name,17)}));
-  const Q=[['How is snow made?',0],['Why do ducks swim?',1],['What do cows eat?',2],['Is snow cold?',0],['Can ducks fly?',1],['Do cows give milk?',2]];
+/* ---------- Grade 2 Explore: each balloon is a picture question, spoken when tapped ---------- */
+function balloons(){room('#c9ecf7','#cfe3a4',500);let active=null,found=0,busyNow=false;const count=[0,0,0];
+  const T=[['Snow',SNOW],['Ducks',DUCK],['Cows',COW]],heroes=[];
+  const tops=T.map(([name,draw],i)=>pic(80+i*120,114,108,104,name,()=>{active=i;beep(420);tops.forEach((e,j)=>on(e,i===j));move(heroes[i].b,HOP,{duration:420});tell(name,'Tap every question about '+name+'.')},
+    b=>{art(b,card(102,98,'#fff1d8',49));heroes[i]=art(b,draw,0,-8,.95);word(b,0,38,name,17)}));
+  const Q=[
+    ['How is snow made?',0,c=>{art(c,CLOUDG,-10,-10,.75);[-26,-6,14].forEach((x,i)=>flake(c,x,16,i*400));art(c,SNOW,38,4,.7)}],
+    ['Why do ducks swim?',1,c=>{swim(art(c,DUCK,0,-4,.9));art(c,line('M-44 14 q11 -9 22 0 t22 0 t22 0 t22 0','#4fb3ea',4))}],
+    ['What do cows eat?',2,c=>{rock(art(c,COW,-22,-2,.85),9,600);art(c,SPROUT,28,4,1.1)}],
+    ['Is snow cold?',0,c=>{rock(art(c,SNOW,-20,0,.85),7,120);flake(c,22,-6);flake(c,40,6,500)}],
+    ['Can ducks fly?',1,c=>{const d=art(c,DUCK,-4,0,.85);forever(d.b,[{translate:'-14px 8px',rotate:'0deg'},{translate:'14px -10px',rotate:'-14deg'}],1100,{direction:'alternate'});art(c,CLOUDG,34,-10,.35)}],
+    ['Do cows give milk?',2,c=>{art(c,COW,-24,0,.85);art(c,MILK,28,0,.9);fall(art(c,DROP,28,-22,.5),900)}]];
   const fill=['#ffd9d4','#fff1a8','#e5f6ea','#e7dcfb','#d8efff','#ffe3c2'];
-  Q.forEach(([t,k],i)=>{const o=pic(108+(i%2)*186,232+(i>>1)*76,176,68,full(t),async()=>{if(o.done)return;if(active===null){sad('Pick a picture first.','Tap snow, ducks, or cows first.');return}
-      if(k!==active){sad('Not this one.','That one is about '+T[k][0]+'.');move(o.b,SHAKE,{duration:300,iterations:2});return}
-      o.done=true;found++;pip.mood('happy');beep(620);tell('Yes!',t);const n=count[k]++;go(o,80+k*120-18+n*36,180,{s:.14,ms:700}).then(()=>{o.remove();pop(art(S,HEART,80+k*120-18+n*36,180,.9))});
-      if(found===Q.length){const j=job;await wait(1500);if(j===job)good(200,240,'All sorted!','Every question found its topic.')}},
-    b=>{art(b,line('M0 28 q-8 8 0 14','#8a5a34',2)+card(170,60,fill[i],30));wrap(b,0,6,full(t),17,18)});
+  Q.forEach(([t,k,draw],i)=>{const o=pic(108+(i%2)*186,232+(i>>1)*76,172,70,full(t),async()=>{if(o.done||busyNow)return;if(active===null){sad('Pick a picture.','Tap snow, ducks, or cows first.');return}
+      if(k!==active){sad('Not this one.',t+' That one is about '+T[k][0]+'.');move(o.b,SHAKE,{duration:300,iterations:2});return}
+      o.done=true;found++;pip.mood('happy');beep(620);tell('Yes!',t);move(heroes[k].b,[{rotate:'0deg'},{rotate:'360deg'}],{duration:700});
+      const n=count[k]++;go(o,80+k*120-18+n*36,180,{s:.14,ms:900,delay:700}).then(()=>{o.remove();pop(art(S,HEART,80+k*120-18+n*36,180,.9))});
+      if(found===Q.length){busyNow=true;const j=job;await heard();if(j===job)good(200,240,'All sorted!','Every question found its picture.')}},
+    b=>{art(b,line('M0 30 q-8 8 0 14','#8a5a34',2)+card(166,66,fill[i],33));draw(art(b,'',0,0))});
     move(o.b,[{translate:'0 -3px'},{translate:'0 3px'}],{duration:1500+i*130,iterations:Infinity,direction:'alternate'})});
   tell('Pick a picture.','Tap a picture, then tap the questions about it.')}
 
@@ -372,23 +403,34 @@ function playFits(){const R=G2PLAY[topic];room('#f7efd6','#e3c79a',440);let got=
     if(L3[got][1]){move(els[got].b,HOP,{duration:450,iterations:2});good(200,210,'It fits!','Yes! That question is about '+R.topic+'.')}
     else{sad('Look at the picture.','Is that question about '+R.topic+'?');move(els[got].b,SHAKE,{duration:300,iterations:2});await wait(1600);on(els[got],false);got=null;pip.mood('calm')}busy=false}}
 
-/* ---------- Grade 3 Explore: pick a starter word, guess how big the answer is ---------- */
-const STARTERS=[['What',true,'What do elephants drink?','Water from rivers and pools.'],['Why',true,'Why do elephants flap their ears?','To cool down.'],['How',true,'How do elephants use their trunks?','To pick up food and spray water.'],
-  ['Do',false,'Do elephants live in groups?','Yes.'],['Are',false,'Are elephants big?','Yes!'],['Can',false,'Can elephants swim?','Yes.']];
-function starters(){room('#c9ecf7','#cfe3a4',530);let cur=null;const tried=new Set(),top=g(0,0),ans=g(0,0);
-  const ele=art(S,buddy('Elephant','calm',.55),200,284);
-  const signs=STARTERS.map((s,i)=>pic(80+(i%3)*120,320+(i>2)*66,104,58,s[0],()=>{cur=i;beep(420);signs.forEach((e,j)=>on(e,i===j));top.replaceChildren();ans.replaceChildren();
-      bubble(200,88,350,68,c=>wrap(c,0,6,s[2],20,30),0,top);tell('Short or long?',s[2]+' Will the answer be one word, or longer?')},
+/* ---------- Grade 3 Explore: the answer is one bead, or a whole string of pictures ---------- */
+const tick=C(0,0,20,'#62c24c')+line('M-9 0 l6 7 l12 -14','#fffdf7',5);
+const STARTERS=[
+  ['What',true,'What do elephants drink?','Water from rivers and pools.',[DROP,POOL,DROP],c=>{fall(art(c,DROP,-8,0,1.4),900);ele(c,-70,28,.3)}],
+  ['Why',true,'Why do elephants flap their ears?','To cool down.',[SUN,buddy('Elephant','happy',.22),SNOW],c=>{art(c,SUN,54,0,.8);rock(ele(c,-20,28,.3),10,220)}],
+  ['How',true,'How do elephants use their trunks?','To pick up food and spray water.',[`<g transform="translate(0 22) scale(.85)">${ART['🍎']}</g>`,buddy('Elephant','happy',.22),DROP],c=>{ele(c,-40,28,.3);art(c,ART['🍎'],28,26,.7);[0,1,2].forEach(i=>rise(art(c,DROP,56+i*14,4,.5),900+i*200))}],
+  ['Do',false,'Do elephants live in groups?','Yes.',[tick],c=>{[-54,0,54].forEach((x,i)=>move(ele(c,x,28,.25).b,HOP,{duration:700,iterations:Infinity,delay:i*200}))}],
+  ['Are',false,'Are elephants big?','Yes!',[tick],c=>{beat(ele(c,-30,30,.34));art(c,buddy('Turtle','calm',.14),48,28)}],
+  ['Can',false,'Can elephants swim?','Yes.',[tick],c=>{swim(ele(c,0,24,.3));art(c,line('M-60 22 q15 -10 30 0 t30 0 t30 0 t30 0','#4fb3ea',5))}]];
+function starters(){room('#c9ecf7','#cfe3a4',530);let cur=null,locked=false;const tried=new Set(),top=g(0,0),ans=g(0,0);
+  const big=art(S,buddy('Elephant','calm',.55),200,284);
+  const signs=STARTERS.map((s,i)=>pic(80+(i%3)*120,320+(i>2)*66,104,58,s[0],()=>{if(locked)return;cur=i;beep(420);signs.forEach((e,j)=>on(e,i===j));top.replaceChildren();ans.replaceChildren();
+      bubble(214,82,300,90,s[5],0,top);move(big.b,HOP,{duration:400});tell('Short or long?',s[2]+' Will the answer be one word, or longer?')},
     b=>{art(b,card(98,52,'#fffdf7',14));word(b,0,8,s[0],23)}));
   const GUESS=[['One word',false,150],['Long answer',true,292]];
-  const guesses=GUESS.map(([name,open,x],i)=>pic(x,470,128,92,name,async()=>{if(cur===null)return tell('Tap a word first.');const s=STARTERS[cur];on(guesses[i],true);
-      if(open!==s[1]){sad('Try the other one.','Think about what the answer needs.');move(guesses[i].b,SHAKE,{duration:300,iterations:2});await wait(900);on(guesses[i],false);return}
-      pip.mood('happy');beep(660);ans.replaceChildren();bubble(200,160,s[1]?340:110,44,c=>wrap(c,0,6,s[3],19,36),0,ans);move(ele,HOP,{duration:400,iterations:2});
-      tell(s[1]?'Open!':'Yes or no.',s[3]+(s[1]?' This needs a longer answer. It is an open question.':' One word is enough.'));
-      tried.add(cur);signs[cur].b.firstChild.querySelector('rect').setAttribute('fill',s[1]?'#e5f6ea':'#d8efff');const j=job;await wait(1200);if(j!==job)return;on(guesses[i],false);
-      if(tried.size===STARTERS.length)good(200,200,'You tried them all!','What, why, and how open up long answers.')},
-    b=>{art(b,card(122,86,i?'#e5f6ea':'#d8efff'));if(i)art(b,P('M-38 -26 H38 V12 H-38Z','#fffdf7')+line('M-28 -16 H28 M-28 -7 H28 M-28 2 H12','#4f8f46',3));else art(b,C(0,-8,11,'#4fb3ea'));word(b,0,34,name,16)}));
-  tell('Tap a word.','Tap a starter word. Then guess how big the answer is.')}
+  const guesses=GUESS.map(([name,open,x],i)=>pic(x,470,128,92,name,async()=>{if(locked)return;if(cur===null)return tell('Tap a word.');const s=STARTERS[cur];on(guesses[i],true);
+      if(open!==s[1]){sad('Try again.','Think about what the answer needs.');move(guesses[i].b,SHAKE,{duration:300,iterations:2});await wait(900);on(guesses[i],false);return}
+      locked=true;const j=job;pip.mood('happy');ans.replaceChildren();move(big.b,[{rotate:'-6deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:500,iterations:2});
+      const n=s[4].length,x0=200-(n-1)*48;
+      if(n>1)art(ans,line(`M${x0} 172 H${x0+(n-1)*96}`,'#8a5a34',4));
+      s[4].forEach((m,k)=>{const b=art(ans,card(64,58,s[1]?'#e5f6ea':'#d8efff',29)+`<g transform="translate(0 ${m.includes('scale(0.22)')?24:0}) scale(.9)">${m}</g>`,x0+k*96,172);popUp(b.b,k*450);later(k*450,()=>beep(500+k*90,.1))});
+      tell(s[1]?'Long!':'Short!',s[3]+(s[1]?' This needs a longer answer. It is an open question.':' One word is enough.'));
+      tried.add(cur);signs[cur].b.firstChild.querySelector('rect').setAttribute('fill',s[1]?'#e5f6ea':'#d8efff');
+      await heard();if(j!==job)return;locked=false;on(guesses[i],false);
+      if(tried.size===STARTERS.length)good(200,200,'All tried!','What, why, and how open up long answers.')},
+    b=>{art(b,card(122,86,i?'#e5f6ea':'#d8efff'));
+      if(i){art(b,line('M-42 0 H42','#8a5a34',4));[-42,-14,14,42].forEach(px=>art(b,C(0,0,11,'#62c24c'),px,0))}else art(b,C(0,0,14,'#4fb3ea'))}));
+  tell('Tap a word.','Tap a word. Then guess: a short answer, or a long one?')}
 
 /* ---------- Grade 3 Challenge: build the question as a paper train ---------- */
 const G3PLAY=[
