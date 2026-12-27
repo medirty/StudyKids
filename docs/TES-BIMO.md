@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Art: Color Lab pop-up kelas 1-2 sudah dipasang ke aplikasi, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Art: Color Lab pop-up kelas 1-2 disetujui Bimo. Berikutnya mainan Art selanjutnya.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Color Lab (Art) pop-up di aplikasi, kelas 1-2: `npm run dev`, pilih Art lalu Color Lab, coba Explore dan satu ronde Challenge tiap kelas. Beda dari mockup: warna campuran atau ikan jawaban baru diperlihatkan setelah salah dua kali, supaya percobaan kedua tidak bocor
