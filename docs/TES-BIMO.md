@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup pop-up GP Source Sleuth kelas 1-3, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 mockup GP Source Sleuth disetujui Bimo, berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Source Sleuth kelas 1-3 (Global Perspectives), belum dipasang. Buka `docs/superpowers/mockups/phase2-sourcesleuth-popup.html` (klik dua kali). Explore dirombak: kelas 1 buka buku atau ketuk orang; kelas 2 nyalakan 3 petunjuk sampai gajahnya benar; kelas 3 geser website ke atas buku, lalu di tab Proof siram pot dan tanya teman. Challenge tidak berubah.
+- [x] Mockup Source Sleuth kelas 1-3 (Global Perspectives), belum dipasang. Buka `docs/superpowers/mockups/phase2-sourcesleuth-popup.html` (klik dua kali). Explore dirombak: kelas 1 buka buku atau ketuk orang; kelas 2 nyalakan 3 petunjuk sampai gajahnya benar; kelas 3 geser website ke atas buku, lalu di tab Proof siram pot dan tanya teman. Challenge tidak berubah.

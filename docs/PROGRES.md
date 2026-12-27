@@ -124,7 +124,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
 - [x] Math Area & Perimeter: mockup pop-up kelas 3 (`phase2-area-popup.html`, kebun berpagar) disetujui Bimo (2026-12-26) dan dipasang (`scenes.ts`), disetujui Bimo di aplikasi. Mainan Math terakhir yang belum pop-up. Tes ditunda ke /gate (cek tipe: Area & Perimeter bersih, Mood Board masih error). Di /gate: sesuaikan tes explore dan challenge view di `tests/toys/areaPerimeter/toy.test.ts` (grid dan kartu pilihan sudah diganti gambar)
 - [ ] T-3 adegan pop-up GP (lanjutan): Question Quest, Source Sleuth, Cause Chain, My Planet, Team Up; lalu Art Detective
   - [x] GP Question Quest kelas 1-3: mockup `phase2-questionquest-popup.html` disetujui Bimo 2026-12-27, dipasang dan disetujui Bimo di aplikasi. Tes ditunda ke /gate (cek tipe bersih)
-  - [ ] GP Source Sleuth kelas 1-3: mockup `phase2-sourcesleuth-popup.html` dibuat, menunggu persetujuan Bimo, belum dipasang
+  - [ ] GP Source Sleuth kelas 1-3: mockup `phase2-sourcesleuth-popup.html` disetujui Bimo 2026-12-27 (Explore dirombak jadi mainan sebab-akibat), belum dipasang di aplikasi
 - [ ] T-4 Mode main (layar penuh tanpa menggulir), contoh Measure It kelas 1. Belum dimulai, menunggu tes yang masih terbuka di `docs/TES-BIMO.md`
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
