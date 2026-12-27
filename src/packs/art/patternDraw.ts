@@ -12,21 +12,23 @@ const svg = (body: string) => `<svg viewBox="0 0 60 60" class="w-full h-full" ar
 const bg = (c: string) => `<rect width="60" height="60" rx="6" fill="${c}"/>`;
 const at = (points: [number, number][], draw: (x: number, y: number) => string) => points.map(([x, y]) => draw(x, y)).join('');
 const FOUR: [number, number][] = [[15, 15], [45, 15], [15, 45], [45, 45]];
+/** One motif in its own group, so a scene can show it being made. */
+const mo = (body: string) => `<g class="mo">${body}</g>`;
 
 const DRAWERS: Record<string, (v: number) => string> = {
-  indonesia: v => bg(v ? '#78350F' : '#451A03') + at(FOUR, (x, y) =>
+  indonesia: v => bg(v ? '#78350F' : '#451A03') + at(FOUR, (x, y) => mo(
     [0, 90, 180, 270].map(a => `<ellipse cx="${x}" cy="${y - 7}" rx="4.5" ry="7" fill="#FDE68A" transform="rotate(${a + 45} ${x} ${y})"/>`).join('') +
-    `<circle cx="${x}" cy="${y}" r="2" fill="#92400E"/>`),
-  ghana: v => bg('#FBBF24') + [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => (r + c) % 2
+    `<circle cx="${x}" cy="${y}" r="2" fill="#92400E"/>`)),
+  ghana: v => bg('#FBBF24') + [0, 1, 2, 3].map(r => mo([0, 1, 2, 3].map(c => (r + c) % 2
     ? [0, 1, 2].map(i => `<rect x="${c * 15}" y="${r * 15 + 1 + i * 5}" width="15" height="3" fill="${v ? '#B91C1C' : '#15803D'}"/>`).join('')
-    : [0, 1, 2].map(i => `<rect x="${c * 15 + 1 + i * 5}" y="${r * 15}" width="3" height="15" fill="#111827"/>`).join('')).join('')).join(''),
-  morocco: v => bg('#FEF3C7') + at(FOUR, (x, y) =>
+    : [0, 1, 2].map(i => `<rect x="${c * 15 + 1 + i * 5}" y="${r * 15}" width="3" height="15" fill="#111827"/>`).join('')).join(''))).join(''),
+  morocco: v => bg('#FEF3C7') + at(FOUR, (x, y) => mo(
     [0, 45].map(a => `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="${v ? '#0F766E' : '#1D4ED8'}" transform="rotate(${a} ${x} ${y})"/>`).join('') +
-    `<circle cx="${x}" cy="${y}" r="4" fill="#F59E0B"/>`),
+    `<circle cx="${x}" cy="${y}" r="4" fill="#F59E0B"/>`)),
   china: v => bg('#F8FAFC') + at(v ? [[30, 30]] : FOUR, (x, y) => {
     const k = v ? 2 : 1;
-    return [0, 72, 144, 216, 288].map(a => `<circle cx="${x}" cy="${y - 6 * k}" r="${4 * k}" fill="none" stroke="#1E40AF" stroke-width="${1.6 * k}" transform="rotate(${a} ${x} ${y})"/>`).join('') +
-      `<circle cx="${x}" cy="${y}" r="${2.5 * k}" fill="#1E40AF"/>`;
+    return mo([0, 72, 144, 216, 288].map(a => `<circle cx="${x}" cy="${y - 6 * k}" r="${4 * k}" fill="none" stroke="#1E40AF" stroke-width="${1.6 * k}" transform="rotate(${a} ${x} ${y})"/>`).join('') +
+      `<circle cx="${x}" cy="${y}" r="${2.5 * k}" fill="#1E40AF"/>`);
   }) + `<rect x="2" y="2" width="56" height="56" rx="5" fill="none" stroke="#1E40AF" stroke-width="2"/>`,
 };
 export const placeSvg = (id: string, variant = 0) => svg(DRAWERS[id](variant));

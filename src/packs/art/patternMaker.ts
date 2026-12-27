@@ -2,21 +2,22 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
 import { PICTURES, PLACES, SHAPE_LABEL, placeOf, type ShapeId } from './patternDraw';
 
-export type PatternKind = 'sort' | 'repeat' | 'build';
+export type PatternKind = 'sort' | 'which' | 'repeat' | 'build';
 export interface Card { id: string; place: string; variant: number }
 
 /**
- * Grade 2 sorts patterns to the place they come from (sort).
+ * Grade 2 sorts patterns to the place they come from (sort) or picks the cloth of one place (which).
  * Grade 3 continues a printed pattern (repeat) or lists the shapes of a picture from top to bottom (build).
  */
 type Base = Question & { kind: PatternKind; topic: string; emoji: string; tip: string; note: string };
 export type PatternMakerQuestion = Base & (
   | { kind: 'sort'; places: string[]; cards: Card[] }
+  | { kind: 'which'; place: string; options: string[]; variant: number }
   | { kind: 'repeat'; row: string[]; tiles: string[]; order: string[] }
   | { kind: 'build'; parts: ShapeId[]; tiles: string[]; order: string[] }
 );
-/** Sort: card id to place id. Repeat and build: the tiles in order. */
-export type PatternMakerAnswer = Record<string, string> | string[] | null;
+/** Sort: card id to place id. Which: the chosen place id. Repeat and build: the tiles in order. */
+export type PatternMakerAnswer = Record<string, string> | string | string[] | null;
 
 type Made = PatternMakerQuestion extends infer U ? (U extends unknown ? Omit<U, 'id'> : never) : never;
 
@@ -30,6 +31,16 @@ function sortPatterns(rng: Rng): Made {
     places, cards: mixed.map((c, i) => ({ id: `p${i + 1}`, ...c })),
     tip: 'Look closely: ovals, woven blocks, stars or blue flowers?',
     note: places.map(p => `${placeOf(p).name}: ${placeOf(p).art}.`).join(' ') };
+}
+
+function whichCloth(rng: Rng): Made {
+  const options = shuffle(rng, PLACES.map(p => p.id)).slice(0, 3);
+  const place = pick(rng, options);
+  const variant = pick(rng, [0, 1]);
+  return { kind: 'which', topic: `${place}-${variant}`, emoji: '🧳', prompt: `Which cloth is from ${placeOf(place).name}?`,
+    place, options, variant,
+    tip: 'That cloth is from another place. Look at its pattern again.',
+    note: placeOf(place).fact };
 }
 
 const BLOCKS = ['🔺', '🟦', '🟡', '⭐'];
@@ -56,7 +67,7 @@ function buildPicture(rng: Rng): Made {
 }
 
 const MAKERS: Partial<Record<Stage, ((rng: Rng) => Made)[]>> = {
-  2: [sortPatterns],
+  2: [sortPatterns, whichCloth],
   3: [repeatPattern, buildPicture],
 };
 
@@ -73,12 +84,12 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): PatternMakerQ
 }
 
 /** Explore: grade 2 opens a suitcase per place, grade 3 prints a block and takes pictures apart. Own examples. */
-export interface Explore2 { title: string; intro: string; done: string }
-export interface Explore3 { title: string; intro: string; stamps: string[]; need: number; pictures: string[]; pictureIntro: string; done: string }
+export interface Explore2 { intro: string; done: string }
+export interface Explore3 { intro: string; stamps: string[]; need: number; pictures: string[]; pictureIntro: string; done: string }
 export interface ExploreAll { 2: Explore2; 3: Explore3 }
 export const EXPLORE: ExploreAll = {
-  2: { title: '🧳 Pattern trip', intro: 'Tap a place to open its suitcase.', done: '🎉 You visited all four places!' },
-  3: { title: '🖨️ Print shop', intro: 'Pick 2 or 3 stamps. Then press Print.', stamps: ['🌸', '🍃', '🐟', '🌙'], need: 2,
+  2: { intro: 'Tap a place to open its suitcase.', done: '🎉 You visited all four places!' },
+  3: { intro: 'Pick 2 or 3 stamps. Then tap the red roller.', stamps: ['circle', 'triangle', 'star', 'square'], need: 2,
     pictures: ['house', 'rocket', 'doll'], pictureIntro: 'Tap a picture to pull its shapes apart.', done: '🎉 Great printing and building!' },
 };
 
@@ -90,8 +101,8 @@ export const patternMakerPack: ContentPack<PatternMakerQuestion, PatternMakerAns
   check(q, answer) {
     if (answer === null) return { correct: false, hint: 'Try it first!' };
     const correct = q.kind === 'sort'
-      ? !Array.isArray(answer) && q.cards.every(c => answer[c.id] === c.place)
-      : Array.isArray(answer) && same(answer, q.order);
+      ? typeof answer === 'object' && !Array.isArray(answer) && q.cards.every(c => answer[c.id] === c.place)
+      : q.kind === 'which' ? answer === q.place : Array.isArray(answer) && same(answer, q.order);
     return correct ? { correct: true } : { correct: false, hint: q.tip };
   },
   explain(q, answer) {

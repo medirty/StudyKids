@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 Art: mockup Pattern Maker pop-up kelas 2-3, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 Art: Pattern Maker pop-up kelas 2-3 sudah dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Art, Pattern Maker kelas 2 dan 3 (Explore dan Challenge): buka file `docs/superpowers/mockups/phase2-patternmaker-popup.html` di browser. Belum dipasang di aplikasi. Kelas 2 punya soal baru "Which cloth is from Ghana?" untuk menambah variasi (sekarang cuma 6 soal, pasti mengulang): setuju dipakai?
+- [ ] Art, Pattern Maker kelas 2 dan 3 (Explore dan Challenge) di aplikasi, sesuai mockup yang kamu setujui. Coba: kelas 2 buka empat koper, seret kain ke koper, soal "Which cloth is from...?"; kelas 3 cetak blok dengan rol merah, pisahkan bentuk gambar, isi kotak di Challenge.
 
 
