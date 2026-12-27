@@ -1,5 +1,6 @@
 // Whose View? as pop-up book scenes (approved mockup phase2-whoseview-popup.html). Explore uses the pack's
 // explore set, Challenge the question. Words live in the pack; drawings live in art.ts.
+// The exported paper helpers are shared with the other GP pop-up toys.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { ExploreAll, Explore1, Explore2, Explore3, ViewAnswer, ViewQuestion } from '../../../packs/gp/whoseView';
 import { button, h } from '../../../ui/dom';
@@ -14,23 +15,23 @@ import {
 } from './art';
 
 const COLUMN = 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto';
-type Say = (text: string, long?: string) => void;
+export type Say = (text: string, long?: string) => void;
 type Answer = ChallengeView<ViewAnswer>;
 type Kind<K> = ViewQuestion & { kind: K };
-type Art = Piece & { b: SVGElement };
+export type Art = Piece & { b: SVGElement };
 
 /** "🧑‍🌾 A farmer" → "A farmer". */
 const words = (text: string) => text.slice(text.indexOf(' ') + 1);
 
 // ---------- paper helpers ----------
-const HOP: Keyframe[] = [{ translate: '0 0' }, { translate: '0 -20px' }, { translate: '0 0' }];
-const SHAKE: Keyframe[] = [{ translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }];
-const forever = (st: Stage2D, e: Element, frames: Keyframe[], ms: number, o: KeyframeAnimationOptions = {}) =>
+export const HOP: Keyframe[] = [{ translate: '0 0' }, { translate: '0 -20px' }, { translate: '0 0' }];
+export const SHAKE: Keyframe[] = [{ translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }];
+export const forever = (st: Stage2D, e: Element, frames: Keyframe[], ms: number, o: KeyframeAnimationOptions = {}) =>
   st.play(e, frames, { duration: ms, iterations: Infinity, easing: 'ease-in-out', ...o });
-const hop = (st: Stage2D, e: Element, delay = 0) => st.play(e, HOP, { duration: 420, delay, iterations: 2 });
-const shake = (st: Stage2D, e: Element) => st.play(e, SHAKE, { duration: 300, iterations: 2 });
+export const hop = (st: Stage2D, e: Element, delay = 0) => st.play(e, HOP, { duration: 420, delay, iterations: 2 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, SHAKE, { duration: 300, iterations: 2 });
 
-function room(st: Stage2D, sky: string, floor: string, height: number): Hoho {
+export function room(st: Stage2D, sky: string, floor: string, height: number): Hoho {
   st.svg.setAttribute('viewBox', `0 0 400 ${height}`);
   st.el('rect', { width: 400, height, fill: sky });
   st.el('path', { d: `M-10 ${height - 80} Q100 ${height - 92} 200 ${height - 80} T410 ${height - 84} V${height + 10} H-10Z`, fill: floor });
@@ -38,21 +39,21 @@ function room(st: Stage2D, sky: string, floor: string, height: number): Hoho {
   return st.hohoAt(34, height - 6, 0.45);
 }
 /** A cut-paper drawing around 0,0. `b` is the part that moves. */
-function art(st: Stage2D, parent: Element, markup: string, x = 0, y = 0, k = 1): Art {
+export function art(st: Stage2D, parent: Element, markup: string, x = 0, y = 0, k = 1): Art {
   const o = st.g(x, y, parent);
   st.place(o, x, y, 0, k);
   const b = st.paper(st.el('g', { class: 'mi-pop' }, o));
   b.innerHTML = markup;
   return Object.assign(o, { b });
 }
-function popUp(st: Stage2D, e: Element, delay = 0) {
+export function popUp(st: Stage2D, e: Element, delay = 0) {
   st.play(e, [{ scale: '1 0', rotate: '-4deg' }, { scale: '1 1', rotate: '0deg' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 }
-const word = (st: Stage2D, parent: Element, x: number, y: number, text: string | number, size = 14) => st.el('text', { x, y, 'font-size': size, fill: INK }, parent, text);
-const press = (e: Element, on: boolean) => e.setAttribute('aria-pressed', String(on));
-const only = (all: Element[], one: number) => all.forEach((e, i) => press(e, i === one));
+export const word = (st: Stage2D, parent: Element, x: number, y: number, text: string | number, size = 14) => st.el('text', { x, y, 'font-size': size, fill: INK }, parent, text);
+export const press = (e: Element, on: boolean) => e.setAttribute('aria-pressed', String(on));
+export const only = (all: Element[], one: number) => all.forEach((e, i) => press(e, i === one));
 /** The drawing is the button; the chosen one glows in its own shape. */
-function pic(st: Stage2D, x: number, y: number, w: number, ht: number, name: string, role: string, fn: () => void, draw: (b: SVGElement) => void, parent: Element = st.svg) {
+export function pic(st: Stage2D, x: number, y: number, w: number, ht: number, name: string, role: string, fn: () => void, draw: (b: SVGElement) => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = st.el('g', {}, o);
   draw(b);
   st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, fill: 'transparent' }, o);
@@ -63,7 +64,7 @@ function pic(st: Stage2D, x: number, y: number, w: number, ht: number, name: str
   return Object.assign(o, { b }) as Art;
 }
 /** A thought or speech bubble with pictures inside. */
-function bubble(st: Stage2D, x: number, y: number, w: number, ht: number, inside: (c: SVGElement) => void, delay = 0, parent: Element = st.svg) {
+export function bubble(st: Stage2D, x: number, y: number, w: number, ht: number, inside: (c: SVGElement) => void, delay = 0, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-pop' }, o), a = -w / 2, z = w / 2, t = -ht / 2, u = ht / 2;
   art(st, b, P(`M${a + 14} ${t} H${z - 14} Q${z} ${t} ${z} ${t + 14} V${u - 14} Q${z} ${u} ${z - 14} ${u} H10 L0 ${u + 14} L-6 ${u} H${a + 14} Q${a} ${u} ${a} ${u - 14} V${t + 14} Q${a} ${t} ${a + 14} ${t}Z`, '#fffdf7'));
   inside(st.g(0, 0, b));
@@ -81,9 +82,9 @@ function rain(st: Stage2D, x: number, y: number, w: number, fall: number, n = 7)
 }
 
 // ---------- Explore ----------
-interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; later: (ms: number, fn: () => void) => void }
+export interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; later: (ms: number, fn: () => void) => void }
 /** Cheers once everything was tried, otherwise just tells the line. */
-function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
+export function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
   let finished = false;
   return (short: string, long: string, complete: boolean) => {
     if (complete && !finished) { finished = true; st.win(x, y, pip); ctx.sfx.success(); ctx.celebrate(); }
@@ -370,14 +371,19 @@ function compare(page: Page, set: Explore3) {
   say(set.short, set.long);
 }
 
+export type Topic = [name: string, sky: string, floor: string, height: number, build: (page: Page) => void];
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  type Topic = [name: string, sky: string, floor: string, height: number, build: (page: Page) => void];
   const one = set[1], two = set[2];
   const topics: Topic[] = ctx.stage === 1
     ? [...one.views.map((v, i): Topic => [v.tab, i ? '#f7efd6' : '#c9d9e8', '#cfe3a4', 350, p => views(p, v)]), [one.cake.tab, '#f7e4f0', '#e3c79a', 350, p => cake(p, one.cake)]]
     : ctx.stage === 2
       ? [[two.judge.tab, '#f7efd6', '#e3c79a', 380, p => judge(p, two.judge)], [two.meeting.tab, '#c9ecf7', '#cfe3a4', 350, p => meeting(p, two.meeting)]]
       : [[set[3].tab, '#c9ecf7', '#cfe3a4', 380, p => compare(p, set[3])]];
+  return scenePages(el, ctx, topics);
+}
+
+/** One pop-up page per topic, with tabs when there are several. */
+export function scenePages(el: HTMLElement, ctx: ToyContext, topics: Topic[]): View {
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
   let spoken = '';
@@ -419,9 +425,9 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll):
 }
 
 // ---------- Challenge ----------
-interface Scene { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; busy: () => boolean }
+export interface Scene { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; busy: () => boolean }
 /** `has`: something to check yet? `act` plays out one Check; on a first wrong try it must leave the scene ready again. */
-interface Play { has(): boolean; answer(): ViewAnswer; act(correct: boolean, tries: number): Promise<void>; reset(): void }
+export interface Play<A = ViewAnswer> { has(): boolean; answer(): A; act(correct: boolean, tries: number): Promise<void>; reset(): void }
 
 function isRight(q: ViewQuestion, a: ViewAnswer): boolean {
   if ('target' in q) return a === q.target;
@@ -429,7 +435,7 @@ function isRight(q: ViewQuestion, a: ViewAnswer): boolean {
   return q.items.every(i => (a as Record<string, string>)[i.id] === q.correct[i.id]);
 }
 
-function challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContext, sky: string, floor: string, height: number, story: string, build: (s: Scene) => Play): Answer {
+export function challenge<A>(el: HTMLElement, right: (answer: A) => boolean, ctx: ToyContext, sky: string, floor: string, height: number, story: string, build: (s: Scene) => Play<A>): ChallengeView<A> {
   const st = createStage();
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -444,8 +450,8 @@ function challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContext, sky: strin
   const play = build({ st, ctx, say, pip, busy: () => busy });
   return {
     getAnswer: () => {
-      if (!play.has()) return null;
-      const answer = play.answer(), correct = isRight(q, answer);
+      if (!play.has()) return null as A; // every toy's answer type includes null
+      const answer = play.answer(), correct = right(answer);
       if (!correct) tries++;
       busy = true;
       pip.mood('calm');
@@ -493,7 +499,7 @@ function chooseOne(s: Scene, choices: Choice[], right: string, y: number): Play 
 /** Grade 1: who would say this? */
 function whoSaid(el: HTMLElement, q: Kind<'view'>, ctx: ToyContext): Answer {
   const quote = q.lines[0];
-  return challenge(el, q, ctx, '#c9ecf7', '#cfe3a4', 360, quote, s => {
+  return challenge(el, a => isRight(q, a), ctx, '#c9ecf7', '#cfe3a4', 360, quote, s => {
     const { st, say } = s;
     const shade = art(st, st.svg, P('M-19 -6 Q-19 -34 0 -34 Q19 -34 19 -6Z', '#8b8178') + C(0, -50, 19, '#8b8178') + '<text y="-42" font-size="24" fill="#fffdf7">?</text>', 110, 196, 1.15);
     popUp(st, shade.b);
@@ -517,7 +523,7 @@ function whoSaid(el: HTMLElement, q: Kind<'view'>, ctx: ToyContext): Answer {
 /** Grade 1: what is fair? */
 function whatFair(el: HTMLElement, q: Kind<'fair'>, ctx: ToyContext): Answer {
   const story = q.lines[0];
-  return challenge(el, q, ctx, '#dff3d8', '#cfe3a4', 360, story, s => {
+  return challenge(el, a => isRight(q, a), ctx, '#dff3d8', '#cfe3a4', 360, story, s => {
     const { st, say } = s;
     const thing = art(st, st.svg, FAIR_THING[q.emoji] ?? SWING, 200, 90, 1.5);
     popUp(st, thing.b);
@@ -622,7 +628,7 @@ function sorting(s: Scene, cards: Card[], bins: { id: string; label: string; ico
 /** Grade 2: fact or opinion? */
 function factSort(el: HTMLElement, q: Kind<'factOpinion'>, ctx: ToyContext): Answer {
   const story = q.items.map(i => i.label).join(' ');
-  return challenge(el, q, ctx, '#f7efd6', '#e3c79a', 420, story, s => sorting(s,
+  return challenge(el, a => isRight(q, a), ctx, '#f7efd6', '#e3c79a', 420, story, s => sorting(s,
     q.items.map(item => {
       const [short, markup] = THING[item.label];
       return {
@@ -641,7 +647,7 @@ function factSort(el: HTMLElement, q: Kind<'factOpinion'>, ctx: ToyContext): Ans
 /** Grade 2: who spoke, and who was not asked? */
 function whoMissing(el: HTMLElement, q: Kind<'missing'>, ctx: ToyContext): Answer {
   const story = q.lines.join(' ');
-  return challenge(el, q, ctx, '#c9ecf7', '#cfe3a4', 420, story, s => {
+  return challenge(el, a => isRight(q, a), ctx, '#c9ecf7', '#cfe3a4', 420, story, s => {
     const { st, say } = s;
     const thing = art(st, st.svg, STORY[q.emoji] ?? DOOR, 330, 96, 1.5);
     popUp(st, thing.b);
@@ -670,7 +676,7 @@ function twoPlaces(el: HTMLElement, q: Kind<'same' | 'differ'>, ctx: ToyContext)
     return { name: words(head), facts: body.split(/(?<=\.) /) };
   });
   const lit = q.kind === 'differ' ? q.place : undefined;
-  return challenge(el, q, ctx, '#f7efd6', '#e3c79a', 390, q.lines.join(' '), s => {
+  return challenge(el, a => isRight(q, a), ctx, '#f7efd6', '#e3c79a', 390, q.lines.join(' '), s => {
     const { st, ctx: c, pip, busy, say } = s;
     places(st, lines.map(l => l.name), 72, lit);
     // Each place acts out its day, one picture after another.

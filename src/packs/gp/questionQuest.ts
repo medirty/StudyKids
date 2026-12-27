@@ -2,12 +2,12 @@ import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
 
 export type QuestKind = 'question' | 'fits' | 'open';
-/** `tip` is a soft nudge, `note` the explanation. Grade 1 ticks the 2 questions among 4 lines, grade 2 picks the one question that fits a topic, grade 3 builds one question from word tiles. */
+/** `tip` is a soft nudge, `note` the explanation. Grade 1 taps the 2 friends who ask, grade 2 picks the one question that fits a topic, grade 3 builds one question from word tiles. */
 type QuestBase = Question & { topic: string; emoji: string; tip: string; note: string };
 export type QuestQuestion = QuestBase & (
   | { kind: 'question'; options: string[]; targets: string[] }
   | { kind: 'fits'; options: string[]; target: string }
-  | { kind: 'open'; words: string[]; target: string }
+  | { kind: 'open'; words: string[]; target: string; reply: string }
 );
 /** Tick answer: the chosen lines. Card answer: the chosen text. Tile answer: the words in the order they were placed. */
 export type QuestAnswer = string[] | string | null;
@@ -28,6 +28,40 @@ const TOPICS: Topic[] = [
   { name: 'markets', emoji: '🛒', open: ['What can we buy at a market?', 'Who works at a market?', 'Why do people go to markets?'], yesNo: ['Is a market busy?', 'Do markets sell fruit?'], says: ['Markets have many stalls.', 'People meet at markets.'] },
 ];
 
+// The friend's answer once the grade 3 question is built.
+const REPLIES: Record<string, string> = {
+  'What do dogs eat?': 'Meat, and dog food.',
+  'Why do dogs bark?': 'To tell us something.',
+  'How do dogs keep cool?': 'They pant with their tongues.',
+  'How do bees make honey?': 'They collect nectar from flowers.',
+  'Why do bees visit flowers?': 'To get nectar and pollen.',
+  'Where do bees live?': 'In a hive.',
+  'Why does rain fall?': 'The drops in a cloud get too heavy.',
+  'What is rain made of?': 'Drops of water.',
+  'How do clouds make rain?': 'Tiny drops join into big drops.',
+  'Why do trees have roots?': 'To drink water and stand up.',
+  'How do trees grow?': 'With water, sunlight, and air.',
+  'What lives in a tree?': 'Birds, squirrels, and insects.',
+  'Why does the moon change shape?': 'We see a different lit part each night.',
+  'How far away is the moon?': 'Very far. Rockets take days to get there.',
+  'What can we see on the moon?': 'Dark patches and round craters.',
+  'How do people make bread?': 'They mix flour and water, then bake it.',
+  'What is bread made from?': 'Flour, water, and often yeast.',
+  'Why does bread rise?': 'Yeast makes bubbles of gas inside.',
+  'How do birds fly?': 'They flap their wings.',
+  'Where do birds sleep?': 'In trees, bushes, and nests.',
+  'Why do birds sing?': 'To call to other birds.',
+  'What lives in the sea?': 'Fish, crabs, whales, and more.',
+  'Why is the sea salty?': 'Rivers carry salt from rocks into it.',
+  'How do boats float?': 'The water pushes them up.',
+  'What do we do at school?': 'We learn, play, and make friends.',
+  'Why do we go to school?': 'To learn new things.',
+  'How do teachers help us?': 'They explain things and answer questions.',
+  'What can we buy at a market?': 'Fruit, vegetables, fish, and more.',
+  'Who works at a market?': 'Sellers who look after stalls.',
+  'Why do people go to markets?': 'To buy food and meet people.',
+};
+
 const OTHER_TOPICS = (t: Topic) => TOPICS.filter(x => x.name !== t.name);
 const allQuestions = (t: Topic) => [...t.open, ...t.yesNo];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -39,7 +73,7 @@ type Maker = (rng: Rng) => Made;
 const question: Maker = rng => {
   const t = pick(rng, TOPICS);
   const qs = shuffle(rng, allQuestions(t)).slice(0, 2);
-  return { kind: 'question', topic: t.name, emoji: t.emoji, prompt: `Tick the 2 questions about ${t.name}.`,
+  return { kind: 'question', topic: t.name, emoji: t.emoji, prompt: `Tap the 2 questions about ${t.name}.`,
     options: shuffle(rng, [...qs, ...t.says]), targets: qs,
     tip: 'A question asks for an answer. A statement just tells us something.',
     note: `"${qs[0]}" and "${qs[1]}" ask something, so they are questions. The other two lines only tell us something.` };
@@ -64,7 +98,7 @@ const open: Maker = rng => {
   let words = shuffle(rng, real);
   for (let i = 0; i < 8 && words.join(' ') === real.join(' '); i++) words = shuffle(rng, real);
   return { kind: 'open', topic: t.name, emoji: t.emoji, prompt: `Put the words in order to make an open question about ${t.name}.`,
-    words, target,
+    words, target, reply: REPLIES[target],
     tip: 'An open question starts with What, Why, How, Where or Who. Which word comes first?',
     note: `"${target}" needs a longer answer, so it is open. Yes or no is not enough.` };
 };
@@ -79,34 +113,45 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): QuestQuestion
   });
 }
 
-/** Explore: each grade plays differently and uses its own sentences, not the Challenge bank. */
-export interface Explore1 { title: string; intro: string; items: { text: string; mark: '?' | '.'; verdict: string }[] }
-export interface Explore2 { title: string; intro: string; topics: { id: string; label: string }[]; items: { text: string; topic: string }[] }
-export interface Explore3 { title: string; intro: string; starters: { word: string; open: boolean; example: string; reply: string }[] }
+/** Explore: each grade plays differently and uses its own sentences, not the Challenge bank.
+ * `short` lines are shown, `long` lines are spoken. */
+export interface Line { short: string; long: string }
+export interface Explore1 extends Line { ask: string; tell: string; miss: Line; asked: Line; told: Line; done: Line; items: { id: string; text: string; ask: boolean }[] }
+export interface Explore2 extends Line { pickFirst: Line; notThis: string; about: string; all: string; yes: string; done: Line; topics: { id: string; name: string }[]; items: { id: string; text: string; topic: string }[] }
+export interface Explore3 extends Line { one: string; many: string; pickFirst: string; guess: Line; guessAsk: string; miss: Line; oneNote: string; manyNote: string; done: Line; starters: { word: string; open: boolean; example: string; reply: string }[] }
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
-const Q = '❓ A question! It asks for an answer, so it ends with a question mark.';
-const S = '💬 A statement. It tells us something, so it ends with a full stop.';
-
 export const EXPLORE: ExploreAll = {
-  1: { title: '🐱 Cats', intro: 'Tap a line to finish it with the right mark.', items: [
-    { text: 'Cats like milk', mark: '.', verdict: S }, { text: 'What do cats eat', mark: '?', verdict: Q }, { text: 'Cats can climb', mark: '.', verdict: S },
-    { text: 'Where do cats sleep', mark: '?', verdict: Q }, { text: 'Why do cats purr', mark: '?', verdict: Q }, { text: 'Cats have whiskers', mark: '.', verdict: S },
-  ] },
-  2: { title: '🧩 Pick a topic', intro: 'Tap a topic. The questions that fit it light up.',
-    topics: [{ id: 'snow', label: '❄️ Snow' }, { id: 'ducks', label: '🦆 Ducks' }, { id: 'cows', label: '🐄 Cows' }],
+  1: { short: 'Ask or tell?', long: 'Is the cat asking, or telling?', ask: 'Ask', tell: 'Tell',
+    miss: { short: 'Try again.', long: 'Does it want an answer?' },
+    asked: { short: 'Ask!', long: 'It asks, so a friend answers. We put a question mark.' },
+    told: { short: 'Tell!', long: 'It just tells us something. We put a full stop.' },
+    done: { short: 'All done!', long: 'Questions ask. Statements tell.' },
     items: [
-      { text: 'How is snow made?', topic: 'snow' }, { text: 'Why do ducks swim?', topic: 'ducks' }, { text: 'What do cows eat?', topic: 'cows' },
-      { text: 'Is snow cold?', topic: 'snow' }, { text: 'Can ducks fly?', topic: 'ducks' }, { text: 'Do cows give milk?', topic: 'cows' },
+      { id: 'eat', text: 'What do cats eat?', ask: true }, { id: 'milk', text: 'Cats like milk.', ask: false },
+      { id: 'sleep', text: 'Where do cats sleep?', ask: true }, { id: 'climb', text: 'Cats can climb.', ask: false },
     ] },
-  3: { title: '🐘 Elephants', intro: 'Tap a starter word. See the question, and how long the answer is.', starters: [
-    { word: 'What', open: true, example: 'What do elephants drink?', reply: 'Water from rivers and pools.' },
-    { word: 'Why', open: true, example: 'Why do elephants flap their ears?', reply: 'To cool down.' },
-    { word: 'How', open: true, example: 'How do elephants use their trunks?', reply: 'To pick up food and spray water.' },
-    { word: 'Do', open: false, example: 'Do elephants live in groups?', reply: 'Yes.' },
-    { word: 'Are', open: false, example: 'Are elephants big?', reply: 'Yes!' },
-    { word: 'Can', open: false, example: 'Can elephants swim?', reply: 'Yes.' },
-  ] },
+  2: { short: 'Pick a picture.', long: 'Tap a picture, then tap the questions about it.',
+    pickFirst: { short: 'Pick a picture.', long: 'Tap snow, ducks, or cows first.' },
+    notThis: 'Not this one.', about: 'That one is about', all: 'Tap every question about', yes: 'Yes!',
+    done: { short: 'All sorted!', long: 'Every question found its picture.' },
+    topics: [{ id: 'snow', name: 'Snow' }, { id: 'ducks', name: 'Ducks' }, { id: 'cows', name: 'Cows' }],
+    items: [
+      { id: 'made', text: 'How is snow made?', topic: 'snow' }, { id: 'swim', text: 'Why do ducks swim?', topic: 'ducks' }, { id: 'eat', text: 'What do cows eat?', topic: 'cows' },
+      { id: 'cold', text: 'Is snow cold?', topic: 'snow' }, { id: 'fly', text: 'Can ducks fly?', topic: 'ducks' }, { id: 'milk', text: 'Do cows give milk?', topic: 'cows' },
+    ] },
+  3: { short: 'Tap a word.', long: 'Tap a word. Then guess: a short answer, or a long one?', one: 'One word', many: 'Long answer',
+    pickFirst: 'Tap a word.', guess: { short: 'Short or long?', long: 'Will the answer be one word, or longer?' }, guessAsk: 'Short or long?',
+    miss: { short: 'Try again.', long: 'Think about what the answer needs.' }, oneNote: 'One word is enough.', manyNote: 'This needs a longer answer. It is an open question.',
+    done: { short: 'All tried!', long: 'What, why, and how open up long answers.' },
+    starters: [
+      { word: 'What', open: true, example: 'What do elephants drink?', reply: 'Water from rivers and pools.' },
+      { word: 'Why', open: true, example: 'Why do elephants flap their ears?', reply: 'To cool down.' },
+      { word: 'How', open: true, example: 'How do elephants use their trunks?', reply: 'To pick up food and spray water.' },
+      { word: 'Do', open: false, example: 'Do elephants live in groups?', reply: 'Yes.' },
+      { word: 'Are', open: false, example: 'Are elephants big?', reply: 'Yes!' },
+      { word: 'Can', open: false, example: 'Can elephants swim?', reply: 'Yes.' },
+    ] },
 };
 
 export const questionQuestPack: ContentPack<QuestQuestion, QuestAnswer> & { explore: typeof EXPLORE } = {

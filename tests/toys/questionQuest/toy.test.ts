@@ -11,6 +11,7 @@ const mkCtx = (stage: Stage): ToyContext => ({
   celebrate() {},
 });
 const gen = (stage: Stage, n = 300, seed = 5) => questionQuestToy.generateQuestions(stage, n, mulberry32(seed));
+const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 const startsOpen = (s: string) => /^(What|Why|How|Where|Who)\b/.test(s);
 
 describe('meta and registry', () => {
@@ -98,67 +99,73 @@ describe('Challenge does not leak the answer', () => {
     const [q] = gen(3, 1) as Open[];
     const el = document.createElement('div');
     const v = questionQuestToy.renderChallenge(el, q, mkCtx(3));
-    const real = q.target.replace(/\?$/, '').split(' ');
-    for (const w of real) [...el.querySelectorAll<HTMLElement>('[data-role="tile"]')].find(t => t.textContent === w && t.closest('[data-role="slot"]') === null)!.click();
+    const tiles = [...el.querySelectorAll('[data-role="tile"]')];
+    const used = new Set<number>();
+    for (const w of q.target.replace(/\?$/, '').split(' ')) {
+      const i = q.words.findIndex((x, k) => x === w && !used.has(k));
+      used.add(i);
+      tap(tiles[i]);
+    }
     expect(v.hasAnswer!()).toBe(true);
+    expect(questionQuestToy.check(q, v.getAnswer()).correct).toBe(true);
+    v.destroy();
+  });
+  it('grade 1: tapping two friends gives their lines', () => {
+    const [q] = gen(1, 1) as Tick[];
+    const el = document.createElement('div');
+    const v = questionQuestToy.renderChallenge(el, q, mkCtx(1));
+    const cards = [...el.querySelectorAll('[data-role="choice"]')];
+    for (const t of q.targets) tap(cards[q.options.indexOf(t)]);
     expect(questionQuestToy.check(q, v.getAnswer()).correct).toBe(true);
     v.destroy();
   });
 });
 
 describe('Explore', () => {
-  const guess = (el: HTMLElement, label: RegExp) => [...el.querySelectorAll<HTMLElement>('[data-role="guess"]')].find(b => label.test(b.textContent!))!;
+  const all = (el: HTMLElement, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
   const verdict = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
-  it('grade 1: guess question or statement; a wrong guess changes nothing, the right one adds the mark', () => {
+  const open = (stage: Stage) => {
     const el = document.createElement('div');
-    const v = questionQuestToy.explore(el, mkCtx(1));
-    const card = () => el.querySelector<HTMLElement>('[data-role="line"]')!;
-    const text = card().textContent!;
-    const isQ = /^(What|Where|Why|How)/.test(text);
-    guess(el, isQ ? /Statement/ : /Question/).click();
-    expect(card().textContent).toBe(text);
-    guess(el, isQ ? /Question/ : /Statement/).click();
-    expect(card().textContent).toBe(text + (isQ ? '?' : '.'));
-    expect(el.querySelector('[data-role="next"]')!.classList.contains('hidden')).toBe(false);
-    (el.querySelector('[data-role="next"]') as HTMLElement).click();
-    expect(card().textContent).not.toBe(text + (isQ ? '?' : '.'));
+    return { el, v: questionQuestToy.explore(el, mkCtx(stage)) };
+  };
+  it('grade 1: a wrong guess is nudged softly, the right one is named', () => {
+    const { el, v } = open(1);
+    const [ask, tell] = all(el, 'guess');
+    tap(tell); // the first line asks
+    expect(verdict(el)).toBe('Try again.');
+    expect(ask.getAttribute('aria-pressed')).toBe('false');
     v.destroy();
+    const again = open(1);
+    tap(all(again.el, 'guess')[0]);
+    expect(verdict(again.el)).toBe('Ask!');
+    again.v.destroy();
   });
-  it('grade 2: pick a topic first, then tap its two questions; other questions do not light up', () => {
-    const el = document.createElement('div');
-    const v = questionQuestToy.explore(el, mkCtx(2));
-    const topics = [...el.querySelectorAll<HTMLElement>('[data-role="topic"]')];
-    const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
+  it('grade 2: pick a picture first, then only its own balloons count', () => {
+    const { el, v } = open(2);
+    const topics = all(el, 'topic'), lines = all(el, 'line');
     expect(topics).toHaveLength(3);
     expect(lines).toHaveLength(6);
-    lines[0].click();
-    expect(verdict(el)).toContain('topic first');
-    topics[0].click(); // snow
-    lines[1].click(); // ducks
-    expect(lines[1].classList.contains('border-mint')).toBe(false);
-    lines[0].click();
-    lines[3].click();
-    expect(lines.filter(l => l.classList.contains('border-mint'))).toHaveLength(2);
-    expect(topics[0].textContent).toContain('✅');
+    tap(lines[0]);
+    expect(verdict(el)).toBe('Pick a picture.');
+    tap(topics[0]); // snow
+    tap(lines[1]); // ducks
+    expect(verdict(el)).toBe('Not this one.');
+    tap(lines[0]);
+    expect(verdict(el)).toBe('Yes!');
     v.destroy();
   });
-  it('grade 3: pick a starter, guess one word or longer; the reply shows only after a right guess', () => {
-    const el = document.createElement('div');
-    const v = questionQuestToy.explore(el, mkCtx(3));
-    const starters = [...el.querySelectorAll<HTMLElement>('[data-role="starter"]')];
+  it('grade 3: pick a word, then guess short or long', () => {
+    const { el, v } = open(3);
+    const starters = all(el, 'starter'), [one] = all(el, 'guess');
     expect(starters).toHaveLength(6);
-    const reply = el.querySelector<HTMLElement>('[data-role="reply"]')!;
-    starters[0].click(); // What: open
-    expect(el.querySelector('[data-role="example"]')!.textContent).toContain('?');
-    guess(el, /One word/).click();
-    expect(reply.classList.contains('hidden')).toBe(true);
-    guess(el, /Longer/).click();
-    expect(reply.classList.contains('hidden')).toBe(false);
-    expect(verdict(el)).toContain('Open');
-    starters[3].click(); // Do: yes or no
-    expect(reply.classList.contains('hidden')).toBe(true);
-    guess(el, /One word/).click();
-    expect(verdict(el)).toContain('Yes or no');
+    tap(starters[0]); // What: a long answer
+    tap(one);
+    expect(verdict(el)).toBe('Try again.');
     v.destroy();
+    const again = open(3);
+    tap(all(again.el, 'starter')[0]);
+    tap(all(again.el, 'guess')[1]);
+    expect(verdict(again.el)).toBe('Long answer!');
+    again.v.destroy();
   });
 });
