@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Color Lab (Art) pop-up di aplikasi, kelas 1-2: `npm run dev`, pilih Art lalu Color Lab, coba Explore dan satu ronde Challenge tiap kelas. Beda dari mockup: warna campuran atau ikan jawaban baru diperlihatkan setelah salah dua kali, supaya percobaan kedua tidak bocor
+- [x] Color Lab (Art) pop-up di aplikasi, kelas 1-2: `npm run dev`, pilih Art lalu Color Lab, coba Explore dan satu ronde Challenge tiap kelas. Beda dari mockup: warna campuran atau ikan jawaban baru diperlihatkan setelah salah dua kali, supaya percobaan kedua tidak bocor
