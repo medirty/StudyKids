@@ -56,7 +56,7 @@ describe('generateQuestions', () => {
       for (const l of q.items.filter(i => q.correct[i.id] === 'unheard').map(i => i.label)) expect(q.lines.some(x => x.startsWith(`${l}:`)), l).toBe(false);
     }
   });
-  it('grade 3: mixes ticking what is the same and sorting what differs', () => {
+  it('grade 3: mixes what is the same and what is only in one place', () => {
     expect(new Set(gen(3).map(q => q.kind))).toEqual(new Set(['same', 'differ']));
   });
   it('grade 3 same: exactly two options are written in both places', () => {
@@ -69,15 +69,16 @@ describe('generateQuestions', () => {
       expect(x.options.filter(o => holders(o) === 1)).toHaveLength(2);
     }
   });
-  it('grade 3 differ: each thing sits in the place whose line holds it', () => {
+  it('grade 3 differ: the targets are written only in the starred place', () => {
     for (const x of gen(3).filter(q => q.kind === 'differ')) {
-      if (!('items' in x)) throw new Error('differ must sort');
-      expect(x.bins).toHaveLength(2);
-      for (const i of x.items) {
-        const holders = x.lines.filter(l => l.includes(i.label));
-        expect(holders, i.label).toHaveLength(1);
-        const bin = x.bins.find(b => b.id === x.correct[i.id])!;
-        expect(holders[0].includes(bin.label), i.label).toBe(true);
+      if (x.kind !== 'differ') throw new Error('differ');
+      expect(x.lines).toHaveLength(2);
+      expect(x.options).toHaveLength(4);
+      expect(x.targets).toHaveLength(2);
+      for (const o of x.options) {
+        const holders = x.lines.filter(l => l.includes(o));
+        expect(holders, o).toHaveLength(1);
+        expect(holders[0] === x.lines[x.place], o).toBe(x.targets.includes(o));
       }
     }
   });
@@ -99,8 +100,8 @@ describe('check', () => {
     expect(r.hint).toBeTruthy();
     expect(whoseViewToy.check(q, null).correct).toBe(false);
   });
-  it('grade 2 and 3 differ: right when every card is in its bin', () => {
-    for (const q of [...gen(2, 20), ...gen(3, 40)]) {
+  it('grade 2: right when every card is in its bin', () => {
+    for (const q of gen(2, 20)) {
       if (!('items' in q)) continue;
       expect(whoseViewToy.check(q, { ...q.correct }).correct).toBe(true);
       const swapped = { ...q.correct, [q.items[0].id]: q.correct[q.items[0].id] === q.bins[0].id ? q.bins[1].id : q.bins[0].id };
@@ -132,45 +133,39 @@ describe('Challenge does not leak the answer', () => {
 });
 
 describe('Explore differs by grade', () => {
-  const lineTexts = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="line"]')].map(l => l.textContent!);
-  it('grade 1: scenes, tap all three people, then Next', () => {
+  const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click'));
+  const all = (el: Element, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
+  const verdict = (el: Element) => el.querySelector('[data-role="verdict"]')!.textContent!;
+  it('grade 1: three tabs, tapping all three friends shows three views', () => {
     const el = document.createElement('div');
     const v = whoseViewToy.explore(el, mkCtx(1));
-    expect(el.querySelector('[data-role="next"]')!.classList.contains('hidden')).toBe(true);
-    const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(lines).toHaveLength(3);
-    lines[0].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toBe('');
-    lines[1].click(); lines[2].click();
-    expect(el.querySelector('[data-role="next"]')!.classList.contains('hidden')).toBe(false);
-    (el.querySelector('[data-role="next"]') as HTMLElement).click();
-    expect(el.querySelector('[data-role="scene"]')).not.toBeNull();
-    for (const t of lineTexts(el)) expect(bank(1).has(t), t).toBe(false);
+    expect(all(el, 'scene-topic')).toHaveLength(3);
+    expect(all(el, 'line')).toHaveLength(3);
+    all(el, 'line').forEach(tap);
+    expect(verdict(el)).toMatch(/three views/);
+    expect(el.querySelector('[data-role="start-again"]')).not.toBeNull();
     v.destroy();
   });
-  it('grade 2: a wrong judge answer is soft, the right one opens Next', () => {
+  it('grade 2: a wrong judge answer is soft, the right one says why', async () => {
     const el = document.createElement('div');
     const v = whoseViewToy.explore(el, mkCtx(2));
-    const text = el.querySelector('[data-role="statement"]')!.textContent!;
-    expect(bank(2).has(text)).toBe(false);
-    const [fact, opinion] = [...el.querySelectorAll<HTMLElement>('[data-role="judge"]')];
-    fact.click();
-    const ok = !el.querySelector('[data-role="next"]')!.classList.contains('hidden');
-    if (!ok) {
-      expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toMatch(/wrong/i);
-      opinion.click();
-    }
-    expect(el.querySelector('[data-role="next"]')!.classList.contains('hidden')).toBe(false);
+    const [, opinion] = all(el, 'judge');
+    tap(opinion); // spiders have eight legs: a fact
+    expect(verdict(el)).toMatch(/other one/);
+    expect(verdict(el)).not.toMatch(/wrong/i);
+    await new Promise(r => setTimeout(r, 250));
+    tap(all(el, 'judge')[0]);
+    await new Promise(r => setTimeout(r, 400));
+    expect(verdict(el)).toMatch(/Fact!/);
     v.destroy();
   });
-  it('grade 3: six topics, tapping one opens two place cards', () => {
+  it('grade 3: three topics, looking at all of them finishes', () => {
     const el = document.createElement('div');
     const v = whoseViewToy.explore(el, mkCtx(3));
-    const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(lines).toHaveLength(6);
-    lines[0].click();
-    expect(el.querySelector('[data-role="cards"]')!.children).toHaveLength(2);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toBe('');
+    expect(all(el, 'line')).toHaveLength(3);
+    all(el, 'line').forEach(tap);
+    expect(el.querySelector('[data-role="scene"]')).not.toBeNull();
+    expect(verdict(el)).not.toBe('');
     v.destroy();
   });
 });
