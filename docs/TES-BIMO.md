@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Line Texture pop-up, kelas 1 dan 2 (belum dipasang di aplikasi). Buka `docs/superpowers/mockups/phase2-linetexture-popup.html` di browser, coba Explore dan kedua Challenge (tombol Next) tiap kelas. Claude belum melihat tampilannya di layar, jadi perhatikan juga posisi gambar, terutama di HP.
 
