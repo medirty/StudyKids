@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Source Sleuth kelas 1-3 (Global Perspectives), buku pop-up, belum dipasang di aplikasi. Buka `docs/superpowers/mockups/phase2-sourcesleuth-popup.html` (klik dua kali). Coba Explore dan Challenge tiap kelas, di Grade 3 tekan Next untuk soal kedua.
+- [ ] Mockup Source Sleuth kelas 1-3 (Global Perspectives), belum dipasang. Buka `docs/superpowers/mockups/phase2-sourcesleuth-popup.html` (klik dua kali). Explore dirombak: kelas 1 buka buku atau ketuk orang; kelas 2 nyalakan 3 petunjuk sampai gajahnya benar; kelas 3 geser website ke atas buku, lalu di tab Proof siram pot dan tanya teman. Challenge tidak berubah.

@@ -382,22 +382,25 @@ function tile(x,y,w,h,draw,label,fn,fill='#fffdf7',k=1,parent=S){
   const o=pic(x,y,w,h,label,fn,b=>{art(b,card(w-6,h-6,fill));art(b,draw,0,-10,k);word(b,0,h/2-12,label,14)},parent);on(o,false);return o}
 const stamp=(parent,m,x,y,k=1)=>{const s=art(parent,m,x,y,k);move(s.b,[{scale:'2.6',opacity:0},{scale:'1',opacity:1}],{duration:420,easing:'cubic-bezier(.3,1.8,.5,1)',fill:'backwards'});return s};
 
-/* ---------- Grade 1 Explore: who can really answer? tap a helper ---------- */
-const R1=[
-  {q:'How do I say thank you in Spanish?',short:'Who knows Spanish?',pic:HELLO,done:at_(HEART,0,0,1.6),h:[[person('#e8413a','#3a2a24'),'Spanish friend',1,'A person who speaks Spanish knows.',28],[COOK,'cookbook',0,'A cookbook is about food.',0],[CLOCK,'clock',0,'A clock only tells the time.',0]]},
-  {q:'What does a koala eat?',short:'Who knows koalas?',pic:KOALA,done:LEAVES,h:[[BIKE,'bike shop',0,'A bike shop sells bikes.',0],[BOOK,'animal book',1,'An animal book tells us about koalas.',0],[NOTE,'music',0,'A music teacher knows about songs.',0]]},
-  {q:'I fell and my arm hurts. Who can help?',short:'Who can help?',pic:HURT,done:BANDAGE,h:[[CAKE,'baker',0,'A baker makes bread and cakes.',0],[BALL,'coach',0,'A coach teaches sport, not medicine.',0],[DOC,'doctor',1,'A doctor knows how to help hurt arms.',28]]}];
-function helpers(){room('#c9ecf7','#cfe3a4',500);let n=0,locked=false;const scene=g(0,0);
-  const show=()=>{const R=R1[n];scene.replaceChildren();locked=false;
-    const me=art(scene,KID(n===2?'sad':'calm'),62,190,1.5);pop(me);
-    const b=bubble(232,92,200,126,c=>art(c,R.pic,0,4,1.5),150,scene);
-    R.h.forEach(([draw,label,good_,line_,dy],i)=>{const o=tile(72+i*128,316,122,150,dy?at_(draw,0,dy):draw,label,async()=>{if(locked)return;on(o,true);
-      if(!good_){sad('Try another.',line_);move(o.b,SHAKE,{duration:300,iterations:2});await wait(900);on(o,false);return}
-      locked=true;const j=job;pip.mood('happy');beep(660);move(o.b,HOP,{duration:420,iterations:2});stamp(scene,R.done,330,152,1.2);tell('Yes!',line_);
-      await heard();if(j!==job)return;if(++n<R1.length){pip.mood('calm');show()}else good(200,230,'Great helpers!','You picked someone who really knows.')},
-      ['#fff1d8','#e5f6ea','#e7dcfb'][i],dy?1:1.5,scene);popUp(o.b,200+i*130)});
-    tell(R.short,R.q+' Tap a helper.')};
-  show()}
+/* ---------- Grade 1 Explore: open the book, or watch a person work ---------- */
+const VOLCANO=P('M-52 30 L-16 -26 H16 L52 30Z','#8a5a34')+P('M-16 -26 L-9 -12 L-2 -22 L6 -8 L16 -26Z','#e8413a');
+const ARCS=['#e8413a','#ffcf3f','#62c24c','#4fb3ea'].map((c,i)=>line(`M${-54+i*9} 24 A${54-i*9} ${54-i*9} 0 0 1 ${54-i*9} 24`,c,9)).join('');
+const PAGE=[
+  ['volcano','A book can show inside a volcano.',c=>{art(c,VOLCANO,0,8,1.2);[-16,0,16].forEach((x,i)=>rise(art(c,DROP.replace('#4fb3ea','#ff8a3c'),x,-42,1),800+i*200))}],
+  ['rainbow','A book can tell the colours of a rainbow.',c=>{const a=art(c,ARCS,0,0,1.3);move(a.b,[{scale:'0'},{scale:'1'}],{duration:900});art(c,CLOUDG,-66,32,.7);art(c,CLOUDG,66,32,.7)}],
+  ['planets','A book can show far away planets.',c=>{const p=art(c,PLANET,0,0,1.6);rock(p,12,1400);[[-80,-30],[76,24],[60,-40]].forEach(([x,y],i)=>beat(art(c,C(0,0,4+i,'#ffe27a'),x,y)))}]];
+const PEOPLE=[
+  [DOC,'doctor','A doctor listens to your heart. She knows because it is her job.',c=>{art(c,DOC,-50,44,1.7);beat(art(c,HEART,40,-4,2.4));[0,1,2].forEach(i=>later(i*600,()=>beep(160,.12,'triangle')))}],
+  [person('#fffdf7','#8a5a34',C(0,-72,12,'#fffdf7')+P('M-12 -72 H12 V-62 H-12Z','#fffdf7'),'happy'),'baker','A baker shows how bread rises. A baker knows by doing it every day.',c=>{art(c,person('#fffdf7','#8a5a34',C(0,-72,12,'#fffdf7')+P('M-12 -72 H12 V-62 H-12Z','#fffdf7'),'happy'),-60,44,1.6);const b=art(c,BREAD,44,10,1.8);move(b.b,[{scale:'1 .35',translate:'0 16px'},{scale:'1 1',translate:'0 0'}],{duration:1800});rise(art(c,line('M0 8 q-8 -8 0 -16 t0 -16','#c9a864',4),44,-40))}],
+  [person('#62a653','#3a2a24',P('M-24 -64 H24 Q12 -80 0 -80 Q-12 -80 -24 -64Z','#f2d38a'),'happy'),'gardener','A gardener helps a plant grow. A gardener knows because they care for plants.',c=>{art(c,person('#62a653','#3a2a24',P('M-24 -64 H24 Q12 -80 0 -80 Q-12 -80 -24 -64Z','#f2d38a'),'happy'),-60,44,1.6);art(c,POT,44,22,1.5);const l=art(c,LEAFY(true),44,22,1.5);move(l.b,[{scale:'.1'},{scale:'1'}],{duration:1600});[0,1,2].forEach(i=>fall(art(c,DROP,20+i*10,-46,.6),800,i*200))}]];
+function helpers(){room('#c9ecf7','#cfe3a4',500);let page=0;const seen=new Set(),stage=g(0,0);
+  const found=k=>{seen.add(k);if(seen.size===4)later(2600,()=>good(200,200,'Two ways!','Look it up in a book, or ask a person who knows.'))};
+  const show=(draw,back)=>{stage.replaceChildren();const c=art(stage,card(330,224,back,26),200,152);move(c.b,[{scale:'1 0'},{scale:'1 1'}],{duration:450,easing:'cubic-bezier(.3,1.7,.5,1)'});draw(art(stage,'',200,150))};
+  const book=pic(62,346,104,120,'Open the book',()=>{const[name,long_,draw]=PAGE[page++%PAGE.length];beep(520);move(book.b,[{rotate:'-8deg'},{rotate:'8deg'},{rotate:'0deg'}],{duration:350});show(draw,'#d8efff');tell('From a book: '+name,long_+' People wrote it down, so we can look it up.');found('book')},
+    b=>{art(b,BOOK,0,-6,1.6);word(b,0,54,'book',16)});
+  PEOPLE.forEach(([draw,label,long_,act],i)=>{const o=pic(154+i*92,346,86,120,label,()=>{beep(620+i*60);move(o.b,HOP,{duration:400});show(act,'#fff1d8');tell('Ask the '+label,long_);found(label)},b=>{art(b,draw,0,34,1.15);word(b,0,54,label,16)})});
+  const me=art(stage,KID(),200,230,1.8);pop(me);
+  tell('Where is the answer?','Open the book to look things up. Or tap a person to ask.')}
 
 /* ---------- Grade 1 Challenge: each question goes to the shelf or to a person ---------- */
 const G1PLAY=[
@@ -417,22 +420,29 @@ function sortQ(){room('#f7e4f0','#cfe3a4',580);let sel=null;const where={},Q=G1P
     if(!wrong.length){els.forEach((e,i)=>move(e.b,HOP,{duration:420,delay:i*110}));good(200,230,'Well sorted!','Some answers we look up. Some we ask a person who knows.')}
     else{sad('Think again.','Is it written in a book or a map, or does a person know it best?');wrong.forEach(i=>move(els[i].b,SHAKE,{duration:300,iterations:2}));await wait(1700);wrong.forEach(i=>delete where[i]);lay();pip.mood('calm')}busy=false}}
 
-/* ---------- Grade 2 Explore: pick a source, then check its three clues ---------- */
-const SRC=[[BOOK,'encyclopedia','A children\'s encyclopedia',[1,1,1]],[MAIL,'no name','A message sent to everyone, with no author',[0,0,0]],
-  [MUSEUM,'museum','A museum website',[1,1,1]],[TOON,'cartoon','A funny cartoon',[0,1,0]]];
-const CLUE=[[BULB,'knows it?','Does it know the subject?'],[TAG,'who made it?','Does it say who made it?'],[CHECKED,'checked?','Were the facts checked?']];
-function trustCheck(){room('#c9ecf7','#cfe3a4',540);let cur=null,locked=false;const open=SRC.map(()=>new Set()),done=new Set(),top=g(0,0);
-  const srcs=SRC.map(([draw,label,full_],i)=>{const o=tile(108+(i%2)*186,318+(i>>1)*104,172,98,draw,label,()=>{if(locked)return;cur=i;beep(420);srcs.forEach((e,j)=>on(e,i===j));look();tell('Check the clues.',full_+'. Tap the three clues.')});return o});
-  function look(){top.replaceChildren();const[draw,label,,clues]=SRC[cur];
-    pop(art(top,card(140,104,'#fff1d8',50),200,62));pop(art(top,draw,200,60,1.5));
-    CLUE.forEach(([cd,name,q],k)=>{const o=tile(72+k*128,180,118,108,cd,name,()=>{if(locked||open[cur].has(k))return reveal(k);open[cur].add(k);reveal(k);verdict()},'#d8efff',1,top);
-      popUp(o.b,k*120);
-      function reveal(k){const ok=clues[k];stamp(o,ok?YES:NOMARK,36,-32);on(o,true);beep(ok?660:300);move(o.b,ok?HOP:SHAKE,{duration:360});tell(ok?'Yes':'No',q+(ok?' Yes.':' No.'))}
-      if(open[cur].has(k))stamp(o,clues[k]?YES:NOMARK,36,-32)})}
-  async function verdict(){if(open[cur].size<3)return;const i=cur,ok=SRC[i][3].every(Boolean),j=job;locked=true;await heard();if(j!==job)return;locked=false;
-    stamp(srcs[i],ok?YES:NOMARK,66,-32,1.1);done.add(i);if(done.size===SRC.length)return good(200,210,'All checked!','Three yes clues mean we can trust it.');
-    tell(ok?'Trust it!':'Be careful.',ok?'Three yes clues. We can trust it.':'Some clues are missing. Be careful.')}
-  cur=0;on(srcs[0],true);look();tell('Check the clues.','Three yes clues mean we can trust a source. Tap the clues.')}
+/* ---------- Grade 2 Explore: a message about elephants, fixed by switching the three clues on ---------- */
+const WING=P('M0 0 C-20 -40 -66 -38 -62 -8 C-52 -2 -44 6 -38 -2 C-30 8 -20 4 -16 -4 C-10 6 -4 4 0 0Z','#fffdf7');
+function trustCheck(){room('#c9ecf7','#cfe3a4',520);const is=[false,false,false];let won=false;const faces=[];
+  art(S,card(340,262,'#fffdf7',24),200,152);word(S,222,66,'A message about elephants',17);
+  const half=(y)=>`<svg x="-70" y="${y}" width="140" height="${y<-75?80:78}" viewBox="-70 ${y} 140 ${y<-75?80:78}" overflow="hidden">${buddy('Elephant','calm',.62)}</svg>`;
+  const wings=g(0,0),low=art(S,half(-76),152,248),up=art(S,half(-156),152,248),who=g(318,214),whole=art(S,buddy('Elephant','calm',.62),152,248);
+  /* two loose halves until someone checks it, then one whole elephant (no seam) */
+  const pieces=joined=>{up.style.display=low.style.display=joined?'none':'';whole.style.display=joined?'':'none'};
+  const place_=()=>{pieces(false);if(is[1]){go(up,152,248,{ms:600});later(600,()=>is[1]&&pieces(true))}else go(up,188,236,{r:14,ms:600})};
+  const flaps=()=>{wings.replaceChildren();if(is[0])return;[[110,1],[196,-1]].forEach(([x,d])=>{const w=art(wings,d>0?WING:`<g transform="scale(-1 1)">${WING}</g>`,x,176);pop(w);rock(w,16,240)})};
+  const author=()=>{who.replaceChildren();if(is[2]){const a=art(who,EXPERT,0,14,1.3);pop(a);art(who,card(86,30,'#ffcf3f',8),0,32);word(who,0,37,'Dr Kim',16)}
+    else{art(who,person('#6b5648','#3a2a24'),0,14,1.3).b.style.opacity=.35;word(who,0,37,'who?',18)}};
+  const SW=[[BULB,'knows it',['The writer is just guessing. Elephants with wings!','The writer knows elephants. No more wings.']],
+    [CHECKED,'checked',['Nobody checked, so the parts are mixed up.','Someone checked it. Now it fits together.']],
+    [TAG,'has a name',['No name. We cannot ask who said it.','Dr Kim made it. We know who to ask.']]];
+  SW.forEach(([draw,label,lines],i)=>{const o=pic(108+i*112,366,100,128,label,()=>{is[i]=!is[i];on(o,is[i]);beep(is[i]?660:300);paint();
+      if(i===0)flaps();if(i===1)place_();if(i===2)author();tell(is[i]?'On: '+label:'Off: '+label,lines[+is[i]]);
+      if(!won&&is.every(Boolean)){won=true;later(2800,()=>good(200,170,'Now we trust it!','It knows, it was checked, and it has a name. Then we can trust it.'))}},
+    b=>o_(b,i));faces[i]=o.b});
+  function paint(){SW.forEach(([,label],i)=>{const b=faces[i];b.replaceChildren();o_(b,i)})}
+  function o_(b,i){const[draw,label]=SW[i];art(b,card(96,120,is[i]?'#e5f6ea':'#e9e4da',20));const d=art(b,draw,0,-20,1.1);if(!is[i])d.b.style.opacity=.45;
+    art(b,card(52,24,is[i]?'#62c24c':'#c9d3da',12),0,22);art(b,C(0,0,10,'#fffdf7'),is[i]?13:-13,22);word(b,0,52,label,14)}
+  flaps();place_();author();tell('Fix the message.','This message looks funny. Switch the three clues on, and watch it change.')}
 
 /* ---------- Grade 2 Challenge: tick the 2 sources you can trust ---------- */
 const G2PLAY=[{topic:'planets',pic:PLANET,o:[[at_(BOOK,0,6)+at_(EXPERT,26,4,.55),'expert book','A science book written by an expert',1],[GUESS,'guessing','A friend who is just guessing',0],[MUSEUM,'museum site','A museum website about space',1],[TOON,'joke video','A joke video',0]]},
@@ -446,20 +456,47 @@ function trustPick(){const R=G2PLAY[topic];room('#f7efd6','#e3c79a',500);const g
     if(!wrong.length){got.forEach(i=>{stamp(els[i],YES,62,-48);move(els[i].b,HOP,{duration:420,iterations:2})});good(200,240,'Trusted!','Both of them know the subject and say who made it.')}
     else{sad('Look again.','A trusted source knows the subject and says who made it.');wrong.forEach(i=>move(els[i].b,SHAKE,{duration:300,iterations:2}));await wait(1600);got.length=0;els.forEach(e=>on(e,false));pip.mood('calm')}busy=false}}
 
-/* ---------- Grade 3 Explore: find the fact that is in the book and on the website ---------- */
-const WF={milk:[W_MILK,'feeds milk','Whales are mammals. They feed milk to their babies.'],air:[W_AIR,'breathes air','Whales breathe air.'],sing:[W_SING,'sings','Whales sing to each other.'],big:[W_BIG,'very big','Whales can be very big.']};
-function match(){room('#c9ecf7','#cfe3a4',500);const pickd=[null,null];let found=0;
-  art(S,P('M-90 -190 H90 V190 H-90Z','#fff1d8')+line('M-80 -190 V190','#c98b52',5),105,240);
-  art(S,P('M-90 -190 H90 V190 H-90Z','#3a2a24')+P('M-82 -182 H82 V182 H-82Z','#d8efff'),295,240);
-  art(S,BOOK,158,32,.9);art(S,SCREEN(''),295,32,.8);
-  const threads=g(0,0),cols=[['milk','air','sing'],['sing','big','milk']].map((keys,side)=>keys.map((key,i)=>{const[draw,label,full_]=WF[key];
-    const o=tile(105+side*190,108+i*112,156,102,draw,label,()=>{if(o.done||busy)return;beep(420);pickd[side]?.e.setAttribute('aria-pressed',false);pickd[side]={key,e:o};on(o,true);tell(side?'Website':'Book',full_);judge()});o.y=108+i*112;return o}));
-  async function judge(){const[a,b]=pickd;if(!a||!b)return;busy=true;const j=job;await heard();if(j!==job)return;
-    if(a.key===b.key){[a.e,b.e].forEach(e=>{e.done=true;move(e.b,HOP,{duration:420})});art(threads,line(`M183 ${a.e.y} C200 ${a.e.y} 200 ${b.e.y} 217 ${b.e.y}`,'#d8423a',5));stamp(S,YES,200,(a.e.y+b.e.y)/2);beep(700);pip.mood('happy');
-      if(++found===2)good(200,250,'Seen twice!','When two sources agree, the fact is safer.');else tell('In both!','This fact is in both sources.')}
-    else{sad('Not the same.','These two facts are different. Try another pair.');[a.e,b.e].forEach(e=>{move(e.b,SHAKE,{duration:300,iterations:2});on(e,false)})}
-    pickd[0]=pickd[1]=null;busy=false}
-  tell('Find the same fact.','Tap a picture in the book, then the same fact on the website.')}
+/* ---------- Grade 3 Explore, page 1: lay the website on the book, what both say lights up ---------- */
+const PENGUIN=`<ellipse rx="17" ry="24" fill="#3a2a24" ${L}/><ellipse cy="5" rx="11" ry="16" fill="#fffdf7"/>`+eye(-6,-11)+eye(6,-11)+P('M-5 -5 H5 L0 2Z','#ff8a3c')+P('M-12 22 h9 v5 h-9Z M3 22 h9 v5 h-9Z','#ff8a3c');
+const SWIM=`<g transform="rotate(68) scale(.8)">${PENGUIN}</g>`+line('M-30 20 q8 -8 15 0 t15 0 t15 0 t15 0','#4fb3ea',4);
+const EGG=at_(PENGUIN,0,-4,.9)+`<ellipse cy="22" rx="9" ry="11" fill="#f6e3bd" ${L}/>`;
+const SLOT=[[-36,-48],[36,-48],[-36,44],[36,44]];
+function twoPages(){let t=0,done=false,drag=null,moved=false;
+  const sheet=(x,fill,name)=>{const o=g(x,250);art(o,card(172,236,fill,18));word(o,0,-96,name,19);return o};
+  const book=sheet(105,'#fff1d8','Book'),web=sheet(295,'#d8efff','Website');
+  const put=(o,list)=>list.map(([d,slot,both])=>{const a=art(o,d,SLOT[slot][0],SLOT[slot][1]+14,1);return{a,both,slot}});
+  const mine=put(book,[[SWIM,0,1],[EGG,1,1],[FISH,3,0]]),theirs=put(web,[[SWIM,0,1],[EGG,1,1],[SNOW,2,0]]);
+  const halos=[];
+  function lay(x){t=Math.max(0,Math.min(1,(295-x)/190));place(web,295-190*t,250);web.firstChild.style.opacity=1-.75*t;web.querySelector('text').style.opacity=1-t;
+    [...mine,...theirs].forEach(i=>{if(!i.both)i.a.style.opacity=1-.6*t});if(t<1){halos.splice(0).forEach(h=>h.remove());done=false}}
+  function join(){if(done)return;done=true;mine.filter(i=>i.both).forEach(i=>{const[x,y]=SLOT[i.slot];const h=art(book,`<circle r="34" fill="#ffe27a"/>`,x,y+14);book.insertBefore(h,mine[0].a);halos.push(h);beat(h);move(i.a.b,HOP,{duration:420,iterations:2})});
+    good(200,250,'Both say it!','The book and the website both say penguins swim, and keep eggs warm. Seen twice is safer.')}
+  const settle=to=>{const from=295-190*t,end=to?105:295;lay(end);go(web,end,250,{ms:500,ease:'ease-out'});if(to)later(520,join);else tell('Two sources','Each one says different things. Put them together to compare.')};
+  tap(web,'Slide the website onto the book',()=>{if(moved)return;beep(420);settle(t<.5)});web.style.touchAction='none';S.style.touchAction='none';
+  web.onpointerdown=e=>{const q=at(e);if(!q)return;drag=q.x-(295-190*t);moved=false;web.setPointerCapture?.(e.pointerId)};
+  web.onpointermove=e=>{if(drag===null)return;const q=at(e),x=q.x-drag;if(Math.abs(x-(295-190*t))>2)moved=true;lay(x)};
+  web.onpointerup=web.onpointercancel=()=>{if(drag===null)return;drag=null;if(moved)settle(t>.5)};
+  tell('Slide them together.','A book and a website tell about penguins. Drag the website onto the book. What do both say?')}
+
+/* ---------- Grade 3 Explore, page 2: photos stay the same, talk changes ---------- */
+function proofDays(){let day=0,said=0,won=false;
+  art(S,card(372,96,'#c98b52',14),200,100);word(S,200,68,'Photo board',15);
+  const board=g(0,0),pots=g(0,0),talk=g(0,0);
+  const plant=(c,x,y,k,d)=>{art(c,POT,x,y,k);if(d){const l=art(c,LEAFY(true),x,y,k*(.2+d*.16));return l}art(c,C(0,0,3,'#8a5a34'),x,y-3,k)};
+  const check_=()=>{if(!won&&day===5&&said>1){won=true;later(1800,()=>good(200,230,'Photos are proof!','We can look at the photos again. What people say can change. Proof you can check is better.'))}};
+  const draw=()=>{pots.replaceChildren();const l=plant(pots,110,268,2,day);if(l)move(l.b,[{scale:'.75'},{scale:'1'}],{duration:600,easing:'cubic-bezier(.3,1.8,.5,1)'});plant(pots,230,268,2,0);word(pots,110,330,'water',16);word(pots,230,330,'no water',16)};
+  const can=pic(100,400,120,90,'Water the plant for one day',()=>{if(day===5)return;day++;beep(440+day*70);move(can.b,[{rotate:'0deg'},{rotate:'28deg'},{rotate:'0deg'}],{duration:600});
+      [0,1,2].forEach(i=>{const d=art(pots,DROP,100+i*10,150,.7);later(650,()=>d.remove());move(d.b,[{translate:'0 0'},{translate:'0 80px'}],{duration:600,delay:i*100,fill:'both'})});
+      later(600,()=>{draw();const ph=art(board,card(58,56,'#fffdf7',6),-4+day*68,104);plant(board,-4+day*68,108,.55,day);word(board,-4+day*68,142,'day '+day,12);pop(ph)});
+      tell('Day '+day,day<5?'One day passes. A photo goes on the board.':'Five days. Look at all the photos. You can see it grew.');check_()},
+    b=>{art(b,P('M-28 -16 H18 V24 H-28Z','#4fb3ea')+line('M-20 -16 Q-6 -40 10 -16','#3a2a24',5)+line('M18 -2 L40 -24','#4fb3ea',9),0,0,1.1);word(b,0,42,'next day',15)});
+  const SAYS=['I think it is very tall!','No, it was tiny. I think.','Maybe it was purple?'];
+  const friend_=pic(320,400,100,110,'Ask a friend',()=>{const q=SAYS[said++%SAYS.length];beep(300);move(friend_.b,SHAKE,{duration:300});talk.replaceChildren();bubble(322,200,136,80,c=>wrap(c,0,4,q,17,13),0,talk);tell('My friend says...',q);check_()},
+    b=>{art(b,person('#e8413a','#3a2a24',C(-20,-62,7,'#3a2a24')+C(20,-62,7,'#3a2a24')),0,30,1.2);word(b,0,50,'friend',15)});
+  draw();tell('Which can you check?','One pot gets water. Tap the can to pass a day. Then ask your friend about it.')}
+
+function match(){room('#c9ecf7','#cfe3a4',500);const n=topic;
+    tools(row(...['Two sources','Proof'].map((name,i)=>press(btn(name,()=>{topic=i;render()}),i===n))));(n?proofDays:twoPages)()}
 
 /* ---------- Grade 3 Challenge: the fact in both, or the best proof ---------- */
 const G3PLAY=[
@@ -480,7 +517,7 @@ function proofPick(){const R=G3PLAY[topic];room('#f7efd6','#cfe3a4',500);let got
 
 /* ---------- pages ---------- */
 const PAGES={1:{explore:helpers,play:sortQ},2:{explore:trustCheck,play:trustPick},3:{explore:match,play:proofPick}};
-function render(){job++;busy=false;check=()=>{};timers.forEach(clearTimeout);timers=[];tools();turnPage();
+function render(){job++;busy=false;check=()=>{};timers.forEach(clearTimeout);timers=[];tools();turnPage();S.style.touchAction='';
   $('grades').replaceChildren(...[1,2,3].map(n=>press(btn('Grade '+n,()=>{grade=n;topic=0;render()}),n===grade)));
   $('modes').replaceChildren(...['explore','play'].map(m=>press(btn(m==='play'?'Challenge':'Explore',()=>{mode=m;topic=0;render()}),m===mode)));
   const play=mode==='play';$('go').hidden=!play;$('next').hidden=!play;$('again').hidden=play;
