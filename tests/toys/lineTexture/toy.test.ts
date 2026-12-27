@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { lineTextureToy } from '../../../src/toys/art/lineTexture';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
@@ -54,26 +54,51 @@ describe('check and leaks', () => {
 
 describe('Explore differs by grade', () => {
   const verdict = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
-  it('grade 1: drawing all six lines finishes', () => {
+  const tap = async (e: Element) => { e.dispatchEvent(new MouseEvent('click')); await vi.advanceTimersByTimeAsync(3000); };
+  it('grade 1: drawing all six lines finishes', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
     const v = lineTextureToy.explore(el, mkCtx(1));
-    const btns = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(btns).toHaveLength(6);
-    btns.forEach(b => b.click());
-    expect(el.querySelectorAll('[data-role="drawn"]').length).toBeGreaterThan(0);
+    const things = [...el.querySelectorAll('[data-role="line"]')];
+    expect(things).toHaveLength(6);
+    for (const t of things) await tap(t);
+    expect(el.querySelector('[data-role="drawn"]')).not.toBeNull();
     expect(verdict(el)).toMatch(/every kind of line/);
     v.destroy();
+    vi.useRealTimers();
   });
-  it('grade 2: stamping each mark four times finishes', () => {
+  it('grade 2: six stamps on each of the four shapes finishes', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
     const v = lineTextureToy.explore(el, mkCtx(2));
-    const marks = [...el.querySelectorAll<HTMLElement>('[data-role="tick"]')];
-    const paper = el.querySelector<HTMLElement>('[data-role="paper"]')!;
-    expect(marks).toHaveLength(4);
-    marks[0].click(); paper.click();
-    expect(verdict(el)).toMatch(/rough/);
-    for (const m of marks) { m.click(); for (let i = 0; i < 4; i++) paper.click(); }
+    const stamps = [...el.querySelectorAll('[data-role="tick"]')];
+    expect(stamps).toHaveLength(4);
+    for (const [i, s] of stamps.entries()) {
+      await tap(s);
+      for (let n = 0; n < 6; n++) await tap(el.querySelector('[data-role="paper"]')!);
+      if (i === 0) expect(verdict(el)).toMatch(/rough/);
+    }
     expect(verdict(el)).toMatch(/four textures/);
     v.destroy();
+    vi.useRealTimers();
+  });
+});
+
+describe('Challenge play', () => {
+  const tap = (el: HTMLElement, role: string) => el.querySelector(`[data-role="${role}"]`)!.dispatchEvent(new MouseEvent('click'));
+  it('grade 2: every question draws, and a skin needs a stamp and a mark on the shape', () => {
+    for (const q of gen(2, 300)) {
+      const el = document.createElement('div');
+      const v = lineTextureToy.renderChallenge(el, q, mkCtx(2));
+      tap(el, 'choice');
+      if (q.kind === 'marks') {
+        expect(v.hasAnswer!()).toBe(false);
+        tap(el, 'paper');
+      }
+      expect(v.hasAnswer!()).toBe(true);
+      v.reset();
+      expect(v.getAnswer()).toBeNull();
+      v.destroy();
+    }
   });
 });

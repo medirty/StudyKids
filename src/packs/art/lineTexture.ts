@@ -47,7 +47,7 @@ function nameLine(rng: Rng): Made {
 function marksFor(rng: Rng): Made {
   const t = pick(rng, TEXTURES);
   const others = shuffle(rng, TEXTURES.filter(x => x.id !== t.id)).slice(0, 2);
-  return { kind: 'marks', topic: t.id, emoji: t.emoji, prompt: `Which marks show something ${t.name}?`,
+  return { kind: 'marks', topic: t.id, emoji: t.emoji, prompt: `Give ${t.thing.replace(/^an? /, 'the ')} its skin. How does it feel to touch?`,
     pics: shuffle(rng, [t, ...others]).map(x => ({ id: x.id, variant: vary(rng) })), target: t.id,
     tip: `Picture ${t.thing}. How would you draw it with marks?`,
     note: tex(t.id).feel };
@@ -57,7 +57,7 @@ function feelOf(rng: Rng): Made {
   const t = pick(rng, TEXTURES);
   const others = shuffle(rng, TEXTURES.filter(x => x.id !== t.id)).slice(0, 2);
   const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-  return { kind: 'feel', topic: t.id, emoji: '🖐️', prompt: 'How would this feel to touch?',
+  return { kind: 'feel', topic: t.id, emoji: '🖐️', prompt: 'Who feels like this paper? Drag it onto them.',
     show: { id: t.id, variant: vary(rng) },
     options: shuffle(rng, [t, ...others]).map(x => optOf(x.id, cap(x.name), x.emoji)), target: t.id,
     tip: 'Look at the marks. Are they dots, long lines, points or humps?',
@@ -99,22 +99,22 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): LineQuestion[
   });
 }
 
-/** Explore: grade 1 draws each kind of line on paper, grade 2 stamps marks wherever you tap. Own examples, not the Challenge bank. */
-export interface Explore1 { title: string; intro: string; again: string; done: string }
-export interface Mark { id: string; name: string; emoji: string; texture: string }
-export interface Explore2 { title: string; intro: string; marks: Mark[]; need: number; done: string }
+/** Explore: grade 1 watches a ladybird draw each kind of line, grade 2 stamps a skin on a shape. Own examples, not the Challenge bank. */
+export interface Explore1 { intro: string; done: string }
+export interface Mark { name: string; texture: string }
+/** `need`: how many stamps fill one shape. */
+export interface Explore2 { intro: string; marks: Mark[]; need: number; done: string }
 export interface ExploreAll { 1: Explore1; 2: Explore2 }
 export const EXPLORE: ExploreAll = {
-  1: { title: '🖍️ Line paper', intro: 'Tap a line to draw it on the paper.', again: 'Try a different line.',
-    done: '🎉 You drew every kind of line!' },
-  2: { title: '🪨 Make a texture', intro: 'Pick a mark. Tap the paper to stamp it.',
+  1: { intro: 'Tap a picture. Watch its line.', done: 'You drew every kind of line!' },
+  2: { intro: 'Pick a stamp. Tap the paper shape to stamp it.',
     marks: [
-      { id: 'dot', name: 'Dots', emoji: '⚫', texture: 'rough' },
-      { id: 'dash', name: 'Long lines', emoji: '➖', texture: 'smooth' },
-      { id: 'point', name: 'Points', emoji: '🔺', texture: 'spiky' },
-      { id: 'hump', name: 'Humps', emoji: '🟤', texture: 'bumpy' },
+      { name: 'Dots', texture: 'rough' },
+      { name: 'Long lines', texture: 'smooth' },
+      { name: 'Points', texture: 'spiky' },
+      { name: 'Humps', texture: 'bumpy' },
     ],
-    need: 4, done: '🎉 You made four textures!' },
+    need: 6, done: 'You made four textures!' },
 };
 
 export const lineTexturePack: ContentPack<LineQuestion, LineAnswer> & { explore: typeof EXPLORE } = {

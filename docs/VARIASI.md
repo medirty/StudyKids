@@ -122,8 +122,8 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 |---|---|---|---|
 | Color Lab | 1 | adegan buku pop-up: ketuk dua pot, cat dituang dan diaduk, kupu-kupu muncul | ketuk percikan warna (campur dua warna jadi apa), atau tuang satu/dua pot untuk membuat warna kupu-kupu |
 | Color Lab | 2 | adegan buku pop-up: pilih ikan warna, tetes putih atau hitam, ikan berubah nada (lima nada) | urutkan empat ikan dari terang atau gelap, atau tebak ikan setelah satu tetes putih/hitam |
-| Line Texture | 1 | ketuk satu dari enam jenis garis (lurus, lengkung, bergelombang, zigzag, titik-titik, putus-putus), garis tergambar di kertas | PK dengan gambar (ketuk garis yang disebut, atau pilih nama garis yang terlihat) |
-| Line Texture | 2 | pilih tanda (titik, garis panjang, ujung runcing, bukit), ketuk kertas untuk menstempel; nama tekstur muncul | PK dengan gambar (pilih tanda yang menunjukkan tekstur, atau pilih tekstur dari tanda). Explore beda dari kelas 1 (menggambar garis vs menstempel bebas) |
+| Line Texture | 1 | adegan buku pop-up: ketuk benda (penggaris, pelangi, laut, gunung, hujan, jalan), kepik berjalan dan garisnya muncul | ketuk jalur yang disebut lalu kepik menjalaninya, atau lihat kepik berjalan lalu ketuk nama garisnya |
+| Line Texture | 2 | adegan buku pop-up: pilih stempel, ketuk bentuk batu, telur, landak, atau buaya sampai terisi | pilih stempel dan beri kulit pada benda (12 bentuk), atau seret/ketuk kertas bertanda ke benda yang rasanya sama |
 | Pattern Maker | 2 | ketuk empat tempat, koper terbuka memperlihatkan pola dan satu petunjuk | SD (seret empat gambar pola ke dua tempat). Bukan PK karena dua mainan Art kelas 2 sebelumnya sudah PK |
 | Pattern Maker | 3 | bengkel cetak: pilih 2-3 cap lalu Print (blok terulang), lalu ketuk gambar untuk memisahkan bentuknya | UB (cetak blok berikutnya, atau susun bentuk gambar dari atas ke bawah) |
 | Mood Board | 1 | pilih subjek lalu pilih perasaan, gambar di kertas berubah warna hangat atau dingin | SD (warna ke 😄/😌, atau benda ke gambar tempatnya); kartu emoji. Bukan PK karena dua mainan Art kelas 1 sebelumnya PK |
