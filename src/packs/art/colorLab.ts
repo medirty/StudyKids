@@ -5,15 +5,16 @@ export type ColorKind = 'mix' | 'recipe' | 'darkest' | 'lightest' | 'addWhite' |
 export interface ColorOption { id: string; label: string; emoji?: string }
 export interface Swatch { id: string; hex: string; label: string }
 /**
- * Grade 1 mixes paint: pick the colour two colours make, or the two colours that make a colour (emoji, little reading).
- * Grade 2 reads tones: pick the darkest or lightest swatch, or the swatch you get after adding white or black.
+ * Grade 1 mixes paint: pick the colour two colours make, or tap the pots that make a colour.
+ * Grade 2 reads tones: line four tones up from dark or from light, or pick the tone you get after adding white or black.
  */
 type ColorBase = Question & { kind: ColorKind; topic: string; emoji: string; tip: string; note: string };
 export type ColorQuestion = ColorBase & (
-  | { kind: 'mix' | 'recipe'; sum: string; options: ColorOption[]; target: string }
+  // given: the paints already on the table (two: name the result; one or none: tap the pots). result: the mixed colour.
+  | { kind: 'mix' | 'recipe'; sum: string; options: ColorOption[]; target: string; given: string[]; result: string }
   | { kind: 'darkest' | 'lightest' | 'addWhite' | 'addBlack'; hue: string; base?: Swatch; swatches: Swatch[]; target: string }
 );
-/** The chosen option id (grade 1) or swatch id (grade 2). */
+/** A colour id (grade 1), a tone id, or the tone ids in the order tapped, joined by commas (grade 2). */
 export type ColorAnswer = string | null;
 
 type Made = ColorQuestion extends infer U ? (U extends unknown ? Omit<U, 'id'> : never) : never;
@@ -43,7 +44,7 @@ function mixMaker(rng: Rng): Made {
   const r = pick(rng, RECIPES);
   const res = PAINTS[r.result];
   const pool = Object.values(PAINTS).filter(p => p.id !== r.result && p.id !== r.a && p.id !== r.b);
-  return { kind: 'mix', topic: r.result, emoji: '🎨', prompt: 'Mix the two colours. What colour do you get?',
+  return { kind: 'mix', topic: r.result, emoji: '🎨', prompt: 'What colour will these two paints make?', given: [r.a, r.b], result: r.result,
     sum: `${PAINTS[r.a].emoji} + ${PAINTS[r.b].emoji} = ❓`,
     options: shuffle(rng, [res, ...shuffle(rng, pool).slice(0, 2)]).map(opt), target: r.result,
     tip: 'Think of two paint pots mixing together. What new colour appears?',
@@ -54,10 +55,10 @@ function recipeMaker(rng: Rng): Made {
   const r = pick(rng, RECIPES);
   const others = shuffle(rng, RECIPES.filter(x => x.result !== r.result)).slice(0, 2);
   const all = shuffle(rng, [r, ...others]);
-  return { kind: 'recipe', topic: r.result, emoji: '🧪', prompt: 'Which two colours make this colour?',
+  return { kind: 'recipe', topic: r.result, emoji: '🧪', prompt: 'Tap two paint pots to make this colour.', given: [], result: r.result,
     sum: `❓ + ❓ = ${PAINTS[r.result].emoji}`,
     options: all.map(x => ({ id: x.result, label: pair(x) })), target: r.result,
-    tip: 'Try mixing each pair in your head. Which pair makes the colour on the right?',
+    tip: 'Think of two paints that make the colour on the card.',
     note: `${PAINTS[r.a].name} and ${PAINTS[r.b].name} make ${PAINTS[r.result].name}.` };
 }
 
@@ -66,7 +67,7 @@ function missingMaker(rng: Rng): Made {
   const r = pick(rng, RECIPES);
   const [known, missing] = shuffle(rng, [r.a, r.b]);
   const pool = Object.values(PAINTS).filter(p => p.id !== r.result && p.id !== r.a && p.id !== r.b);
-  return { kind: 'mix', topic: `${r.result}-${known}`, emoji: '🧩', prompt: 'Which colour is missing?',
+  return { kind: 'mix', topic: `${r.result}-${known}`, emoji: '🧩', prompt: 'One paint is in the bowl. Tap the other colour.', given: [known], result: r.result,
     sum: `${PAINTS[known].emoji} + ❓ = ${PAINTS[r.result].emoji}`,
     options: shuffle(rng, [PAINTS[missing], ...shuffle(rng, pool).slice(0, 2)]).map(opt), target: missing,
     tip: 'Which paint pot do you add to get the colour at the end?',
@@ -84,15 +85,17 @@ export const HUES: Hue[] = [
 const BASE_TONE = 2;
 const swatch = (h: Hue, tone: number): Swatch => ({ id: String(tone), hex: h.tones[tone], label: `${h.name} swatch` });
 
-function extreme(kind: 'darkest' | 'lightest'): (rng: Rng) => Made {
+function lineUp(kind: 'darkest' | 'lightest'): (rng: Rng) => Made {
   return rng => {
     const h = pick(rng, HUES);
-    const tones = shuffle(rng, [0, 1, 2, 3, 4]).slice(0, 3);
-    const target = kind === 'darkest' ? Math.max(...tones) : Math.min(...tones);
-    return { kind, topic: `${kind}|${h.id}`, emoji: kind === 'darkest' ? '🌑' : '🌕', prompt: `Tap the ${kind} ${h.name}.`,
-      hue: h.id, swatches: tones.map(t => swatch(h, t)), target: String(target),
-      tip: kind === 'darkest' ? 'A dark tone looks deep, like night.' : 'A light tone looks pale, like a cloud.',
-      note: `The ${kind} ${h.name} is the ${kind === 'darkest' ? 'deepest' : 'palest'} one.` };
+    const tones = shuffle(rng, [0, 1, 2, 3, 4]).slice(0, 4);
+    const dark = kind === 'darkest';
+    const order = [...tones].sort((a, b) => (dark ? b - a : a - b));
+    return { kind, topic: `${kind}|${h.id}`, emoji: dark ? '🌑' : '🌕',
+      prompt: `Tap the ${h.name} fish in order, from ${dark ? 'darkest to lightest' : 'lightest to darkest'}.`,
+      hue: h.id, swatches: tones.map(t => swatch(h, t)), target: order.join(','),
+      tip: 'A light tone looks pale, like a cloud. A dark tone looks deep, like night.',
+      note: `These ${h.name} tones go from ${dark ? 'dark to light' : 'light to dark'}.` };
   };
 }
 
@@ -103,7 +106,7 @@ function addMaker(kind: 'addWhite' | 'addBlack'): (rng: Rng) => Made {
     const right = white ? pick(rng, [0, 1]) : pick(rng, [3, 4]);
     const wrongs = white ? [3, 4] : [0, 1];
     return { kind, topic: `${kind}|${h.id}`, emoji: white ? '⚪' : '⚫',
-      prompt: `Add ${white ? 'white' : 'black'} to this ${h.name}. Which tone do you get?`,
+      prompt: `Add ${white ? 'white' : 'black'} to this ${h.name} fish. Which fish will it look like?`,
       hue: h.id, base: swatch(h, BASE_TONE), swatches: shuffle(rng, [right, ...wrongs]).map(t => swatch(h, t)), target: String(right),
       tip: white ? 'White makes a colour lighter and paler.' : 'Black makes a colour darker and deeper.',
       note: `${white ? 'White' : 'Black'} makes ${h.name} ${white ? 'lighter' : 'darker'}.` };
@@ -112,7 +115,7 @@ function addMaker(kind: 'addWhite' | 'addBlack'): (rng: Rng) => Made {
 
 const MAKERS: Partial<Record<Stage, ((rng: Rng) => Made)[]>> = {
   1: [mixMaker, recipeMaker, missingMaker],
-  2: [extreme('darkest'), extreme('lightest'), addMaker('addWhite'), addMaker('addBlack')],
+  2: [lineUp('darkest'), lineUp('lightest'), addMaker('addWhite'), addMaker('addBlack')],
 };
 
 const keyOf = (x: Made) => `${x.kind}|${x.topic}|${x.target}`;

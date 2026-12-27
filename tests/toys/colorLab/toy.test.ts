@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { colorLabToy } from '../../../src/toys/art/colorLab';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
@@ -37,13 +37,15 @@ describe('generateQuestions', () => {
     expect(new Set(qs.map(q => q.kind))).toEqual(new Set(['darkest', 'lightest', 'addWhite', 'addBlack']));
     for (const q of qs) {
       if (!('swatches' in q)) throw new Error('grade 2 picks a swatch');
-      expect(q.swatches).toHaveLength(3);
-      expect(new Set(q.swatches.map(s => s.id)).size).toBe(3);
+      const order = q.kind === 'darkest' || q.kind === 'lightest';
+      const size = order ? 4 : 3;
+      expect(q.swatches).toHaveLength(size);
+      expect(new Set(q.swatches.map(s => s.id)).size).toBe(size);
       const t = Number(q.target);
       const ids = q.swatches.map(s => Number(s.id));
-      expect(ids).toContain(t);
-      if (q.kind === 'darkest') expect(t).toBe(Math.max(...ids));
-      if (q.kind === 'lightest') expect(t).toBe(Math.min(...ids));
+      if (q.kind === 'darkest') expect(q.target).toBe([...ids].sort((a, b) => b - a).join(','));
+      if (q.kind === 'lightest') expect(q.target).toBe([...ids].sort((a, b) => a - b).join(','));
+      if (!order) expect(ids).toContain(t);
       if (q.kind === 'addWhite') expect(ids.filter(i => i < 2)).toEqual([t]);
       if (q.kind === 'addBlack') expect(ids.filter(i => i > 2)).toEqual([t]);
       expect(q.tip).not.toMatch(/wrong/i);
@@ -87,49 +89,75 @@ describe('Challenge does not leak the answer', () => {
       v.destroy();
     }
   });
-  it('grade 2: tapping a swatch selects it', () => {
-    const q = gen(2, 1)[0];
+  const tap = (el: HTMLElement, role: string, i = 0) =>
+    el.querySelectorAll(`[data-role="${role}"]`)[i].dispatchEvent(new MouseEvent('click'));
+  it('grade 2: the line-up is ready only when all four fish are in it', () => {
+    const q = gen(2, 40).find(x => x.kind === 'darkest')!;
     const el = document.createElement('div');
     const v = colorLabToy.renderChallenge(el, q, mkCtx(2));
-    el.querySelector<HTMLElement>('[data-role="swatch"]')!.click();
+    for (const i of [0, 1, 2]) tap(el, 'fish', i);
+    expect(v.hasAnswer!()).toBe(false);
+    tap(el, 'fish', 3);
     expect(v.hasAnswer!()).toBe(true);
     v.reset();
     expect(v.getAnswer()).toBeNull();
+    v.destroy();
+  });
+  it('grade 1: a first wrong try does not show the colour, and a second tap is still possible', async () => {
+    vi.useFakeTimers();
+    const q = gen(1, 40).find(x => 'given' in x && x.given.length === 2)!;
+    if (!('options' in q)) throw new Error('grade 1');
+    const el = document.createElement('div');
+    const v = colorLabToy.renderChallenge(el, q, mkCtx(1));
+    const wrong = q.options.findIndex(o => o.id !== q.target);
+    tap(el, 'choice', wrong);
+    v.getAnswer();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(el.querySelector('[data-role="bowl"]')).toBeNull();
+    tap(el, 'choice', q.options.findIndex(o => o.id === q.target));
+    expect(v.getAnswer()).toBe(q.target);
+    await vi.advanceTimersByTimeAsync(3000);
+    v.destroy();
+    vi.useRealTimers();
   });
 });
 
 describe('Explore differs by grade', () => {
-  const lines = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
+  const lines = (el: HTMLElement) => [...el.querySelectorAll('[data-role="line"]')];
   const verdict = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
-  it('grade 1: the same pot twice is soft, mixing all three pairs finishes', () => {
+  const tap = async (e: Element) => { e.dispatchEvent(new MouseEvent('click')); await vi.advanceTimersByTimeAsync(3000); };
+  it('grade 1: the same pot twice is soft, mixing all three pairs finishes', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
     const v = colorLabToy.explore(el, mkCtx(1));
     const [red, yellow, blue] = lines(el);
     expect(lines(el)).toHaveLength(3);
-    red.click(); red.click();
+    await tap(red); await tap(red);
     expect(verdict(el)).not.toMatch(/wrong/i);
-    yellow.click();
-    expect(verdict(el)).toMatch(/Orange/);
-    yellow.click(); blue.click();
-    expect(verdict(el)).toMatch(/Green/);
-    red.click(); blue.click();
-    expect(verdict(el)).toMatch(/Purple/);
+    await tap(yellow);
+    expect(verdict(el)).toMatch(/orange/);
+    await tap(yellow); await tap(blue);
+    expect(verdict(el)).toMatch(/green/);
+    await tap(red); await tap(blue);
     expect(verdict(el)).toMatch(/all the new colours/);
     v.destroy();
+    vi.useRealTimers();
   });
-  it('grade 2: white goes lighter, black goes darker, both ends finish', () => {
+  it('grade 2: white goes lighter, black goes darker, both ends finish', async () => {
+    vi.useFakeTimers();
     const el = document.createElement('div');
     const v = colorLabToy.explore(el, mkCtx(2));
     const [white, black] = lines(el);
     const hex = () => el.querySelector('[data-role="blob"]')!.getAttribute('data-hex');
     const mid = hex();
-    white.click();
+    await tap(white);
     expect(hex()).not.toBe(mid);
     expect(verdict(el)).toMatch(/lighter/);
-    white.click();
+    await tap(white);
     expect(verdict(el)).toMatch(/lighter/);
-    black.click(); black.click(); black.click(); black.click();
+    for (let i = 0; i < 4; i++) await tap(black);
     expect(verdict(el)).toMatch(/light tone and a dark tone/);
     v.destroy();
+    vi.useRealTimers();
   });
 });
