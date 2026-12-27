@@ -1,0 +1,469 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mood Board pop-up mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:600 17px/1.4 Fredoka,sans-serif;color:#3a2a24;background:#f5eedc;padding:12px 12px 32px;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+button{font:700 17px Fredoka,sans-serif;min-height:56px;border-radius:18px;border:2px solid #CBD5E1;background:#fff;color:#334155;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);padding:4px}
+button:active{translate:0 3px;box-shadow:0 1px 0 rgba(0,0,0,.14)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #3B82F6;outline-offset:3px}
+button[aria-pressed=true]{background:#3a2a24;border-color:#3a2a24;color:#fff}
+.icon{font-size:32px}
+.primary{background:#047857;border-color:#047857;color:#fff}
+.book{position:relative;background:#1f5566;border-radius:18px;padding:8px 8px 12px;box-shadow:0 12px 24px -8px rgba(58,42,36,.5),inset 0 0 0 2px #e0b456}
+#s{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation;background:#f5eedc}
+.book::after{content:"";position:absolute;inset:8px 8px 12px;border-radius:10px;pointer-events:none;background:var(--grain),linear-gradient(90deg,transparent 46%,rgba(58,42,36,.14) 50%,transparent 54%),radial-gradient(ellipse at 40% 20%,rgba(255,232,170,.25),transparent 55%,rgba(58,42,36,.28));mix-blend-mode:multiply}
+.leaf{position:absolute;inset:8px 8px 12px;background:#f5eedc var(--grain);border-radius:10px;transform-origin:left;pointer-events:none;box-shadow:12px 0 24px rgba(58,42,36,.4);z-index:2}
+.cut{filter:url(#cut)}
+.pop{transform-box:fill-box;transform-origin:50% 100%}
+.lids{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
+@keyframes blink{0%,93%,100%{scale:1 1}96%{scale:1 .08}}
+@media(prefers-reduced-motion:reduce){.lids{animation:none}}
+button svg{height:42px;width:100%;display:block}
+svg text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle}
+.say{display:flex;gap:8px;align-items:center;min-height:56px}
+.say p{flex:1;text-align:center;font-size:19px}
+.say button{width:56px;flex:none}
+input[type=range]{width:100%;height:56px;accent-color:#047857}
+.tap{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.ring{fill:none}.ghost{pointer-events:none}
+.tap[aria-pressed=true]>.ring{fill:#bbf7d0;stroke:#047857;stroke-width:5}.tap:focus-visible>.ring{stroke:#3B82F6;stroke-width:5}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+#again{position:absolute;left:14px;top:14px;z-index:3;min-height:44px;font-size:14px;padding:4px 10px}
+</style></head><body><main>
+<div class="row" id="grades"></div>
+<div class="row" id="modes"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-50%" y="-60%" width="200%" height="230%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/>
+<feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/>
+<feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/>
+<feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/>
+<feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+<div class="book" id="book"><svg id="s" viewBox="0 0 400 300" role="img" aria-label="Animated scene"></svg><button id="again">↻ Start again</button></div>
+<div class="say"><p id="say" role="status"></p><button id="hear" aria-label="Hear it again">🔊</button></div>
+<div id="tools"></div>
+<div class="row"><button id="go" class="primary">Check</button><button id="next">Next ➜</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), S=$('s');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let grade=1,mode='explore',topic=0,job=0,run=0,busy=false,check=()=>{};
+
+/* ---------- helpers ---------- */
+function svg(tag,attrs={},parent=S,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;parent.append(e);return e}
+const g=(x=0,y=0,parent=S)=>{const e=svg('g',{},parent);place(e,x,y);return e};
+function place(e,x,y,r=0,s=1){e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e._p=[x,y,r,s]}
+/* move from where it is to a new place; frames can override the path */
+function go(e,x,y,{r=0,s=1,ms=500,ease='cubic-bezier(.34,1.56,.64,1)',delay=0}={}){
+  const from=e.style.transform;place(e,x,y,r,s);
+  return e.animate([{transform:from},{transform:e.style.transform}],{duration:calm?1:ms,delay:calm?0:delay,easing:ease,fill:'backwards'}).finished.catch(()=>{})}
+const loop=(e,frames,ms)=>{if(!calm)e.animate(frames,{duration:ms,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})};
+const wait=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,150):ms));
+let spoken='';
+function say(t){spoken=t;$('say').textContent=t;speak()}
+function speak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spoken.replace(/[^\p{L}\p{N}\s.,!?']/gu,''));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch{}}
+let ac;function beep(f,d=.12,type='sine'){try{ac??=new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+/* our own cut-paper drawings, feet at 0,0, about 60 wide */
+const K='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.8" fill="#3a2a24"/><circle cx="${x+1.2}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
+const face=(y,d=9)=>eye(-d,y)+eye(d,y)+`<path d="M-4 ${y+9} Q0 ${y+13} 4 ${y+9}" fill="none" ${K}/><circle cx="${-d-6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/><circle cx="${d+6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/>`;
+const ART={
+ '🪶':`<path d="M-18 -2 C-14 -30 4 -52 22 -54 C22 -32 10 -10 -18 -2Z" fill="#7cc6ef" ${K}/><path d="M-22 2 L14 -42" fill="none" ${K}/>`,
+ '🍎':`<path d="M0 -38 C10 -50 30 -40 26 -18 C22 0 8 2 0 -3 C-8 2 -22 0 -26 -18 C-30 -40 -10 -50 0 -38Z" fill="#e8413a" ${K}/><path d="M0 -38 Q2 -50 8 -52" fill="none" ${K}/><path d="M4 -46 q10 -10 18 -3 q-9 9 -18 3Z" fill="#62c24c" ${K}/>${face(-24)}`,
+ '🐕':`<ellipse cy="-14" rx="24" ry="15" fill="#d9a25f" ${K}/><path d="M22 -18 q14 -4 12 -18" fill="none" stroke="#d9a25f" stroke-width="7" stroke-linecap="round"/><circle cy="-36" r="21" fill="#e8b878" ${K}/><path d="M-18 -50 q-18 6 -8 30 q10 -4 12 -20Z M18 -50 q18 6 8 30 q-10 -4 -12 -20Z" fill="#8a5a34" ${K}/>${face(-39,8)}`,
+ '🚗':`<path d="M-32 -10 V-24 Q-30 -28 -20 -28 L-12 -44 H14 L24 -28 Q32 -28 32 -20 V-10Z" fill="#d8423a" ${K}/><path d="M-9 -40 H1 V-29 H-15Z M5 -40 H12 L19 -29 H5Z" fill="#c9ecf7" ${K}/><circle cx="-18" cy="-8" r="9" fill="#3a2a24"/><circle cx="18" cy="-8" r="9" fill="#3a2a24"/><circle cx="-18" cy="-8" r="3.5" fill="#ffd766"/><circle cx="18" cy="-8" r="3.5" fill="#ffd766"/>`,
+ '🐘':`<path d="M-24 0 V-14 H-10 V0Z M10 0 V-14 H24 V0Z" fill="#8f9fbc" ${K}/><ellipse cy="-28" rx="32" ry="23" fill="#a9b8d4" ${K}/><ellipse cx="-27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/><ellipse cx="27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/>${face(-42,10)}<path d="M0 -32 q-2 22 12 22" fill="none" stroke="#a9b8d4" stroke-width="9" stroke-linecap="round"/>`,
+ '🐈':`<path d="M20 -8 q22 -2 14 -28" fill="none" stroke="#f0a24a" stroke-width="8" stroke-linecap="round"/><ellipse cy="-18" rx="23" ry="19" fill="#f6b45e" ${K}/><path d="M-19 -52 L-20 -70 L-4 -59Z M19 -52 L20 -70 L4 -59Z" fill="#f6b45e" ${K}/><circle cy="-45" r="20" fill="#f9c27a" ${K}/>${face(-48,8)}`,
+ '🐠':`<path d="M12 -12 L28 -24 V0Z" fill="#ffcf3f" ${K}/><ellipse cy="-12" rx="18" ry="13" fill="#ff8a3c" ${K}/><path d="M-1 -24 q4 11 0 24 M8 -22 q4 10 0 20" fill="none" stroke="#fffdf7" stroke-width="4"/>${eye(-8,-15)}`,
+ '🐢':`<circle cx="-22" cy="-30" r="13" fill="#9fd57a" ${K}/><ellipse cx="-12" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><ellipse cx="18" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><path d="M-18 -8 Q-16 -40 6 -40 Q30 -38 30 -8Z" fill="#4f8f46" ${K}/><path d="M-4 -36 L4 -24 L-6 -12 M14 -36 L4 -24 L18 -12" fill="none" ${K}/>${eye(-27,-32)}${eye(-17,-32)}`,
+ '🐼':`<ellipse cy="-18" rx="25" ry="20" fill="#3a2a24"/><ellipse cy="-16" rx="15" ry="15" fill="#fffdf7"/><circle cx="-18" cy="-64" r="9" fill="#3a2a24"/><circle cx="18" cy="-64" r="9" fill="#3a2a24"/><circle cy="-48" r="24" fill="#fffdf7" ${K}/><ellipse cx="-9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><ellipse cx="9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><circle cx="-8" cy="-51" r="3" fill="#fff"/><circle cx="10" cy="-51" r="3" fill="#fff"/><path d="M-6 -35 Q0 -29 6 -35" fill="none" ${K}/>`,
+ '🍃':`<path d="M-22 0 C-24 -30 2 -40 22 -34 C20 -8 2 6 -22 0Z" fill="#62c24c" ${K}/><path d="M-22 0 L14 -28" fill="none" ${K}/>`,
+ '🪚':`<path d="M-4 -30 L30 -6 L24 -6 L20 -2 L16 -8 L12 -3 L8 -13 L3 -9 L0 -19 L-8 -15Z" fill="#c9d3da" ${K}/><path d="M-22 -36 Q-6 -44 -2 -30 L-10 -14 Q-28 -16 -22 -36Z" fill="#8a5a34" ${K}/>`,
+ '📏':`<rect x="-30" y="-30" width="60" height="18" rx="3" fill="#ffd766" ${K}/><path d="M-20 -30 v8 M-10 -30 v5 M0 -30 v8 M10 -30 v5 M20 -30 v8" fill="none" ${K}/>`,
+ '⚖️':`<rect x="-26" y="-18" width="52" height="18" rx="6" fill="#d8423a" ${K}/><rect x="-30" y="-30" width="60" height="9" rx="4" fill="#c9d3da" ${K}/><circle cy="-9" r="6" fill="#fffdf7" ${K}/>`,
+ '🫗':`<path d="M-18 -44 H16 L14 0 H-16Z" fill="#c9ecf7" ${K}/><path d="M-15 -20 H14 L13 -2 H-14Z" fill="#4fb3ea"/><path d="M16 -36 q16 2 0 22" fill="none" ${K}/>`,
+ '🍚':`<path d="M-20 0 Q-30 -26 -8 -36 L-14 -48 H14 L8 -36 Q30 -26 20 0Z" fill="#ecd49a" ${K}/><path d="M-10 -36 H10" fill="none" ${K}/>`,
+ '🧃':`<path d="M-17 0 V-34 L-9 -44 H9 L17 -34 V0Z" fill="#ff8a3c" ${K}/><circle cy="-17" r="9" fill="#ffd766" ${K}/><path d="M4 -44 L12 -56" fill="none" ${K}/>`,
+ '🎀':`<path d="M0 -22 L-28 -38 V-6Z M0 -22 L28 -38 V-6Z" fill="#e8413a" ${K}/><circle cy="-22" r="8" fill="#d8423a" ${K}/>`,
+ '👣':`<ellipse cx="-13" cy="-14" rx="9" ry="14" fill="#8a5a34" ${K}/><ellipse cx="13" cy="-30" rx="9" ry="14" fill="#8a5a34" ${K}/>`,
+};
+function emoji(ch,size,parent){if(!ART[ch])return svg('text',{'font-size':size,y:0},parent,ch);
+  const o=svg('g',{},parent),a=svg('g',{class:'cut',transform:`scale(${size/48})`},o);a.innerHTML=ART[ch];return o}
+function burst(x,y,colors=['#e8413a','#ffcf3f','#4fb3ea','#62c24c'],n=18){for(let i=0;i<n;i++){const p=g(x,y);svg('path',{d:i%3?'M-6 -4 L7 -6 L4 6 L-5 4Z':'M0 -9 L3 -3 L9 -2 L4 3 L6 9 L0 5 L-6 9 L-4 3 L-9 -2 L-3 -3Z',fill:colors[i%colors.length],stroke:'#fffdf7','stroke-width':1.5},p);const a=i/n*6.28,d=60+i%3*30;
+  go(p,x+Math.cos(a)*d,y+Math.sin(a)*d-30,{r:i*40,ms:700,ease:'cubic-bezier(.2,.8,.4,1)'}).then(()=>go(p,p._p[0],p._p[1]+90,{s:0,ms:500,ease:'ease-in'})).then(()=>p.remove())}}
+function win(x,y,pip){burst(x,y);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110));pip?.mood('happy');pip?.jump()}
+
+/* ---------- the approved characters (same code as phase2-characters-paper.html) ---------- */
+const FRIENDS=(()=>{
+const INK='#3a2a24',K=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const el=(tag,at,fill,extra=K)=>`<${tag} ${at} fill="${fill}" ${extra}/>`;
+const P=(d,fill,extra)=>el('path',`d="${d}"`,fill,extra);
+const O=(x,y,rx,ry,fill,extra)=>el('ellipse',`cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`,fill,extra);
+const line=(d,w=5,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dPath=(cx,cy,rx,ry)=>`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${rx*2} 0a${rx} ${ry} 0 1 0 ${-rx*2} 0Z`;
+let uid=0;
+/* the paper-book look: a hard crescent of shade on one side, then the ink line, then a small gloss */
+function cut(d,base,shade,gloss){const id='c'+uid++;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(-13 -9)"/></g>`
+    +P(d,'none')+(gloss?O(gloss[0],gloss[1],9,6,'#fff',`opacity=".55" transform="rotate(-35 ${gloss[0]} ${gloss[1]})"`):'');}
+/* one face for everyone: tall oval eyes, two lights, wide pink cheeks */
+function face(mood,y,dx=27,k=1){
+  const eye=x=>mood==='happy'?line(`M${x-11} ${y+4}q11 -20 22 0`,6)
+    :`<g class="lids"><ellipse cx="${x}" cy="${y}" rx="${(mood==='wow'?12:10)*k}" ry="${(mood==='wow'?18:15)*k}" fill="${INK}"/><ellipse cx="${x-3*k}" cy="${y-6*k}" rx="${3.8*k}" ry="${5.5*k}" fill="#fff"/><circle cx="${x+3*k}" cy="${y+7*k}" r="${2*k}" fill="#fff"/></g>`;
+  const brow=mood==='hmm'?line(`M${100-dx-12} ${y-22}l21 -7`)+line(`M${100+dx-9} ${y-28}l21 7`):'';
+  return eye(100-dx)+eye(100+dx)+brow+O(100-dx-16,y+19,13,8,'#ff7878','opacity=".5"')+O(100+dx+16,y+19,13,8,'#ff7878','opacity=".5"');}
+const mouth=(mood,y)=>mood==='happy'?P(`M86 ${y}q14 26 28 0z`,'#8a2a2a')+O(100,y+10,7,4,'#ef6f6f','')
+  :mood==='wow'?O(100,y+8,7,9,'#8a2a2a'):mood==='hmm'?line(`M87 ${y+9}c8 -10 16 8 26 -3`):line(`M89 ${y+1}q11 11 22 0`);
+const shadow=O(100,207,52,7,INK,'opacity=".2"');
+const feet=(c,s)=>cut(dPath(80,197,19,10),c,s)+cut(dPath(120,197,19,10),c,s);
+const body=(c,s,belly)=>cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z',c,s)+(belly?O(100,176,19,17,belly,''):'');
+const arms=(c,s,mood)=>(mood==='happy'?['M74 160Q40 150 36 122Q58 116 82 148Z','M126 160Q160 150 164 122Q142 116 118 148Z']
+  :mood==='hmm'?['M74 156Q50 178 68 188Q82 180 86 162Z','M128 158Q142 170 108 150Q108 138 122 142Z']
+  :['M74 154Q52 172 58 190Q76 186 84 164Z','M126 154Q148 172 142 190Q124 186 116 164Z']).map(d=>cut(d,c,s)).join('');
+const HEAD=dPath(100,88,70,63);
+const FRIENDS={
+ 'Hoho the owl':m=>body('#6D5BD0','#4C3FA6')+O(100,174,25,21,'#F4ECFF','')+line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0',3.5,'#B9A8F0')+arms('#6D5BD0','#4C3FA6',m)
+   +cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z','#6D5BD0','#4C3FA6',[64,44])
+   +O(72,88,31,33,'#F4ECFF','')+O(128,88,31,33,'#F4ECFF','')+face(m,86,28)
+   +(m==='happy'||m==='wow'?P('M89 108q11 -8 22 0l-11 24z','#F59E0B')+P('M94 118h12l-6 11z','#8a2a2a',''):P('M90 108q10 -6 20 0l-10 17z','#F59E0B'))+feet('#F59E0B','#c9780a'),
+ 'Dog':m=>body('#eebd7a','#c99150','#fff1d8')+arms('#eebd7a','#c99150',m)+cut(HEAD,'#eebd7a','#c99150',[68,46])
+   +cut('M50 38C12 38 10 108 30 122C54 118 62 80 70 42Z','#9a6038','#77462a')+cut('M150 38C188 38 190 108 170 122C146 118 138 80 130 42Z','#9a6038','#77462a')
+   +O(100,116,31,23,'#fff1d8','')+face(m,88)+O(100,106,10,7,INK)+mouth(m,118)+feet('#eebd7a','#c99150'),
+ 'Cat':m=>line('M128 182q52 6 40 -50',18,INK)+line('M128 182q52 6 40 -50',11,'#f6a24e')+body('#f9b561','#d98a34','#fff1d8')+arms('#f9b561','#d98a34',m)
+   +cut('M38 68L34 10L86 30Z','#f9b561','#d98a34')+cut('M162 68L166 10L114 30Z','#f9b561','#d98a34')+P('M45 46L43 24L64 34Z','#ff9a9a','')+P('M155 46L157 24L136 34Z','#ff9a9a','')
+   +cut(HEAD,'#f9b561','#d98a34',[66,48])+line('M87 30v14M100 27v19M113 30v14',6,'#d98a34')+face(m,88)+P('M94 108h12l-6 7z','#e8413a')+mouth(m,118)
+   +line('M36 104l22 3M38 120l21 -4M164 104l-22 3M162 120l-21 -4',3)+feet('#f9b561','#d98a34'),
+ 'Panda':m=>body('#4a3830','#2a1d18','#fffdf7')+arms('#4a3830','#2a1d18',m)+cut(dPath(48,36,23,23),'#4a3830','#2a1d18')+cut(dPath(152,36,23,23),'#4a3830','#2a1d18')
+   +cut(HEAD,'#fffdf7','#e4d8c4')+O(72,90,22,27,'#4a3830','transform="rotate(32 72 90)"')+O(128,90,22,27,'#4a3830','transform="rotate(-32 128 90)"')
+   +(m==='happy'?line('M62 92q11 -18 22 0M116 92q11 -18 22 0',6,'#fffdf7')+O(56,111,13,8,'#ff7878','opacity=".5"')+O(144,111,13,8,'#ff7878','opacity=".5"'):face(m,88,27,.85).replace(/fill="#3a2a24"/g,'fill="#160f0c"'))+O(100,110,9,6,INK)+mouth(m,120)+feet('#4a3830','#2a1d18'),
+ 'Turtle':m=>cut('M46 192C36 140 62 120 100 120S164 140 154 192Z','#62a653','#3f7d38')+body('#ecd49a','#c9a864')+line('M80 168h40M82 182h36',3,'#c9a864')+arms('#9fd57a','#6fb553',m)
+   +cut(HEAD,'#a8dc82','#76b95a',[66,48])+O(80,38,9,6,'#76b95a','')+O(98,33,5,4,'#76b95a','')+face(m,86)+mouth(m,112)+feet('#9fd57a','#6fb553'),
+ 'Elephant':m=>body('#b9c7e0','#8b9cbd','#e3e9f6')+arms('#b9c7e0','#8b9cbd',m)+cut(dPath(32,86,31,48),'#b9c7e0','#8b9cbd')+cut(dPath(168,86,31,48),'#b9c7e0','#8b9cbd')+O(32,88,17,31,'#ffb3c1','')+O(168,88,17,31,'#ffb3c1','')
+   +cut(dPath(100,84,60,60),'#c5d2ea','#93a4c6',[72,46])+face(m,76,25)
+   +(d=>line(d,21,INK)+line(d,13,'#c5d2ea'))(m==='happy'?'M100 98q-4 34 24 30q15 -6 9 -23':'M100 98q-2 28 6 40q8 10 18 2')+feet('#b9c7e0','#8b9cbd'),
+};
+return FRIENDS})();
+/* drawn on a 200x220 card with feet at 100,207: move the feet to 0,0 */
+const friend=(name,mood,k)=>`<g transform="scale(${k}) translate(-100 -207)">${FRIENDS[name](mood)}</g>`;
+/* a fresh copy every time, so clip ids never repeat */
+for(const[ch,name]of[['🐕','Dog'],['🐈','Cat'],['🐢','Turtle'],['🐼','Panda'],['🐘','Elephant']])
+  Object.defineProperty(ART,ch,{get:()=>friend(name,'calm',.34)});
+
+/* ---------- Hoho, the guide ---------- */
+function pipAt(x,y,scale=1){
+  const o=g(x,y),j=svg('g',{class:'cut'},o),b=svg('g',{},j);o.classList.add('ghost');
+  loop(b,[{scale:'1 1'},{scale:'1.02 .975'}],900);
+  o.style.transform+=` scale(${scale})`;o._p=[x,y,0,scale];
+  o.mood=m=>b.innerHTML=friend('Hoho the owl',m,.42);
+  o.jump=()=>{if(!calm)j.animate([{translate:'0 0'},{translate:'0 -34px',scale:'.95 1.08'},{translate:'0 0',scale:'1.12 .88'},{translate:'0 0',scale:'1 1'}],{duration:520,iterations:2})};
+  o.mood('calm');return o}
+
+/* ---------- the picture itself is the button ---------- */
+function tap(e,label,fn){e.setAttribute('role','button');e.setAttribute('tabindex',0);e.setAttribute('aria-label',label);e.classList.add('tap');e.onclick=fn;
+  e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fn(ev)}};return e}
+/* a ring under it, a see-through finger-sized area over it */
+const touch=(e,w,h,dy=0)=>{const r=svg('ellipse',{class:'ring',cy:dy+2,rx:w/2,ry:11},e);e.prepend(r);svg('rect',{x:-w/2,y:dy-h+12,width:w,height:h,fill:'transparent'},e);return e};
+function item(x,y,ch,size,label,fn,parent=S){const o=g(x,y,parent),b=svg('g',{class:'bob'},o);emoji(ch,size,b);touch(o,Math.max(62,size+10),Math.max(62,size+14));return tap(o,label,fn)}
+/* a hanging paper label with a word or a number */
+function sign(x,y,text,fn,w=96){const o=g(x,y);svg('rect',{class:'ring',x:-w/2-5,y:-33,width:w+10,height:66,rx:18},o);const b=svg('g',{class:'cut bob'},o);
+  svg('rect',{x:-w/2,y:-28,width:w,height:56,rx:14,fill:'#fffdf7',stroke:'#3a2a24','stroke-width':2.5},b);svg('text',{y:7,'font-size':19,fill:'#3a2a24'},b,text);return tap(o,text,fn)}
+/* remembers which picture was chosen and rings it */
+function chooser(fn){let chosen=null;const all=[];return{add(key,make){const e=make(()=>{chosen=key;all.forEach(x=>x.setAttribute('aria-pressed',x===e));beep(420);fn?.(key)});e.setAttribute('aria-pressed','false');all.push(e);return e},get:()=>chosen}}
+/* where on the page a finger is */
+function at(ev){const m=S.getScreenCTM?.();return m&&ev.clientX!==undefined?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):null}
+
+/* a piece of paper that springs up from the page */
+function popUp(e,delay){if(!calm)e.animate([{scale:'1 0',rotate:'-4deg'},{scale:'1 1',rotate:'0deg'}],{duration:620,delay,easing:'cubic-bezier(.3,1.7,.5,1)',fill:'backwards'})}
+function piece(markup,delay,sway){const o=svg('g',{class:'pop'}),i=svg('g',{class:'cut pop'},o);i.innerHTML=markup;popUp(o,delay);
+  if(sway)loop(i,[{rotate:-sway+'deg'},{rotate:sway+'deg'}],1800+delay);return o}
+const L='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+/* paper grain, painted once */
+{const c=document.createElement('canvas');const x=c.getContext?.('2d');if(x){c.width=c.height=160;for(let i=0;i<5200;i++){x.fillStyle=`rgba(90,70,50,${Math.random()*.16})`;x.fillRect(Math.random()*160,Math.random()*160,1+Math.random()*2,1)}
+  document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}}
+
+let retry=false;
+function btn(text,fn,cls=''){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;
+  if(ART[text]){b.innerHTML=`<svg viewBox="-36 -74 72 78" aria-hidden="true">${ART[text]}</svg>`;b.setAttribute('aria-label',text)}return b}
+function turnPage(){if(calm)return;const l=document.createElement('div');l.className='leaf';$('book').append(l);
+  l.animate([{transform:'perspective(900px) rotateY(0deg)'},{transform:'perspective(900px) rotateY(-100deg)',opacity:.2}],{duration:600,easing:'cubic-bezier(.5,0,.3,1)'}).finished.then(()=>l.remove()).catch(()=>{})}
+const row=(...k)=>{const d=document.createElement('div');d.className='row';d.append(...k);return d};
+const tools=(...k)=>$('tools').replaceChildren(...k);
+const press=(b,on)=>{b.setAttribute('aria-pressed',on);return b};
+/* ========== Mood Board, grades 1-3 ========== */
+const rnd=n=>Math.random()*n|0, pickOne=a=>a[rnd(a.length)], mixUp=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const INK='#3a2a24';
+let pip;const guide=()=>pip=pipAt(36,294,.55);
+const sad=t=>{pip.mood('hmm');beep(180,.25,'triangle');say(t)};
+const good=(x,y,t)=>{win(x,y,pip);say(t)};
+function room(sky,floor='#cfe3a4'){S.replaceChildren();svg('rect',{width:400,height:300,fill:sky});
+  piece(`<path d="M-10 232 Q100 222 200 232 T410 228 V310 H-10Z" fill="${floor}" ${L}/>`,0);
+  svg('rect',{width:400,height:300,fill:'#fffaf0',opacity:.35});guide()}
+const move=(e,kf,o)=>{if(!calm)e.animate(kf,{fill:'backwards',easing:'ease-out',...o})};
+/* a cut-paper piece drawn around 0,0 */
+function art(parent,markup,x=0,y=0,k=1){const o=g(x,y,parent);place(o,x,y,0,k);const b=svg('g',{class:'cut'},o);b.innerHTML=markup;o.b=b;return o}
+const card=(parent,w,h,fill='#fffdf7')=>svg('rect',{class:'cut',x:-w/2,y:-h/2,width:w,height:h,rx:12,fill,stroke:INK,'stroke-width':2.5},parent);
+/* a picture you can tap: ring, drawing, finger-sized area */
+function pic(x,y,w,h,label,fn,draw,parent=S){const o=g(x,y,parent);svg('rect',{class:'ring',x:-w/2-4,y:-h/2-4,width:w+8,height:h+8,rx:16},o);const b=svg('g',{},o);draw(b);
+  svg('rect',{x:-w/2,y:-h/2,width:w,height:h,fill:'transparent'},o);o.b=b;o.setAttribute('aria-pressed','false');return tap(o,label,fn)}
+const on=(e,v)=>e.setAttribute('aria-pressed',v);
+
+/* ---------- things for grade 1: c() is the colour slot, grey paper until a feeling is chosen ---------- */
+const c=(v,own)=>`style="fill:var(--${v},${own});transition:fill .8s"`;
+const THING={
+ fish:`<path d="M14 0 L30 -14 V14Z" ${c('c','#ffcf3f')} ${L}/><ellipse rx="22" ry="15" ${c('b','#ff8a3c')} ${L}/>${eye(-10,-3)}<path d="M-16 6 q5 4 10 1" fill="none" ${L}/>`,
+ shell:`<path d="M0 16 C-30 6 -26 -20 0 -18 C26 -20 30 6 0 16Z" ${c('c','#ffb3c1')} ${L}/><path d="M0 16 V-18 M0 16 L-16 -12 M0 16 L16 -12" fill="none" ${L}/>`,
+ boat:`<path d="M-2 4 V-34 L22 0Z" ${c('c','#fffdf7')} ${L}/><path d="M-30 4 H30 L20 20 H-20Z" ${c('a','#d8423a')} ${L}/>`,
+ cow:`<path d="M-16 8 V22 M14 8 V22" fill="none" stroke="#3a2a24" stroke-width="7"/><ellipse rx="27" ry="17" fill="#fffdf7" ${L}/><path d="M-8 -12 q12 8 16 -2 q4 12 -10 14Z" fill="#8a5a34"/><circle cx="-22" cy="-12" r="14" fill="#fffdf7" ${L}/>${eye(-27,-15)}${eye(-18,-15)}<ellipse cx="-22" cy="-5" rx="9" ry="6" fill="#ffb3c1" ${L}/>`,
+ barn:`<path d="M-30 22 V-10 L0 -34 L30 -10 V22Z" ${c('a','#d8423a')} ${L}/><path d="M-10 22 V2 H10 V22" fill="#fff1d8" ${L}/>`,
+ corn:`<ellipse cy="-6" rx="11" ry="24" ${c('c','#ffd23f')} ${L}/><path d="M0 24 C-28 18 -18 -10 -14 -16 C-12 6 0 8 0 24 C0 8 12 6 14 -16 C18 -10 28 18 0 24Z" ${c('b','#62c24c')} ${L}/>`,
+ rocket:`<path d="M-12 14 L-24 24 V6Z M12 14 L24 24 V6Z" ${c('c','#ffcf3f')} ${L}/><path d="M0 -34 C18 -18 16 8 10 20 H-10 C-16 8 -18 -18 0 -34Z" ${c('a','#e8413a')} ${L}/><circle cy="-8" r="8" fill="#c9ecf7" ${L}/>`,
+ planet:`<circle r="20" ${c('b','#4fb3ea')} ${L}/><ellipse rx="32" ry="8" fill="none" stroke="#3a2a24" stroke-width="3" transform="rotate(-18)"/>`,
+ star:`<path d="M0 -20 L6 -6 L21 -5 L10 5 L13 20 L0 12 L-13 20 L-10 5 L-21 -5 L-6 -6Z" ${c('c','#ffd23f')} ${L}/>`,
+ tree:`<path d="M-5 26 V6 H5 V26Z" fill="#8a5a34" ${L}/><path d="M0 -36 L22 -6 H12 L28 14 H-28 L-12 -6 H-22Z" ${c('b','#4f8f46')} ${L}/>`,
+ mushroom:`<path d="M-9 20 Q-6 4 -8 -2 H8 Q6 4 9 20Z" fill="#fff1d8" ${L}/><path d="M-26 0 Q-24 -28 0 -28 Q24 -28 26 0Z" ${c('a','#e8413a')} ${L}/><circle cx="-10" cy="-14" r="4" fill="#fffdf7"/><circle cx="8" cy="-18" r="3" fill="#fffdf7"/>`,
+ owl:`<ellipse rx="19" ry="23" ${c('c','#c99150')} ${L}/><circle cx="-8" cy="-7" r="9" fill="#fffdf7" ${L}/><circle cx="8" cy="-7" r="9" fill="#fffdf7" ${L}/>${eye(-8,-7)}${eye(8,-7)}<path d="M-4 3 H4 L0 10Z" fill="#f59e0b" ${L}/>`,
+};
+/* [thing, x, y, scale] inside a 248 x 168 picture */
+const SCENES={
+ sea:['Sea','#dff3fb',[['boat',52,-30,1.1],['fish',-40,22,1.2],['fish',34,48,.9],['shell',-92,58,.9]]],
+ farm:['Farm','#eef6d4',[['barn',-52,-4,1.5],['cow',46,32,1.1],['corn',102,30,1],['corn',-102,44,.9]]],
+ space:['Space','#e4e0f4',[['rocket',-16,4,1.5],['planet',72,-34,1.1],['star',-82,-42,.9],['star',62,46,.7],['star',-76,42,.6]]],
+ forest:['Forest','#e4f1dd',[['tree',-78,8,1.6],['tree',76,0,1.4],['owl',2,-22,1.1],['mushroom',-20,48,1],['mushroom',30,52,.7]]]};
+const FEEL={happy:{a:'#e8413a',b:'#ff9a3c',c:'#ffd23f',bg:'#ffe3ae'},calm:{a:'#3b82c4',b:'#4fae7a',c:'#8b6fd0',bg:'#c9e4ff'}};
+const SUN=`<g class="rays">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M-4 -26 L0 -38 L4 -26Z" fill="#ffd23f" transform="rotate(${a})"/>`).join('')}</g><circle r="23" fill="#ffd23f" ${L}/><path d="M-12 -4 q4 -7 8 0 M4 -4 q4 -7 8 0 M-9 6 q9 10 18 0" fill="none" ${L}/>`;
+const MOON=`<circle r="24" fill="#e8ecff" ${L}/><path d="M-13 -3 q4 6 9 0 M4 -3 q4 6 9 0 M-5 10 q5 4 10 0" fill="none" ${L}/>`;
+
+/* ---------- Explore 1: pick a picture, then pour in a feeling ---------- */
+function explore1(){room('#f7efd6','#e3c79a');
+  art(S,`<path d="M-96 96 L-60 -40 M96 96 L60 -40" fill="none" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/>`,200,128);
+  const frame=g(200,108);card(frame,264,184,'#c99150');const paper=svg('rect',{x:-124,y:-84,width:248,height:168,rx:6,fill:'#fffdf7'},frame);
+  paper.style.transition='fill .8s';const sc=g(0,0,frame),sky=g(0,0,frame);
+  let subj=null,feel=null,things=[];const subs=new Set(),feels=new Set();
+  const dress=()=>{const p=FEEL[feel];for(const k of['a','b','c'])sc.style.setProperty('--'+k,p?p[k]:'#f4efe2');paper.style.fill=p?p.bg:'#fffdf7';
+    sky.replaceChildren();things.forEach(t=>t.b.getAnimations().forEach(a=>a.cancel()));if(!p)return;
+    const orb=art(sky,feel==='happy'?SUN:MOON,88,-48,.9);popUp(orb.b,0);
+    if(feel==='happy'){const r=orb.querySelector('.rays');if(r)loop(r,[{rotate:'0deg'},{rotate:'45deg'}],1400);
+      things.forEach((t,i)=>move(t.b,[{translate:'0 0'},{translate:'0 -11px',scale:'1.05 .96'}],{duration:330,delay:i*90,iterations:Infinity,direction:'alternate'}))}
+    else things.forEach((t,i)=>move(t.b,[{rotate:'-4deg',translate:'-4px 0'},{rotate:'4deg',translate:'4px 0'}],{duration:2200,delay:i*300,iterations:Infinity,direction:'alternate',easing:'ease-in-out'}))};
+  const done=()=>{if(subs.size>=2&&feels.size===2)good(200,100,'You chose subjects and feelings!')};
+  const subjects=Object.keys(SCENES).map((key,i)=>pic(112+i*74,258,62,58,SCENES[key][0],()=>{beep(420);subj=key;subs.add(key);subjects.forEach((x,k)=>on(x,k===i));
+      sc.replaceChildren();things=SCENES[key][2].map(([t,x,y,k],j)=>{const o=art(sc,THING[t],x,y,k);popUp(o.b,j*110);return o});dress();
+      say(SCENES[key][0]+'. Now pick a paint pot.');done()},
+    b=>{card(b,60,56,SCENES[key][1]);art(b,THING[SCENES[key][2][key==='space'?0:0][0]],0,2,.75)}));
+  const pots=['happy','calm'].map((key,i)=>pic(i?368:32,108,52,84,key==='happy'?'Happy paint':'Calm paint',()=>{if(!subj)return say('Pick a picture first.');
+      beep(key==='happy'?660:330,.3);feel=key;feels.add(key);pots.forEach((x,k)=>on(x,k===i));
+      for(let n=0;n<7;n++){const d=g(i?368:32,70);svg('circle',{r:7,fill:FEEL[key][['a','b','c'][n%3]]},d);go(d,110+rnd(180),50+rnd(110),{ms:550,delay:n*50,ease:'ease-in'}).then(()=>go(d,d._p[0],d._p[1],{s:4,ms:200})).then(()=>d.remove())}
+      setTimeout(dress,calm?0:450);say(key==='happy'?'Red, orange and yellow feel happy.':'Blue, green and purple feel calm.');done()},
+    b=>{const p=FEEL[key];art(b,`<path d="M-22 -8 H22 L16 36 H-16Z" fill="#fffdf7" ${L}/><ellipse cy="-8" rx="22" ry="7" fill="${p.a}" ${L}/><circle cx="-8" cy="8" r="6" fill="${p.b}"/><circle cx="8" cy="18" r="6" fill="${p.c}"/>`);art(b,key==='happy'?SUN:MOON,0,-30,.5)}));
+  say('Pick a picture. Then pour in a feeling.')}
+
+/* ---------- sorting: drag a card, or tap the card then the place ---------- */
+function sorting(cards,drawBin,binNames,prompt,onRight,hint){const cx=[136,304];let held=null;const where=cards.map(()=>null),home=i=>[80+i*86,52];
+  cx.forEach((x,k)=>{const s=pic(x,180,156,124,binNames[k],()=>held!==null&&put(held,k),b=>drawBin(b,k));s.removeAttribute('aria-pressed')});
+  const els=cards.map((cd,i)=>{const o=g(...home(i));svg('rect',{class:'ring',x:-37,y:-37,width:74,height:74,rx:16},o);const b=svg('g',{},o);card(b,68,68);cd.draw(b);
+    svg('rect',{x:-36,y:-36,width:72,height:72,fill:'transparent'},o);o.style.touchAction='none';tap(o,'Card '+(i+1),()=>{});o.onclick=null;on(o,false);
+    let from=null,moved=false;
+    o.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}};
+    o.onpointerdown=e=>{if(busy)return;from=at(e);moved=false;o.setPointerCapture(e.pointerId)};
+    o.onpointermove=e=>{if(!from)return;const q=at(e);if(q&&Math.hypot(q.x-from.x,q.y-from.y)>8)moved=true;if(moved&&q){S.append(o);place(o,q.x,q.y,-4)}};
+    o.onpointerup=o.onpointercancel=e=>{if(!from)return;from=null;const q=at(e);if(!moved)return pick(i);
+      const k=q&&q.y>100?cx.findIndex(x=>Math.abs(q.x-x)<84):-1;if(k>=0)put(i,k);else back(i)};
+    return o});
+  const pick=i=>{if(busy)return;if(where[i]!==null)return back(i);held=i;beep(420);els.forEach((e,j)=>on(e,i===j))};
+  const lay=()=>cx.forEach((x,k)=>where.map((w,i)=>w===k?i:-1).filter(i=>i>=0).forEach((i,n)=>{S.append(els[i]);go(els[i],x-36+(n%2)*72,196+(n>1?30:0),{s:.8,ms:350})}));
+  function put(i,k){where[i]=k;held=null;on(els[i],false);beep(520);lay()}
+  function back(i){where[i]=null;held=null;on(els[i],false);go(els[i],...home(i),{ms:350});lay()}
+  say(prompt);
+  check=async()=>{if(where.includes(null))return say('Move all the cards first.');busy=true;const wrong=cards.map((cd,i)=>cd.bin!==where[i]?i:-1).filter(i=>i>=0);
+    if(!wrong.length){els.forEach((e,i)=>move(e,[{translate:'0 0'},{translate:'0 -16px'},{translate:'0 0'}],{duration:450,delay:i*90}));good(220,110,onRight)}
+    else{sad(hint);await wait(1400);wrong.forEach(back);pip.mood('calm')}busy=false}}
+
+const BLOB=fill=>`<path d="M-2 -23 C10 -30 14 -16 22 -12 C32 -4 20 4 22 14 C18 28 6 18 -4 23 C-18 28 -16 12 -23 6 C-32 -8 -16 -10 -16 -18 C-14 -26 -8 -20 -2 -23Z" fill="${fill}" ${L}/><ellipse cx="-8" cy="-10" rx="6" ry="4" fill="#fff" opacity=".6"/>`;
+function playFeel(){room('#dff3d8');
+  const cards=mixUp([['#e8413a',0],['#ff9a3c',0],['#ffd23f',0]]).slice(0,2).concat(mixUp([['#3b82c4',1],['#4fae7a',1],['#8b6fd0',1]]).slice(0,2));
+  sorting(mixUp(cards).map(([fill,bin])=>({bin,draw:b=>art(b,BLOB(fill))})),(b,k)=>{card(b,150,120,'#fffdf7');const o=art(b,k?MOON:SUN,0,-22,1);
+      const r=o.querySelector('.rays');if(r)loop(r,[{rotate:'0deg'},{rotate:'45deg'}],1600);else loop(o.b,[{rotate:'-8deg'},{rotate:'8deg'}],2400);
+      svg('text',{y:50,'font-size':20,fill:INK},b,k?'Calm':'Happy')},['Happy','Calm'],'Which feeling does each colour show?',
+    'Red, orange and yellow feel happy. Blue, green and purple feel calm.','Think of the warm sun and the cool water.')}
+const HOME={sea:['fish','shell','boat'],farm:['cow','barn','corn'],space:['rocket','planet','star'],forest:['tree','mushroom','owl']};
+const BACK={sea:`<path d="M-72 0 q18 -12 36 0 t36 0 t36 0 t36 0 V52 H-72Z" fill="#8fd0ee" ${L}/>`,farm:`<path d="M-72 14 Q-20 -10 72 8 V52 H-72Z" fill="#b9dc7a" ${L}/><path d="M-66 8 H66 M-54 -2 V24 M-18 -2 V24 M18 -2 V24 M54 -2 V24" fill="none" stroke="#8a5a34" stroke-width="4"/>`,
+  space:`<rect x="-72" y="-54" width="144" height="106" rx="8" fill="#3d3a6b"/><g fill="#fff"><circle cx="-48" cy="-30" r="2"/><circle cx="30" cy="-40" r="2"/><circle cx="54" cy="6" r="2"/><circle cx="-20" cy="20" r="2"/></g>`,
+  forest:`<path d="M-72 20 Q0 -4 72 20 V52 H-72Z" fill="#7cae62" ${L}/><path d="M-56 16 V-36 M52 16 V-36" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>`};
+function playSubject(){room('#f7efd6');const two=mixUp(Object.keys(SCENES)).slice(0,2);
+  const cards=mixUp(two.flatMap((key,k)=>mixUp(HOME[key]).slice(0,2).map(t=>({bin:k,draw:b=>art(b,THING[t])}))));
+  sorting(cards,(b,k)=>{card(b,150,120,SCENES[two[k]][1]);art(b,BACK[two[k]],0,4);const n=g(0,-44,b);card(n,70,24);svg('text',{y:6,'font-size':16,fill:INK},n,SCENES[two[k]][0])},
+    two.map(t=>SCENES[t][0]),'Put each thing in its picture.',two.map(t=>SCENES[t][0]).join(' and ')+'. Everything is in its place!','Where would you see it?')}
+
+/* ---------- ideas for grade 2: one outline each, made in different ways ---------- */
+const IDEA={
+ fish:['#ff8a3c','M-30 0 C-18 -24 14 -20 22 -4 L36 -18 V18 L22 4 C14 20 -18 24 -30 0Z','<circle cx="-17" cy="-4" r="3.5" fill="#3a2a24"/>'],
+ cat:['#f6b45e','M-24 -30 L-8 -18 H8 L24 -30 L26 -2 C32 34 -32 34 -26 -2Z','<circle cx="-10" cy="0" r="3.5" fill="#3a2a24"/><circle cx="10" cy="0" r="3.5" fill="#3a2a24"/><path d="M-6 11 q6 6 12 0" fill="none" stroke="#3a2a24" stroke-width="2.5"/>'],
+ house:['#e8736b','M-24 26 V-4 L-32 -4 L0 -30 L32 -4 H24 V26Z','<path d="M-7 26 V8 H7 V26" fill="#fff1d8" stroke="#3a2a24" stroke-width="2.5"/>'],
+ apple:['#e8413a','M0 -18 C12 -32 32 -20 28 2 C24 24 8 34 0 26 C-8 34 -24 24 -28 2 C-32 -20 -12 -32 0 -18Z','<path d="M0 -18 Q0 -30 8 -34" fill="none" stroke="#3a2a24" stroke-width="3"/>']};
+let uid=0;
+function made(parent,id,way){const[fill,d,extra]=IDEA[id],o=svg('g',{},parent),k='cp'+uid++;
+  const clip=`<clipPath id="${k}"><path d="${d}"/></clipPath>`;
+  o.innerHTML={
+   paint:`<path d="${d}" fill="${fill}" ${L}/>${clip}<path clip-path="url(#${k})" d="M-34 -12 Q0 -26 34 -8 M-34 8 Q0 -4 34 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"/>${extra}`,
+   clay:`<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="12" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#3a2a24" opacity=".25" stroke-width="3" transform="translate(1 3) scale(.93)"/><g fill="#fff" opacity=".35"><ellipse cx="-12" cy="-10" rx="8" ry="5"/><circle cx="10" cy="14" r="4"/></g>${extra}`,
+   torn:`${clip}<path d="${d}" fill="#fffdf7" stroke="#fffdf7" stroke-width="7" stroke-dasharray="4 3"/><g clip-path="url(#${k})"><path d="M-40 -40 H4 L-6 -14 L8 8 L-4 40 H-40Z" fill="${fill}"/><path d="M4 -40 H40 V6 L18 0 L8 8 L-6 -14Z" fill="#ffd23f"/><path d="M8 8 L18 0 L40 6 V40 H-4Z" fill="#4fb3ea"/></g>${extra}`,
+   print:`<g transform="translate(5 4)" opacity=".3"><path d="${d}" fill="${fill}"/></g>${clip}<path d="${d}" fill="${fill}" opacity=".85"/><g clip-path="url(#${k})" fill="#fffdf7">${Array.from({length:30},(_,i)=>`<circle cx="${-30+(i%6)*12+(i/6|0)%2*6}" cy="${-28+(i/6|0)*13}" r="2.2"/>`).join('')}</g>${extra}`,
+   chalk:`<rect x="-42" y="-36" width="84" height="72" rx="6" fill="#2f4a42"/><path d="${d}" fill="none" stroke="#f5f1e4" stroke-width="3.5" stroke-dasharray="9 3" stroke-linecap="round"/><g style="filter:invert(.92)">${extra.replace(/fill="#fff1d8"/g,'fill="none"')}</g>`,
+   line:`<path d="${d}" fill="#fffdf7" ${L}/>${extra}`}[way];
+  return o}
+const WAY={paint:'paint',clay:'clay',torn:'torn paper',print:'printing',chalk:'chalk'};
+const TOOL={
+ idea:`<path d="M-9 12 C-9 4 -20 -2 -20 -14 C-20 -26 -10 -32 0 -32 C10 -32 20 -26 20 -14 C20 -2 9 4 9 12Z" fill="#ffd23f" ${L}/><path d="M-8 18 H8 M-6 25 H6" fill="none" ${L}/>`,
+ sketch:`<path d="M-22 22 L-18 8 L14 -26 L26 -15 L-7 20Z" fill="#ffcf3f" ${L}/><path d="M-22 22 L-18 8 L-7 20Z" fill="#f3d9a8" ${L}/><path d="M9 -21 L21 -10" fill="none" ${L}/>`,
+ colour:`<path d="M20 -28 L28 -20 L2 8 L-7 0Z" fill="#8a5a34" ${L}/><path d="M-7 0 L2 8 C-2 26 -18 24 -28 24 C-20 16 -22 2 -7 0Z" fill="#e8413a" ${L}/>`,
+ show:`<rect x="-28" y="-26" width="56" height="52" rx="5" fill="#d9a441" ${L}/><rect x="-18" y="-16" width="36" height="32" fill="#fffdf7" ${L}/><path d="M-14 12 L-4 -2 L3 8 L8 2 L15 12Z" fill="#62c24c"/>`};
+const STEPS=[['idea','Idea'],['sketch','Sketch'],['colour','Colour'],['show','Show']];
+function drawOn(el,ms){const p=el.querySelector('path'),n=p.getTotalLength?.()||300;p.style.strokeDasharray=n;move(p,[{strokeDashoffset:n},{strokeDashoffset:0}],{duration:ms,easing:'linear'});setTimeout(()=>p.style.strokeDasharray='',calm?0:ms)}
+
+/* ---------- Explore 2a: plan the fish picture by tapping the tools ---------- */
+function planExplore(){room('#c9ecf7','#e3c79a');const easel=g(214,112);card(easel,210,160);const hang=g(0,0,easel),work=g(0,0,easel);let step=0;
+  const lines=['First, think: I will make a fish.','Next, draw a quick sketch.','Then add colour.','Show it to someone.'];
+  const tools2=STEPS.map(([key,name],i)=>pic(116+i*74,258,62,62,name,async()=>{if(busy)return;if(i<step)return say(lines[i]);if(i>step)return say('Not yet. What comes before that?');busy=true;const my=job;step++;on(tools2[i],true);beep(380+i*90);
+      if(key==='idea'){const t=g(-10,-4,work);t.innerHTML=`<g class="cut"><ellipse rx="74" ry="52" fill="#fff"/><circle cx="-62" cy="52" r="10" fill="#fff"/><circle cx="-80" cy="70" r="6" fill="#fff"/></g>`;made(g(0,0,t),'fish','chalk').querySelector('rect').remove();t.querySelector('path').style.stroke='#8a8fb0';popUp(t.firstChild,0)}
+      if(key==='sketch'){work.replaceChildren();const o=made(g(0,0,work),'fish','line');place(o.parentNode,0,0,0,2);drawOn(o,1400);
+        const pen=art(work,TOOL.sketch,-50,0,.8);await go(pen,10,-40,{ms:450,ease:'linear'});await go(pen,60,10,{ms:450,ease:'linear'});await go(pen,-30,30,{ms:450,ease:'linear'});pen.remove()}
+      if(key==='colour'){const o=g(0,0,work);place(o,0,0,0,2);made(o,'fish','paint');move(o.firstChild,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:1000,easing:'linear'});
+        const br=art(work,TOOL.colour,-70,6,.9);await go(br,80,0,{ms:1000,ease:'linear'});br.remove()}
+      if(my!==job)return;say(lines[i]);
+      if(key==='show'){const f=art(hang,`<rect x="-112" y="-86" width="224" height="172" rx="10" fill="#d9a441" ${L}/><rect x="-94" y="-70" width="188" height="140" rx="4" fill="#fffdf7" ${L}/>`);popUp(f.b,0);
+        const who=[['Dog',34],['Cat',366]].map(([n,x],k)=>{const o=art(S,friend(n,'happy',.34),x<200?84:366,230);popUp(o.b,200+k*200);return o});good(214,100,'Show it to someone. Your plan is done!')}
+      busy=false},b=>{card(b,60,60);art(b,TOOL[key],0,0,.85)}));
+  say('Plan a fish picture. What do you do first?')}
+/* ---------- Explore 2b: the same fish, made new ways ---------- */
+function waysExplore(){room('#f7e4f0','#e3c79a');const easel=g(214,112);card(easel,210,160);const work=g(0,0,easel);made(g(0,0,work),'fish','paint');place(work.firstChild,0,0,0,2);
+  const seen=new Set();const all=['clay','torn','print'].map((way,i)=>pic(130+i*92,256,78,66,WAY[way],()=>{beep(420);all.forEach((x,k)=>on(x,k===i));work.replaceChildren();const o=g(0,0,work);place(o,0,0,0,2);made(o,'fish',way);const el=o.firstChild;
+      if(way==='clay'){move(el,[{scale:'.2 .2',opacity:.3},{scale:'1.25 .7'},{scale:'.85 1.15'},{scale:'1 1'}],{duration:900});for(let n=0;n<6;n++){const d=g(rnd(2)?30:390,rnd(200),work.parentNode);svg('circle',{r:11,fill:'#ff8a3c'},d);go(d,0,0,{ms:500,delay:n*40}).then(()=>d.remove())}}
+      if(way==='torn')for(let n=0;n<12;n++){const d=g(rnd(300)-150,rnd(200)-100,work);svg('path',{d:'M-9 -7 L8 -9 L5 8 L-6 6Z',fill:['#ff8a3c','#ffd23f','#4fb3ea'][n%3],stroke:'#fff','stroke-width':2},d);go(d,rnd(80)-40,rnd(50)-25,{r:rnd(360),ms:700,delay:n*40}).then(()=>d.remove())}
+      if(way==='print'){const st=art(work,`<rect x="-44" y="-18" width="88" height="36" rx="10" fill="#c99150" ${L}/><path d="M0 -18 V-40" stroke="#8a5a34" stroke-width="14" stroke-linecap="round"/>`,0,-140);move(el,[{opacity:0},{opacity:0},{opacity:1}],{duration:600});go(st,0,0,{ms:400,ease:'ease-in'}).then(()=>{beep(140,.15,'square');return go(st,0,-170,{ms:400})}).then(()=>st.remove())}
+      seen.add(way);const line='Same idea, new way: a '+WAY[way]+' fish.';if(seen.size===3)good(214,112,line+' One idea, many ways!');else say(line)},
+    b=>{card(b,76,64);made(g(0,-6,b),'fish',way).setAttribute('transform','scale(.7)');svg('text',{y:27,'font-size':12,fill:INK},b,WAY[way])}));
+  say('Tap a picture below to make the fish again.')}
+
+/* ---------- Challenge 2A: put the four steps on the line ---------- */
+function playPlan(){room('#dff3d8');const name=pickOne(['cat','house','apple']);
+  const bubble=g(52,70);card(bubble,84,80);made(bubble,name,'line');
+  svg('path',{d:'M104 56 Q240 80 392 54',fill:'none',stroke:'#8a5a34','stroke-width':4});
+  const xs=[140,214,288,362],slots=[null,null,null,null];xs.forEach((x,i)=>{svg('rect',{x:x-32,y:74,width:64,height:72,rx:10,fill:'#fffdf7',stroke:'#b79b72','stroke-width':2.5,'stroke-dasharray':'6 6'});svg('text',{x,y:164,'font-size':18,fill:INK},S,i+1)});
+  let order=mixUp([0,1,2,3]);if(order.join()==='0,1,2,3')order.reverse();
+  const els=order.map((k,i)=>pic(120+i*76,240,64,74,STEPS[k][1],()=>{if(busy)return;const e=els[i],s=slots.indexOf(e);
+      if(s>=0){slots[s]=null;beep(300);return go(e,e.h,240,{ms:350})}const f=slots.indexOf(null);slots[f]=e;beep(420+f*70);go(e,xs[f],110,{ms:450})},
+    b=>{card(b,62,72);art(b,TOOL[STEPS[k][0]],0,-8,.75);svg('text',{y:30,'font-size':13,fill:INK},b,STEPS[k][1])}));
+  els.forEach((e,i)=>{e.h=120+i*76;e.k=order[i];e.removeAttribute('aria-pressed')});
+  say('Plan your '+name+' picture. Put the steps in order.');
+  check=async()=>{if(slots.includes(null))return say('Put all four steps on the line first.');busy=true;
+    if(slots.every((e,i)=>e.k===i)){for(const e of slots){move(e.b,[{rotate:'-12deg'},{rotate:'10deg'},{rotate:'0deg'}],{duration:500});beep(500);await wait(350)}made(bubble,name,'paint');popUp(bubble.lastChild,0);good(214,100,'Yes! Think, sketch, colour, then show.')}
+    else{sad('What do you need before you can draw?');await wait(1400);slots.forEach(e=>e&&go(e,e.h,240,{ms:350}));slots.fill(null);pip.mood('calm')}busy=false}}
+
+/* choose n pictures: one more swaps out the oldest */
+function choose(n,els,changed){const got=[];return{got,tap(i){if(busy)return;const k=got.indexOf(i);if(k>=0)got.splice(k,1);else{got.push(i);if(got.length>n)got.shift()}beep(420+got.length*60);els.forEach((e,j)=>on(e,got.includes(j)));changed?.(got)}}}
+/* ---------- Challenge 2B: three ways for the same idea ---------- */
+function playWays(){room('#c9ecf7');const[idea,other]=mixUp(['cat','house','apple','fish']),ways=mixUp(Object.keys(WAY));
+  const think=g(200,62);think.innerHTML=`<g class="cut"><ellipse rx="66" ry="48" fill="#fff"/></g>`;made(think,idea,'line');art(S,`<circle cx="-78" cy="34" r="8" fill="#fff"/><circle cx="-100" cy="48" r="5" fill="#fff"/>`,200,62);
+  const opts=mixUp([0,1,2,3].map(i=>({id:i<3?idea:other,way:ways[i],ok:i<3})));let ch;
+  const els=opts.map((o,i)=>pic(62+i*92,182,82,106,WAY[o.way],()=>ch.tap(i),b=>{card(b,80,104);made(g(0,-10,b),o.id,o.way).setAttribute('transform','scale(.82)');svg('text',{y:43,'font-size':13,fill:INK},b,WAY[o.way])}));
+  ch=choose(3,els);
+  say('Your idea is a '+idea+'. Pick 3 ways to try the same idea.');
+  check=async()=>{if(ch.got.length<3)return say('Pick 3 pictures first.');busy=true;
+    if(ch.got.every(i=>opts[i].ok)){ch.got.forEach((i,k)=>move(els[i].b,[{translate:'0 0'},{translate:'0 -18px'},{translate:'0 0'}],{duration:450,delay:k*200}));good(200,70,'Yes! The idea stays the same. The way you make it changes.')}
+    else{sad('Keep the same idea. Change only how you make it.');await wait(1400);ch.got.length=0;els.forEach(e=>on(e,false));pip.mood('calm')}busy=false}}
+
+/* ---------- grade 3 drawings ---------- */
+const ANIMAL={
+ Turtle:`<path d="M-26 6 Q-22 -26 4 -26 Q28 -24 30 6Z" fill="#4f8f46" ${L}/><circle cx="-28" cy="-2" r="13" fill="#9fd57a" ${L}/>${eye(-32,-4)}${eye(-23,-4)}<path d="M-12 6 v10 M16 6 v10" stroke="#9fd57a" stroke-width="10" stroke-linecap="round"/>`,
+ Elephant:`<ellipse cx="-20" cy="-6" rx="14" ry="18" fill="#c2cde2" ${L}/><ellipse cx="20" cy="-6" rx="14" ry="18" fill="#c2cde2" ${L}/><circle cy="-4" r="20" fill="#a9b8d4" ${L}/>${eye(-8,-9)}${eye(8,-9)}<path d="M0 0 q-3 20 13 19" fill="none" stroke="#a9b8d4" stroke-width="9" stroke-linecap="round"/>`,
+ Bee:`<ellipse cx="-8" cy="-22" rx="11" ry="15" fill="#d8f1ff" ${L}/><ellipse cx="12" cy="-22" rx="11" ry="15" fill="#d8f1ff" ${L}/><ellipse rx="24" ry="18" fill="#ffd23f" ${L}/><path d="M2 -17 v34 M13 -14 v28" stroke="#3a2a24" stroke-width="6"/>${eye(-15,-3)}${eye(-5,-3)}`};
+const wheel=x=>`<circle cx="${x}" cy="26" r="12" fill="#3a2a24"/><circle cx="${x}" cy="26" r="5" fill="#ffd766"/>`;
+const MACHINE={
+ Bus:`<rect x="-56" y="-24" width="112" height="50" rx="12" fill="#ffb02e" ${L}/><g fill="#c9ecf7" ${L}><rect x="-46" y="-14" width="22" height="18"/><rect x="-16" y="-14" width="22" height="18"/><rect x="14" y="-14" width="30" height="18"/></g>${wheel(-32)}${wheel(32)}`,
+ Shower:`<path d="M40 30 V-30 H0 V-18" fill="none" stroke="#8fa3b5" stroke-width="10" stroke-linejoin="round"/><path d="M-24 -4 Q-22 -18 0 -18 Q22 -18 24 -4Z" fill="#c9d3da" ${L}/><path d="M-14 6 v14 M0 8 v20 M14 6 v14" stroke="#4fb3ea" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 8"/>`,
+ Helicopter:`<path class="rotor" d="M-52 -34 H52" stroke="#3a2a24" stroke-width="6" stroke-linecap="round"/><path d="M0 -34 V-20 M28 0 L62 -14 M-24 30 H26 M-12 22 V30 M14 22 V30" fill="none" stroke="#3a2a24" stroke-width="4"/><ellipse cy="2" rx="36" ry="23" fill="#e8413a" ${L}/><path d="M-30 -2 Q-24 -16 -6 -16 V6 H-30Z" fill="#c9ecf7" ${L}/>`};
+const ICON={
+ magnify:`<circle cx="-4" cy="-5" r="17" fill="#c9ecf7" ${L}/><path d="M9 8 L22 22" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/><path d="M-12 -5 H4 M-4 -13 V3" fill="none" ${L}/>`,
+ pot:`<path d="M-18 -6 H18 L13 22 H-13Z" fill="#fffdf7" ${L}/><ellipse cy="-6" rx="18" ry="6" fill="#e8413a" ${L}/><circle cx="-6" cy="8" r="5" fill="#4fb3ea"/><circle cx="7" cy="14" r="4" fill="#62c24c"/>`,
+ view:`<rect x="-22" y="-20" width="44" height="40" rx="4" fill="#bfe3ff" ${L}/><circle cx="-9" cy="-7" r="6" fill="#ffd23f"/><path d="M-22 20 L-6 0 L6 12 L13 5 L22 20Z" fill="#62c24c" ${L}/>`};
+
+/* ---------- Explore 3: mix an animal and a machine, then improve ---------- */
+function explore3(){room('#f7efd6','#e3c79a');const sheet=g(200,106);const paper=card(sheet,222,172);paper.style.transition='fill .6s';const back=g(0,0,sheet),mix=g(0,0,sheet);
+  let a=null,m=null;const fix=[false,false,false];
+  const dress=()=>{mix.style.filter=fix[1]?'':'grayscale(1)';mix.style.transition='transform .6s cubic-bezier(.34,1.56,.64,1),filter .8s';mix.style.transform=`scale(${fix[0]?1.35:.75})`;paper.style.fill=fix[2]?'#bfe3ff':'#fffdf7';
+    back.replaceChildren();if(fix[2]){const s=art(back,`<circle cx="-78" cy="-52" r="16" fill="#ffd23f" ${L}/><path d="M-106 52 Q-30 34 40 54 T106 48 V80 H-106Z" fill="#b9dc7a" ${L}/>`);popUp(s.b,0)}};
+  const build=async()=>{const my=job;mix.replaceChildren();if(!a||!m){const o=art(mix,a?ANIMAL[a]:MACHINE[m]);popUp(o.b,0);return say('Now pick the other part.')}
+    busy=true;const l=art(mix,ANIMAL[a],-90,0),r=art(mix,MACHINE[m],90,0);dress();await Promise.all([go(l,0,0,{ms:550,ease:'ease-in'}),go(r,0,0,{ms:550,ease:'ease-in'})]);if(my!==job)return;
+    burst(200,106,['#fff','#ffd766'],10);beep(600,.2);l.remove();r.remove();
+    const body=art(mix,MACHINE[m],0,14);art(mix,ANIMAL[a],m==='Shower'?-22:0,m==='Shower'?34:-38,.9);popUp(mix,0);
+    const rot=body.querySelector('.rotor');if(rot){rot.style.transformOrigin='center';rot.style.transformBox='fill-box';loop(rot,[{scale:'1 1'},{scale:'.2 1'}],220)}else loop(body.b,[{translate:'0 0'},{translate:'0 -4px'}],500);
+    say('A new design: the '+a.toLowerCase()+' '+m.toLowerCase()+'. Now make it better.');busy=false};
+  const as=Object.keys(ANIMAL).map((n,i)=>pic(44,86+i*62,70,58,n,()=>{if(busy)return;beep(420);a=n;as.forEach((x,k)=>on(x,k===i));build()},b=>{card(b,68,56);art(b,ANIMAL[n],0,3,.75)}));
+  const ms=Object.keys(MACHINE).map((n,i)=>pic(356,86+i*62,70,58,n,()=>{if(busy)return;beep(420);m=n;ms.forEach((x,k)=>on(x,k===i));build()},b=>{card(b,68,56);art(b,MACHINE[n],0,0,.5)}));
+  const tools3=[['magnify','Bigger','Bigger: the design is easy to see.'],['pot','Colour','Colour: the parts stand out.'],['view','Background','Background: we see where it is.']]
+    .map(([ic,n,fact],i)=>pic(122+i*80,252,72,70,n,()=>{if(busy)return;if(!a||!m)return say('Mix an animal and a machine first.');fix[i]=!fix[i];on(tools3[i],fix[i]);beep(fix[i]?620:300);dress();
+      if(fix.every(Boolean))good(200,106,'Your sketch got better!');else say(fix[i]?fact:'Tap again to compare.')},b=>{card(b,70,68);art(b,ICON[ic],0,-8,.8);svg('text',{y:28,'font-size':12,fill:INK},b,n)}));
+  dress();say('Mix an animal and a machine.')}
+
+/* ---------- Challenge 3A: which two ideas make the design? ---------- */
+const PART={
+ House:`<path d="M-24 22 V-4 L0 -26 L24 -4 V22Z" fill="#f6b45e" ${L}/><path d="M-7 22 V6 H7 V22" fill="#fff1d8" ${L}/>`,
+ Boat:`<path d="M-32 -2 H32 L20 18 H-20Z" fill="#d8423a" ${L}/><path d="M-30 24 q8 -6 15 0 t15 0 t15 0 t15 0" fill="none" stroke="#4fb3ea" stroke-width="4"/>`,
+ Hat:`<rect x="-15" y="-22" width="30" height="34" rx="4" fill="#6D5BD0" ${L}/><path d="M-30 13 H30" stroke="#3a2a24" stroke-width="8" stroke-linecap="round"/>`,
+ Cactus:`<path d="M-7 24 V-22 Q0 -32 7 -22 V-4 H16 V-16 H23 V3 H7 V24Z M-7 6 H-22 V-12 H-15 V-1 H-7Z" fill="#62c24c" ${L}/>`,
+ Cap:`<path d="M-24 8 Q-22 -22 4 -20 Q22 -18 22 8Z" fill="#3b82c4" ${L}/><path d="M18 8 H36" stroke="#3a2a24" stroke-width="7" stroke-linecap="round"/>`,
+ Torch:`<rect x="-24" y="-8" width="30" height="16" rx="4" fill="#8fa3b5" ${L}/><path d="M6 -14 L18 -18 V18 L6 14Z" fill="#c9d3da" ${L}/><path d="M20 -12 L34 -20 M22 0 H36 M20 12 L34 20" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>`,
+ Drum:`<path d="M-24 -10 V16 Q0 28 24 16 V-10Z" fill="#e8413a" ${L}/><ellipse cy="-10" rx="24" ry="9" fill="#f3d9a8" ${L}/><path d="M-16 0 L-6 18 L4 1 L14 18 L22 2" fill="none" stroke="#fffdf7" stroke-width="3"/>`,
+ Apple:`<path d="M0 -12 C10 -24 28 -12 22 6 C18 22 6 26 0 20 C-6 26 -18 22 -22 6 C-28 -12 -10 -24 0 -12Z" fill="#e8413a" ${L}/><path d="M0 -12 Q0 -22 7 -25" fill="none" ${L}/>`};
+const BRIEF=[
+ {task:'a home that can float on water',right:['House','Boat'],other:['Hat','Cactus'],sky:'#c9ecf7',who:'Panda',
+  scene:`<path d="M-100 20 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 V56 H-100Z" fill="#8fd0ee" ${L}/>`,join:[['Boat',0,26,1.7],['House',0,-12,1.3]]},
+ {task:'something to wear that lights your way',right:['Cap','Torch'],other:['Drum','Apple'],sky:'#3d3a6b',who:'Dog',
+  scene:`<path d="M-100 30 H100 V56 H-100Z" fill="#6b6590" ${L}/><g fill="#fff"><circle cx="-60" cy="-40" r="2"/><circle cx="30" cy="-48" r="2"/><circle cx="72" cy="-14" r="2"/></g>`,join:[['Cap',-6,-22,1.5],['Torch',24,-24,1]]}];
+function playCombine(){room('#dff3d8');const q=pickOne(BRIEF);const board=g(200,190);card(board,208,120,q.sky);art(board,q.scene);const who=art(board,friend(q.who,'calm',.34),-66,44);const made3=g(0,0,board);
+  const names=mixUp([...q.right,...q.other]);let ch;
+  const show=got=>{made3.replaceChildren();got.forEach((i,k)=>{const o=art(made3,PART[names[i]],k?58:6,-2,1.1);popUp(o.b,0)})};
+  const els=names.map((n,i)=>pic(62+i*92,58,80,86,n,()=>ch.tap(i),b=>{card(b,78,84);art(b,PART[n],0,-8,.9);svg('text',{y:34,'font-size':13,fill:INK},b,n)}));
+  ch=choose(2,els,show);
+  say('Design '+q.task+'. Tap the 2 ideas to put together.');
+  check=async()=>{if(ch.got.length<2)return say('Tap 2 ideas first.');busy=true;
+    if(ch.got.every(i=>q.right.includes(names[i]))){made3.replaceChildren();q.join.forEach(([n,x,y,k],j)=>{const o=art(made3,PART[n],j?110:-110,y,k);go(o,x+20,y,{s:k,ms:700,delay:j*250})});await wait(1100);loop(made3,[{translate:'0 -3px'},{translate:'0 4px'}],900);good(220,180,'Yes! '+q.right.join(' + ')+' makes '+q.task+'.')}
+    else{sad('Read the design again. Which idea does each part need?');await wait(1400);ch.got.length=0;els.forEach(e=>on(e,false));show([]);pip.mood('calm')}busy=false}}
+
+/* ---------- Challenge 3B: try changes on the sketch, keep the two that help ---------- */
+const cat=(x,y,k,body='#c9a06a')=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="${IDEA.cat[1]}" fill="${body}" ${L}/>${IDEA.cat[2]}</g>`;
+const SKETCH=[
+ {goal:'The cat must be easy to see.',
+  draw:s=>`<rect x="-106" y="-66" width="212" height="132" rx="8" fill="${s.has(1)?'#fff4cf':'#c9a883'}"/>${cat(0,8,s.has(2)?.4:s.has(0)?1.6:.9,s.has(1)?'#4a3830':'#c9a06a')}${s.has(3)?`<g transform="translate(6 6) scale(2)">${THING.tree}</g>`:''}`,
+  changes:['Make the cat bigger','Dark cat, light paper','Make the cat tiny','Hide it behind a tree'],ok:[0,1]},
+ {goal:'The picture must look like night.',
+  draw:s=>`<rect x="-106" y="-66" width="212" height="132" rx="8" fill="${s.has(0)?'#2e3566':s.has(3)?'#ffd23f':'#bfe3ff'}"/><path d="M-106 36 Q0 20 106 36 V66 H-106Z" fill="#7cae62" ${L}/><g transform="translate(30 20)">${THING.barn}</g>${s.has(1)?`<circle cx="-62" cy="-32" r="18" fill="#f4f1d0"/><circle cx="-54" cy="-38" r="14" fill="${s.has(0)?'#2e3566':s.has(3)?'#ffd23f':'#bfe3ff'}"/><g fill="#fff" stroke="#3a2a24"><circle cx="-10" cy="-42" r="4"/><circle cx="60" cy="-48" r="4"/><circle cx="84" cy="-12" r="4"/></g>`:''}${s.has(2)?`<g transform="translate(70 -30)">${SUN}</g>`:''}`,
+  changes:['Dark blue sky','Moon and stars','Bright sun','Yellow sky'],ok:[0,1]}];
+function playImprove(){room('#f7efd6','#e3c79a');const q=pickOne(SKETCH);const order=mixUp([0,1,2,3]);const sheet=g(200,84);card(sheet,224,146,'#c99150');const view=g(0,0,sheet);
+  const redraw=(set,holder=view)=>{holder.innerHTML=q.draw(set)};redraw(new Set());let ch;
+  const els=order.map((k,i)=>pic(62+i*92,208,82,94,q.changes[k],()=>ch.tap(i),b=>{card(b,80,92);const t=g(0,-14,b);place(t,0,-14,0,.34);redraw(new Set([k]),t);
+    const words=q.changes[k].split(' '),half=Math.ceil(words.length/2);[words.slice(0,half),words.slice(half)].forEach((w,n)=>svg('text',{y:23+n*14,'font-size':11,fill:INK},b,w.join(' ')))}));
+  ch=choose(2,els,got=>{redraw(new Set(got.map(i=>order[i])));move(view,[{opacity:.3},{opacity:1}],{duration:400})});
+  say(q.goal+' Tap 2 changes that help.');
+  check=async()=>{if(ch.got.length<2)return say('Tap 2 changes first.');busy=true;
+    if(ch.got.every(i=>q.ok.includes(order[i]))){move(sheet.lastChild,[{scale:'1'},{scale:'1.08'},{scale:'1'}],{duration:600});good(200,88,'Yes! Both changes help the goal.')}
+    else{sad('Read the goal again. Does this change help it?');await wait(1400);ch.got.length=0;els.forEach(e=>on(e,false));redraw(new Set());pip.mood('calm')}busy=false}}
+
+/* ---------- pages ---------- */
+const PAGES={1:{explore:[['Paint',explore1]],play:[playFeel,playSubject]},2:{explore:[['Plan',planExplore],['New ways',waysExplore]],play:[playPlan,playWays]},3:{explore:[['Design lab',explore3]],play:[playCombine,playImprove]}};
+function render(){job++;busy=false;check=()=>{};tools();turnPage();
+  $('grades').replaceChildren(...[1,2,3].map(n=>press(btn('Grade '+n,()=>{grade=n;topic=0;render()}),n===grade)));
+  $('modes').replaceChildren(...['explore','play'].map(m=>press(btn(m==='play'?'Challenge':'Explore',()=>{mode=m;topic=0;render()}),m===mode)));
+  const play=mode==='play',ex=PAGES[grade].explore;$('go').hidden=!play;$('next').hidden=!play;$('again').hidden=play;
+  if(!play&&ex.length>1)tools(row(...ex.map(([n],i)=>press(btn(n,()=>{topic=i;render()}),i===topic))));
+  (play?PAGES[grade].play[topic]:ex[topic][1])()}
+$('go').onclick=()=>{if(!busy)check()};
+$('next').onclick=()=>{if(!busy){topic=(topic+1)%2;render()}};
+$('again').onclick=()=>render();
+$('hear').onclick=speak;
+render();
+</script></body></html>
