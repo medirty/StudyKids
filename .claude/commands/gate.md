@@ -4,6 +4,7 @@ argument-hint: [nomor fase]
 model: sonnet
 ---
 Verifikasi Fase $ARGUMENTS terhadap kriteria di docs/PRD.md §10 (gerbang kualitas) dan §11 (kriteria keluar fase).
+Tanyakan graf dulu: `graphify query "fase $ARGUMENTS fitur dan kriteria keluar"`, dan tulis "📖 Sedang membaca graphify: <topik>". Teruskan aturan ini ke agent reviewer dan toy-tester.
 Jalankan satu agent reviewer (Agent tool, model opus), hanya membaca, tidak mengubah file. Berikan nomor fase, PRD §10, §11, dan docs/FITUR.md.
 Agent memeriksa: semua fitur fase itu `[x]` di FITUR.md, npm test lulus, npm run build bersih, npm run e2e lulus,
 anggaran performa PRD §9 terpenuhi, dan tidak ada pekerjaan di luar fase.
