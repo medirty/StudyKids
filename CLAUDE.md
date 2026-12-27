@@ -31,6 +31,15 @@ Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, buil
 - Baris "Posisi sekarang" di atas `docs/TES-BIMO.md` (satu baris: fase dan task) wajib diperbarui setiap task selesai atau fase berganti.
 - Jaga `docs/TES-BIMO.md` tetap rapi: hanya dua bagian, "Catatan Bimo (masih terbuka)" dan "Perbaikan Claude, menunggu dicoba Bimo". Hapus catatan dan perbaikan yang sudah di-OK Bimo. Jangan membuat bagian "putaran N". Saat membaca ulang, bandingkan baris per baris.
 
+## Alat default
+| Alat | Kapan dipakai |
+|---|---|
+| graphify | Selalu, sebelum menjawab pertanyaan atau mengerjakan task apa pun. Umumkan ke Bimo (rincian di bagian "graphify" di bawah). |
+| superpowers | `brainstorming` sebelum membuat fitur baru atau mengubah perilaku; `systematic-debugging` untuk bug dan tes gagal. Aturan proyek ini menang kalau bertentangan (misalnya tes hanya di `/gate`). |
+| impeccable | Semua desain, mockup, halaman baru, dan poles tampilan. Jangan pakai `frontend-design`. |
+| studykids-toy | Sebelum membuat atau mengubah mainan, Explore, atau Challenge. |
+| security-audit | Hanya jika Bimo meminta. |
+
 ## Pilihan model (PRD §12)
 | Pekerjaan | Model |
 |---|---|
