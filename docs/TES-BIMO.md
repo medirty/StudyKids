@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T3b GP Whose View? pop-up kelas 1-3 di aplikasi menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 mockup pop-up GP Question Quest kelas 1-3 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] GP Whose View? di aplikasi, kelas 1, 2, 3: coba semua tab Explore ("↻ Start again" di pojok kiri atas) dan satu ronde Challenge tiap kelas. Soal di Challenge lebih banyak dari mockup, semuanya digambar baru, jadi cek gambarnya bisa dimengerti dan tidak bertumpuk. Kelas 3 sekarang ketuk 2 gambar, tanpa seret. Claude belum melihat tampilannya di browser.
+- [ ] Mockup pop-up GP Question Quest kelas 1-3 (belum dipasang di aplikasi): klik dua kali `docs/superpowers/mockups/phase2-questionquest-popup.html`, coba Explore dan Challenge tiap kelas. Cek: gambarnya bisa dimengerti, tulisannya tidak terlalu banyak (soalnya memang berupa kalimat, 🔊 membacakannya), dan cara mainnya enak.
 
 

@@ -98,9 +98,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 ### Global Perspectives
 | Mainan | Kelas | Explore | Challenge |
 |---|---|---|---|
-| Question Quest | 1 | tebak satu baris: Question atau Statement, lalu muncul tanda | centang 2 pertanyaan dari 4 baris |
-| Question Quest | 2 | pilih topik, ketuk semua pertanyaan yang cocok (salah bergoyang) | PK (satu kartu: pertanyaan yang cocok topik) |
-| Question Quest | 3 | ketuk kata tanya, tebak jawaban satu kata atau panjang, baru balasan muncul | UB |
+| Question Quest | 1 | tebak satu baris: Question atau Statement, lalu muncul tanda. Mockup pop-up `phase2-questionquest-popup.html` (belum dipasang): Explore ketuk gambar ? atau titik, yang bertanya dijawab; Challenge ketuk 2 dari 4 teman | centang 2 pertanyaan dari 4 baris |
+| Question Quest | 2 | pilih topik, ketuk semua pertanyaan yang cocok (salah bergoyang). Mockup pop-up (belum dipasang): Explore pilih gambar topik lalu ketuk balon pertanyaan; Challenge ketuk 1 dari 3 kartu teman | PK (satu kartu: pertanyaan yang cocok topik) |
+| Question Quest | 3 | ketuk kata tanya, tebak jawaban satu kata atau panjang, baru balasan muncul. Mockup pop-up (belum dipasang): Explore ketuk kata tanya lalu gambar panjang jawaban; Challenge ketuk ubin kata ke tempatnya | UB |
 | Source Sleuth | 1 | pilih penolong yang bisa menjawab | SD (Look it up atau Ask someone) |
 | Source Sleuth | 2 | ketuk tiga petunjuk tiap sumber satu per satu, lalu vonis | centang 2 sumber tepercaya dari 4 |
 | Source Sleuth | 3 | cocokkan fakta buku dan website | PK (satu kartu) |
