@@ -11,6 +11,7 @@ Kalau task ini menghasilkan sesuatu yang harus Bimo coba, tambahkan barisnya (`[
 Model dipilih otomatis: sesi ini Sonnet. Kalau fitur itu termasuk arsitektur, skema database, pembayaran/webhook, atau tinjauan keamanan (PRD §12), atau ada bug yang tetap gagal setelah dua percobaan, delegasikan ke agent `opus-worker` (satu agent, bukan banyak) dan teruskan konteks tugasnya. Selain itu kerjakan sendiri.
 Ambil fitur `[ ]` pertama di fase aktif, jangan keluar dari fase itu.
 Tulis kriteria sukses yang bisa dicek, lalu kerjakan.
+Kalau pekerjaannya membuat atau mengubah Explore atau Challenge (termasuk mockup dan perbaikan dari Catatan Bimo), panggil dulu skill `studykids-toy`. Kalau dioper ke agent lain, suruh agent itu membacanya (`.claude/skills/studykids-toy/SKILL.md`).
 Tes otomatis per task DIMATIKAN (keputusan Bimo): jangan jalankan npm test, npm run build, npm run e2e, atau agent `toy-tester` di sini. Semua itu dijalankan sekali di `/gate`, lalu semua masalah diperbaiki sekaligus. Laporkan "tes ditunda ke /gate". Langsung commit di cabang kerja. Bimo tetap bisa memanggil `/tes` sendiri.
 Centang fitur di docs/FITUR.md hanya jika benar-benar selesai. Laporkan dalam 3 baris. Kalau ada yang tidak jelas, tanya saya. Lalu perbarui docs/PROGRES.md, lalu jalankan `npm run progres` (grafik docs/PROGRES-GRAPH.html).
 Berhenti setelah satu task. Tutup laporan dengan: "Task selesai. Ketik /clear, lalu /next."

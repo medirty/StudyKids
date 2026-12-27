@@ -231,6 +231,9 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Kotak dan kartu berukuran sama rata. Tidak ada kotak yang tidak sejajar.
 - Teks singkat. Tidak ada kalimat panjang untuk anak kecil, tidak ada layar penuh tulisan.
 - Visual dulu, baru teks (Bimo 2026-12-26).
+- Teks sedikit di Explore dan Challenge: di layar cukup beberapa kata; kalimat yang lebih panjang dibacakan suara (Bimo 2026-12-27).
+- Cerita (Bimo 2026-12-27; semua mapel, kelas 1-3): Explore dan Challenge dibungkus cerita kecil (tokoh, tempat, ada yang ingin dicapai). Di Explore tiap ketukan memutar potongan cerita. Di Challenge cerita tidak boleh membocorkan jawaban.
+- Explore itu mainan, bukan soal (Bimo 2026-12-27; semua mapel, kelas 1-3): sebab-akibat, anak mengetuk, menggeser, atau menyalakan benda lalu melihat apa yang berubah. Tanpa benar/salah dan tanpa vonis. Pilih jawaban, centang, dan cocokkan hanya untuk Challenge.
 - Setiap Explore dan Challenge punya animasi yang menarik dan menjelaskan isinya: benda atau tokoh bereaksi, berubah, tumbuh, atau terisi, bukan sekadar bergeser. Berlaku di semua mapel dan kelas, menggantikan "tidak harus benda bergerak" di F-1.15. Di Challenge, animasi tidak boleh membocorkan jawaban sebelum anak menjawab.
 - Animasi tetap ringan: tidak boleh memberatkan, dan dimatikan jika perangkat diatur mengurangi gerak.
 - Gaya default permainan (Bimo 2026-12-26): buku pop-up kertas buatan sendiri (potongan kertas bertepi krem, serat kertas, lapisan yang berdiri, tokoh Hoho dan teman). Berlaku untuk Explore dan Challenge semua mainan Math, Global Perspectives, dan Art & Design kelas 1-3, dikerjakan satu mainan per satu, Measure It dulu sebagai standar. Semua materi tetap ada, hanya bentuknya yang berubah. Tidak menyalin gambar atau dokumen gaya pihak lain.

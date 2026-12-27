@@ -10,6 +10,7 @@ Model dipilih otomatis: sesi ini Sonnet. Kalau langkah berikutnya termasuk arsit
 Lihat git log dan git status untuk tahu posisi terakhir.
 Laporkan dalam 5 baris: sudah apa, belum apa, langkah berikutnya. Lalu selesaikan SATU task itu saja.
 Kalau ada yang tidak jelas, tanya saya.
+Kalau pekerjaannya membuat atau mengubah Explore atau Challenge (termasuk mockup dan perbaikan dari Catatan Bimo), panggil dulu skill `studykids-toy`. Kalau dioper ke agent lain, suruh agent itu membacanya (`.claude/skills/studykids-toy/SKILL.md`).
 Tes otomatis per task DIMATIKAN (keputusan Bimo): jangan jalankan npm test, npm run build, npm run e2e, atau agent `toy-tester`. Semua dijalankan sekali di `/gate`. Laporkan "tes ditunda ke /gate", lalu commit. Bimo tetap bisa memanggil `/tes` sendiri.
 Berhenti setelah satu task. Tutup laporan dengan: "Task selesai. Ketik /clear, lalu /next."
 Jika tidak ada lagi fitur `[ ]` di fase aktif, berhenti dan tulis: "Fase N selesai. Langkah berikutnya: /gate N, cek di HP dan iPad, lalu /phase N."

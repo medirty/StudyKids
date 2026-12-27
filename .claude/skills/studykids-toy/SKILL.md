@@ -1,6 +1,6 @@
 ---
 name: studykids-toy
-description: Membuat satu mainan (Toy) baru StudyKids sesuai kontrak di src/core/types.ts. Pakai saat mengerjakan fitur Fase 1 yang meminta mainan baru.
+description: Membuat atau mengubah mainan (Toy) StudyKids, semua mapel, termasuk Explore, Challenge, dan mockup-nya, sesuai kontrak di src/core/types.ts dan aturan PRD §8.
 ---
 # Membuat mainan StudyKids
 
@@ -11,9 +11,14 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 1. Baca `src/core/types.ts` (kontrak `Toy`) dan satu mainan contoh, misalnya `src/toys/math/fractions/index.ts`.
 2. Baca baris F-x.x di `docs/FITUR.md` dan tujuan belajarnya di `docs/PRD.md`.
 3. Tulis tes dulu di `tests/toys/<nama>/toy.test.ts` (pola: `tests/toys/clock/toy.test.ts`): `generateQuestions` menghasilkan jumlah dan kelas yang benar, `check` menerima jawaban benar dan menolak yang salah.
-4. Buat `src/toys/math/<nama>/index.ts` yang mengekspor `<nama>Toy`. Pakai `h`, `button` dari `src/ui/dom.ts` dan komponen di `src/ui/kit/`. Jangan buat kit UI baru kalau yang ada cukup.
+4. Buat `src/toys/<mapel>/<nama>/index.ts` yang mengekspor `<nama>Toy`. Pakai `h`, `button` dari `src/ui/dom.ts` dan komponen di `src/ui/kit/`. Jangan buat kit UI baru kalau yang ada cukup.
 5. Daftarkan di `src/content/registry.ts` (impor dan tambahkan ke `TOYS`).
 6. Jangan menjalankan `npm test`, `npm run build`, atau e2e per task; semuanya dijalankan di `/gate` (kecuali Bimo meminta). Catat di laporan bahwa tes ditunda.
+
+## Cerita dan interaksi (PRD §8; semua mapel, kelas 1-3; berlaku juga untuk mockup)
+- Explore itu mainan, bukan soal: anak mengetuk, menggeser, atau menyalakan benda lalu melihat apa yang berubah. Tanpa benar/salah, tanpa vonis, tanpa Check. Pilih jawaban, centang, dan cocokkan hanya untuk Challenge.
+- Explore dan Challenge dibungkus cerita kecil (tokoh, tempat, ada yang ingin dicapai). Di Explore tiap ketukan memutar potongan cerita. Di Challenge cerita tidak membocorkan jawaban.
+- Di layar cukup beberapa kata; kalimat yang lebih panjang dibacakan suara.
 
 ## Gaya dan animasi (PRD §8; Math, Global Perspectives, Art & Design kelas 1-3)
 - Buku pop-up kertas buatan sendiri: potongan kertas bertepi krem, serat kertas, lapisan berdiri, tokoh Hoho dan teman. Mockup disetujui Bimo dulu (`docs/superpowers/mockups/phase2-*.html`), baru dipasang.
