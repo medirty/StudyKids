@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup pop-up GP Question Quest kelas 1-3 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-3 mockup GP Question Quest disetujui Bimo. Berikutnya: pasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup pop-up GP Question Quest kelas 1-3 (belum dipasang di aplikasi): klik dua kali `docs/superpowers/mockups/phase2-questionquest-popup.html`. Sudah diperbaiki sesuai catatanmu: Explore sekarang bercerita dengan gambar bergerak (kalimatnya dibacakan, tidak ditulis), dan halaman menunggu kalimat selesai sebelum lanjut. Nyalakan suara, coba Explore tiap kelas (kelas 1: apakah kalimatnya masih terpotong?), lalu satu ronde Challenge tiap kelas.
 
 
