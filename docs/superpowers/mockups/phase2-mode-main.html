@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Measure It kelas 1</title>
+<style>
+/* ---------- pemilih alat (hanya bagian mockup, bukan bagian aplikasi) ---------- */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+
+/* ---------- MODE MAIN ---------- */
+.play, .play body { height: 100%; }
+.play body { margin: 0; overflow: hidden; }
+.play #app { height: 100dvh; padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left)); box-sizing: border-box; }
+.play #app > section { height: 100%; gap: 6px; animation: none; }
+
+/* satu baris tipis: ✕ · judul · Explore/Challenge */
+.play #app > section > div:first-child { flex: none; flex-wrap: nowrap; height: 52px; gap: 8px; }
+.play [data-role="home"] { display: none; }
+.play [data-role="back"] { min-height: 44px; min-width: 44px; padding: 0; font-size: 20px !important; border-radius: 14px; }
+.play h2 { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play [data-role="mode"] { min-height: 40px; padding: 0 12px; white-space: nowrap; }
+.play .count { font: 700 16px Fredoka, sans-serif; color: #64748b; white-space: nowrap; }
+.play [data-role="guide"], .play [data-role="progress"] { display: none; }
+.play #app > section > div:last-child { flex: 1; min-height: 0; overflow: auto; } /* overflow: hanya untuk halaman hasil */
+
+/* buku selalu 4:3 sebesar mungkin di ruang yang tersisa */
+.play .slot { container-type: size; flex: 1; min-height: 0; min-width: 0; display: grid; place-items: center; }
+.play .slot .mi-book { width: min(100cqw, calc((100cqh - 20px) * 4 / 3 + 16px)); }
+
+/* Explore */
+.play .explore-frame, .play .explore-frame > div, .play .explore-frame > div > div, .play .explore-frame > div > div > div { height: 100%; min-height: 0; }
+.play .explore-frame { padding: 0; border: 0; background: none; }
+.play .explore-frame > div > div { max-width: none; gap: 0; }
+.play .explore-frame > div > div > div { display: grid; grid-template: "tabs" auto "page" minmax(0,1fr) "say" auto "tools" auto / minmax(0,1fr); gap: 6px; padding-bottom: 8px; box-sizing: border-box; }
+.play .tabs { grid-area: tabs; display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; padding-bottom: 4px; }
+.play .tabs > button { min-height: 44px; min-width: 0; padding-inline: 4px; font-size: 15px; white-space: nowrap; }
+@media (min-width: 700px) and (orientation: portrait) { .play .tabs { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+.play .slot.page { grid-area: page; }
+.play [data-role="scene-say"] { grid-area: say; min-height: 28px; margin: 0; font-size: 17px; }
+.play .tools { grid-area: tools; min-width: 0; }
+
+/* Challenge */
+.play [data-role="challenge-layout"] { height: 100%; display: grid; grid-template: "ask" auto "toy" minmax(0,1fr) "bar" auto / minmax(0,1fr); gap: 6px; }
+.play [data-role="prompt"] { grid-area: ask; padding: 8px 12px; border-width: 3px; justify-content: space-between; }
+.play [data-role="prompt"] p { font-size: 20px; }
+.play .stage-box { grid-area: toy; min-height: 0; padding: 0 0 6px; border: 0; box-shadow: none; background: none; overflow: visible; }
+.play .stage-box > div { height: 100%; max-width: none; }
+.play .stage-box > div > :not(.slot) { flex: none; width: 100%; max-width: 640px; margin-inline: auto; }
+.play .challenge-bar { grid-area: bar; position: static; padding: 0 0 8px; gap: 6px; box-shadow: none; }
+.play [data-role="check"], .play [data-role="next"] { padding-block: 10px; font-size: 20px; }
+.play [data-role="hint"], .play [data-role="reveal"], .play .challenge-bar > div:first-child > div { padding: 6px 10px; font-size: 17px; }
+
+/* Layar lebar (iPad miring, laptop, HP miring): adegan di kiri, kendali di kanan */
+@media (orientation: landscape) {
+  .play .explore-frame > div > div > div { grid-template: "page tabs" auto "page say" minmax(0,1fr) "page tools" auto / minmax(0,1fr) clamp(220px, 32%, 360px); column-gap: 12px; align-items: stretch; }
+  .play .tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .play [data-role="scene-say"] { align-self: center; }
+  .play .tools > * { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .play [data-role="challenge-layout"] { grid-template: "toy ask" auto "toy bar" minmax(0,1fr) / minmax(0,1fr) clamp(220px, 34%, 380px); column-gap: 12px; align-items: stretch; }
+  .play .challenge-bar { align-self: end; }
+}
+/* HP miring: tinggi sekitar 360px */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play #app > section > div:first-child { height: 44px; }
+  .play .tabs > button { min-height: 40px; font-size: 14px; white-space: normal; }
+  .play [data-role="scene-say"] { font-size: 14px; min-height: 0; }
+  .play .tools button { min-height: 44px; font-size: 14px; padding-block: 2px; }
+  .play .tools button svg { height: 28px; }
+  .play [data-role="prompt"] p { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+if (!new URLSearchParams(location.search).has('play')) {
+  // Pemilih alat: satu iframe yang diubah ukurannya (sama seperti memutar alat, jawaban tidak hilang).
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><div class="stage"><iframe title="mode main" src="?play"></iframe></div>';
+  const nav = root.querySelector('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const buttons = sizes.map(([name, w, h], i) => {
+    const b = document.createElement('button');
+    b.textContent = `${name} (${w}×${h})`;
+    b.onclick = () => { now = i; buttons.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); fit(); };
+    nav.append(b);
+    return b;
+  });
+  const full = document.createElement('a');
+  full.href = '?play'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  nav.append(full);
+  addEventListener('resize', fit);
+  buttons[0].click();
+} else {
+  document.documentElement.classList.add('play');
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ measureItToy }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/measureIt/index.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: false, speech: createSpeech(), sfx: createSfx(), celebrate() {} };
+  let view, watch;
+
+  // Susun ulang halaman mainan yang asli: tandai bagian-bagiannya supaya CSS mode main bisa menatanya.
+  const arrange = () => {
+    const back = app.querySelector('[data-role="back"]');
+    if (back && back.textContent !== '✕') { back.textContent = '✕'; back.setAttribute('aria-label', 'Close game'); }
+    const header = app.querySelector('section > div');
+    let count = header.querySelector('.count');
+    if (!count) { count = document.createElement('span'); count.className = 'count'; header.querySelector('h2').after(count); }
+    const progress = app.querySelector('[data-role="progress"]')?.textContent.match(/(\d+) of (\d+)/);
+    const text = progress ? `${progress[1]}/${progress[2]}` : '';
+    if (count.textContent !== text) count.textContent = text;
+    for (const b of app.querySelectorAll('[data-role="mode"]')) {
+      const icon = b.dataset.mode === 'explore' ? '🧭' : '⭐';
+      const label = innerWidth < 600 ? icon : `${icon} ${b.dataset.mode === 'explore' ? 'Explore' : 'Challenge'}`;
+      if (b.textContent !== label) { b.textContent = label; b.setAttribute('aria-label', b.dataset.mode); }
+    }
+    app.querySelector('[data-role="scene-topic"]')?.parentElement.classList.add('tabs');
+    const book = app.querySelector('.mi-book');
+    if (book && !book.parentElement.classList.contains('slot')) {
+      const parent = book.parentElement;
+      if (parent.closest('.stage-box')) { // Challenge: bungkus buku saja
+        const slot = document.createElement('div'); slot.className = 'slot'; book.before(slot); slot.append(book);
+      } else parent.classList.add('slot', 'page'); // Explore: wadah buku sudah ada
+    }
+    const say = app.querySelector('[data-role="scene-say"]');
+    say?.nextElementSibling?.classList.add('tools');
+  };
+  const open = mode => {
+    watch?.disconnect(); view?.destroy();
+    view = renderToyScreen(app, {
+      toy: measureItToy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('explore'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+    });
+    arrange();
+    watch = new MutationObserver(arrange);
+    watch.observe(app, { childList: true, subtree: true });
+  };
+  addEventListener('resize', arrange);
+  open('explore');
+}
+</script>
+</body>
+</html>

@@ -13,4 +13,4 @@ Alur:
 
 ## Sedang diproses
 
-- Kelas 1 belum bisa membaca, soal Challenge yang butuh membaca membingungkan. Keputusan Claude: FITUR. Bimo 2026-12-17 memilih A (gambar/emoji) + B (tokoh stickman), tanpa tombol bacakan; masuk FITUR.md sebagai T-2, tokoh Hoho si burung hantu (mockup disetujui Bimo). Opsi: tombol suara "bacakan soal" dan soal kelas 1 berbasis gambar/emoji. WAKTU: dikerjakan bersama F-2.5 Karakter di Fase 2, sebelum /gate 2, setelah Number Line Hops. Soal kelas 1 berbasis gambar/emoji jadi aturan untuk soal kelas 1 yang baru, mainan lama diperiksa per mainan, bukan sekaligus.
+(kosong)

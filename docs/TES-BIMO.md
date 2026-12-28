@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-2 selesai dan disetujui Bimo. Berikutnya T-4 (mode main).**
+**Posisi sekarang: Fase 2, T-4 mode main, mockup Measure It kelas 1 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Mockup mode main, Measure It kelas 1 (T-4). Jalankan `npm run dev`, buka `http://localhost:5173/docs/superpowers/mockups/phase2-mode-main.html`. Coba kelima ukuran (HP sampai Laptop), Explore dan Challenge. Di HP atau iPad asli: `npm run dev -- --host`, buka alamat "Network" ditambah `/docs/superpowers/mockups/phase2-mode-main.html?play`. Belum dipasang di aplikasi.
 
