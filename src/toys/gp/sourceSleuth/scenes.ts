@@ -20,15 +20,15 @@ import {
 const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 
 /** A paper card with a picture and a short label; the card itself is the button. */
-function tile(st: Stage2D, x: number, y: number, w: number, ht: number, [label, markup]: Pictured, name: string, role: string, fn: () => void, fill = '#fffdf7', k = 1) {
+export function tile(st: Stage2D, x: number, y: number, w: number, ht: number, [label, markup]: Pictured, name: string, role: string, fn: () => void, fill = '#fffdf7', k = 1, parent?: Element) {
   return pic(st, x, y, w, ht, name, role, fn, b => {
     art(st, b, card(w - 6, ht - 6, fill));
     art(st, b, markup, 0, -10, k);
     word(st, b, 0, ht / 2 - 12, label, 14);
-  });
+  }, parent);
 }
 /** A mark that drops onto the page. */
-function stamp(st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1) {
+export function stamp(st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1) {
   const s = art(st, parent, markup, x, y, k);
   st.play(s.b, [{ scale: '2.6', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.8,.5,1)', fill: 'backwards' });
   return s;

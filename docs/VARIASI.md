@@ -107,17 +107,15 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Whose View? | 1 | pop-up: Rain dan Bell (ketuk tiga teman, lihat cerita masing-masing), Cake (ketuk cara potong) | PK (ketuk gambar: siapa yang bicara, atau mana yang adil) |
 | Whose View? | 2 | pop-up: Fact or opinion (hitung kaki, dua teman, dua tanaman), Who is missing (ketuk kursi kosong) | SD (gambar ke Fact/Opinion, orang ke Spoke/Not asked) |
 | Whose View? | 3 | pop-up: ketuk gambar topik, dua desa bergerak (sama atau beda) | ketuk 2 gambar: yang ada di kedua tempat, atau yang hanya ada di tempat berbintang (tanpa seret) |
-| Cause Chain | 1 | balik kartu: pilihan di depan, alasan di belakang | centang 2 alasan baik dari 4 |
-| Cause Chain | 2 | ketuk tiga kartu kejadian sesuai urutan (salah bergoyang lembut) | PK (apa yang terjadi berikutnya, atau pilihan dan alasan terbaik); PK dipakai karena SD dan centang sudah dipakai dua mainan terakhir, dan UB dipakai kelas 3 |
-| Cause Chain | 3 | pilih topik, tombol Next membuka efek satu per satu (📍 lokal lalu 🌍 global) | UB (susun rantai efek, atau urut pilihan dari menolong paling sedikit ke paling banyak orang) |
+| Cause Chain | 1 | pop-up: ganti cuaca lalu beri Kai barang; tiga kerja kecil di taman (ketuk, lihat akibatnya) | ketuk 2 gambar alasan baik dari 4 |
+| Cause Chain | 2 | pop-up: rantai tumbuh tiap ketukan (awan atau matahari); taman pohon atau aspal | PK (ketuk satu gambar: apa yang terjadi, atau pilihan dan alasan terbaik); PK dipakai karena SD dan centang sudah dipakai dua mainan terakhir |
+| Cause Chain | 3 | pop-up: lempar batu ke kolam (riak dekat lalu jauh); sambung pipa air (5, 50, 500 rumah) | UB (ketuk gambar berurutan ke rantai, atau dari menolong paling sedikit ke paling banyak) |
 | My Planet | 1 | adegan, tebak wajah perasaan (😊 😢 💪), lalu pelajaran muncul | SD (kalimat ke Learned/Felt, atau Did well/Try differently) |
 | My Planet | 2 | ketuk teman, lihat apa yang diajarkan, pilih cara memakainya di hidupku | centang 2 dari 4 (dipelajari dari orang lain, atau cara memakai di rumah) |
 | My Planet | 3 | pilih topik, lihat pandangan Before, ketuk After learning, pilih satu aksi | PK (pandangan yang berubah, atau satu aksi untuk dunia) |
 | Team Up | 1 | ketuk teman sesuai giliran bintang ⭐ (salah urutan: lembut), tiap teman dapat tugas | PK (satu kartu: giliran, bagi tugas, kata singkat, cara berbagi) |
 | Team Up | 2 | pilih pendengar (adik kecil atau guru), ketuk kata yang cocok untuknya | SD (mengapa mendengar menolong, cara baik, urutan, kata untuk pendengar) |
 | Team Up | 3 | ketuk ide teman, balasan sopan muncul, ide masuk papan rencana | centang 2 dari 4 (setuju rencana, sopan, fakta, ringkasan) |
-
-Usulan mockup pop-up Cause Chain `phase2-causechain-popup.html` (menunggu disetujui Bimo, belum dipasang; baris di atas masih yang ada di aplikasi): Explore 1 ganti cuaca lalu beri Kai barang, dan tiga kerja kecil di taman; 2 rantai yang tumbuh tiap ketukan, dan taman pohon atau aspal; 3 lempar batu ke kolam (riak dekat lalu jauh), dan sambung pipa air. Challenge gambar adalah tombolnya: 1 ketuk 2 alasan; 2 ketuk satu gambar; 3 ketuk gambar berurutan ke dalam rantai.
 
 ### Art & Design
 | Mainan | Kelas | Explore | Challenge |

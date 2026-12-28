@@ -135,38 +135,88 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): ChainQuestion
   });
 }
 
-/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. */
-export interface Explore1 { title: string; intro: string; cards: { front: string; back: string }[] }
-export interface Explore2 { title: string; intro: string; rounds: { emoji: string; cause: string; steps: string[] }[] }
-export interface Explore3 { title: string; intro: string; chains: { topic: string; start: string; links: { text: string; scope: 'local' | 'global' }[] }[] }
+/** Explore: a cause-and-effect toy for each grade, no right or wrong. Short words on screen, the story in the voice. */
+export interface Line { short: string; long: string }
+export interface Named extends Line { id: string; name: string }
+export interface Explore1 {
+  wear: { tab: string; intro: Line; sky: string; skies: Named[]; items: { id: 'hat' | 'umbrella' | 'coat'; name: string }[]; off: Line; results: Record<string, Line & { mood: 'happy' | 'calm' | 'sad' }> };
+  help: { tab: string; intro: Line; jobs: (Named & { undo: Line })[]; done: Line };
+}
+export interface Explore2 {
+  chain: { tab: string; intro: Line; paths: { id: 'rain' | 'sun'; name: string; steps: Named[] }[]; done: Line };
+  park: { tab: string; intro: Line; choices: (Named & { mood: 'happy' | 'hmm' })[] };
+}
+export interface Explore3 {
+  ripples: { tab: string; intro: Line; near: string; far: string; tap: string; first: string; again: Line; drops: (Named & { start: string; steps: Named[] })[]; done: Line };
+  pipe: { tab: string; intro: Line; add: string; none: Line & { count: string }; levels: Line[] };
+}
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
+const l = (short: string, long: string): Line => ({ short, long });
+const n = (id: string, name: string, short: string, long: string): Named => ({ id, name, short, long });
+
 export const EXPLORE: ExploreAll = {
-  1: { title: '🔄 Choice and reason', intro: 'Tap a card to flip it. Why did they choose that?', cards: [
-    { front: '🧢 Kai wears a hat.', back: 'Because the sun is hot.' },
-    { front: '☂️ Nia takes an umbrella.', back: 'Because it is raining.' },
-    { front: '🥛 Omar drinks water.', back: 'Because he is thirsty.' },
-    { front: '🛏️ Lena goes to bed early.', back: 'Because sleep gives her energy.' },
-    { front: '🐕 Tom feeds his dog.', back: 'Because pets need food.' },
-    { front: '🧸 Ivy gives a toy away.', back: 'Because a friend has none.' },
-  ] },
-  2: { title: '⛓️ First, next, last', intro: 'Tap the cards in the order things happen.', rounds: [
-    { emoji: '🌱', cause: 'A seed in the soil', steps: ['💧 Rain waters the seed', '🌿 A small shoot comes up', '🌻 A flower opens'] },
-    { emoji: '🍞', cause: 'Making toast', steps: ['🍞 Put bread in the toaster', '🔥 The bread gets hot', '😋 The toast pops up brown'] },
-    { emoji: '🧦', cause: 'A rainy walk', steps: ['🌧️ A big puddle on the path', '🦶 A foot goes in the puddle', '🧦 The sock is soaking wet'] },
-    { emoji: '🎈', cause: 'A birthday balloon', steps: ['💨 Blow air in the balloon', '🎈 The balloon gets big', '💥 Too much air, it pops'] },
-  ] },
-  3: { title: '🌍 Ripples that spread', intro: 'Tap Next to follow the effects. Close to home, then far away.', chains: [
-    { topic: '🛍️ Plastic bags', start: 'A town stops giving out plastic bags.', links: [
-      { text: '🧺 People bring their own bags', scope: 'local' }, { text: '🗑️ The streets have less litter', scope: 'local' },
-      { text: '🐟 Fewer bags float into the sea', scope: 'global' }, { text: '🐢 Ocean animals are safer', scope: 'global' } ] },
-    { topic: '💡 Saving power', start: 'A school turns off lights it does not use.', links: [
-      { text: '💰 The school saves money', scope: 'local' }, { text: '📚 It buys more books', scope: 'local' },
-      { text: '🏭 Power plants burn less fuel', scope: 'global' }, { text: '🌤️ Less smoke goes into the sky', scope: 'global' } ] },
-    { topic: '🍎 Local food', start: 'A town buys fruit from nearby farms.', links: [
-      { text: '👩‍🌾 Local farmers earn more', scope: 'local' }, { text: '🍏 The fruit is fresh', scope: 'local' },
-      { text: '🚚 Fewer trucks drive far', scope: 'global' }, { text: '🌍 Less fuel is burned', scope: 'global' } ] },
-  ] },
+  1: {
+    wear: {
+      tab: 'What to wear', intro: l('What does Kai need?', 'Tap the sky to change the weather. Then give Kai something, and see what happens.'), sky: 'sky',
+      skies: [n('sun', 'sun', 'sun', 'The sun is hot.'), n('rain', 'rain', 'rain', 'It is raining.'), n('snow', 'snow', 'snow', 'It is cold and snowy.')],
+      items: [{ id: 'hat', name: 'hat' }, { id: 'umbrella', name: 'umbrella' }, { id: 'coat', name: 'coat' }],
+      off: l('Off it goes.', 'Kai takes it off.'),
+      results: {
+        'sun hat': { ...l('Shade!', 'Kai wears a hat because the sun is hot.'), mood: 'happy' },
+        'sun umbrella': { ...l('A bit of shade.', 'The umbrella gives shade, but Kai has to hold it all day.'), mood: 'calm' },
+        'sun coat': { ...l('Phew, hot!', 'The sun is hot. A coat makes Kai even hotter.'), mood: 'sad' },
+        'rain hat': { ...l('Drip, drip!', 'The hat cannot stop all the rain. Kai gets wet.'), mood: 'sad' },
+        'rain umbrella': { ...l('Dry!', 'Kai takes an umbrella because it is raining.'), mood: 'happy' },
+        'rain coat': { ...l('A wet coat.', 'The coat keeps Kai warm, but the rain soaks it.'), mood: 'calm' },
+        'snow hat': { ...l('Brr!', 'A sun hat does not keep Kai warm.'), mood: 'sad' },
+        'snow umbrella': { ...l('Still cold.', 'The umbrella stops the snow, but not the cold.'), mood: 'calm' },
+        'snow coat': { ...l('Warm!', 'Kai puts on a coat because it is cold.'), mood: 'happy' },
+      },
+    },
+    help: {
+      tab: 'Help out', intro: l('Help the park.', 'Tap a picture and watch what changes in the park. Tap it again to see the other way.'),
+      jobs: [
+        { ...n('rubbish', 'rubbish', 'Clean park!', 'Leo puts the rubbish in the bin because it keeps the park clean.'), undo: l('Oh!', 'The rubbish is on the grass again. A duck might try to eat it.') },
+        { ...n('plant', 'plant', 'It grows!', 'Ben waters the plant because plants need water to grow.'), undo: l('Oh!', 'No water. The plant goes droopy.') },
+        { ...n('tap', 'tap', 'Water saved!', 'Ana turns off the tap because it saves water.'), undo: l('Oh!', 'The tap is running. The water is running away.') },
+      ],
+      done: l('Good reasons!', 'Each choice has a reason. It helps someone or something.'),
+    },
+  },
+  2: {
+    chain: {
+      tab: 'What happens?', intro: l('Start a chain.', 'Tap the cloud or the sun to start. Then tap the newest picture to see what happens next.'),
+      paths: [
+        { id: 'rain', name: 'cloud', steps: [n('rain', 'rain', 'rain', 'Rain falls from the cloud.'), n('drink', 'seed drinks', 'seed drinks', 'So the seed gets water.'), n('flower', 'flower', 'flower', 'So a flower opens.'), n('bee', 'bee comes', 'bee comes', 'So a bee comes to visit.')] },
+        { id: 'sun', name: 'sun', steps: [n('hot', 'hot sun', 'hot sun', 'The sun gets hot.'), n('melt', 'ice melts', 'ice melts', 'So the ice starts to melt.'), n('puddle', 'puddle', 'puddle', 'So a puddle grows.'), n('duck', 'duck splash', 'duck splash', 'So a duck has a splash.')] },
+      ],
+      done: l('A chain!', 'One thing made the next thing happen. That is cause and effect.'),
+    },
+    park: {
+      tab: 'Our park', intro: l('Trees, or pave it?', 'Our town can plant trees or pave the park. Tap one and see what it does. You can change your mind.'),
+      choices: [
+        { ...n('trees', 'trees', 'Shade and birds!', 'We plant trees. They give shade, and birds get homes.'), mood: 'happy' },
+        { ...n('pave', 'pave it', 'Hot and grey.', 'We pave the park. It gets hot, and the birds have nowhere to live.'), mood: 'hmm' },
+      ],
+    },
+  },
+  3: {
+    ripples: {
+      tab: 'Ripples', intro: l('Make ripples.', 'Choose a picture. Then tap the water, and see how far the change goes.'),
+      near: 'near', far: 'far', tap: 'tap', first: 'Choose a picture first.', again: l('Again!', 'Tap the water to start the ripples again.'),
+      drops: [
+        { ...n('bikes', 'bike lanes', 'bike lanes', 'A town builds safe bike lanes. Now tap the water to drop a stone.'), start: 'bike', steps: [n('more', 'more bikes', 'Near: more bikes', 'Near: more people ride bikes.'), n('cars', 'fewer cars', 'Near: fewer cars', 'Near: fewer cars use the roads.'), n('air', 'clean air', 'Far: clean air', 'Far: the air gets cleaner for more places.'), n('earth', 'cooler Earth', 'Far: cooler Earth', 'Far: it helps slow global warming.')] },
+        { ...n('bags', 'cloth bags', 'cloth bags', 'A town stops giving out plastic bags. Now tap the water to drop a stone.'), start: 'bag', steps: [n('own', 'own bags', 'Near: own bags', 'Near: people bring their own bags.'), n('litter', 'less litter', 'Near: less litter', 'Near: the streets have less litter.'), n('sea', 'clean sea', 'Far: clean sea', 'Far: fewer bags float into the sea.'), n('turtle', 'safe turtles', 'Far: safe turtles', 'Far: ocean animals are safer.')] },
+      ],
+      done: l('It spreads!', 'One choice helped close to home, and then far away.'),
+    },
+    pipe: {
+      tab: 'Water pipe', intro: l('How far can water go?', 'Tap to add more pipe, and see how many homes get water.'), add: 'add pipe',
+      none: { ...l('No pipe.', 'Without a pipe, people walk far for water.'), count: '0 homes' },
+      levels: [l('5 homes', 'The short pipe brings water to 5 homes.'), l('50 homes', 'A longer pipe brings water to 50 homes.'), l('500 homes', 'A big pipe brings water to 500 homes. Many more people are helped.')],
+    },
+  },
 };
 
 export const causeChainPack: ContentPack<ChainQuestion, ChainAnswer> & { explore: typeof EXPLORE } = {
