@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 GP Team Up, mockup pop-up menunggu dicoba dan disetujui Bimo.**
+**Posisi sekarang: Fase 2, T-3 GP mockup Team Up disetujui Bimo; berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup pop-up Team Up (Global Perspectives) kelas 1, 2, 3: buka `docs/superpowers/mockups/phase2-teamup-popup.html`. Coba kedua tab Explore tiap kelas dan 4 soal Challenge (tombol Next). Explore sekarang mainan sebab-akibat tanpa benar/salah. Belum dipasang di aplikasi.
+- [x] Mockup pop-up Team Up (Global Perspectives) kelas 1, 2, 3: buka `docs/superpowers/mockups/phase2-teamup-popup.html`. Coba kedua tab Explore tiap kelas dan 4 soal Challenge (tombol Next). Explore sekarang mainan sebab-akibat tanpa benar/salah. Belum dipasang di aplikasi.
