@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup pop-up My Planet kelas 1-3 (Explore dan Challenge): buka `docs/superpowers/mockups/phase2-myplanet-popup.html` di browser. Aplikasi belum diubah.
