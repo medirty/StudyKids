@@ -114,6 +114,17 @@ describe('challenge view', () => {
       v.destroy();
     }
   });
+
+  it('makes Check wait until the scene has acted out the answer', () => {
+    for (const g of GRADES) for (const x of gen(g, 40).filter(y => y.scale || y.jug !== undefined)) {
+      const el = document.createElement('div');
+      const v = measureItToy.renderChallenge(el, x, mkCtx(g));
+      el.querySelector('.mi-tap')!.dispatchEvent(new Event('click'));
+      v.getAnswer();
+      expect(v.settle!(), x.kind).toBeInstanceOf(Promise);
+      v.destroy();
+    }
+  });
 });
 
 describe('scene games', () => {

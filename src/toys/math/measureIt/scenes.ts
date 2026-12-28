@@ -457,13 +457,16 @@ function build(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext) {
 
 export function gameChallenge(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext, ok: (answer: string | null) => boolean): ChallengeView<string | null> {
   let page = build(el, q, ctx);
+  let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then shows what the child's answer does.
     getAnswer: () => {
       const a = page.game.answer();
-      if (a !== null) void page.game.react(ok(a));
+      acting = a === null ? undefined : page.game.react(ok(a));
       return a;
     },
+    // The verdict (and the next question) waits until the scene has finished showing it.
+    settle: () => acting,
     hasAnswer: () => page.game.answer() !== null,
     reset: () => { page.destroy(); page = build(el, q, ctx); },
     destroy: () => page.destroy(),

@@ -32,7 +32,9 @@ export function createStage() {
     return e;
   }
   const defs = el('defs');
-  defs.innerHTML = `<filter id="${cutId}" x="-50%" y="-60%" width="200%" height="230%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/><feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/><feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/><feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  defs.innerHTML = `<filter id="${cutId}" x="-50%" y="-60%" width="200%" height="230%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/><feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/><feOffset in="fat" dy="2.5" result="low"/><feFlood flood-color="#d9b48a"/><feComposite in2="low" operator="in" result="edge"/><feDropShadow in="edge" dx="3" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".4" result="shade"/><feMerge><feMergeNode in="shade"/><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="${cutId}-on" x="-40%" y="-40%" width="180%" height="180%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="fat"/><feFlood flood-color="#F59E0B"/><feComposite in2="fat" operator="in"/><feGaussianBlur stdDeviation="2" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  // The glow around a chosen picture (styles.css). An SVG filter, because Safari ignores CSS drop-shadow inside SVG.
+  s.style.setProperty('--mi-on', `url(#${cutId}-on)`);
   const paper = (e: SVGElement) => { e.setAttribute('filter', `url(#${cutId})`); return e; };
 
   function place(e: Piece, x: number, y: number, r = 0, k = 1) {

@@ -527,11 +527,13 @@ const inSmall = (text: string) => {
 function ribbons(st: Stage2D, two: string[]) {
   backdrop(st, 'sewing');
   const values = two.map(inSmall), max = Math.max(...values.map(x => x.v));
+  // One group per ribbon, so a chosen ribbon can glow as a whole.
+  const rows = two.map(() => st.g());
   const bars = two.map((text, i) => {
     const y = 110 + i * 70, fill = i ? '#8B5CF6' : '#e8413a';
-    tag(st, 52, y, text);
-    st.paper(st.el('rect', { x: 104, y: y - 18, width: 34, height: 36, rx: 17, fill }));
-    return st.paper(st.el('rect', { x: 120, y: y - 9, width: 0, height: 18, rx: 6, fill }));
+    tag(st, 52, y, text, '#fffdf7', 90, rows[i]);
+    st.paper(st.el('rect', { x: 104, y: y - 18, width: 34, height: 36, rx: 17, fill }, rows[i]));
+    return st.paper(st.el('rect', { x: 120, y: y - 9, width: 0, height: 18, rx: 6, fill }, rows[i]));
   });
   const unroll = () => bars.forEach((bar, i) => {
     bar.setAttribute('width', String(values[i].v / max * 250));
@@ -540,9 +542,9 @@ function ribbons(st: Stage2D, two: string[]) {
     void st.wait(1200).then(() => { if (st.alive()) tag(st, 300, 82 + i * 70, `${values[i].v.toLocaleString('en-US')} ${values[i].u}`, '#ffd766', 100); });
   });
   const roll = (i: number, fn: () => void) => {
-    const e = st.g(70, 110 + i * 70);
-    st.el('rect', { class: 'mi-ring', x: -62, y: -27, width: 136, height: 54, rx: 16 }, e);
-    st.el('rect', { x: -62, y: -30, width: 140, height: 60, fill: 'transparent' }, e);
+    const e = rows[i], y = 110 + i * 70;
+    st.el('rect', { class: 'mi-ring', x: 8, y: y - 27, width: 136, height: 54, rx: 16 }, e);
+    st.el('rect', { x: 8, y: y - 30, width: 140, height: 60, fill: 'transparent' }, e);
     return tap(e, two[i], fn);
   };
   return { unroll, roll };
