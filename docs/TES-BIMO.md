@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup GP Source Sleuth disetujui Bimo, berikutnya dipasang di aplikasi.**
+**Posisi sekarang: Fase 2, T-3 GP Source Sleuth sudah dipasang, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(tidak ada)
+- [ ] Source Sleuth (Global Perspectives) kelas 1, 2, 3: coba Explore dan satu ronde Challenge tiap kelas. Kelas 3 Explore punya dua tab; di "Two sources" coba geser website ke atas buku dengan jari.

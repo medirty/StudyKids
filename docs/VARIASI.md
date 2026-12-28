@@ -101,9 +101,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Question Quest | 1 | pop-up: kucing bicara lewat gambar, ketuk gambar ? atau titik, yang bertanya dijawab | ketuk 2 dari 4 teman yang bertanya (suara membacakan) |
 | Question Quest | 2 | pop-up: pilih gambar topik lalu ketuk balon pertanyaan (balon jadi hati) | PK (satu kartu: pertanyaan yang cocok topik) |
 | Question Quest | 3 | pop-up: ketuk kata tanya, lalu gambar panjang jawaban (satu atau deretan manik) | UB |
-| Source Sleuth | 1 | pilih penolong yang bisa menjawab | SD (Look it up atau Ask someone) |
-| Source Sleuth | 2 | ketuk tiga petunjuk tiap sumber satu per satu, lalu vonis | centang 2 sumber tepercaya dari 4 |
-| Source Sleuth | 3 | cocokkan fakta buku dan website | PK (satu kartu) |
+| Source Sleuth | 1 | pop-up: buka buku, atau ketuk orang yang sedang bekerja (tanpa benar/salah) | ketuk gambar lalu rak atau orang (Look it up atau Ask someone) |
+| Source Sleuth | 2 | pop-up: nyalakan tiga sakelar, pesan lucu tentang gajah jadi beres | ketuk 2 gambar sumber tepercaya dari 4 |
+| Source Sleuth | 3 | pop-up: geser website ke atas buku; pot disiram dan difoto, teman berubah cerita | PK (satu kartu bergambar) |
 | Whose View? | 1 | pop-up: Rain dan Bell (ketuk tiga teman, lihat cerita masing-masing), Cake (ketuk cara potong) | PK (ketuk gambar: siapa yang bicara, atau mana yang adil) |
 | Whose View? | 2 | pop-up: Fact or opinion (hitung kaki, dua teman, dua tanaman), Who is missing (ketuk kursi kosong) | SD (gambar ke Fact/Opinion, orang ke Spoke/Not asked) |
 | Whose View? | 3 | pop-up: ketuk gambar topik, dua desa bergerak (sama atau beda) | ketuk 2 gambar: yang ada di kedua tempat, atau yang hanya ada di tempat berbintang (tanpa seret) |

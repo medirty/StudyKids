@@ -128,40 +128,69 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): SleuthQuestio
   });
 }
 
-/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. */
-export interface Helper { label: string; good: boolean; verdict: string }
-export interface Explore1 { title: string; intro: string; rounds: { ask: string; emoji: string; helpers: Helper[] }[] }
-export interface Explore2 { title: string; intro: string; clues: string[]; sources: { text: string; clues: boolean[] }[] }
-export interface Explore3 { title: string; intro: string; book: string[]; site: string[] }
+/** Explore: play with no right or wrong, told with pictures. `long` is the spoken line. */
+export interface Line { short: string; long: string }
+export interface Explore1 {
+  intro: Line; done: Line; open: string; book: string;
+  pages: { id: string; short: string; long: string }[];
+  people: { id: string; name: string; long: string }[];
+}
+export interface Explore2 {
+  intro: Line; done: Line; message: string; nobody: string; author: string;
+  clues: { id: string; name: string; off: string; on: string }[];
+}
+export interface Explore3 {
+  sources: { tab: string; intro: Line; done: Line; apart: Line; book: string; site: string; slide: string };
+  proof: {
+    tab: string; intro: Line; done: Line; board: string; water: string; dry: string; next: string; nextName: string;
+    day: string; passed: string; grown: string; friend: string; friendName: string; says: string[]; friendSays: string;
+  };
+}
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
-const GOOD = (what: string) => `✅ Yes! ${what}`;
-const NOPE = (why: string) => `🤔 Hmm, ${why} Try another.`;
-
 export const EXPLORE: ExploreAll = {
-  1: { title: '🧭 Pick a helper', intro: 'Read the question. Tap a helper. Who can really answer it?', rounds: [
-    { ask: 'How do I say "thank you" in Spanish?', emoji: '🗣️', helpers: [
-      { label: '🧑 A Spanish speaker', good: true, verdict: GOOD('A person who speaks Spanish knows.') },
-      { label: '🍳 A cookbook', good: false, verdict: NOPE('a cookbook is about food.') },
-      { label: '🕰️ A clock', good: false, verdict: NOPE('a clock only tells the time.') }] },
-    { ask: 'What does a koala eat?', emoji: '🐨', helpers: [
-      { label: '📗 An animal book', good: true, verdict: GOOD('An animal book tells us about koalas.') },
-      { label: '🚲 A bike shop', good: false, verdict: NOPE('a bike shop sells bikes.') },
-      { label: '🎵 A music teacher', good: false, verdict: NOPE('a music teacher knows about songs.') }] },
-    { ask: 'I fell and my arm hurts. Who can help?', emoji: '🤕', helpers: [
-      { label: '🩺 A doctor', good: true, verdict: GOOD('A doctor knows how to help hurt arms.') },
-      { label: '🧁 A baker', good: false, verdict: NOPE('a baker makes bread and cakes.') },
-      { label: '⚽ A football coach', good: false, verdict: NOPE('a coach teaches sport, not medicine.') }] },
-  ] },
-  2: { title: '🕵️ Trust check', intro: 'Tap the clues on each source. Three ticks mean we can trust it.', clues: ['Knows the subject?', 'Says who made it?', 'Facts checked?'], sources: [
-    { text: '📚 A children\'s encyclopedia', clues: [true, true, true] },
-    { text: '💬 A message sent to everyone, no author', clues: [false, false, false] },
-    { text: '🏛️ A museum website', clues: [true, true, true] },
-    { text: '🎭 A funny cartoon', clues: [false, true, false] },
-  ] },
-  3: { title: '🔗 Same fact?', intro: 'Tap a fact in the book, then a fact on the website. Find the facts that match.',
-    book: ['Whales are mammals.', 'Whales breathe air.', 'Whales sing to each other.'],
-    site: ['Whales sing to each other.', 'Whales can be very big.', 'Whales are mammals.'] },
+  1: {
+    intro: { short: 'Where is the answer?', long: 'Open the book to look things up. Or tap a person to ask.' },
+    done: { short: 'Two ways!', long: 'Look it up in a book, or ask a person who knows.' },
+    open: 'Open the book', book: 'book',
+    pages: [
+      { id: 'volcano', short: 'From a book: volcano', long: 'A book can show inside a volcano. People wrote it down, so we can look it up.' },
+      { id: 'rainbow', short: 'From a book: rainbow', long: 'A book can tell the colours of a rainbow. People wrote it down, so we can look it up.' },
+      { id: 'planets', short: 'From a book: planets', long: 'A book can show far away planets. People wrote it down, so we can look it up.' },
+    ],
+    people: [
+      { id: 'doctor', name: 'doctor', long: 'A doctor listens to your heart. A doctor knows because it is their job.' },
+      { id: 'baker', name: 'baker', long: 'A baker shows how bread rises. A baker knows by doing it every day.' },
+      { id: 'gardener', name: 'gardener', long: 'A gardener helps a plant grow. A gardener knows because they care for plants.' },
+    ],
+  },
+  2: {
+    intro: { short: 'Fix the message.', long: 'This message looks funny. Switch the three clues on, and watch it change.' },
+    done: { short: 'Now we trust it!', long: 'It knows, it was checked, and it has a name. Then we can trust it.' },
+    message: 'A message about elephants', nobody: 'who?', author: 'Dr Kim',
+    clues: [
+      { id: 'knows', name: 'knows it', off: 'The writer is just guessing. Elephants with wings!', on: 'The writer knows elephants. No more wings.' },
+      { id: 'checked', name: 'checked', off: 'Nobody checked, so the parts are mixed up.', on: 'Someone checked it. Now it fits together.' },
+      { id: 'named', name: 'has a name', off: 'No name. We cannot ask who said it.', on: 'Dr Kim made it. We know who to ask.' },
+    ],
+  },
+  3: {
+    sources: {
+      tab: 'Two sources',
+      intro: { short: 'Slide them together.', long: 'A book and a website tell about penguins. Drag the website onto the book. What do both say?' },
+      done: { short: 'Both say it!', long: 'The book and the website both say penguins swim, and keep eggs warm. Seen twice is safer.' },
+      apart: { short: 'Two sources', long: 'Each one says different things. Put them together to compare.' },
+      book: 'Book', site: 'Website', slide: 'Slide the website onto the book',
+    },
+    proof: {
+      tab: 'Proof',
+      intro: { short: 'Which can you check?', long: 'One pot gets water. Tap the can to pass a day. Then ask your friend about it.' },
+      done: { short: 'Photos are proof!', long: 'We can look at the photos again. What people say can change. Proof you can check is better.' },
+      board: 'Photo board', water: 'water', dry: 'no water', next: 'next day', nextName: 'Water the plant for one day',
+      day: 'day', passed: 'One day passes. A photo goes on the board.', grown: 'Five days. Look at all the photos. You can see it grew.',
+      friend: 'friend', friendName: 'Ask a friend', says: ['I think it is very tall!', 'No, it was tiny. I think.', 'Maybe it was purple?'], friendSays: 'My friend says...',
+    },
+  },
 };
 
 export const sourceSleuthPack: ContentPack<SleuthQuestion, SleuthAnswer> & { explore: typeof EXPLORE } = {

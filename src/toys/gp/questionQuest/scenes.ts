@@ -14,7 +14,7 @@ import { BASKET, BEE, BREAD, card, COW, DUCK, MILK, MOON, SNOW, TICK, TOPIC_ART,
 /** Sentences lose their mark on the cards and balloons, so reading them never gives the answer away. */
 const bare = (text: string) => text.replace(/[?.]$/, '');
 /** Short lines of text on a paper card. */
-function wrap(st: Stage2D, parent: Element, x: number, y: number, text: string, size = 17, max = 16) {
+export function wrap(st: Stage2D, parent: Element, x: number, y: number, text: string, size = 17, max = 16) {
   const rows = [''];
   for (const w of text.split(' ')) {
     const last = rows[rows.length - 1];
