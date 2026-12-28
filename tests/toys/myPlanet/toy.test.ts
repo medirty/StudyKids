@@ -107,36 +107,76 @@ describe('Challenge does not leak the answer', () => {
 });
 
 describe('Explore differs by grade', () => {
-  const lines = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-  it('grade 1: three faces, a wrong face is soft, the right face shows the lesson', () => {
+  const open = (stage: Stage) => {
     const el = document.createElement('div');
-    const v = myPlanetToy.explore(el, mkCtx(1));
-    expect(lines(el)).toHaveLength(3);
-    lines(el)[0].click(); lines(el)[1].click(); lines(el)[2].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toMatch(/wrong/i);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/learned/);
-    expect(el.querySelector('[data-role="next"]')!.classList.contains('hidden')).toBe(false);
+    const v = myPlanetToy.explore(el, mkCtx(stage));
+    return { el, v };
+  };
+  const all = (el: HTMLElement, role: string) => [...el.querySelectorAll<SVGElement>(`[data-role="${role}"]`)];
+  const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const said = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
+  const tabs = (el: HTMLElement) => all(el, 'scene-topic').map(b => b.textContent);
+  it('grade 1: my day and build it; a picture shows what Kai learned', () => {
+    const { el, v } = open(1);
+    expect(tabs(el)).toEqual(['My day', 'Build it']);
+    expect(all(el, 'act')).toHaveLength(3);
+    tap(all(el, 'act')[0]);
+    expect(said(el)).toMatch(/Learned/);
+    expect(said(el)).not.toMatch(/wrong/i);
     v.destroy();
   });
-  it('grade 2: three friends, tapping one opens two link chips', () => {
-    const el = document.createElement('div');
-    const v = myPlanetToy.explore(el, mkCtx(2));
-    const friends = lines(el);
-    expect(friends).toHaveLength(3);
-    friends[0].click();
-    expect(el.querySelectorAll('[data-role="tick"]')).toHaveLength(2);
+  it('grade 2: a place before a friend is soft, a friend then a place uses the lesson', () => {
+    const { el, v } = open(2);
+    expect(tabs(el)).toEqual(['Friends', 'My tree']);
+    expect(all(el, 'mate')).toHaveLength(3);
+    tap(all(el, 'place')[0]);
+    expect(said(el)).toBe('Tap a friend first.');
+    tap(all(el, 'mate')[0]);
+    tap(all(el, 'place')[1]);
+    expect(said(el)).toBe('At school!');
     v.destroy();
   });
-  it('grade 3: a topic shows before, the button shows after plus two actions', () => {
+  it('grade 3: clues change the view, and actions change the planet', () => {
+    const { el, v } = open(3);
+    expect(tabs(el)).toEqual(['New view', 'Our planet']);
+    expect(all(el, 'topic')).toHaveLength(2);
+    expect(all(el, 'clue')).toHaveLength(3);
+    tap(all(el, 'clue')[0]);
+    expect(all(el, 'clue')[0].getAttribute('aria-pressed')).toBe('true');
+    tap(all(el, 'scene-topic')[1]);
+    expect(all(el, 'act')).toHaveLength(3);
+    tap(all(el, 'act')[0]);
+    expect(said(el)).toBe('clean up!');
+    v.destroy();
+  });
+});
+
+describe('Challenge pictures', () => {
+  const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  it('every question of every grade can be drawn', () => {
+    for (const g of [1, 2, 3] as Stage[]) for (const q of gen(g, 300)) {
+      const el = document.createElement('div');
+      myPlanetToy.renderChallenge(el, q, mkCtx(g)).destroy();
+    }
+  });
+  it('grade 1: tap a picture, then a jar, until all four are sorted', () => {
+    const q = gen(1, 1)[0];
+    if (!('items' in q)) throw new Error('grade 1 must sort');
     const el = document.createElement('div');
-    const v = myPlanetToy.explore(el, mkCtx(3));
-    const topics = lines(el);
-    expect(topics).toHaveLength(3);
-    topics[0].click();
-    expect(el.querySelectorAll('[data-role="link"]')).toHaveLength(1);
-    el.querySelector<HTMLElement>('[data-role="next"]')!.click();
-    expect(el.querySelectorAll('[data-role="link"]')).toHaveLength(2);
-    expect(el.querySelectorAll('[data-role="tick"]')).toHaveLength(2);
+    const v = myPlanetToy.renderChallenge(el, q, mkCtx(1));
+    const cards = el.querySelectorAll('[data-role="card"]'), bins = el.querySelectorAll('[data-role="bin"]');
+    q.items.forEach((item, i) => { tap(cards[i]); tap(bins[q.bins.findIndex(b => b.id === q.correct[item.id])]); });
+    expect(v.getAnswer()).toEqual(q.correct);
+    v.destroy();
+  });
+  it.each([2, 3] as Stage[])('grade %i: tapping the right pictures gives the right answer', g => {
+    const q = gen(g, 1)[0];
+    const el = document.createElement('div');
+    const v = myPlanetToy.renderChallenge(el, q, mkCtx(g));
+    const want = 'targets' in q ? q.targets : 'target' in q ? [q.target] : [];
+    const choices = [...el.querySelectorAll('[data-role="choice"]')];
+    for (const t of want) tap(choices.find(c => c.getAttribute('aria-label') === t)!);
+    expect(myPlanetToy.check(q, v.getAnswer()).correct).toBe(true);
     v.destroy();
   });
 });

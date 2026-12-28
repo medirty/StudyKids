@@ -553,7 +553,7 @@ function whatFair(el: HTMLElement, q: Kind<'fair'>, ctx: ToyContext): Answer {
 
 /** Grade 2: drag a picture, or tap it then tap the place. */
 interface Card { id: string; name: string; say?: string; draw: (b: SVGElement) => void }
-function sorting(s: Scene, cards: Card[], bins: { id: string; label: string; icon: string }[], home: (i: number) => [number, number], w: number, ht: number, binY: number, right: Record<string, string>): Play {
+export function sorting(s: Scene, cards: Card[], bins: { id: string; label: string; icon: string }[], home: (i: number) => [number, number], w: number, ht: number, binY: number, right: Record<string, string>): Play {
   const { st, ctx, say, pip, busy } = s;
   const cx = [106, 294];
   const where: (number | null)[] = cards.map(() => null);

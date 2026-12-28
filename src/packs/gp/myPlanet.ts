@@ -168,31 +168,80 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): PlanetQuestio
   });
 }
 
-/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. */
-export interface Explore1 { title: string; intro: string; faces: { id: string; label: string }[]; rounds: { emoji: string; scene: string; face: string; learned: string }[] }
-export interface Explore2 { title: string; intro: string; friends: { who: string; taught: string; ask: string; fits: string; other: string }[] }
-export interface Explore3 { title: string; intro: string; topics: { topic: string; before: string; after: string; actions: string[] }[] }
+/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. A few words on screen, the story in the voice. */
+export interface Line { short: string; long: string }
+export interface Explore1 {
+  day: { tab: string; intro: Line; learned: string; felt: string; done: Line; acts: (Line & { id: 'bike' | 'bake' | 'lost'; name: string; mood: 'happy' | 'sad' })[] };
+  tower: { tab: string; intro: Line; ways: (Line & { id: 'fast' | 'slow'; name: string })[] };
+}
+export interface Explore2 {
+  friends: { tab: string; intro: Line; first: Line; done: Line; mates: (Line & { id: 'mei' | 'grandpa' | 'sam'; name: string; use: Line[] })[]; places: { id: 'home' | 'school' | 'park'; name: string }[] };
+  tree: { tab: string; intro: Line; done: Line; people: (Line & { id: 'read' | 'ride' | 'sing' | 'bake' })[] };
+}
+export interface Explore3 {
+  view: { tab: string; before: string; after: string; done: string; topics: { id: 'spiders' | 'rain'; name: string; before: string; after: string; clues: (Line & { id: string })[] }[] };
+  planet: { tab: string; intro: Line; stop: Line; done: Line; acts: (Line & { id: 'clean' | 'plant' | 'walk'; name: string })[] };
+}
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
+const line = (short: string, long: string): Line => ({ short, long });
+const use = (home: string, school: string, park: string): Line[] => [line('At home!', home), line('At school!', school), line('At the park!', park)];
+
 export const EXPLORE: ExploreAll = {
-  1: { title: '🪞 My day', intro: 'How would you feel? Tap a face.',
-    faces: [{ id: 'happy', label: '😊' }, { id: 'sad', label: '😢' }, { id: 'brave', label: '💪' }],
-    rounds: [
-      { emoji: '🚲', scene: 'Kit rode a bike alone for the first time.', face: 'brave', learned: 'Kit learned to keep going.' },
-      { emoji: '🎂', scene: 'Pia shared her cake with the class.', face: 'happy', learned: 'Pia learned that sharing feels good.' },
-      { emoji: '🧸', scene: 'Dev lost his toy at the park.', face: 'sad', learned: 'Dev learned to keep his toy in his bag.' },
-      { emoji: '🏆', scene: 'Rae helped her team win.', face: 'happy', learned: 'Rae learned that teams do more together.' },
+  1: {
+    day: { tab: 'My day', intro: line('What will Kai do?', 'Tap a picture. See what Kai learns and how Kai feels.'), learned: 'learned', felt: 'felt',
+      done: line('My day book!', 'Every day we learn something, and we feel something.'),
+      acts: [
+        { id: 'bike', name: 'bike', mood: 'happy', ...line('Learned: balance!', 'Kai rode a bike. Kai learned to balance, and felt happy.') },
+        { id: 'bake', name: 'bake', mood: 'happy', ...line('Learned: mixing!', 'Kai baked a cake. Kai learned to mix, and felt proud.') },
+        { id: 'lost', name: 'lost toy', mood: 'sad', ...line('Learned: look after it.', 'Kai lost a ball. Kai felt sad, and learned to put it away.') },
+      ] },
+    tower: { tab: 'Build it', intro: line('Build a tower.', 'Tap the rabbit to build fast, or the turtle to build slowly. See what changes.'), ways: [
+      { id: 'fast', name: 'fast', ...line('Crash!', 'Very fast. The blocks fall down. You can try again another way.') },
+      { id: 'slow', name: 'slow', ...line('It stands!', 'Slow and careful. The tower stands tall.') },
     ] },
-  2: { title: '🌐 Learning from friends', intro: 'Tap a friend. What did they teach? Then link it to your life.', friends: [
-    { who: '👧 Mei', taught: 'Mei taught me to count in her language.', ask: 'Where can I use it?', fits: 'I can say hello to a new friend.', other: 'I can ignore everyone.' },
-    { who: '👴 Grandpa', taught: 'Grandpa taught me to plant beans.', ask: 'Where can I use it?', fits: 'I can grow beans at home.', other: 'I can dig up the park.' },
-    { who: '🧑‍🍳 Cook Sam', taught: 'Sam taught me to wash my hands before cooking.', ask: 'Where can I use it?', fits: 'I will wash my hands before I eat.', other: 'I will never use soap.' },
-  ] },
-  3: { title: '🔁 Before and after', intro: 'Tap a topic. Then see how a view can change and pick one action.', topics: [
-    { topic: '🛍️ Shopping', before: 'Before: I thought bags were just bags.', after: 'After: I learned plastic bags can harm sea animals.', actions: ['I will bring a cloth bag.', 'I will reuse my bags.'] },
-    { topic: '💧 Water', before: 'Before: I thought water never runs out.', after: 'After: I learned that clean water is limited.', actions: ['I will take shorter showers.', 'I will fix a dripping tap.'] },
-    { topic: '🐝 Bees', before: 'Before: I thought bees were only scary.', after: 'After: I learned bees help flowers and food grow.', actions: ['I will plant flowers for bees.', 'I will stay calm near bees.'] },
-  ] },
+  },
+  2: {
+    friends: { tab: 'Friends', intro: line('Who will teach Kai?', 'Tap a friend to learn something. Then tap a place to use it.'),
+      first: line('Tap a friend first.', 'First tap a friend. Then tap a place.'),
+      done: line('You used it!', 'We learn from others, and then we use it in our own life.'),
+      mates: [
+        { id: 'mei', name: 'Mei', ...line('Mei: hello', 'Mei taught Kai to say hello in her language.'), use: use('Kai says hello to Mei\'s family at home.', 'Kai says hello to a new classmate.', 'Kai says hello to a new friend in the park.') },
+        { id: 'grandpa', name: 'Grandpa', ...line('Grandpa: beans', 'Grandpa taught Kai to plant beans.'), use: use('Kai grows beans in a pot at home.', 'Kai plants beans in the school garden.', 'Kai shows a friend how to plant in the park.') },
+        { id: 'sam', name: 'Cook Sam', ...line('Cook Sam: wash hands', 'Sam taught Kai to wash hands before cooking.'), use: use('Kai washes hands before dinner at home.', 'Kai washes hands before lunch at school.', 'Kai washes hands before a picnic.') },
+      ],
+      places: [{ id: 'home', name: 'home' }, { id: 'school', name: 'school' }, { id: 'park', name: 'park' }] },
+    tree: { tab: 'My tree', intro: line('Grow the tree.', 'Tap a person. What they teach you grows on your tree.'),
+      done: line('A big tree!', 'Other people help our tree of learning grow.'),
+      people: [
+        { id: 'read', ...line('read', 'My teacher showed me how to use a book.') },
+        { id: 'ride', ...line('ride', 'My cousin showed me how to ride a bike.') },
+        { id: 'sing', ...line('sing', 'My friend taught me a new song.') },
+        { id: 'bake', ...line('bake', 'My neighbour showed me how to bake bread.') },
+      ] },
+  },
+  3: {
+    view: { tab: 'New view', before: 'before', after: 'after', done: 'A new view!', topics: [
+      { id: 'spiders', name: 'spiders', before: 'Kai thinks spiders are scary.', after: 'Now Kai thinks spiders can help us.', clues: [
+        { id: 'look', ...line('look', 'Kai looks closely. The spider is very small.') },
+        { id: 'web', ...line('its web', 'The web catches flies.') },
+        { id: 'book', ...line('read', 'A book says most spiders do not hurt people.') },
+      ] },
+      { id: 'rain', name: 'rain', before: 'Kai thinks rain is only annoying.', after: 'Now Kai sees that rain helps food grow.', clues: [
+        { id: 'farmer', ...line('farmer', 'A farmer says crops need rain.') },
+        { id: 'seed', ...line('seed', 'A seed drinks the rain.') },
+        { id: 'apple', ...line('apple', 'Later, there is an apple to eat.') },
+      ] },
+    ] },
+    planet: { tab: 'Our planet', intro: line('Care for our planet.', 'Tap an action and watch the planet. Tap it again to stop.'),
+      stop: line('Oh.', 'We stopped. The planet changes back.'),
+      done: line('Happy planet!', 'One action can start. Many actions make a big change.'),
+      acts: [
+        { id: 'clean', name: 'clean up', ...line('clean up!', 'We pick up litter. The sea gets clean.') },
+        { id: 'plant', name: 'plant', ...line('plant!', 'We plant trees. The land turns green.') },
+        { id: 'walk', name: 'walk', ...line('walk!', 'We walk to school. The air gets clear.') },
+      ] },
+  },
 };
 
 export const myPlanetPack: ContentPack<PlanetQuestion, PlanetAnswer> & { explore: typeof EXPLORE } = {

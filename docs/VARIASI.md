@@ -110,9 +110,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Cause Chain | 1 | pop-up: ganti cuaca lalu beri Kai barang; tiga kerja kecil di taman (ketuk, lihat akibatnya) | ketuk 2 gambar alasan baik dari 4 |
 | Cause Chain | 2 | pop-up: rantai tumbuh tiap ketukan (awan atau matahari); taman pohon atau aspal | PK (ketuk satu gambar: apa yang terjadi, atau pilihan dan alasan terbaik); PK dipakai karena SD dan centang sudah dipakai dua mainan terakhir |
 | Cause Chain | 3 | pop-up: lempar batu ke kolam (riak dekat lalu jauh); sambung pipa air (5, 50, 500 rumah) | UB (ketuk gambar berurutan ke rantai, atau dari menolong paling sedikit ke paling banyak) |
-| My Planet | 1 | adegan, tebak wajah perasaan (😊 😢 💪), lalu pelajaran muncul. Mockup pop-up: ketuk kegiatan (lampu dan hati tumbuh di buku), bangun menara cepat atau pelan | SD (kalimat ke Learned/Felt, atau Did well/Try differently). Mockup: seret gambar ke dua stoples |
-| My Planet | 2 | ketuk teman, lihat apa yang diajarkan, pilih cara memakainya di hidupku. Mockup pop-up: ketuk teman lalu tempat memakainya; pohon belajar berbuah | centang 2 dari 4. Mockup: masukkan 2 gambar ke ransel |
-| My Planet | 3 | pilih topik, lihat pandangan Before, ketuk After learning, pilih satu aksi. Mockup pop-up: tiga petunjuk mengubah pikiran Kai; tiap aksi mengubah planet | PK (pandangan yang berubah, atau satu aksi untuk dunia). Mockup: ketuk satu gambar |
+| My Planet | 1 | pop-up: ketuk kegiatan (lampu dan wajah tumbuh di buku Kai); bangun menara cepat atau pelan | SD (seret atau ketuk gambar ke dua tempat: Learned/Felt, atau Did well/Try differently) |
+| My Planet | 2 | pop-up: ketuk teman lalu tempat memakainya; pohon belajar berbuah | ketuk 2 gambar dari 4 ke ransel |
+| My Planet | 3 | pop-up: tiga petunjuk mengubah pikiran Kai; tiap aksi mengubah planet | PK (ketuk satu gambar: pandangan yang berubah, atau satu aksi untuk dunia) |
 | Team Up | 1 | ketuk teman sesuai giliran bintang ⭐ (salah urutan: lembut), tiap teman dapat tugas | PK (satu kartu: giliran, bagi tugas, kata singkat, cara berbagi) |
 | Team Up | 2 | pilih pendengar (adik kecil atau guru), ketuk kata yang cocok untuknya | SD (mengapa mendengar menolong, cara baik, urutan, kata untuk pendengar) |
 | Team Up | 3 | ketuk ide teman, balasan sopan muncul, ide masuk papan rencana | centang 2 dari 4 (setuju rencana, sopan, fakta, ringkasan) |
