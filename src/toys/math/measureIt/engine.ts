@@ -14,7 +14,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
   const stage = ctx.stage;
   const speak = (t: string) => { if (ctx.autoRead) say(ctx, speakUnits(t)); };
   const scene = sceneExplore(stage, ctx, speak);
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
+  const root = h('div', { class: 'mi-root flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
   el.append(root);
   return { destroy: () => { scene.destroy(); root.remove(); } };
 }

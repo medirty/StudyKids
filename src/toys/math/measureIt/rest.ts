@@ -6,6 +6,7 @@ import { button, h } from '../../../ui/dom';
 import { L } from './art';
 import { X0, cmx, ruler, seesaw, tank, type Thing } from './props';
 import type { Piece, Stage2D } from './stage';
+import { BLEED } from './stage';
 import { CONVERT, EMOJI, THINGS, UNIT_NAME, type Family } from './words';
 
 export interface Game {
@@ -43,10 +44,10 @@ const SETS: Record<string, [string, string, string]> = {
 };
 function backdrop(st: Stage2D, key: string) {
   const [wall, floor, art] = SETS[key];
-  st.el('rect', { width: 400, height: 300, fill: wall });
-  st.el('rect', { y: 250, width: 400, height: 50, fill: floor });
+  st.el('rect', { ...BLEED, fill: wall });
+  st.el('rect', { x: BLEED.x, y: 250, width: BLEED.width, height: 900, fill: floor });
   st.el('g').innerHTML = art;
-  st.el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.55 });
+  st.el('rect', { ...BLEED, fill: '#fffaf0', opacity: 0.55 });
 }
 
 // ---------- the picture is the button ----------

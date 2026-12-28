@@ -5,8 +5,9 @@ import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
 import { ART } from './art';
 import { CM, X0, cmx, ruler, seesaw, tank } from './props';
+import { heavyScene } from './heavy';
 import { REST_GAMES, REST_TOPICS, item, type Game } from './rest';
-import { createStage, type Piece, type Stage2D } from './stage';
+import { BLEED, createStage, type Piece, type Stage2D } from './stage';
 
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 const row = (...kids: HTMLElement[]) => h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...kids);
@@ -54,10 +55,10 @@ function line(st: Stage2D, x: number, y: number, count: number, color: string, k
 }
 
 function kitchen(st: Stage2D) {
-  st.el('rect', { width: 400, height: 300, fill: '#f5eedc' });
+  st.el('rect', { ...BLEED, fill: '#f5eedc' });
   st.piece('<path d="M14 250 V70 L60 36 L106 70 V250Z" fill="#ecd49a"/><rect x="36" y="80" width="48" height="48" rx="4" fill="#c9ecf7" stroke="#3a2a24" stroke-width="3"/><path d="M60 80 V128 M36 104 H84" stroke="#3a2a24" stroke-width="3"/>', 80);
   st.piece('<rect x="130" y="56" width="256" height="12" rx="3" fill="#8a5a34"/><path d="M150 56 v-30 h26 v30Z M196 56 v-22 h32 v22Z M330 56 v-34 h24 v34Z" fill="#d8423a" stroke="#3a2a24" stroke-width="2.5"/>', 220);
-  st.piece('<path d="M-10 250 H410 V310 H-10Z" fill="#c9a88a"/>', 0);
+  st.piece('<path d="M-700 250 H1200 V900 H-700Z" fill="#c9a88a"/>', 0);
   st.wash();
 }
 
@@ -67,23 +68,11 @@ const BIG: [string, number, number, string, string][] = [['1 kg', 1000, 100, 'g'
 
 /** Each builder draws one scene and returns the buttons under it. */
 function parkTopic(st: Stage2D, topic: number, ctx: ToyContext, say: Say): HTMLElement {
-  st.scenery('#c9ecf7', '#86c763');
   if (topic === 0) {
-    const see = seesaw(st), pip = st.hohoAt(48, 268, 0.8);
-    let on: [string, string, number][] = [];
-    say('Drop two friends on the seesaw!');
-    return row(...THINGS.map(t => pictureButton(t[0], bare(t[1]), async () => {
-      if (on.length > 1) { on = []; see.put(see.left); see.put(see.right); see.tilt(0); }
-      on.push(t);
-      const k = on.length;
-      see.put(k === 1 ? see.left : see.right, t);
-      await st.wait(470);
-      if (!st.alive() || on.length !== k) return;
-      const [a, b] = on, d = b ? Math.sign(b[2] - a[2]) : -1;
-      see.tilt(d); pip.mood('wow'); pip.jump(); ctx.sfx.tick();
-      say(!b ? 'Down it goes! Add one more.' : d === 0 ? 'Same weight. It stays flat.' : `The ${bare((d > 0 ? b : a)[1])} is heavier!`);
-    }, 'scene-pick')));
+    heavyScene(st, ctx, say, THINGS); // draws its own park, shaped to the screen
+    return row();
   }
+  st.scenery('#c9ecf7', '#86c763');
   if (topic === 1) {
     const pip = st.hohoAt(360, 268, 0.8), n = [2, 4], colors = ['#16A34A', '#F59E0B'], ys = [150, 220];
     const worms = [0, 1].map(k => line(st, 40, ys[k], n[k], colors[k], 'worm'));
@@ -198,7 +187,7 @@ export function sceneExplore(stage: number, ctx: ToyContext, speak: (text: strin
   const topics: typeof first = [...first, ...REST_TOPICS[stage].map(t => [t.name, (st: Stage2D, say: Say) => t.build({ st, say, ctx, stage, again: () => show(current) })] as typeof first[number])];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
-  const holder = h('div'), tools = h('div');
+  const holder = h('div', { class: 'mi-page' }), tools = h('div', { class: 'mi-tools' });
   let st: Stage2D | undefined, current = 0;
   const tabs = topics.map(([n], i) => button(n, () => show(i), PLAIN, 'scene-topic'));
   function show(topic: number) {
@@ -213,7 +202,8 @@ export function sceneExplore(stage: number, ctx: ToyContext, speak: (text: strin
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   show(0);
-  const el = column(h('div', { class: 'grid grid-cols-2 sm:grid-cols-3 gap-2' }, ...tabs), holder, out, tools);
+  const el = column(h('div', { class: 'mi-tabs grid grid-cols-2 sm:grid-cols-3 gap-2' }, ...tabs), holder, out, tools);
+  el.classList.add('mi-explore');
   return { el, destroy: () => st?.destroy() };
 }
 
@@ -453,8 +443,8 @@ const GAMES: Record<MeasureQuestion['kind'], (st: Stage2D, q: MeasureQuestion, c
 
 function build(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext) {
   const st = createStage(), game = GAMES[q.kind](st, q, ctx);
-  const root = column(st.root, game.tools);
-  root.classList.add('max-w-[640px]', 'mx-auto');
+  const root = column(h('div', { class: 'mi-page' }, st.root), game.tools);
+  root.classList.add('mi-game', 'max-w-[640px]', 'mx-auto');
   el.append(root);
   return { game, destroy: () => { st.destroy(); root.remove(); } };
 }

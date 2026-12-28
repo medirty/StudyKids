@@ -196,3 +196,73 @@ span.body-hot { pointer-events: none; cursor: default; }
 .ms-coin[aria-pressed='true'] { filter: drop-shadow(0 0 6px #F59E0B) drop-shadow(0 0 3px #F59E0B); }
 .ms-card[aria-pressed='true'] > .mi-ring, .fp-card[aria-pressed='true'] > .mi-ring { fill: #FFE7B8; stroke: #F59E0B; stroke-width: 4; }
 .fp-slice:focus-visible { stroke: #3b82f6; stroke-width: 5; }
+
+/* ---------- Mode main (T-4): the game fills the screen ---------- */
+.play-mode { position: fixed; inset: 0 0 auto 0; z-index: 50; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; overflow: hidden; background: #FFFDF7; padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left)); }
+main > section.play-mode { animation: none; }
+.play-mode > div:first-child { flex: none; flex-wrap: nowrap; height: 52px; gap: 8px; position: relative; z-index: 2; }
+.play-mode [data-role="back"], .play-mode [data-role="sound"] { min-height: 44px; min-width: 44px; padding: 0; font-size: 20px; border-radius: 14px; }
+.play-mode h2 { flex: 0 1 auto; margin-right: auto; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play-mode h2, .play-count { background: rgba(255, 253, 247, 0.85); border-radius: 12px; padding: 4px 10px; }
+.play-count { font: 700 16px Fredoka, sans-serif; color: #64748b; white-space: nowrap; }
+.play-count:empty { display: none; }
+.play-mode [data-role="mode"] { min-height: 40px; padding: 0 12px; white-space: nowrap; }
+.play-mode [data-role="progress"] { display: none; }
+.play-mode > div:last-child { flex: 1; min-height: 0; overflow: auto; } /* scrolling is for the results page only */
+.play-mode > div:last-child:has(.mi-scene) { overflow: visible; }
+@media (max-width: 599px) { .play-mode .mode-word { display: none; } }
+@media (max-width: 400px) { .play-mode h2 { font-size: 15px; padding: 4px 4px; } .play-count { padding: 4px; } .play-mode > div:first-child { gap: 4px; } .play-mode [data-role="mode"] { padding: 0 9px; } }
+
+/* The picture stays as large as the free space allows; its background spills to the screen edges. */
+.play-mode .mi-page { container-type: size; flex: 1; min-height: 0; min-width: 0; display: grid; place-items: center; position: relative; z-index: 0; }
+.play-mode .mi-book { width: min(100cqw, calc(100cqh * 4 / 3)); background: none; box-shadow: none; padding: 0; border-radius: 0; }
+.play-mode .mi-scene { overflow: visible; background: none; border-radius: 0; }
+.play-mode .mi-book.mi-heavy { width: 100cqw; height: 100cqh; }
+.play-mode .mi-heavy .mi-scene { height: 100%; }
+.play-mode .mi-book.mi-heavy > .explore-reset { top: 0; left: 0; }
+.play-mode .mi-tabs, .play-mode [data-role="scene-say"], .play-mode .mi-tools, .play-mode [data-role="prompt"], .play-mode .challenge-bar, .play-mode .mi-game > :not(.mi-page) { position: relative; z-index: 2; }
+
+/* Explore */
+.play-mode .explore-frame, .play-mode .explore-frame > div, .play-mode .mi-root { height: 100%; min-height: 0; }
+.play-mode .explore-frame { padding: 0; border: 0; background: none; }
+.play-mode .mi-root { max-width: none; gap: 0; }
+.play-mode .mi-explore { height: 100%; min-height: 0; box-sizing: border-box; display: grid; grid-template: "tabs" auto "page" minmax(0, 1fr) "say" auto "tools" auto / minmax(0, 1fr); gap: 6px; padding-bottom: 8px; }
+.play-mode .mi-tabs { grid-area: tabs; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.play-mode .mi-tabs > button { min-height: 44px; min-width: 0; padding-inline: 4px; font-size: 15px; white-space: nowrap; }
+.play-mode .mi-explore > .mi-page { grid-area: page; }
+.play-mode [data-role="scene-say"] { grid-area: say; justify-self: center; min-height: 28px; margin: 0; font-size: 17px; background: rgba(255, 253, 247, 0.92); border-radius: 14px; padding: 2px 12px; }
+.play-mode .mi-tools { grid-area: tools; min-width: 0; }
+.play-mode .mi-explore:has(.mi-heavy) { grid-template: "tabs" auto "page" minmax(0, 1fr) "say" auto / minmax(0, 1fr); }
+.play-mode .mi-explore:has(.mi-heavy) > .mi-tools { display: none; }
+@media (min-width: 700px) and (orientation: portrait) { .play-mode .mi-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Challenge */
+.play-mode [data-role="challenge-layout"] { height: 100%; display: grid; grid-template: "ask" auto "toy" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.play-mode [data-role="prompt"] { grid-area: ask; padding: 8px 12px; border-width: 3px; justify-content: space-between; }
+.play-mode [data-role="prompt"] p { font-size: 20px; }
+.play-mode .stage-box { grid-area: toy; min-height: 0; padding: 0 0 6px; border: 0; box-shadow: none; background: none; overflow: visible; }
+.play-mode .mi-game { height: 100%; max-width: none; }
+.play-mode .mi-game > :not(.mi-page) { flex: none; width: 100%; max-width: 640px; margin-inline: auto; }
+.play-mode .challenge-bar { grid-area: bar; position: relative; padding: 0 0 8px; gap: 6px; background: none; box-shadow: none; }
+.play-mode [data-role="check"], .play-mode [data-role="next"] { padding-block: 10px; font-size: 20px; }
+.play-mode [data-role="hint"], .play-mode [data-role="reveal"] { padding: 6px 10px; font-size: 17px; }
+
+/* Wide screens: picture on the left, controls on the right */
+@media (orientation: landscape) {
+  .play-mode .mi-explore { grid-template: "page tabs" auto "page say" minmax(0, 1fr) "page tools" auto / minmax(0, 1fr) clamp(220px, 32%, 360px); column-gap: 12px; }
+  .play-mode .mi-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-mode [data-role="scene-say"] { align-self: center; }
+  .play-mode .mi-tools > * { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-mode .mi-explore:has(.mi-heavy) { grid-template: "tabs" auto "page" minmax(0, 1fr) "say" auto / minmax(0, 1fr); }
+  .play-mode .mi-explore:has(.mi-heavy) > .mi-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .play-mode [data-role="challenge-layout"] { grid-template: "toy ask" auto "toy bar" minmax(0, 1fr) / minmax(0, 1fr) clamp(220px, 34%, 380px); column-gap: 12px; }
+  .play-mode .challenge-bar { align-self: end; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-mode > div:first-child { height: 44px; }
+  .play-mode .mi-tabs > button { min-height: 40px; font-size: 14px; white-space: normal; }
+  .play-mode [data-role="scene-say"] { font-size: 14px; min-height: 0; }
+  .play-mode .mi-tools button { min-height: 44px; font-size: 14px; padding-block: 2px; }
+  .play-mode .mi-tools button svg { height: 28px; }
+  .play-mode [data-role="prompt"] p { font-size: 16px; }
+}

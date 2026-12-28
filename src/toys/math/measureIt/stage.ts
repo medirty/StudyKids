@@ -9,6 +9,10 @@ export interface GoOpts { r?: number; s?: number; ms?: number; ease?: string; de
 const reduced = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let pages = 0;
 
+/** A rectangle far bigger than the page, so the background reaches the edge of the screen. */
+export const BLEED = { x: -700, y: -900, width: 1900, height: 2100 };
+const waves = (from: number, y: number) => Array.from({ length: 4 }, (_, i) => `Q${from + i * 170 + 85} ${y - (i % 2 ? 26 : -10)} ${from + i * 170 + 170} ${y}`).join(' ');
+
 export function createStage() {
   const cutId = `mi-cut-${++pages}`;
   const calm = reduced() || typeof Element.prototype.animate !== 'function';
@@ -96,7 +100,7 @@ export function createStage() {
   }
 
   function scenery(sky: string, ground: string) {
-    el('rect', { width: 400, height: 300, fill: sky });
+    el('rect', { ...BLEED, fill: sky });
     const sun = g(348, 52), sunFace = paper(el('g', {}, sun));
     const rays = Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 26 : 34, a = i / 24 * 6.283; return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join('');
     sunFace.innerHTML = `<path d="${rays}Z" fill="#f9a23c" ${L}/><circle r="22" fill="#ffcf5a" ${L}/><path d="M-11 -4q4 -7 8 0M3 -4q4 -7 8 0M-7 6q7 8 14 0" fill="none" ${L}/><circle cx="-13" cy="4" r="4" fill="#ff7878" opacity=".55"/><circle cx="13" cy="4" r="4" fill="#ff7878" opacity=".55"/>`;
@@ -105,18 +109,18 @@ export function createStage() {
       el('path', { d: 'M-18 8 C-32 8 -28 -14 -12 -10 C-10 -30 22 -30 24 -10 C44 -18 52 8 32 8Z', fill: '#f9e3c4', stroke: '#3a2a24', 'stroke-width': 2.5 }, i);
     }
     const green = ground === '#86c763';
-    piece(`<path d="M-10 256 V188 C40 140 80 190 130 172 C180 130 230 170 270 160 C320 130 360 170 410 152 V256Z" fill="${green ? '#b5e39a' : '#ecd49a'}" ${L}/>` + (green ? tufts([[96, 200], [200, 186], [300, 190], [370, 200]]) : ''), 80);
+    piece(`<path d="M-690 800 V188 ${waves(-690, 188)} C40 140 80 190 130 172 C180 130 230 170 270 160 C320 130 360 170 410 152 ${waves(410, 152)} V800Z" fill="${green ? '#b5e39a' : '#ecd49a'}" ${L}/>` + (green ? tufts([[96, 200], [200, 186], [300, 190], [370, 200]]) : ''), 80);
     if (green) {
-      piece('<path d="M-10 256 V224 C60 190 120 230 190 222 C260 190 340 220 410 200 V256Z" fill="#8fd06e" stroke="#3a2a24" stroke-width="2.5"/>' + tufts([[130, 240], [250, 232], [320, 240]]), 200);
+      piece(`<path d="M-690 800 V224 ${waves(-690, 224)} C60 190 120 230 190 222 C260 190 340 220 410 200 ${waves(410, 200)} V800Z" fill="#8fd06e" stroke="#3a2a24" stroke-width="2.5"/>` + tufts([[130, 240], [250, 232], [320, 240]]), 200);
       piece(pine(16, 252), 320); piece(mushroom(62, 252), 400); piece(ball(378, 252, 1.05), 480);
     }
-    piece(`<path d="M-10 252 Q100 240 200 250 T410 248 V310 H-10Z" fill="${ground}" ${L}/>` + (green ? '<path d="M-10 266H410M-10 288H410" stroke="#9fd57a" stroke-width="9"/><path d="M180 250 C170 270 250 278 244 302 H286 C290 272 200 270 204 250Z" fill="#ecd49a"/>' : ''), 0);
+    piece(`<path d="M-700 252 H-10 Q100 240 200 250 T410 248 H1200 V900 H-700Z" fill="${ground}" ${L}/>` + (green ? '<path d="M-700 266H1200M-700 288H1200" stroke="#9fd57a" stroke-width="9"/><path d="M180 250 C170 270 250 278 244 302 L300 900 H372 L286 302 C290 272 200 270 204 250Z" fill="#ecd49a"/>' : ''), 0);
     if (green) [[22, '#fffdf7'], [104, '#b58be0'], [340, '#ff7a8a'], [386, '#ffcf3f']].forEach(([x, c], i) => piece(flower(Number(x), 297, String(c)), 560 + i * 90));
     wash();
   }
 
   /** A pale sheet over the background, so only the things being asked about stand out. */
-  function wash() { el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.6 }); }
+  function wash() { el('rect', { ...BLEED, fill: '#fffaf0', opacity: 0.6 }); }
 
   const root = h('div', { class: 'mi-book', role: 'scene' });
   root.append(s);

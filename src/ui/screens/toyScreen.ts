@@ -1,5 +1,6 @@
 import type { Mode, Question, Rng, Stage, Toy, ToyContext, View, ChallengeView } from '../../core/types';
 import { createRound, type Round } from '../../core/round';
+import { setAutoRead } from '../../core/grades';
 import { button, h } from '../dom';
 import { hoho } from '../hoho';
 import { readAloud } from '../readAloud';
@@ -37,25 +38,55 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   };
   const track = <T extends View>(v: T): T => { bodyViews.push(v); return v; };
 
+  // Mode main (T-4): the game fills the screen. One toy and grade first; the others follow one by one.
+  const play = toy.meta.id === 'measureIt' && props.stage === 1;
+
   const modePill = h('div', { class: 'inline-flex rounded-full bg-sand p-1 border-2 border-amber-200' });
   for (const [m, label] of [['explore', '🧭 Explore'], ['challenge', '⭐ Challenge']] as const) {
     const on = m === props.mode;
     const b = h('button', {
       class: `font-display font-bold rounded-full min-h-12 px-4 cursor-pointer ${on ? 'subject-accent-bg text-white shadow' : 'text-slate-600'}`,
-      text: label, role: 'mode', attrs: { type: 'button', 'data-mode': m, 'aria-pressed': String(on) },
+      role: 'mode', attrs: { type: 'button', 'data-mode': m, 'aria-pressed': String(on), 'aria-label': label.slice(label.indexOf(' ') + 1) },
     });
+    const [icon, word] = label.split(' ');
+    b.append(icon, h('span', { class: 'mode-word', text: ` ${word}` }));
     b.addEventListener('click', () => { if (!on) props.onMode(m); });
     modePill.append(b);
   }
 
-  const header = h('div', { class: 'flex flex-wrap items-center gap-2 w-full' },
-    button('🏠', props.onHome, 'bg-white border-2 border-slate-200 text-2xl', 'home'),
-    button('←', props.onBack, 'bg-white border-2 border-slate-200 text-2xl', 'back'),
-    h('h2', { class: 'font-display font-bold text-xl sm:text-2xl flex-1 min-w-0', text: `${toy.meta.icon} ${toy.meta.title}` }),
-    modePill);
+  const title = h('h2', { class: 'font-display font-bold text-xl sm:text-2xl flex-1 min-w-0', text: `${toy.meta.icon} ${toy.meta.title}` });
+  const count = h('span', { class: 'play-count', role: 'play-count' });
+  const plain = 'bg-white border-2 border-slate-200 text-2xl';
+  const header = h('div', { class: 'flex flex-wrap items-center gap-2 w-full' });
+  if (play) {
+    // The app header (and its sound switch) is covered, so the game brings its own.
+    const close = button('✕', props.onBack, plain, 'back');
+    close.setAttribute('aria-label', 'Close game');
+    const sound = button('', () => { setAutoRead(props.stage, !ctx.autoRead); if (!ctx.autoRead) ctx.speech.stop(); paint(); }, plain, 'sound');
+    const paint = () => {
+      sound.textContent = ctx.autoRead ? '🔊' : '🔇';
+      sound.setAttribute('aria-label', `Read aloud: ${ctx.autoRead ? 'on' : 'off'}`);
+      sound.setAttribute('aria-pressed', String(ctx.autoRead));
+    };
+    paint();
+    header.append(close, title, count, sound, modePill);
+  } else {
+    header.append(button('🏠', props.onHome, plain, 'home'), button('←', props.onBack, plain, 'back'), title, modePill);
+  }
   const body = h('div', { class: 'w-full' });
   const wrap = h('section', { class: 'flex flex-col gap-4 w-full', attrs: { 'data-subject': toy.meta.subject, style: `--subject-color:${SUBJECTS.find(s => s.id === toy.meta.subject)?.color ?? '#F59E0B'}` } }, header, body);
   el.append(wrap);
+  if (play) {
+    wrap.classList.add('play-mode');
+    // Phones and tablets: the first touch also hides the browser's address bar (browsers only allow it then).
+    if (globalThis.matchMedia?.('(pointer: coarse)').matches) {
+      wrap.addEventListener('click', e => {
+        const d = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+        if (document.fullscreenElement || (e.target as Element).closest('[data-role="back"]')) return;
+        void (d.requestFullscreen ?? d.webkitRequestFullscreen)?.call(d)?.catch?.(() => {});
+      }, true);
+    }
+  }
 
   // ---- challenge loop ----
   function startRound(questions: Question[]) {
@@ -65,6 +96,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
     function showQuestion() {
       clearBody();
       const myToken = ++questionToken;
+      count.textContent = round.done ? '' : `${round.index + 1}/${round.total}`;
       if (round.done) return showResults();
       const q = round.current()!;
       const prompt = readAloud(q.prompt, ctx.speech, { auto: ctx.autoRead, spoken: q.spoken });
@@ -151,7 +183,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
 
   if (props.mode === 'explore') {
     // Grade 1 cannot read much yet: Hoho points the way with very few words (T-2).
-    if (props.stage === 1) {
+    if (props.stage === 1 && !play) {
       wrap.insertBefore(h('div', { class: 'flex items-center justify-center gap-3', role: 'guide' },
         hoho('hint', 56), h('span', { class: 'bg-white rounded-2xl border-2 border-slate-200 px-4 py-2 font-display font-bold text-xl', text: '👆 Try it!' })), body);
     }
@@ -192,6 +224,8 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
       timers.clear();
       bodyViews.splice(0).forEach(v => v.destroy());
       wrap.remove();
+      // Leaving the game brings the address bar back; switching Explore/Challenge keeps it hidden.
+      queueMicrotask(() => { if (document.fullscreenElement && !document.querySelector('.play-mode')) void document.exitFullscreen(); });
     },
   };
 }

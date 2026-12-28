@@ -130,7 +130,10 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] GP Cause Chain kelas 1-3: mockup `phase2-causechain-popup.html` disetujui Bimo 2026-12-28 dan dipasang (`scenes.ts`, `art.ts`), dicoba dan di-OK Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih). Di /gate: tulis ulang tes "Explore differs by grade" di `tests/toys/causeChain/toy.test.ts` (kartu teks lama sudah diganti adegan bergambar)
   - [x] GP My Planet kelas 1-3: mockup `phase2-myplanet-popup.html` disetujui Bimo 2026-12-28 dan dipasang (`scenes.ts`, `art.ts`), dicoba dan di-OK Bimo 2026-12-28. Tes ditunda ke /gate (hanya cek tipe)
 - [x] T-2 Soal kelas 1 visual: diperiksa per mainan, semua pilihan jawaban sudah bergambar; kalimat panjang dipendekkan (Whose View?, Fraction Pizza, Number Line, Patterns), disetujui Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih)
-- [ ] T-4 Mode main (layar penuh tanpa menggulir), contoh Measure It kelas 1. Bimo memilih masuk otomatis (2026-12-28); mockup `phase2-mode-main.html` (diperbarui: latar sampai tepi layar, bilah alamat disembunyikan, adegan "Heavy" disusun ulang) menunggu dicoba Bimo
+- [ ] T-4 Mode main (layar penuh tanpa menggulir)
+  - [x] Mockup Measure It kelas 1 disetujui Bimo 2026-12-28 (`phase2-mode-main.html`)
+  - [x] Dipasang di aplikasi untuk Measure It kelas 1, menunggu dicoba Bimo. Tes ditunda ke /gate (cek tipe bersih). Di /gate: sesuaikan tes yang mencari tombol 🏠, baris Hoho kelas 1, atau tombol lama di Explore "Heavy"
+  - [ ] Mainan dan kelas lain satu per satu
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
   - [x] A2 Line Texture kelas 1-2 (2 kode: 1Mk.02 jenis garis, 2Mk.02 tanda untuk tekstur; Explore gambar garis di kertas dan stempel tanda; Challenge kartu gambar). Tes ditunda ke /gate. Disetujui Bimo
