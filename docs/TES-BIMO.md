@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: perbaikan pilih ulang di soal perbandingan Measure It menunggu dicoba; setelah itu soal Challenge kelas 1 lainnya.**
+**Posisi sekarang: Fase 2, T-4 mode main: perbaikan Challenge Measure It disetujui Bimo; berikutnya soal Challenge kelas 1 lainnya.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It kelas 1 dan 2, Challenge "Which is longer / heavier / holds more": pilih jawaban salah lalu Check. Benda yang dipilih bergoyang, kedua benda tetap ada dan bisa dipilih ulang. Kalau benar, gambar perbandingan muncul.
