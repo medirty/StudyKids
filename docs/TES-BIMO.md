@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 mockup pop-up Art Detective kelas 1-3 menunggu disetujui Bimo.**
+**Posisi sekarang: Fase 2, mockup pop-up Art Detective disetujui Bimo; berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup Art Detective kelas 1, 2, 3 (belum dipasang di aplikasi): buka `docs/superpowers/mockups/phase2-artdetective-popup.html`, coba 2 tab Explore per kelas dan 4 ronde Challenge (tombol Next). Kelas 1 ketuk 2 gambar, kelas 2 ketuk 1 benda di lukisan, kelas 3 seret atau ketuk ke 2 kotak.
