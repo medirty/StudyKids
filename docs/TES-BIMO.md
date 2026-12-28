@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-3 GP My Planet disetujui Bimo; berikutnya adegan pop-up mainan GP/Art yang tersisa.**
+**Posisi sekarang: Fase 2, T-3 GP Team Up, mockup pop-up menunggu dicoba dan disetujui Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] My Planet (Global Perspectives) kelas 1, 2, 3 di aplikasi: coba kedua tab Explore dan satu ronde Challenge tiap kelas. Soal di aplikasi lebih banyak daripada di mockup, jadi cek apakah gambar-gambarnya mudah dikenali. Stoples kelas 1 berbentuk map (sama seperti Whose View?).
+- [ ] Mockup pop-up Team Up (Global Perspectives) kelas 1, 2, 3: buka `docs/superpowers/mockups/phase2-teamup-popup.html`. Coba kedua tab Explore tiap kelas dan 4 soal Challenge (tombol Next). Explore sekarang mainan sebab-akibat tanpa benar/salah. Belum dipasang di aplikasi.
