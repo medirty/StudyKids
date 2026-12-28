@@ -34,7 +34,7 @@ export function fitted(st: Stage2D, draw: (p: Page) => void): () => void {
 }
 
 /** Whatever `build` draws is moved into one group with this transform. */
-function group<T>(st: Stage2D, transform: string, build: () => T): T {
+export function group<T>(st: Stage2D, transform: string, build: () => T): T {
   const before = st.svg.children.length;
   const result = build();
   const g = st.el('g', { transform });

@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: mockup Challenge jungkat-jungkit Measure It kelas 1 disetujui Bimo. Berikutnya dipasang di aplikasi.**
+**Posisi sekarang: Fase 2, T-4 mode main: Challenge jungkat-jungkit Measure It kelas 1 sudah dipasang di aplikasi, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,6 +17,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Measure It kelas 1, Challenge jungkat-jungkit (soal "Lift the dog/car up into the air!"): gambar teman diketuk lalu terbang ke jungkat-jungkit, ketuk teman lain maka yang lama pulang, Check memperlihatkan hasilnya. Coba juga putar HP/iPad saat teman sudah dipilih, dan "Show me" di halaman hasil kalau soal ini salah dua kali. Soal ini muncul sekitar 1 dari 10; kalau belum muncul, ketuk Explore lalu Challenge lagi.
 
 
 

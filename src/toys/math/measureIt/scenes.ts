@@ -5,7 +5,7 @@ import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
 import { ART } from './art';
 import { CM, X0, cmx, ruler, line, seesaw, tank } from './props';
-import { compareTopicOne, heavyTopic, holdsTopic, howFullTopic, longTopic, toolsTopic } from './grade1';
+import { compareTopicOne, fitted, group, guide, heavyTopic, holdsTopic, howFullTopic, longTopic, park, toolsTopic } from './grade1';
 import { REST_GAMES, REST_TOPICS, item, type Game } from './rest';
 import { BLEED, createStage, type Piece, type Stage2D } from './stage';
 
@@ -154,24 +154,84 @@ export function sceneExplore(stage: number, ctx: ToyContext, speak: (text: strin
 }
 
 // ---------- Challenge ----------
+/** Grade 1, mode main: the friends in the sky are the buttons; the chosen one flies onto the seesaw. */
 function seesawGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
-  st.scenery('#c9ecf7', '#86c763');
-  const see = seesaw(st), pip = st.hohoAt(48, 268, 0.8);
-  let pick: string | null = null;
-  see.put(see.right, thingNamed(q.given!));
-  see.tilt(1);
-  const choose = (name: string) => { pick = name; see.put(see.left, thingNamed(name)); see.tilt(1); ctx.sfx.tick(); };
+  const ON = 0.82; // a little smaller on the plank
+  let pick: string | null = null, tilt = 1, busy = false;
+  // Set by every drawing (the screen can change shape in the middle of a question).
+  let see: ReturnType<typeof seesaw>, hoho: ReturnType<Stage2D['hohoAt']>, pics: Map<string, Piece>;
+  let spots: Map<string, [number, number]>, end: () => [number, number], k = 1;
+  const bob = (e: Piece, yes: boolean) => e.children[1].classList.toggle('mi-bob', yes);
+  const lean = (d: number) => { tilt = d; see.tilt(d); };
+  const seat = (name: string) => { const e = pics.get(name)!; bob(e, false); see.left.append(e); st.place(e, 0, 0, 0, ON / k); };
+
+  async function choose(name: string) {
+    if (busy || pick === name) return;
+    busy = true;
+    const old = pick, drawing = pics;
+    pick = name;
+    if (tilt !== 1) { lean(1); hoho.mood('calm'); await st.wait(500); }
+    if (!st.alive() || drawing !== pics) return;
+    if (old) { // the one before flies home
+      const e = pics.get(old)!, [x, y] = end();
+      st.svg.append(e);
+      st.place(e, x, y, 15, ON);
+      void st.go(e, ...spots.get(old)!, { ms: 450, ease: 'ease-in-out' }).then(() => bob(e, true));
+    }
+    const e = pics.get(name)!, [x, y] = end();
+    bob(e, false);
+    st.svg.append(e);
+    await st.go(e, x, y, { r: 15, s: ON, ms: 600, ease: 'cubic-bezier(.45,-0.35,.55,1)' });
+    if (!st.alive() || drawing !== pics) return;
+    seat(name);
+    st.play(e.children[1], [{ scale: '1.2 .8' }, { scale: '1 1' }], { duration: 240 });
+    ctx.sfx.tick();
+    hoho.jump();
+    busy = false;
+  }
+
+  fitted(st, p => {
+    const { W, H, tall, ground } = p;
+    busy = false;
+    park(st, p);
+    k = tall ? 1.2 : 1;
+    const top = ground + 18 - 252 * k;
+    see = group(st, `translate(${W / 2 - 200 * k} ${top}) scale(${k})`, () => seesaw(st));
+    hoho = guide(st, p);
+    const size = tall ? Math.min(84, H * 0.15) : Math.min(72, H * 0.24);
+    /** The left end of the plank while the right side is down. */
+    end = () => {
+      const a = 15 * Math.PI / 180;
+      return [W / 2 + (-105 * Math.cos(a) + 12 * Math.sin(a)) * k, top + (196 - 105 * Math.sin(a) - 12 * Math.cos(a)) * k];
+    };
+    // the heavy friend who already sits on the right
+    const given = st.g(0, 0, see.right);
+    st.place(given, 0, 0, 0, ON / k);
+    st.thing(thingNamed(q.given!)[0], size, given);
+    see.tilt(tilt);
+    spots = new Map();
+    pics = new Map();
+    q.options.forEach((name, i) => {
+      const at: [number, number] = tall ? [[68, 200, 332][i], H * [0.24, 0.17, 0.24][i]] : [W * [0.22, 0.5, 0.78][i], H * [0.3, 0.2, 0.3][i]];
+      const e = item(st, at[0], at[1], thingNamed(name)[0], size, bare(name), () => { void choose(name); });
+      e.setAttribute('data-role', 'game-pick');
+      spots.set(name, at);
+      pics.set(name, e);
+    });
+    if (pick) seat(pick);
+  });
+
   return {
-    tools: row(...q.options.map(o => pictureButton(thingNamed(o)[0], bare(o), () => choose(o), 'game-pick'))),
+    tools: h('div'),
     answer: () => pick,
     async react(ok) {
-      see.tilt(ok ? -1 : 1);
+      lean(ok ? -1 : 1);
       await st.wait(600);
       if (!st.alive()) return;
-      if (ok) st.win(300, 110, pip);
-      else { pip.mood('hmm'); see.tilt(0.6); }
+      if (ok) { busy = true; st.win(end()[0] + 205 * k, end()[1] - 40, hoho); }
+      else { hoho.mood('hmm'); lean(0.6); }
     },
-    solve: () => { choose(q.target); see.tilt(-1); },
+    solve: () => { pick = q.target; seat(pick); lean(-1); },
   };
 }
 
