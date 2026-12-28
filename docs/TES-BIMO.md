@@ -18,5 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup mode main, Measure It kelas 1 (T-4). Jalankan `npm run dev`, buka `http://localhost:5173/docs/superpowers/mockups/phase2-mode-main.html`. Coba kelima ukuran (HP sampai Laptop), Explore dan Challenge. Di HP atau iPad asli: `npm run dev -- --host`, buka alamat "Network" ditambah `/docs/superpowers/mockups/phase2-mode-main.html?play`. Belum dipasang di aplikasi.
+- [ ] Mockup mode main, Measure It kelas 1 (T-4). Latar sampai tepi layar, dan di HP Android atau tablet bilah alamat hilang setelah sentuhan pertama. Jalankan `npm run dev -- --host`. Di HP atau tablet (satu Wi-Fi) buka alamat "Network" ditambah `/docs/superpowers/mockups/phase2-mode-main.html?play`. Di laptop buka `http://localhost:5173/docs/superpowers/mockups/phase2-mode-main.html`. Coba Explore, Challenge, dan putar alatnya. Belum dipasang di aplikasi.
 

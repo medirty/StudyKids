@@ -75,6 +75,21 @@ body { margin: 0; }
   .play .tools button svg { height: 28px; }
   .play [data-role="prompt"] p { font-size: 16px; }
 }
+
+/* ---------- latar penuh: adegan menggambar sampai tepi layar ---------- */
+.play .mi-book { background: none; box-shadow: none; padding: 0; border-radius: 0; }
+.play .mi-scene { overflow: visible; background: none; border-radius: 0; }
+.play .stage-box, .play .slot { overflow: visible; }
+.play #app > section > div:last-child:has(.mi-scene) { overflow: visible; }
+.play .slot { position: relative; z-index: 0; }
+.play #app > section > div:first-child, .play .tabs, .play [data-role="scene-say"], .play .tools, .play [data-role="prompt"], .play .challenge-bar, .play .stage-box > div > :not(.slot) { position: relative; z-index: 2; }
+.play [data-role="challenge-layout"], .play .stage-box { background: none; }
+.play .challenge-bar { background: none !important; }
+.play [data-role="scene-say"]:not(:empty) { justify-self: center; background: rgba(255, 253, 247, .92); border-radius: 14px; padding: 2px 12px; }
+.play h2, .play .count { background: rgba(255, 253, 247, .85); border-radius: 12px; padding: 4px 10px; }
+.play h2 { flex: 0 1 auto; margin-right: auto; }
+.play .count:empty { display: none; }
+@media (max-width: 400px) { .play h2 { font-size: 16px; padding: 4px 6px; } .play .count { padding: 4px 6px; } .play [data-role="mode"] { padding: 0 10px; } }
 </style>
 </head>
 <body>
@@ -125,6 +140,41 @@ if (location.protocol === 'file:') {
   const ctx = { stage: 1, autoRead: false, speech: createSpeech(), sfx: createSfx(), celebrate() {} };
   let view, watch;
 
+  // Latar penuh: perluas langit, bukit, dan tanah ke luar kotak 4:3. Benda permainan tidak diubah.
+  const widen = svg => {
+    if (svg.dataset.full || !svg.querySelector(':scope > rect')) return;
+    svg.dataset.full = '1';
+    const set = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); };
+    // Langit dan lapisan pudar menutupi seluruh layar; pita lain selebar gambar ikut dilebarkan.
+    for (const r of svg.querySelectorAll('rect[width="400"]')) {
+      set(r, r.getAttribute('height') === '300' ? { x: -700, y: -900, width: 1900, height: 2100 } : { x: -700, width: 1900 });
+    }
+    // Bukit dan tanah: potongan kertas yang sama diteruskan, supaya tidak ada tepi di tengah layar.
+    const waves = (from, y) => Array.from({ length: 4 }, (_, i) => `Q${from + i * 170 + 85} ${y - (i % 2 ? 26 : -10)} ${from + i * 170 + 170} ${y}`).join(' ');
+    let ground = '#c9a88a';
+    for (const p of svg.querySelectorAll('path')) {
+      let d = p.getAttribute('d');
+      const hill = d.match(/^M-10 256 V(\d+)(.*) (\d+) V256Z$/);
+      if (hill) d = `M-690 800 V${hill[1]} ${waves(-690, +hill[1])}${hill[2]} ${hill[3]} ${waves(410, +hill[3])} V800Z`;
+      else if (/^M-10 25[02] .*V310 H-10Z$/.test(d)) { ground = p.getAttribute('fill'); d = d.replace(/^M-10 (\d+)/, 'M-700 $1 H-10').replace(/V310 H-10Z$/, 'H1200 V900 H-700Z'); }
+      else if (d.startsWith('M180 250')) d = d.replace('244 302 H286', '244 302 L300 900 H372 L286 302');
+      else if (d.startsWith('M-10 266H410')) d = 'M-700 266H1200M-700 288H1200';
+      else continue;
+      p.setAttribute('d', d);
+    }
+    const under = document.createElementNS(svg.namespaceURI, 'rect');
+    set(under, { x: -700, y: 262, width: 1900, height: 900, fill: ground });
+    svg.querySelector(':scope > rect').after(under);
+  };
+
+  // Sembunyikan bilah alamat pada sentuhan pertama (browser hanya mengizinkan setelah disentuh).
+  const touch = matchMedia('(pointer: coarse)').matches && window.top === window;
+  if (touch) addEventListener('click', e => {
+    if (e.target.closest?.('[data-role="back"]')) return;
+    const d = document.documentElement;
+    if (!document.fullscreenElement) (d.requestFullscreen ?? d.webkitRequestFullscreen)?.call(d)?.catch?.(() => {});
+  }, true);
+
   // Susun ulang halaman mainan yang asli: tandai bagian-bagiannya supaya CSS mode main bisa menatanya.
   const arrange = () => {
     const back = app.querySelector('[data-role="back"]');
@@ -141,6 +191,7 @@ if (location.protocol === 'file:') {
       if (b.textContent !== label) { b.textContent = label; b.setAttribute('aria-label', b.dataset.mode); }
     }
     app.querySelector('[data-role="scene-topic"]')?.parentElement.classList.add('tabs');
+    app.querySelectorAll('.mi-scene').forEach(widen);
     const book = app.querySelector('.mi-book');
     if (book && !book.parentElement.classList.contains('slot')) {
       const parent = book.parentElement;
@@ -155,7 +206,7 @@ if (location.protocol === 'file:') {
     watch?.disconnect(); view?.destroy();
     view = renderToyScreen(app, {
       toy: measureItToy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
-      onHome: () => open('explore'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+      onHome: () => open('explore'), onBack: () => { if (document.fullscreenElement) document.exitFullscreen(); alert('✕ menutup permainan dan kembali ke daftar mainan.'); }, onMode: open,
     });
     arrange();
     watch = new MutationObserver(arrange);

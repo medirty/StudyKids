@@ -9,6 +9,8 @@ Tujuan: anak fokus ke permainan; permainan mengisi layar di dalam aplikasi tanpa
 ## Rancangan
 Lihat mockup `../mockups/phase2-mode-main.html` (Measure It kelas 1, menunggu disetujui). Contoh dulu, mainan lain menyusul satu per satu.
 
+- Latar adegan (langit, bukit, tanah) terbentang sampai tepi layar; benda tetap di kotak 4:3 sehingga tidak terpotong; tombol mengambang di atas latar.
+- Sentuhan pertama di HP/tablet menyembunyikan bilah alamat browser (Fullscreen API); ✕ mengembalikannya. iPhone tidak mendukung.
 - Header StudyKids hilang. Satu baris tipis: ✕, judul, nomor soal, Explore/Challenge (ikon saja di layar sempit).
 - Gambar selalu 4:3 sebesar mungkin; layar miring: gambar di kiri, kendali di kanan.
 - Putar alat hanya mengubah tata letak (CSS), jadi jawaban tidak hilang.
