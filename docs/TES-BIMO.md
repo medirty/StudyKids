@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [x] Mockup pop-up Team Up (Global Perspectives) kelas 1, 2, 3: buka `docs/superpowers/mockups/phase2-teamup-popup.html`. Coba kedua tab Explore tiap kelas dan 4 soal Challenge (tombol Next). Explore sekarang mainan sebab-akibat tanpa benar/salah. Belum dipasang di aplikasi.
