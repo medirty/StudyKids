@@ -460,7 +460,7 @@ function pictureGame(p: Play, grade: number): Game {
   if (grade === 1) st.el('path', { d: 'M0 164 H400', stroke: INK, 'stroke-width': 4 });
   const ch = chooser(ctx, key => { slot!.replaceChildren(); fruit(st, 0, 0, key, slot!, k); });
   q.options.forEach((o, i) => choice(p, ch, o, rowX(i, q.options.length, 76), 240, 68, 60, g => { paperCard(st, g, 56, 48); fruit(st, 0, 0, o, g); }));
-  p.say('Tap the picture that comes next.');
+  p.say('Tap a picture.');
   return cardGame(st, ch, q.target);
 }
 /** Grade 1: does every one of the n balls get a partner? */

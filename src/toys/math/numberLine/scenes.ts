@@ -439,7 +439,7 @@ function frogGame(st: Stage2D, q: NumberLineQuestion, ctx: ToyContext, say: Say,
   tag(st, 200, 50, `${q.a} ${q.op} ${q.b}`, 30, 190);
   st.svg.append(p.frog);
   draggable(st, ctx, p);
-  say('Drag the frog to the answer.');
+  say('Drag the frog.');
   return {
     answer: () => p.get(),
     react(ok) {

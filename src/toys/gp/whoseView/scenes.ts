@@ -496,6 +496,9 @@ function chooseOne(s: Scene, choices: Choice[], right: string, y: number): Play 
   };
 }
 
+// Grade 1 cannot read a long story yet: it is heard, and only written out when there is no voice.
+const listen = (ctx: ToyContext, story: string) => (ctx.speech.available ? 'Tap 🔊 to listen.' : story);
+
 /** Grade 1: who would say this? */
 function whoSaid(el: HTMLElement, q: Kind<'view'>, ctx: ToyContext): Answer {
   const quote = q.lines[0];
@@ -506,7 +509,7 @@ function whoSaid(el: HTMLElement, q: Kind<'view'>, ctx: ToyContext): Answer {
     bubble(st, 252, 82, 176, 100, b => {
       (SAID[q.topic] ?? [DROP, HEART]).forEach((icon, i) => forever(st, art(st, b, icon, i ? 40 : -40, 0, 1.2).b, [{ translate: '0 -4px' }, { translate: '0 5px' }], 800 + i * 300, { direction: 'alternate' }));
     }, 400);
-    say(quote);
+    say(listen(ctx, quote), quote);
     return chooseOne(s, q.options.map(o => {
       const [name, fig] = WHO[words(o)];
       let body: Art;
@@ -531,7 +534,7 @@ function whatFair(el: HTMLElement, q: Kind<'fair'>, ctx: ToyContext): Answer {
     ([['girl', 74], ['boy', 326]] as const).forEach(([k, x], i) => {
       st.play(art(st, st.svg, FIG[k]('calm'), x, 144).b, [{ translate: `${i ? 70 : -70}px 0` }, { translate: '0 0' }], { duration: 900, fill: 'backwards' });
     });
-    say(story);
+    say(listen(ctx, story), story);
     return chooseOne(s, q.options.map(o => {
       const plan = FAIR[o];
       let figs: Art[] = [];

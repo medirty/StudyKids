@@ -497,7 +497,7 @@ function moveGame({ st, ctx, q, say, locked }: Play, n: number): Game {
     });
     return o;
   });
-  say(strawberries ? 'Tap the strawberries to give them to the dog.' : 'Tap the marbles to move them into the box.');
+  say(strawberries ? 'Feed the dog.' : 'Fill the box.');
   return {
     answer: () => (on.size ? String(on.size) : null),
     solve: () => things.slice(0, Number(q.target)).forEach(o => o.dispatchEvent(new Event('click'))),
