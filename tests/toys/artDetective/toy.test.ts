@@ -58,28 +58,46 @@ describe('Art Detective', () => {
       v.destroy();
     }
   });
-  it('grade 1 Explore: all cards finish', () => {
+  const all = (el: HTMLElement, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
+  const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const tabs = (el: HTMLElement) => all(el, 'scene-topic').map(b => b.textContent);
+  const said = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent;
+  const open = (stage: Stage) => {
     const el = document.createElement('div');
-    const v = artDetectiveToy.explore(el, mkCtx(1));
-    el.querySelectorAll<HTMLElement>('[data-role="card"]').forEach(b => b.click());
-    expect(el.textContent).toMatch(/art all around/);
+    return { el, v: artDetectiveToy.explore(el, mkCtx(stage)) };
+  };
+  it('grade 1 Explore: a room to look at, then hands that make art', () => {
+    const { el, v } = open(1);
+    expect(tabs(el)).toEqual(['Art walk', 'Made by hands']);
+    expect(all(el, 'thing')).toHaveLength(4);
+    tap(all(el, 'thing')[0]);
+    expect(said(el)).toBe('wall painting');
+    tap(all(el, 'scene-topic')[1]);
+    expect(all(el, 'material')).toHaveLength(3);
     v.destroy();
   });
-  it('grade 2 Explore: lenses, change and kinds finish', () => {
-    const el = document.createElement('div');
-    const v = artDetectiveToy.explore(el, mkCtx(2));
-    el.querySelectorAll<HTMLElement>('[data-role="lens"], [data-role="change"], [data-role="kind"]').forEach(b => b.click());
-    expect(el.textContent).toMatch(/like a detective/);
+  it('grade 2 Explore: magic glasses and art tools', () => {
+    const { el, v } = open(2);
+    expect(tabs(el)).toEqual(['Magic glasses', 'Art tools']);
+    tap(all(el, 'sun')[0]);
+    expect(said(el)).toBe('Night now!');
+    tap(all(el, 'glass')[1]);
+    expect(said(el)).toBe('lines');
+    tap(all(el, 'scene-topic')[1]);
+    tap(all(el, 'tool')[1]);
+    expect(said(el)).toBe('Sculpture');
     v.destroy();
   });
-  it('grade 3 Explore: all stops and one comment finish', () => {
-    const el = document.createElement('div');
-    const v = artDetectiveToy.explore(el, mkCtx(3));
+  it('grade 3 Explore: the time machine and kind words', () => {
+    const { el, v } = open(3);
+    expect(tabs(el)).toEqual(['Time machine', 'Kind words']);
     const slider = el.querySelector<HTMLInputElement>('[data-role="slider"]')!;
-    for (const i of ['1', '2']) { slider.value = i; slider.dispatchEvent(new Event('input')); }
-    el.querySelector<HTMLElement>('[data-role="star"]')!.click();
-    el.querySelector<HTMLElement>('[data-role="wish"]')!.click();
-    expect(el.textContent).toMatch(/kind critic/);
+    slider.value = '2';
+    slider.dispatchEvent(new Event('input'));
+    expect(said(el)).toBe('Today');
+    tap(all(el, 'scene-topic')[1]);
+    tap(all(el, 'star')[0]);
+    expect(said(el)).toBe('Now one idea.');
     v.destroy();
   });
 });

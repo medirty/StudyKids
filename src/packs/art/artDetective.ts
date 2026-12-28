@@ -43,7 +43,7 @@ function ticks(rng: Rng, kind: 'like' | 'why' | 'around'): Made {
     const right = shuffle(rng, p.things).slice(0, 2);
     return {
       kind, topic: p.topic, art: shuffle(rng, p.things).map(t => t.split(' ')[0]).join(' '),
-      prompt: mine ? 'This is your picture. Tick 2 things you can like in it.' : 'An artist made this. Tick 2 things you can like in it.',
+      prompt: mine ? 'This is your picture. Tap 2 things you can like in it.' : 'An artist made this. Tap 2 things you can like in it.',
       options: shuffle(rng, [...right, ...shuffle(rng, p.not).slice(0, 2)]), right,
       tip: 'Look at the picture. What can you point to?',
       note: `${right.join(' and ')} are in the picture. You can say: I like them!`,
@@ -53,7 +53,7 @@ function ticks(rng: Rng, kind: 'like' | 'why' | 'around'): Made {
   const right = shuffle(rng, good).slice(0, 2);
   return {
     kind, topic: [...right].sort().join(), art: kind === 'why' ? '🧑‍🎨' : '🔍',
-    prompt: kind === 'why' ? 'Why do people make art? Tick 2.' : 'Which are art made by a person? Tick 2.',
+    prompt: kind === 'why' ? 'Why do people make art? Tap 2.' : 'Which are art made by a person? Tap 2.',
     options: shuffle(rng, [...right, ...shuffle(rng, bad).slice(0, 2)]), right,
     tip: kind === 'why' ? 'What can art do for people?' : 'Which ones did someone make with their hands?',
     note: kind === 'why' ? `People make art for ${right.join(' and ')}.` : `A person made these as art: ${right.join(' and ')}.`,
@@ -183,53 +183,69 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): ArtQuestion[]
 }
 
 // ---------- Explore (own examples) ----------
-export interface Explore1 { title: string; intro: string; done: string; cards: { face: string; fact: string }[] }
+/** `short` shows on screen, `long` is read aloud. */
+export interface Line { short: string; long: string }
+type Named<Id extends string> = Line & { id: Id; name: string };
+export interface Explore1 {
+  walk: { tab: string; intro: Line; done: Line; things: Named<'painting' | 'card' | 'comic' | 'cushion'>[] };
+  hands: { tab: string; intro: Line; watch: Line; done: Line; things: Named<'rock' | 'clay' | 'wool'>[] };
+}
 export interface Explore2 {
-  title: string; intro: string; done: string;
-  lenses: { name: string; fact: string }[];
-  kinds: { name: string; emoji: string; fact: string }[];
-  change: { name: string; fact: string };
+  glasses: { tab: string; intro: Line; night: Line; day: Line; done: Line; moon: string; ways: Named<'colours' | 'lines' | 'shapes'>[] };
+  tools: { tab: string; intro: Line; done: Line; kinds: Named<'brush' | 'hammer' | 'stamp' | 'pencil'>[] };
 }
 export interface Explore3 {
-  title: string; intro: string; done: string;
-  stops: { when: string; art: string; fact: string }[];
-  stars: string[]; wishes: string[];
+  time: { tab: string; done: Line; stops: (Line & { id: 'cave' | 'oil' | 'screen' })[] };
+  words: { tab: string; intro: Line; needStar: Line; needIdea: Line; done: Line; stars: Named<'colours' | 'shapes'>[]; ideas: Named<'sky' | 'line'>[] };
 }
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
+
+const line = (short: string, long: string): Line => ({ short, long });
+const named = <Id extends string>(id: Id, name: string, long: string): Named<Id> => ({ id, name, short: name, long });
+
 export const EXPLORE: ExploreAll = {
   1: {
-    title: '🔍 Art walk', intro: 'Tap each card to look.', done: '🎉 You found art all around!',
-    cards: [
-      { face: '🧱🌈', fact: 'A wall painting in the street is art around us. I like the rainbow!' },
-      { face: '💌', fact: 'A card for Gran is art made as a gift.' },
-      { face: '📚', fact: 'A comic page is art that tells a story.' },
-      { face: '🛋️🌸', fact: 'A flower cushion is art that makes home pretty. I like the pink!' },
-    ],
+    walk: { tab: 'Art walk', intro: line('Find the art.', 'Tap something in the room. The magnifying glass will look.'),
+      done: line('Art all around!', 'You found art all around the room.'), things: [
+        named('painting', 'wall painting', 'A painting on the wall makes a room pretty.'),
+        named('card', 'birthday card', 'A card for Gran is art made as a gift.'),
+        named('comic', 'comic book', 'A comic is art that tells a story.'),
+        named('cushion', 'cushion', 'A flower cushion is art you can hug.'),
+      ] },
+    hands: { tab: 'Made by hands', intro: line('Make some art.', 'Tap a thing on the table and watch the hands.'),
+      watch: line('Watch…', 'Watch the hands.'), done: line('Three artworks!', 'Hands made every one. That is art made by a person.'), things: [
+        { id: 'rock', name: 'rock', ...line('A painted rock!', 'Hands paint the plain rock. Now it is art.') },
+        { id: 'clay', name: 'clay', ...line('A painted pot!', 'Hands shape the clay into a pot and paint it.') },
+        { id: 'wool', name: 'wool', ...line('A weaving!', 'Hands weave the wool over and under.') },
+      ] },
   },
   2: {
-    title: '🕵️ Art detective', intro: 'Try each lens on the artwork.', done: '🎉 You looked like a detective!',
-    lenses: [
-      { name: 'Colours', fact: 'Colours: the sun is yellow and the hill is green.' },
-      { name: 'Lines', fact: 'Lines: the sea is a wavy line.' },
-      { name: 'Shapes', fact: 'Shapes: a circle sun and a triangle sail.' },
-    ],
-    kinds: [
-      { name: 'Painting', emoji: '🖼️', fact: 'A painting is made with a brush and paint.' },
-      { name: 'Sculpture', emoji: '🗿', fact: 'A sculpture stands up. You can walk around it.' },
-      { name: 'Print', emoji: '🐾', fact: 'A print is stamped, again and again.' },
-      { name: 'Drawing', emoji: '✏️', fact: 'A drawing is made with a pencil or pen.' },
-    ],
-    change: { name: '🔁 Change one thing', fact: 'I would change the sun to a moon, to make it night.' },
+    glasses: { tab: 'Magic glasses', intro: line('Look closer.', 'Tap a magic glass. Or tap the sun to change it.'),
+      night: line('Night now!', 'You changed one thing. The sun is now a moon, so it is night.'), day: line('Day again.', 'The sun is back. It is day.'),
+      done: line('Sharp eyes!', 'You looked at colours, lines and shapes, and you changed one thing.'), moon: 'Change the sun', ways: [
+        named('colours', 'colours', 'Colours: yellow sun, green hill, red sail and blue sea.'),
+        named('lines', 'lines', 'Lines: the sea is a wavy line. The hill is a curved line.'),
+        named('shapes', 'shapes', 'Shapes: a circle sun, a triangle sail and a boat with four sides.'),
+      ] },
+    tools: { tab: 'Art tools', intro: line('Pick a tool.', 'Tap a tool and watch what kind of art it makes.'),
+      done: line('Four kinds!', 'Painting, sculpture, print and drawing are all art.'), kinds: [
+        named('brush', 'Painting', 'A painting is made with a brush and paint.'),
+        named('hammer', 'Sculpture', 'A sculpture stands up. You can walk all around it.'),
+        named('stamp', 'Print', 'A print is stamped, again and again.'),
+        named('pencil', 'Drawing', 'A drawing is made with a pencil.'),
+      ] },
   },
   3: {
-    title: '⏳ Time machine', intro: 'Slide through time. Then build a kind comment.', done: '🎉 Time traveller and kind critic!',
-    stops: [
-      { when: 'Long ago', art: '🦬🖐️', fact: 'Long ago: cave art tells the story of a hunt, with colours from the ground.' },
-      { when: 'Later', art: '👑🖼️', fact: 'Later: painters showed kings and queens with oil paint.' },
-      { when: 'Today', art: '💻🚀', fact: 'Today: artists draw on screens and tell stories about space.' },
-    ],
-    stars: ['⭐ I like your colours.', '⭐ Your shapes are bold.'],
-    wishes: ['💡 Maybe add a sky.', '💡 Try a thicker line.'],
+    time: { tab: 'Time machine', done: line('Time traveller!', 'You saw art from long ago, later and today.'), stops: [
+      { id: 'cave', ...line('Long ago', 'Long ago, people painted on cave walls, with colours from the ground. The picture tells about a hunt.') },
+      { id: 'oil', ...line('Later', 'Later, painters used oil paint to show kings and queens, by candle light.') },
+      { id: 'screen', ...line('Today', 'Today, artists draw on screens and tell stories about space.') },
+    ] },
+    words: { tab: 'Kind words', intro: line('Help Leo.', 'Leo shows you a painting. Tap a star and an idea.'),
+      needStar: line('Now a star.', 'Add a star too. Say one good thing.'), needIdea: line('Now one idea.', 'Good. Now give one idea to try.'),
+      done: line('Kind words!', 'Kind feedback says one good thing, then one idea to try.'),
+      stars: [named('colours', 'nice colours', 'I like your colours.'), named('shapes', 'big shapes', 'Your shapes are big and bold.')],
+      ideas: [named('sky', 'add a sky?', 'Maybe you could add a sky.'), named('line', 'thicker line?', 'You could try a thicker line.')] },
   },
 };
 

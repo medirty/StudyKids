@@ -129,9 +129,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Mood Board | 1 | ketuk gambar (laut, ladang, angkasa, hutan) lalu ketuk pot cat: gambar berubah hangat (matahari, benda melompat) atau sejuk (bulan, benda berayun) | SD (seret warna ke matahari atau bulan, atau benda ke gambar tempatnya); kartu gambar. Bukan PK karena dua mainan Art kelas 1 sebelumnya PK |
 | Mood Board | 2 | tab Plan: ketuk empat alat berurutan (Idea, Sketch, Colour, Show) dan gambar ikan jadi. Tab New ways: ikan yang sama dibuat ulang dengan clay, torn paper, printing | UB (taruh empat langkah di garis), atau PK (pilih 3 gambar dengan ide yang sama) |
 | Mood Board | 3 | lab desain: ketuk satu hewan dan satu mesin sampai menyatu, lalu alat Bigger, Colour, Background pada sketsa | pilih 2 dari 4 gambar (dua ide yang digabung, atau dua perubahan yang membantu sketsa). Bentuk di dalam mainan, bukan UB karena Pattern Maker kelas 3 UB |
-| Art Detective | 1 | pop-up (mockup): kaca pembesar ke 4 benda di ruangan; dua tangan mengubah batu, tanah liat, benang jadi karya | ketuk 2 dari 4 gambar (yang ada di lukisan, alasan membuat seni, karya buatan orang) |
-| Art Detective | 2 | pop-up (mockup): tiga kaca ajaib (warna, garis, bentuk) pada satu lukisan, ketuk matahari jadi bulan; pilih alat dan lihat jenis karyanya jadi | ketuk satu benda di dalam lukisan (bentuk, benda yang mau diubah, jenis karya) |
-| Art Detective | 3 | pop-up (mockup): slider mesin waktu; bintang dan ide mengubah lukisan teman | SD (seret 4 gambar ke 2 kotak) |
+| Art Detective | 1 | pop-up: kaca pembesar ke 4 benda di ruangan; dua tangan mengubah batu, tanah liat, benang jadi karya | ketuk 2 dari 4 gambar (yang ada di lukisan, alasan membuat seni, karya buatan orang) |
+| Art Detective | 2 | pop-up: tiga kaca ajaib (warna, garis, bentuk) pada satu lukisan, ketuk matahari jadi bulan; pilih alat dan lihat jenis karyanya jadi | ketuk satu benda di dalam lukisan (bentuk, benda yang mau diubah, jenis karya) |
+| Art Detective | 3 | pop-up: slider mesin waktu; bintang dan ide mengubah lukisan teman | SD (seret 4 gambar ke 2 kotak) |
 
 ## 4. Aturan variasi (wajib sebelum menulis atau mengubah Explore atau Challenge)
 
