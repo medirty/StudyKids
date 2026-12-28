@@ -128,6 +128,18 @@ describe('challenge view', () => {
 });
 
 describe('scene games', () => {
+  it('keeps both things to choose again after a wrong comparison', async () => {
+    const x = gen(1, 60).find(y => y.kind === 'compare')!;
+    const el = document.createElement('div');
+    const v = measureItToy.renderChallenge(el, x, mkCtx(1));
+    const wrong = x.options.find(o => o !== x.target)!.replace(/^(a|an) /, '');
+    el.querySelector(`.mi-tap[aria-label="${wrong}"]`)!.dispatchEvent(new Event('click'));
+    v.getAnswer();
+    await v.settle!();
+    expect(el.querySelectorAll('.mi-tap')).toHaveLength(2);
+    v.destroy();
+  });
+
   it('draws a scene and can show the right answer for every game', async () => {
     for (const g of GRADES) for (const x of gen(g, 120)) {
       const el = document.createElement('div');

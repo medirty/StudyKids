@@ -168,10 +168,17 @@ const compareGame: Maker = (st, q, ctx) => {
   const two: Ranked[] = q.options.map(o => [EMOJI[o], o, COMPARE_PIC[o][1]]);
   const fam = COMPARE_PIC[q.options[0]][0];
   backdrop(st, FAM[fam].bg);
-  const layer = st.g(), pip = st.hohoAt(200, 268, 0.7), c = chooser(ctx);
+  const layer = st.g(), pip = st.hohoAt(200, 268, 0.7), c = chooser(ctx, () => pip.mood('calm'));
   const els = two.map((t, i) => c.add(t[1], fn => item(st, 95 + i * 210, 264, t[0], 80, t[1].replace(/^(a|an) /, ''), fn, layer)));
   const reveal = () => { layer.remove(); pip.remove(); return measureTwo(st, fam, two); };
   return tapGame(c.get, async ok => {
+    // The comparison shows the answer, so a wrong pick only shakes and both things stay to choose again.
+    if (!ok) {
+      pip.mood('hmm');
+      st.play(els[two.findIndex(t => t[1] === c.get())], [{ translate: '0 0' }, { translate: '-10px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 450 });
+      await st.wait(500);
+      return;
+    }
     const p = reveal();
     await st.wait(1500);
     if (st.alive()) cheer(st, ok, 200, 120, p);
