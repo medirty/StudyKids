@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: mockup enam soal Challenge Measure It kelas 1 lainnya menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: mockup enam soal Challenge Measure It kelas 1 disetujui Bimo; berikutnya dipasang di aplikasi.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Challenge Measure It kelas 1 (mode main), enam soal: banding, isi teko, pilih alat, kereta, teko ikan, beri alat. Jalankan `npm run dev`, lalu buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-challenge-rest.html (belum dipasang di aplikasi)
 
