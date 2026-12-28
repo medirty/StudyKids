@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Art Detective kelas 1, 2, 3 (belum dipasang di aplikasi): buka `docs/superpowers/mockups/phase2-artdetective-popup.html`, coba 2 tab Explore per kelas dan 4 ronde Challenge (tombol Next). Kelas 1 ketuk 2 gambar, kelas 2 ketuk 1 benda di lukisan, kelas 3 seret atau ketuk ke 2 kotak.
+- [x] Mockup Art Detective kelas 1, 2, 3 (belum dipasang di aplikasi): buka `docs/superpowers/mockups/phase2-artdetective-popup.html`, coba 2 tab Explore per kelas dan 4 ronde Challenge (tombol Next). Kelas 1 ketuk 2 gambar, kelas 2 ketuk 1 benda di lukisan, kelas 3 seret atau ketuk ke 2 kotak.
