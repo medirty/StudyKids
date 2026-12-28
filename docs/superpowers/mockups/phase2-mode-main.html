@@ -80,7 +80,12 @@ body { margin: 0; }
 <body>
 <div id="app"></div>
 <script type="module">
-if (!new URLSearchParams(location.search).has('play')) {
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!new URLSearchParams(location.search).has('play')) {
   // Pemilih alat: satu iframe yang diubah ukurannya (sama seperti memutar alat, jawaban tidak hilang).
   const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
   const root = document.getElementById('app');
