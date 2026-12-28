@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Challenge Measure It lainnya</title>
+<style>
+/* pemilih soal dan alat (hanya bagian mockup, bukan bagian aplikasi) */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 0; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; margin-top: 8px; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const KINDS = [['all', 'Campur'], ['compare', 'Banding'], ['jugLevel', 'Isi teko'], ['chooseTool', 'Pilih alat'], ['train', 'Kereta'], ['halfJug', 'Teko ikan'], ['toolGame', 'Beri alat']];
+
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-challenge-rest.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!params.has('play')) {
+  // Satu iframe: tombol alat mengubah ukurannya, tombol soal memuat ulang isinya.
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><nav></nav><div class="stage"><iframe title="mode main" src="?play&kind=all"></iframe></div>';
+  const [kindNav, sizeNav] = root.querySelectorAll('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const row = (nav, names, on) => {
+    const all = names.map((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.onclick = () => { all.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); on(i); };
+      nav.append(b);
+      return b;
+    });
+  };
+  row(kindNav, KINDS.map(k => k[1]), i => { frame.src = `?play&kind=${KINDS[i][0]}`; });
+  row(sizeNav, sizes.map(([name, w, h]) => `${name} (${w}×${h})`), i => { now = i; fit(); });
+  const full = document.createElement('a');
+  full.href = '?play&kind=all'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  sizeNav.append(full);
+  addEventListener('resize', fit);
+  fit();
+} else {
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ measureItToy }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/measureIt/index.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const [{ createStage }, { tank, line }, { FAM, SETS, item, sign, tag, tap, measureTwo }, { fitted, group, park, guide }, { EMOJI, LADDERS }] = await Promise.all([
+    import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/props.ts'),
+    import('/src/toys/math/measureIt/rest.ts'), import('/src/toys/math/measureIt/grade1.ts'),
+    import('/src/toys/math/measureIt/words.ts'),
+  ]);
+
+  const bare = name => name.replace(/^(a|an) /, '');
+  const press = (e, yes) => e.setAttribute('aria-pressed', String(yes));
+  const pickable = e => { e.setAttribute('data-role', 'game-pick'); return e; };
+  const shake = (st, e) => st.play(e, [{ translate: '0 0' }, { translate: '-10px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 450 });
+
+  /** Latar ruangan yang memenuhi layar (sama seperti di Explore mode main). */
+  function room(st, p, key) {
+    const [wall, floor, art] = SETS[key], s = Math.min(p.W / 400, p.ground / 230);
+    st.el('rect', { ...p.all, fill: wall });
+    st.el('rect', { x: -900, y: p.ground, width: p.W + 1800, height: p.H + 900, fill: floor });
+    st.el('g', { transform: `translate(${(p.W - 400 * s) / 2} ${p.ground - 250 * s}) scale(${s})` }).innerHTML = art;
+    st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.6 });
+  }
+
+  // Setiap permainan: draw() menggambar ulang dari ingatannya, jadi memutar alat tidak menghilangkan jawaban.
+
+  // ---- Banding: dua benda besar, ketuk salah satu ----
+  function compare(st, q, ctx) {
+    const fam = Object.keys(LADDERS).find(f => LADDERS[f].includes(q.options[0]));
+    const two = q.options.map(o => [EMOJI[o], bare(o), LADDERS[fam].indexOf(o) + 1]);
+    let pick = null, shown = false, els, hoho;
+    const reveal = p => {
+      const { W, H, tall, ground } = p;
+      const s = tall ? Math.min(W / 400, H / 300) * 1.05 : Math.min(W / 400, (ground - 20) / 200);
+      group(st, `translate(${(W - 400 * s) / 2} ${ground - 262 * s}) scale(${s})`, () => measureTwo(st, fam, two));
+    };
+    let page;
+    return {
+      draw(p) {
+        page = p;
+        const { W, H, tall, ground } = p;
+        room(st, p, FAM[fam].bg);
+        if (shown) return reveal(p);
+        hoho = guide(st, p);
+        const size = tall ? Math.min(110, H * 0.2) : Math.min(110, H * 0.34);
+        const xs = tall ? [112, 288] : [W * 0.34, W * 0.66];
+        els = two.map((t, i) => {
+          const e = pickable(item(st, xs[i], ground - (tall ? H * 0.12 : 16), t[0], size, t[1], () => {
+            pick = q.options[i]; els.forEach((x, j) => press(x, j === i)); ctx.sfx.tick(); hoho.mood('calm');
+          }));
+          press(e, pick === q.options[i]);
+          return e;
+        });
+      },
+      answer: () => pick,
+      async react(ok) {
+        // Perbandingan memperlihatkan jawabannya, jadi kalau salah hanya bergoyang dan anak memilih lagi.
+        if (!ok) { hoho.mood('hmm'); shake(st, els[q.options.indexOf(pick)]); await st.wait(500); return; }
+        shown = true;
+        st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
+        room(st, page, FAM[fam].bg);
+        reveal(page);
+        await st.wait(1500);
+        if (st.alive()) st.win(page.W / 2, page.H * 0.3);
+      },
+    };
+  }
+
+  // ---- Isi teko: tiga papan nama di dalam gambar ----
+  function jugLevel(st, q, ctx) {
+    let pick = null, hoho, els, at;
+    return {
+      draw(p) {
+        const { W, H, tall, ground } = p;
+        room(st, p, 'pond');
+        const k = tall ? Math.min(1.6, H * 0.45 / 150) : Math.min(1.3, (ground - 110) / 150);
+        const top = ground - 6 - 150 * k;
+        group(st, `translate(${W / 2 - 38 * k} ${top}) scale(${k})`, () => tank(st, 0, 0, 150, 4))(q.jug * 4);
+        hoho = guide(st, p);
+        const xs = tall ? [70, 200, 330] : [W * 0.22, W * 0.5, W * 0.78];
+        els = q.options.map((name, i) => {
+          const e = pickable(sign(st, xs[i], 46, name, () => { pick = name; els.forEach((x, j) => press(x, j === i)); ctx.sfx.tick(); hoho.mood('calm'); }, 112));
+          press(e, pick === name);
+          return e;
+        });
+        at = [W / 2, top + 30];
+      },
+      answer: () => pick,
+      async react(ok) { if (ok) st.win(at[0], at[1], hoho); else { hoho.mood('hmm'); shake(st, els[q.options.indexOf(pick)]); } },
+    };
+  }
+
+  // ---- Alat: benda di tanah, tiga alat melayang di langit; alat yang diketuk terbang ke benda ----
+  const TOOL_ART = { ruler: '📏', scales: '⚖️', jug: '🫗', 'measuring jug': '🫗' };
+  const THING_ART = {
+    'how long a desk is': '🪑', 'how tall you are': '🧒', 'how wide a book is': '📖',
+    'how heavy a bag is': '🎒', 'how heavy an apple is': '🍎', 'how heavy a cat is': '🐈',
+    'how much water a bottle holds': '🍼', 'how much juice is in a jug': '🧃', 'how much milk is in a cup': '🥛',
+  };
+  const GIVE_ART = { ruler: '🐢', scales: '🐈', jug: '🧃' };
+  function tools(st, q, ctx) {
+    const art = q.kind === 'toolGame' ? GIVE_ART[q.target] : THING_ART[q.prompt.replace(/^Which tool measures (.*)\?$/, '$1')];
+    let pick = null, hoho, pics, spots, seat, thing, busy = false, drawing = 0;
+    async function choose(name) {
+      if (busy || pick === name) return;
+      busy = true;
+      const mine = drawing, old = pick;
+      pick = name;
+      if (old) void st.go(pics.get(old), ...spots.get(old), { ms: 450, ease: 'ease-in-out' });
+      pics.forEach((e, n) => press(e, n === name));
+      const e = pics.get(name);
+      st.svg.append(e);
+      ctx.sfx.tick();
+      await st.go(e, ...seat, { ms: 600, ease: 'cubic-bezier(.45,-0.35,.55,1)' });
+      if (!st.alive() || mine !== drawing) return;
+      hoho.mood('calm'); hoho.jump();
+      busy = false;
+    }
+    return {
+      draw(p) {
+        const { W, H, tall, ground } = p;
+        drawing++; busy = false;
+        park(st, p);
+        hoho = guide(st, p);
+        const size = tall ? Math.min(72, H * 0.13) : Math.min(64, H * 0.22);
+        thing = st.g(W / 2 + (tall ? 50 : 30), ground - 4);
+        st.thing(art, tall ? Math.min(110, H * 0.19) : Math.min(100, H * 0.32), thing);
+        seat = [W / 2 - (tall ? 80 : 100), ground - 4];
+        spots = new Map(); pics = new Map();
+        q.options.forEach((name, i) => {
+          const at = tall ? [[68, 200, 332][i], H * [0.3, 0.22, 0.3][i]] : [W * [0.22, 0.5, 0.78][i], H * [0.3, 0.22, 0.3][i]];
+          tag(st, at[0], at[1] + 30, name, '#fffdf7', name.length > 8 ? 124 : 84);
+          const e = pickable(item(st, at[0], at[1], TOOL_ART[name], size, name, () => { void choose(name); }));
+          press(e, pick === name);
+          spots.set(name, at); pics.set(name, e);
+        });
+        if (pick) { const e = pics.get(pick); st.svg.append(e); st.place(e, ...seat); }
+      },
+      answer: () => pick,
+      async react(ok) {
+        const e = pics.get(pick), [x, y] = seat;
+        await st.go(e, x + (ok ? 40 : 10), y - 20, { r: ok ? 0 : 30 });
+        if (!st.alive()) return;
+        if (ok) { busy = true; st.win(thing._p[0], thing._p[1] - 80, hoho); }
+        else { hoho.mood('hmm'); await st.go(e, x, y); }
+      },
+    };
+  }
+
+  // ---- Kereta: ketuk gerbong cadangan untuk menambah, gerbong paling belakang untuk melepas ----
+  function train(st, q, ctx) {
+    const other = parseInt(q.given, 10);
+    let n = 2, hoho, mine, redraw, x0, y, u;
+    const set = v => { n = Math.max(1, Math.min(9, v)); ctx.sfx.tick(); redraw(); };
+    const badge = (parent, sign_) => {
+      st.el('circle', { cy: -34, r: 11, fill: '#fffdf7', stroke: '#3a2a24', 'stroke-width': 2 }, parent);
+      st.el('text', { y: -28, 'font-size': 18, fill: '#3a2a24' }, parent, sign_);
+    };
+    return {
+      draw(p) {
+        const { W, H, tall } = p;
+        park(st, p);
+        u = tall ? 1.15 : 1.4;
+        x0 = (W - 240 * u) / 2;
+        const yo = H * (tall ? 0.3 : 0.28);
+        y = H * (tall ? 0.5 : 0.54);
+        for (const ry of [yo, y]) st.el('rect', { x: -900, y: ry + 22 * u, width: W + 1800, height: 6, fill: '#8a5a34' });
+        const end = x0 + ((other - 1) * 30 + 14) * u;
+        st.el('line', { x1: end, x2: end, y1: yo - 30 * u, y2: y + 30 * u, stroke: '#475569', 'stroke-width': 3, 'stroke-dasharray': '6 6' });
+        hoho = guide(st, p, tall ? 52 : W - 56);
+        st.place(line(st, 0, 0, other, '#F59E0B', 'train'), x0, yo, 0, u);
+        const paint = () => {
+          mine?.remove();
+          mine = line(st, 0, 0, n, '#16A34A', 'train');
+          st.place(mine, x0, y, 0, u);
+          if (n === 1) return;
+          const last = st.g((n - 1) * 30, 0, mine);
+          st.el('ellipse', { class: 'mi-ring', cy: 24, rx: 22, ry: 7 }, last);
+          st.el('rect', { x: -22, y: -46, width: 44, height: 70, fill: 'transparent' }, last);
+          badge(last, '−');
+          pickable(tap(last, 'Take a car off', () => set(n - 1)));
+        };
+        paint();
+        redraw = paint;
+        const spare = st.g(W / 2, H * (tall ? 0.69 : 0.8));
+        st.place(spare, W / 2, H * (tall ? 0.69 : 0.8), 0, u * 1.2);
+        st.el('ellipse', { class: 'mi-ring', cy: 24, rx: 30, ry: 9 }, spare);
+        const body = st.el('g', { class: 'mi-bob' }, spare);
+        body.append(line(st, 0, 0, 1, '#16A34A', 'train'));
+        badge(body, '+');
+        st.el('rect', { x: -30, y: -46, width: 60, height: 72, fill: 'transparent' }, spare);
+        pickable(tap(spare, 'Add a car', () => set(n + 1)));
+      },
+      answer: () => `${n} cars`,
+      async react(ok) {
+        await st.go(mine, x0 + (ok ? 18 : 0), y, { s: u, ms: 600, ease: 'ease-in-out' });
+        if (!st.alive()) return;
+        if (ok) st.win(x0 + 120 * u, y - 40, hoho);
+        else { hoho.mood('hmm'); shake(st, mine.firstElementChild); }
+      },
+    };
+  }
+
+  // ---- Teko ikan: keran menuang, ember membuang ----
+  function halfJug(st, q, ctx) {
+    const WORDS = ['empty', 'a little water', 'half full', 'nearly full', 'full'];
+    let level = 0, hoho, at;
+    return {
+      draw(p) {
+        const { W, H, tall, ground } = p;
+        park(st, p);
+        const k = tall ? Math.min(1.7, H * 0.5 / 150) : Math.min(1.5, H * 0.58 / 150);
+        const top = ground - 6 - 150 * k;
+        const set = group(st, `translate(${W / 2 - 38 * k} ${top}) scale(${k})`, () => tank(st, 0, 0, 150, 4));
+        hoho = guide(st, p);
+        set(level);
+        const handle = (x, y, ch, name, d) => {
+          pickable(item(st, x, y, ch, 62, name, () => { level = Math.max(0, Math.min(4, level + d)); set(level); hoho.mood('calm'); ctx.sfx.tick(); }));
+          tag(st, x, y + 28, name);
+        };
+        const side = tall ? 62 : 38 * k + 90;
+        handle(tall ? side : W / 2 - side, top + 50 * k, '🚰', 'Pour', 1);
+        handle(tall ? W - side : W / 2 + side, ground - 44, '🪣', 'Tip out', -1);
+        at = [W / 2, top];
+      },
+      answer: () => WORDS[level],
+      async react(ok) { if (ok) st.win(at[0], at[1], hoho); else hoho.mood('hmm'); },
+    };
+  }
+
+  const GAMES = { compare, jugLevel, chooseTool: tools, toolGame: tools, train, halfJug };
+
+  function restChallenge(el, q, ctx) {
+    let st, root, game, acting;
+    const build = () => {
+      st = createStage(); game = GAMES[q.kind](st, q, ctx); acting = undefined;
+      const page = document.createElement('div');
+      page.className = 'mi-page';
+      page.append(st.root);
+      root = document.createElement('div');
+      root.className = 'mi-game flex flex-col gap-2 w-full min-w-0';
+      root.append(page);
+      el.append(root);
+      fitted(st, p => game.draw(p));
+    };
+    const drop = () => { st.destroy(); root.remove(); };
+    build();
+    return {
+      getAnswer: () => {
+        const a = game.answer();
+        acting = a === null ? undefined : game.react(measureItToy.check(q, a).correct);
+        return a;
+      },
+      settle: () => acting,
+      hasAnswer: () => game.answer() !== null,
+      reset: () => { drop(); build(); },
+      destroy: drop,
+    };
+  }
+
+  const kind = params.get('kind') in GAMES ? params.get('kind') : 'all';
+  const toy = {
+    ...measureItToy,
+    renderChallenge: restChallenge,
+    generateQuestions: (stage, count, rng) => {
+      const pool = Array.from({ length: 40 }, () => measureItToy.generateQuestions(stage, 15, rng)).flat();
+      const wanted = kind === 'all' ? Object.keys(GAMES) : [kind];
+      const lists = wanted.map(k => [...new Map(pool.filter(q => q.kind === k).map(q => [`${q.prompt}|${q.jug}|${q.given}`, q])).values()]);
+      const out = [];
+      for (let i = 0; out.length < count && i < count; i++) for (const list of lists) if (list[i] && out.length < count) out.push({ ...list[i], id: `r${out.length}` });
+      return out;
+    },
+  };
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: true, speech: createSpeech(), sfx: createSfx(), celebrate() {} };
+  let view;
+  const open = mode => {
+    view?.destroy();
+    view = renderToyScreen(app, {
+      toy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('challenge'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+    });
+  };
+  open('challenge');
+}
+</script>
+</body>
+</html>
