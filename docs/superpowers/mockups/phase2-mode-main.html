@@ -90,6 +90,14 @@ body { margin: 0; }
 .play h2 { flex: 0 1 auto; margin-right: auto; }
 .play .count:empty { display: none; }
 @media (max-width: 400px) { .play h2 { font-size: 16px; padding: 4px 6px; } .play .count { padding: 4px 6px; } .play [data-role="mode"] { padding: 0 10px; } }
+
+/* ---------- adegan "Heavy" yang disusun ulang: mengisi seluruh ruang ---------- */
+.play .slot .mi-book.heavy { width: 100cqw; height: 100cqh; position: relative; }
+.play .heavy .mi-scene { height: 100%; }
+.play .heavy > .explore-reset { top: 0; left: 0; }
+.play .recomposed .explore-frame > div > div > div { grid-template: "tabs" auto "page" minmax(0,1fr) "say" auto "tools" 0 / minmax(0,1fr); }
+.play .recomposed .tools { display: none; }
+@media (orientation: landscape) { .play .recomposed .tabs { grid-template-columns: repeat(6, minmax(0,1fr)); } }
 </style>
 </head>
 <body>
@@ -136,6 +144,7 @@ if (location.protocol === 'file:') {
     import('/src/toys/math/measureIt/index.ts'), import('/src/ui/screens/toyScreen.ts'),
     import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
   ]);
+  const [{ createStage }, { seesaw }, { item }] = await Promise.all([import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/props.ts'), import('/src/toys/math/measureIt/rest.ts')]);
   const app = document.getElementById('app');
   const ctx = { stage: 1, autoRead: false, speech: createSpeech(), sfx: createSfx(), celebrate() {} };
   let view, watch;
@@ -175,6 +184,82 @@ if (location.protocol === 'file:') {
     if (!document.fullscreenElement) (d.requestFullscreen ?? d.webkitRequestFullscreen)?.call(d)?.catch?.(() => {});
   }, true);
 
+  // "Heavy" disusun ulang: susunan mengikuti bentuk layar; gambar teman adalah tombolnya.
+  const FRIENDS = [['🪶', 'feather', 1], ['🍎', 'apple', 2], ['🐕', 'dog', 3], ['🚗', 'car', 4], ['🐘', 'elephant', 5]];
+  let onSeesaw = [], heavyStage, sizeWatch;
+  const heavy = (page, say) => {
+    sizeWatch?.disconnect();
+    const reset = app.querySelector('[data-role="explore-reset"]');
+    let drawn = '';
+    const draw = () => {
+      const cw = Math.round(page.clientWidth), ch = Math.round(page.clientHeight);
+      if (!cw || !ch || drawn === cw + 'x' + ch) return;
+      drawn = cw + 'x' + ch;
+      heavyStage?.destroy();
+      const st = heavyStage = createStage();
+      const tall = ch > cw * 0.9;
+      const W = tall ? 400 : Math.max(400, Math.round(380 * cw / ch));
+      const H = tall ? Math.round(400 * ch / cw) : Math.round(W * ch / cw);
+      st.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      st.svg.dataset.full = '1';
+      st.root.classList.add('heavy');
+
+      // latar
+      const ground = H * (tall ? 0.74 : 0.8);
+      st.el('rect', { x: -900, y: -900, width: W + 1800, height: H + 1800, fill: '#c9ecf7' });
+      const sun = st.paper(st.el('circle', { cx: W - 44, cy: H * 0.07 + 20, r: 24, fill: '#ffcf5a' }));
+      for (const [x, y] of [[W * 0.14, H * 0.09], [W * 0.56, H * 0.05]]) st.paper(st.el('path', { d: `M${x - 18} ${y + 8} c-14 0 -10 -22 6 -18 c2 -20 34 -20 36 0 c20 -8 28 18 8 18z`, fill: '#fffdf7' }));
+      const hill = (y, h, fill) => st.el('path', { d: `M-400 ${y} ` + Array.from({ length: Math.ceil((W + 800) / 200) }, (_, i) => `q100 ${i % 2 ? -h : -h / 3} 200 0`).join(' ') + `V${H + 900}H-400Z`, fill, stroke: '#3a2a24', 'stroke-width': 2 });
+      hill(ground - (tall ? 90 : 55), 44, '#b5e39a');
+      hill(ground - (tall ? 34 : 20), 30, '#8fd06e');
+      st.el('rect', { x: -900, y: ground, width: W + 1800, height: H + 900, fill: '#86c763' });
+      st.wash();
+      st.root.querySelector('rect[width="400"][height="300"]')?.setAttribute('width', String(W + 1800));
+      const veil = [...st.svg.querySelectorAll(':scope > rect')].pop();
+      for (const [k, v] of Object.entries({ x: -900, y: -900, width: W + 1800, height: H + 1800 })) veil.setAttribute(k, v);
+
+      // jungkat-jungkit besar
+      const k = tall ? 1.22 : Math.min(1.25, H / 260);
+      const big = st.el('g', {});
+      const see = seesaw(st);
+      big.append(...[...st.svg.children].slice(-2)); // alas dan papan
+      const pivot = tall ? ground - 12 : ground - 20;
+      big.setAttribute('transform', `translate(${W / 2 - 200 * k} ${pivot - 252 * k + 30}) scale(${k})`);
+      const pip = st.hohoAt(tall ? 58 : W * 0.08 + 20, H - (tall ? 26 : 16), tall ? 1.1 : 0.8);
+
+      // teman-teman: besar, di langit, diketuk langsung
+      const size = tall ? 74 : 80;
+      const spots = tall
+        ? [[68, H * 0.18], [200, H * 0.2], [332, H * 0.18], [118, H * 0.42], [282, H * 0.42]].map(([x, y]) => [x, y + size / 3])
+        : FRIENDS.map((_, i) => [W * (0.14 + i * 0.18), H * 0.3 + (i % 2 ? 22 : 0)]);
+      const pics = FRIENDS.map((t, i) => item(st, spots[i][0], spots[i][1], t[0], size, t[1], () => tap(i)));
+      const show = () => {
+        see.put(see.left, onSeesaw[0] === undefined ? undefined : FRIENDS[onSeesaw[0]]);
+        see.put(see.right, onSeesaw[1] === undefined ? undefined : FRIENDS[onSeesaw[1]]);
+        pics.forEach((p, i) => { p.style.visibility = onSeesaw.includes(i) ? 'hidden' : ''; });
+        see.tilt(onSeesaw.length < 2 ? (onSeesaw.length ? -1 : 0) : Math.sign(FRIENDS[onSeesaw[1]][2] - FRIENDS[onSeesaw[0]][2]));
+      };
+      const line = () => {
+        if (!onSeesaw.length) return 'Drop two friends on the seesaw!';
+        if (onSeesaw.length === 1) return 'Down it goes! Add one more.';
+        const [a, b] = onSeesaw.map(i => FRIENDS[i]);
+        return `The ${(b[2] > a[2] ? b : a)[1]} is heavier!`;
+      };
+      const tap = i => {
+        onSeesaw = onSeesaw.length > 1 ? [i] : [...onSeesaw, i];
+        show(); pip.mood('wow'); pip.jump(); ctx.sfx.tick();
+        say.textContent = line();
+      };
+      page.replaceChildren(st.root);
+      if (reset) st.root.append(reset);
+      say.textContent = line();
+      if (onSeesaw.length) show();
+    };
+    sizeWatch = new ResizeObserver(draw);
+    sizeWatch.observe(page);
+    draw();
+  };
+
   // Susun ulang halaman mainan yang asli: tandai bagian-bagiannya supaya CSS mode main bisa menatanya.
   const arrange = () => {
     const back = app.querySelector('[data-role="back"]');
@@ -201,6 +286,12 @@ if (location.protocol === 'file:') {
     }
     const say = app.querySelector('[data-role="scene-say"]');
     say?.nextElementSibling?.classList.add('tools');
+    const first = app.querySelector('[data-role="scene-topic"]');
+    const isHeavy = first?.getAttribute('aria-pressed') === 'true';
+    app.classList.toggle('recomposed', !!isHeavy);
+    const page = app.querySelector('.slot.page');
+    if (isHeavy && page && !page.querySelector('.heavy')) heavy(page, say);
+    if (!isHeavy) sizeWatch?.disconnect();
   };
   const open = mode => {
     watch?.disconnect(); view?.destroy();
@@ -212,6 +303,7 @@ if (location.protocol === 'file:') {
     watch = new MutationObserver(arrange);
     watch.observe(app, { childList: true, subtree: true });
   };
+  app.addEventListener('click', e => { if (e.target.closest?.('[data-role="explore-reset"], [data-role="scene-topic"]')) onSeesaw = []; }, true);
   addEventListener('resize', arrange);
   open('explore');
 }
