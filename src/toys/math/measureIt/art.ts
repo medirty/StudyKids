@@ -29,6 +29,7 @@ export const ART: Record<string, string>={
  '🛏️':`<path d="M-32 0 V-44 H-24 V0Z M26 0 V-26 H32 V0Z" fill="#9a6038" ${K}/><rect x="-24" y="-22" width="52" height="14" fill="#4fb3ea" ${K}/><rect x="-22" y="-32" width="18" height="11" rx="5" fill="#fffdf7" ${K}/>`,
  '🚌':`<rect x="-34" y="-46" width="68" height="36" rx="9" fill="#ffb52e" ${K}/><path d="M-26 -38 h14 v13 h-14Z M-7 -38 h14 v13 h-14Z M12 -38 h14 v13 h-14Z" fill="#c9ecf7" ${K}/><circle cx="-19" cy="-9" r="9" fill="#3a2a24"/><circle cx="19" cy="-9" r="9" fill="#3a2a24"/>`,
  '☕':`<path d="M-16 -30 H14 L10 0 H-12Z" fill="#fffdf7" ${K}/><path d="M13 -24 q16 2 -2 15" fill="none" ${K}/><path d="M-13 -22 H11" stroke="#4fb3ea" stroke-width="7"/>`,
+ '🚰':`<path d="M-26 -52 H6 Q22 -52 22 -34 V-28 H8 V-34 Q8 -38 2 -38 H-26Z" fill="#b9c6d8" ${K}/><path d="M-14 -52 V-62" fill="none" ${K}/><rect x="-24" y="-70" width="20" height="9" rx="4" fill="#e8413a" ${K}/><path d="M15 -22 Q6 -8 15 -2 Q24 -8 15 -22Z" fill="#4fb3ea" ${K}/>`,
  '🪣':`<path d="M-24 -38 H24 L17 0 H-17Z" fill="#62c24c" ${K}/><path d="M-22 -38 Q0 -68 22 -38" fill="none" ${K}/><ellipse cy="-38" rx="23" ry="6" fill="#4fb3ea" ${K}/>`,
  '🛁':`<path d="M-36 -34 H36 Q34 -6 18 -6 H-18 Q-34 -6 -36 -34Z" fill="#fffdf7" ${K}/><path d="M-22 -6 l-4 8 M22 -6 l4 8" fill="none" ${K}/><path d="M-30 -34 q10 -12 20 0 q10 -12 20 0 q10 -12 20 0" fill="#9ad8f5" ${K}/>`,
  '🎈':`<ellipse cy="-44" rx="26" ry="31" fill="#e8413a" ${K}/><path d="M-4 -13 h8 l-4 -5Z M0 -12 q8 6 0 14" fill="none" ${K}/><ellipse cx="-10" cy="-55" rx="6" ry="9" fill="#fff" opacity=".55"/>`,

@@ -133,6 +133,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
 - [ ] T-4 Mode main (layar penuh tanpa menggulir)
   - [x] Mockup Measure It kelas 1 disetujui Bimo 2026-12-28 (`phase2-mode-main.html`)
   - [x] Dipasang di aplikasi untuk Measure It kelas 1, disetujui Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih). Di /gate: sesuaikan tes yang mencari tombol 🏠, baris Hoho kelas 1, atau tombol lama di Explore "Heavy"
+  - [x] Lima tab Explore lain di Measure It kelas 1 disusun ulang (`measureIt/grade1.ts`), menunggu dicoba Bimo. Tes ditunda ke /gate (cek tipe bersih; tes Explore Measure It kelas 1 perlu disesuaikan, tombol sekarang gambar)
   - [ ] Mainan dan kelas lain satu per satu
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo

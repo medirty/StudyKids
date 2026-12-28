@@ -52,3 +52,27 @@ export function ruler(st: Stage2D, y: number) {
     return st.el('text', { x: cmx(i), y: y + 29, 'font-size': 15, fill: '#78350F' }, st.svg, i);
   });
 }
+
+/** `count` blocks in a row: a caterpillar (with a face) or a train (with wheels). */
+export function line(st: Stage2D, x: number, y: number, count: number, color: string, kind: 'worm' | 'train') {
+  const w = st.g(x, y);
+  for (let i = 0; i < count; i++) {
+    const seg = st.g(i * 30, 0, w);
+    st.paper(seg);
+    if (kind === 'worm') {
+      st.el('circle', { r: 17, fill: color }, seg);
+      st.el('text', { y: 6, 'font-size': 16, fill: '#fff' }, seg, i + 1);
+    } else {
+      st.el('rect', { x: -14, y: -18, width: 28, height: 30, rx: 8, fill: color }, seg);
+      for (const cx of [-7, 7]) st.el('circle', { cx, cy: 16, r: 6, fill: '#334155' }, seg);
+    }
+  }
+  if (kind === 'worm') {
+    const head = st.g(count * 30 + 4, -4, w);
+    st.paper(head);
+    st.el('circle', { r: 21, fill: color }, head);
+    for (const cx of [-7, 7]) { st.el('circle', { cx, cy: -5, r: 6, fill: '#fff' }, head); st.el('circle', { cx: cx + 2, cy: -5, r: 3, fill: '#3a2a24' }, head); }
+    st.el('path', { d: 'M-7 7 Q0 15 7 7', fill: 'none', stroke: '#3a2a24', 'stroke-width': 3 }, head);
+  }
+  return w;
+}

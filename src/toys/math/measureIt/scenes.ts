@@ -4,8 +4,8 @@ import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
 import { ART } from './art';
-import { CM, X0, cmx, ruler, seesaw, tank } from './props';
-import { heavyScene } from './heavy';
+import { CM, X0, cmx, ruler, line, seesaw, tank } from './props';
+import { compareTopicOne, heavyTopic, holdsTopic, howFullTopic, longTopic, toolsTopic } from './grade1';
 import { REST_GAMES, REST_TOPICS, item, type Game } from './rest';
 import { BLEED, createStage, type Piece, type Stage2D } from './stage';
 
@@ -30,30 +30,6 @@ const THINGS: [string, string, number][] = [['🪶', 'a feather', 1], ['🍎', '
 const thingNamed = (name: string) => THINGS.find(t => t[1] === name)!;
 const bare = (name: string) => name.replace(/^(a|an) /, '');
 
-/** `count` blocks in a row: a caterpillar (with a face) or a train (with wheels). */
-function line(st: Stage2D, x: number, y: number, count: number, color: string, kind: 'worm' | 'train') {
-  const w = st.g(x, y);
-  for (let i = 0; i < count; i++) {
-    const seg = st.g(i * 30, 0, w);
-    st.paper(seg);
-    if (kind === 'worm') {
-      st.el('circle', { r: 17, fill: color }, seg);
-      st.el('text', { y: 6, 'font-size': 16, fill: '#fff' }, seg, i + 1);
-    } else {
-      st.el('rect', { x: -14, y: -18, width: 28, height: 30, rx: 8, fill: color }, seg);
-      for (const cx of [-7, 7]) st.el('circle', { cx, cy: 16, r: 6, fill: '#334155' }, seg);
-    }
-  }
-  if (kind === 'worm') {
-    const head = st.g(count * 30 + 4, -4, w);
-    st.paper(head);
-    st.el('circle', { r: 21, fill: color }, head);
-    for (const cx of [-7, 7]) { st.el('circle', { cx, cy: -5, r: 6, fill: '#fff' }, head); st.el('circle', { cx: cx + 2, cy: -5, r: 3, fill: '#3a2a24' }, head); }
-    st.el('path', { d: 'M-7 7 Q0 15 7 7', fill: 'none', stroke: '#3a2a24', 'stroke-width': 3 }, head);
-  }
-  return w;
-}
-
 function kitchen(st: Stage2D) {
   st.el('rect', { ...BLEED, fill: '#f5eedc' });
   st.piece('<path d="M14 250 V70 L60 36 L106 70 V250Z" fill="#ecd49a"/><rect x="36" y="80" width="48" height="48" rx="4" fill="#c9ecf7" stroke="#3a2a24" stroke-width="3"/><path d="M60 80 V128 M36 104 H84" stroke="#3a2a24" stroke-width="3"/>', 80);
@@ -65,49 +41,6 @@ function kitchen(st: Stage2D) {
 // ---------- Explore ----------
 type Say = (text: string) => void;
 const BIG: [string, number, number, string, string][] = [['1 kg', 1000, 100, 'g', '🍚'], ['1 l', 1000, 100, 'ml', '🧃'], ['1 m', 100, 10, 'cm', '🎀'], ['1 km', 1000, 100, 'm', '👣']];
-
-/** Each builder draws one scene and returns the buttons under it. */
-function parkTopic(st: Stage2D, topic: number, ctx: ToyContext, say: Say): HTMLElement {
-  if (topic === 0) {
-    heavyScene(st, ctx, say, THINGS); // draws its own park, shaped to the screen
-    return row();
-  }
-  st.scenery('#c9ecf7', '#86c763');
-  if (topic === 1) {
-    const pip = st.hohoAt(360, 268, 0.8), n = [2, 4], colors = ['#16A34A', '#F59E0B'], ys = [150, 220];
-    const worms = [0, 1].map(k => line(st, 40, ys[k], n[k], colors[k], 'worm'));
-    let busy = false;
-    say('Feed the caterpillars. Watch them grow!');
-    const feed = (k: number) => async () => {
-      if (n[k] > 8 || busy) return;
-      busy = true;
-      const leaf = st.g(330, -30);
-      st.thing('🍃', 34, leaf);
-      await st.go(leaf, 40 + n[k] * 30 + 4, ys[k], { r: 220, ms: 600, ease: 'ease-in' });
-      if (!st.alive()) return;
-      leaf.remove();
-      n[k]++;
-      worms[k].remove();
-      worms[k] = line(st, 40, ys[k], n[k], colors[k], 'worm');
-      busy = false;
-      pip.jump(); ctx.sfx.tick();
-      say(n[0] === n[1] ? 'Now they are the same length.' : `The ${n[0] > n[1] ? 'green' : 'orange'} one is longer.`);
-    };
-    return row(button('🍃 Green', () => { void feed(0)(); }, PLAIN, 'scene-pick'), button('🍃 Orange', () => { void feed(1)(); }, PLAIN, 'scene-pick'));
-  }
-  const set = tank(st, 162, 90, 160, 4), pip = st.hohoAt(322, 268, 0.9);
-  let level = 0;
-  say('Pour water. The fish wants to swim!');
-  const pour = (d: number) => () => {
-    level = Math.max(0, Math.min(4, level + d));
-    set(level);
-    pip.mood(level === 4 ? 'happy' : level ? 'wow' : 'calm');
-    say(['Empty. The fish is waiting.', 'A little water.', 'Half full.', 'Nearly full.', 'Full! Swim, fish, swim!'][level]);
-    ctx.sfx.tick();
-    if (level === 4) st.win(200, 90, pip);
-  };
-  return row(button('⬆️ Tip out', pour(-1), PLAIN, 'scene-pick'), button('🚰 Pour', pour(1), PLAIN, 'scene-pick'));
-}
 
 function workshopTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
   st.scenery('#f5eedc', '#c9a88a');
@@ -178,13 +111,26 @@ function kitchenTopic(st: Stage2D, topic: number, ctx: ToyContext, say: Say): HT
   }, `${PLAIN} !text-3xl`, 'scene-pick'));
 }
 
+/** Grade 1 plays in mode main: scenes shaped to the screen, with nothing but pictures to tap. */
+function grade1(ctx: ToyContext, again: () => void): [string, (st: Stage2D, say: Say) => HTMLElement][] {
+  const bare_ = (draw: (st: Stage2D, say: Say) => void) => (st: Stage2D, say: Say) => { draw(st, say); return h('div'); };
+  return [
+    ['🐘 Heavy', bare_((st, say) => heavyTopic(st, ctx, say, THINGS))],
+    ['🐛 Long', bare_((st, say) => longTopic(st, ctx, say))],
+    ['🐠 Holds', bare_((st, say) => holdsTopic(st, ctx, say))],
+    ['🐘 Compare', (st, say) => compareTopicOne(st, ctx, say, again)],
+    ['🐠 How full', bare_((st, say) => howFullTopic(st, ctx, say))],
+    ['🧰 Tools', bare_((st, say) => toolsTopic(st, ctx, say))],
+  ];
+}
+
 /** The play card at the top of Explore: one book, one button per topic. */
 export function sceneExplore(stage: number, ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
   const first: [string, (st: Stage2D, say: Say) => HTMLElement][] =
-    stage === 1 ? ['🐘 Heavy', '🐛 Long', '🐠 Holds'].map((n, i) => [n, (st, say) => parkTopic(st, i, ctx, say)])
+    stage === 1 ? grade1(ctx, () => show(current))
     : stage === 2 ? [['📏 Ruler', (st, say) => workshopTopic(st, ctx, say)]]
     : BIG.map((b, i) => [`${b[4]} ${b[0]}`, (st, say) => kitchenTopic(st, i, ctx, say)]);
-  const topics: typeof first = [...first, ...REST_TOPICS[stage].map(t => [t.name, (st: Stage2D, say: Say) => t.build({ st, say, ctx, stage, again: () => show(current) })] as typeof first[number])];
+  const topics: typeof first = [...first, ...(REST_TOPICS[stage] ?? []).map(t => [t.name, (st: Stage2D, say: Say) => t.build({ st, say, ctx, stage, again: () => show(current) })] as typeof first[number])];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' }), tools = h('div', { class: 'mi-tools' });

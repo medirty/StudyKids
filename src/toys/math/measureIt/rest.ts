@@ -31,7 +31,7 @@ const dot = (x: number, y: number, r: number, f: string) => `<circle cx="${x}" c
 const each = <T>(a: T[], fn: (v: T, i: number) => string) => a.map(fn).join('');
 const n = (count: number) => [...Array(count).keys()];
 /** Wall colour, floor colour, drawings. */
-const SETS: Record<string, [string, string, string]> = {
+export const SETS: Record<string, [string, string, string]> = {
   playground: ['#c9ecf7', '#86c763', shape('M22 250 L62 120 H92 V250 H80 V136 H70 L40 250Z', '#e8413a') + shape('M92 124 Q130 140 150 250 H128 Q118 164 92 150Z', '#ffcf3f') + shape('M292 250 L320 110 H376 L402 250 H390 L368 124 H328 L304 250Z', '#4fb3ea') + shape('M336 122 V200 M362 122 V200', 'none') + box(328, 198, 42, 10, '#9a6038')],
   garden: ['#dff3d8', '#86c763', each([[40, 250, 1.4], [96, 250, 0.9], [320, 250, 1], [376, 250, 1.5]], ([x, y, k]) => shape(`M${x} ${y} C${x - 60 * k} ${y - 60 * k} ${x - 20 * k} ${y - 130 * k} ${x} ${y - 140 * k} C${x + 20 * k} ${y - 130 * k} ${x + 60 * k} ${y - 60 * k} ${x} ${y}Z`, '#4f9a3c') + shape(`M${x} ${y} V${y - 110 * k}`, 'none'))],
   pond: ['#c9ecf7', '#62b7d9', shape('M-10 250 Q80 190 170 250 Q290 180 410 250Z', '#86c763') + each([[30, -8], [48, 6], [360, -4], [378, 8]], ([x, d]) => shape(`M${x} 262 Q${x + d} 210 ${x + d} 170`, 'none') + box(x + d - 6, 150, 12, 30, '#9a6038', 6)) + each([[80, 280], [300, 288], [210, 296]], ([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="28" ry="8" fill="#62c24c" ${L}/>`)],
@@ -93,7 +93,7 @@ export function chooser(ctx: ToyContext, onPick?: (key: string) => void) {
   };
 }
 /** A small paper tag with words on it. */
-function tag(st: Stage2D, x: number, y: number, text: string, fill = '#fffdf7', w = 90, parent: Element = st.svg) {
+export function tag(st: Stage2D, x: number, y: number, text: string, fill = '#fffdf7', w = 90, parent: Element = st.svg) {
   const t = st.g(x, y, parent);
   st.paper(t);
   st.el('rect', { x: -w / 2, y: -17, width: w, height: 34, rx: 10, fill }, t);
@@ -125,7 +125,7 @@ const press = (e: SVGElement | undefined) => e?.dispatchEvent(new Event('click')
 
 // ---------- 1. compare: longer, heavier, holds more ----------
 type Ranked = [string, string, number]; // drawing, name, rank
-const FAM: Record<Family, { ask: string; bg: string; set: Ranked[] }> = {
+export const FAM: Record<Family, { ask: string; bg: string; set: Ranked[] }> = {
   length: { ask: 'longer', bg: 'garden', set: [['✏️', 'pencil', 2], ['🛏️', 'bed', 4], ['🚌', 'bus', 6]] },
   mass: { ask: 'heavier', bg: 'playground', set: [['🍎', 'apple', 2], ['🐕', 'dog', 3], ['🐘', 'elephant', 5]] },
   capacity: { ask: 'holds more', bg: 'pond', set: [['☕', 'cup', 2], ['🪣', 'bucket', 4], ['🛁', 'bath', 5]] },
@@ -136,8 +136,8 @@ const COMPARE_PIC: Record<string, [Family, number]> = {
   'a spoon': ['capacity', 1], 'a cup': ['capacity', 2], 'a bottle': ['capacity', 3], 'a bucket': ['capacity', 4], 'a bath': ['capacity', 5], 'a swimming pool': ['capacity', 6],
 };
 /** Show the difference with things a child can count or watch. */
-function measureTwo(st: Stage2D, fam: Family, two: Ranked[]) {
-  const pip = st.hohoAt(362, 268, 0.7);
+export function measureTwo(st: Stage2D, fam: Family, two: Ranked[]) {
+  const pip = fam === 'mass' ? st.hohoAt(380, 268, 0.5) : st.hohoAt(362, 268, 0.7);
   if (fam === 'mass') {
     const see = seesaw(st);
     see.put(see.left, two[0] as Thing);
@@ -208,24 +208,6 @@ const compareTopic: Topic = {
 };
 
 // ---------- 2. how full is the jug ----------
-const FULL: [string, number, string][] = [['empty', 0, 'Empty. No water at all.'], ['half full', 2, 'Half full. Water up to the middle.'], ['full', 4, 'Full. Water up to the top!']];
-const fullTopic: Topic = {
-  name: '🐠 How full',
-  build({ st, say, ctx }) {
-    backdrop(st, 'pond');
-    const pip = st.hohoAt(375, 268, 0.45);
-    say('Tap a fish tank. How full is it?');
-    FULL.forEach(([name, level, line], i) => {
-      tank(st, 40 + i * 120, 90, 150, 4)(level);
-      tag(st, 78 + i * 120, 272, name, '#fffdf7', 100);
-      const o = st.g(78 + i * 120, 272);
-      st.el('rect', { class: 'mi-ring', x: -54, y: -22, width: 108, height: 44, rx: 14 }, o);
-      st.el('rect', { x: -55, y: -190, width: 110, height: 212, fill: 'transparent' }, o);
-      tap(o, name, () => { pip.jump(); ctx.sfx.tick(); say(line); });
-    });
-    return h('div');
-  },
-};
 const jugLevelGame: Maker = (st, q, ctx) => {
   backdrop(st, 'pond');
   tank(st, 162, 90, 160, 4)((q.jug ?? 0) * 4);
@@ -656,7 +638,6 @@ export const REST_GAMES: Record<
   capHalf: capHalfGame, scaleRead: scaleReadGame, sensible: sizeGame('sensible'), bestUnit: sizeGame('bestUnit'), convert: convertGame, unitCompare: ribbonGame,
 };
 export const REST_TOPICS: Record<number, Topic[]> = {
-  1: [compareTopic, fullTopic, toolTopic],
   2: [compareTopic, massTopic, scaleTopic, sizeTopic, stairTopic],
   3: [scaleTopic, toolTopic, sizeTopic, stairTopic, ribbonTopic],
 };
