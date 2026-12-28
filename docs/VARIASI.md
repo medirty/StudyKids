@@ -117,6 +117,8 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | Team Up | 2 | pilih pendengar (adik kecil atau guru), ketuk kata yang cocok untuknya | SD (mengapa mendengar menolong, cara baik, urutan, kata untuk pendengar) |
 | Team Up | 3 | ketuk ide teman, balasan sopan muncul, ide masuk papan rencana | centang 2 dari 4 (setuju rencana, sopan, fakta, ringkasan) |
 
+Usulan mockup pop-up Cause Chain `phase2-causechain-popup.html` (menunggu disetujui Bimo, belum dipasang; baris di atas masih yang ada di aplikasi): Explore 1 ganti cuaca lalu beri Kai barang, dan tiga kerja kecil di taman; 2 rantai yang tumbuh tiap ketukan, dan taman pohon atau aspal; 3 lempar batu ke kolam (riak dekat lalu jauh), dan sambung pipa air. Challenge gambar adalah tombolnya: 1 ketuk 2 alasan; 2 ketuk satu gambar; 3 ketuk gambar berurutan ke dalam rantai.
+
 ### Art & Design
 | Mainan | Kelas | Explore | Challenge |
 |---|---|---|---|
