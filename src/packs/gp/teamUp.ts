@@ -185,34 +185,79 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): TeamQuestion[
   });
 }
 
-/** Explore: each grade plays differently and uses its own lines, not the Challenge bank. */
-export interface Explore1 { title: string; intro: string; friends: string[]; says: string[]; wait: string; done: string }
-export interface Explore2 { title: string; intro: string; listeners: { id: string; label: string }[]; rounds: { listener: string; right: string; other: string; why: string }[] }
-export interface Explore3 { title: string; intro: string; project: string; ideas: { who: string; idea: string; reply: string }[]; plan: string }
+/** Explore: two pop-up pages per grade, with its own words (never the Challenge bank). `short` shows, `long` is read aloud. */
+export interface Line { short: string; long: string }
+export interface Explore1 {
+  turns: { tab: string; intro: Line; waiting: string; done: Line; friends: (Line & { id: 'girl' | 'boy' | 'baby'; name: string })[] };
+  share: { tab: string; intro: Line; ways: (Line & { id: 'draw' | 'talk' | 'poster'; name: string })[] };
+}
+export interface Explore2 {
+  listen: {
+    tab: string; intro: Line; needWho: Line; needVoice: Line;
+    who: { id: 'baby' | 'teacher'; name: string }[];
+    voices: { id: 'playful' | 'polite'; name: string; words: string }[];
+    /** reactions[listener][voice] */
+    reactions: (Line & { mood: 'happy' | 'hmm' })[][];
+  };
+  bridge: { tab: string; intro: Line; done: Line; ways: (Line & { id: 'all' | 'turns'; name: string })[] };
+}
+export interface Explore3 {
+  plan: { tab: string; intro: Line; off: Line; done: Line; poster: string; ideas: (Line & { id: 'girl' | 'boy' | 'baby'; name: string })[] };
+  garden: { tab: string; intro: Line; back: string; asks: [string, string, string]; words: { id: 'air' | 'food' | 'want' | 'cool'; name: string; long: string }[] };
+}
 export interface ExploreAll { 1: Explore1; 2: Explore2; 3: Explore3 }
 
+const say = (short: string, long: string): Line => ({ short, long });
+
 export const EXPLORE: ExploreAll = {
-  1: { title: '⭐ Pass the star', intro: 'Tap the friend who is next. Take turns!',
-    friends: ['👧 Mia', '👦 Leo', '🧒 Pia'],
-    says: ['I will draw the sun.', 'I will cut the paper.', 'I will glue it on.'],
-    wait: '🤔 Wait, it is not their turn yet. Look for the star.',
-    done: '🎉 Everyone had a turn and a job. That is teamwork!' },
-  2: { title: '🗨️ Who is listening?', intro: 'Pick the words that fit the listener.',
-    listeners: [{ id: 'baby', label: '👶 Little brother' }, { id: 'teacher', label: '🧑‍🏫 Teacher' }],
-    rounds: [
-      { listener: 'baby', right: 'Look, a big red bus! Beep beep!', other: 'The vehicle is a public bus.', why: 'Simple, playful words help a little child follow.' },
-      { listener: 'teacher', right: 'May I show you my work, please?', other: 'Hey, check this out, quick!', why: 'Polite words fit a teacher.' },
-      { listener: 'baby', right: 'Come see the little duck!', other: 'The duck is a waterfowl.', why: 'A little child likes short, happy words.' },
-      { listener: 'teacher', right: 'I finished my page. Here are my notes.', other: 'Done, done, hooray, done!', why: 'Clear, calm words fit a teacher.' },
+  1: {
+    turns: { tab: 'Pass the star', intro: say('Pass the star.', 'Tap a friend to give them the star. Watch the poster.'),
+      waiting: 'The others are waiting with their things.', done: say('Our poster!', 'Everyone had a turn and a job. We made it together.'),
+      friends: [
+        { id: 'girl', name: 'Mia', ...say('Mia draws the sun.', 'I will draw the sun.') },
+        { id: 'boy', name: 'Leo', ...say('Leo cuts the tree.', 'I will cut the paper tree.') },
+        { id: 'baby', name: 'Pia', ...say('Pia glues a flower.', 'I will glue the flower.') },
+      ] },
+    share: { tab: 'Share it', intro: say('Share your frog.', 'Kai found a frog. Tap a way to share it.'), ways: [
+      { id: 'draw', name: 'draw', ...say('A big drawing!', 'A drawing shows how the frog looks.') },
+      { id: 'talk', name: 'talk', ...say('A short talk!', 'A short talk tells what the frog did.') },
+      { id: 'poster', name: 'poster', ...say('On the wall!', 'A poster stays on the wall, so friends can look again.') },
     ] },
-  3: { title: '📋 Build our plan', intro: 'Tap an idea. Say thanks, then add it to the plan.',
-    project: 'Our class poster about saving water',
-    ideas: [
-      { who: '👧 Mia', idea: 'We could draw a water drop.', reply: 'Thanks, Mia! A water drop is a good point. Let us add it.' },
-      { who: '👦 Leo', idea: 'We could add three tips.', reply: 'Thank you, Leo. Could we make the tips short? Let us add it.' },
-      { who: '🧒 Pia', idea: 'We could use a bright blue title.', reply: 'Nice idea, Pia. We agree on blue. Let us add it.' },
-    ],
-    plan: '✅ We agreed on a plan together!' },
+  },
+  2: {
+    listen: { tab: 'Who listens?', intro: say('Tell about the bus.', 'Tap who listens. Then tap a voice. Watch the face.'),
+      needWho: say('Who listens?', 'Now tap who is listening.'), needVoice: say('Pick a voice.', 'Now tap how you say it.'),
+      who: [{ id: 'baby', name: 'little brother' }, { id: 'teacher', name: 'teacher' }],
+      voices: [{ id: 'playful', name: 'playful', words: 'Look, a big red bus! Beep beep!' }, { id: 'polite', name: 'polite', words: 'May I show you my bus, please?' }],
+      reactions: [
+        [{ mood: 'happy', ...say('Hee hee!', 'Your little brother giggles and claps.') }, { mood: 'hmm', ...say('Hm?', 'Your little brother tilts his head.') }],
+        [{ mood: 'hmm', ...say('Oh!', 'Your teacher looks up, a little surprised.') }, { mood: 'happy', ...say('Of course.', 'Your teacher smiles and bends to look.') }],
+      ] },
+    bridge: { tab: 'The bridge', intro: say('Build a bridge.', 'The duck wants to cross. Tap how the friends talk, and watch.'),
+      done: say('Over we go!', 'One friend talks, the others listen. The bridge is ready and the duck walks across.'),
+      ways: [
+        { id: 'all', name: 'all talk', ...say('Splash!', 'Everyone talks at once. The blocks do not fit, and splash.') },
+        { id: 'turns', name: 'take turns', ...say('Listen…', 'One talks, the others listen. Watch the bridge.') },
+      ] },
+  },
+  3: {
+    plan: { tab: 'Our plan', intro: say('Build our plan.', 'Tap a friend to hear their idea and add it to the poster.'),
+      off: say('Off the board.', 'You took the idea off. Tap again to put it back.'),
+      done: say('Our plan!', 'Three ideas, one plan. We all agreed.'), poster: 'Save water',
+      ideas: [
+        { id: 'girl', name: 'Mia', ...say('Thanks, Mia!', 'Thanks, Mia! A water drop is a good point.') },
+        { id: 'boy', name: 'Leo', ...say('Thanks, Leo!', 'Thank you, Leo. Could we make three short tips?') },
+        { id: 'baby', name: 'Pia', ...say('Thanks, Pia!', 'Nice idea, Pia. We agree on a bright blue title.') },
+      ] },
+    garden: { tab: 'Ask for it', intro: say('We want a garden.', 'Tap what you say to the head teacher, and watch.'),
+      back: 'You took those words back.', asks: ['Tell me more.', 'I can see it.', 'Now that is a plan!'],
+      words: [
+        { id: 'air', name: 'clean air', long: 'Plants help clean the air.' },
+        { id: 'food', name: 'grows food', long: 'A garden gives us food to eat.' },
+        { id: 'want', name: 'I want it!', long: 'I really, really want a garden.' },
+        { id: 'cool', name: 'it is cool', long: 'Everyone just knows it is cool.' },
+      ] },
+  },
 };
 
 export const teamUpPack: ContentPack<TeamQuestion, TeamAnswer> & { explore: typeof EXPLORE } = {

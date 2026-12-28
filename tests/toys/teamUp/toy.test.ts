@@ -107,32 +107,75 @@ describe('Challenge does not leak the answer', () => {
 });
 
 describe('Explore differs by grade', () => {
-  const lines = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-  it('grade 1: out-of-turn tap is soft, taking turns in order finishes', () => {
+  const open = (stage: Stage) => {
     const el = document.createElement('div');
-    const v = teamUpToy.explore(el, mkCtx(1));
-    expect(lines(el)).toHaveLength(3);
-    lines(el)[2].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toMatch(/wrong/i);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/turn/);
-    lines(el).forEach(b => b.click());
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/teamwork/);
+    const v = teamUpToy.explore(el, mkCtx(stage));
+    return { el, v };
+  };
+  const all = (el: HTMLElement, role: string) => [...el.querySelectorAll<SVGElement>(`[data-role="${role}"]`)];
+  const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  const said = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
+  const tabs = (el: HTMLElement) => all(el, 'scene-topic').map(b => b.textContent);
+  it('grade 1: pass the star, share it; a friend does their job', () => {
+    const { el, v } = open(1);
+    expect(tabs(el)).toEqual(['Pass the star', 'Share it']);
+    expect(all(el, 'friend')).toHaveLength(3);
+    tap(all(el, 'friend')[0]);
+    expect(said(el)).toBe('Mia draws the sun.');
+    tap(all(el, 'scene-topic')[1]);
+    expect(all(el, 'way')).toHaveLength(3);
     v.destroy();
   });
-  it('grade 2: pick a listener, then two word chips appear', () => {
-    const el = document.createElement('div');
-    const v = teamUpToy.explore(el, mkCtx(2));
-    expect(lines(el)).toHaveLength(2);
-    lines(el)[0].click();
-    expect(el.querySelectorAll('[data-role="tick"]')).toHaveLength(2);
+  it('grade 2: a voice before a listener is soft, then the listener reacts', () => {
+    const { el, v } = open(2);
+    expect(tabs(el)).toEqual(['Who listens?', 'The bridge']);
+    expect(all(el, 'listener')).toHaveLength(2);
+    tap(all(el, 'voice')[0]);
+    expect(said(el)).toBe('Who listens?');
+    tap(all(el, 'listener')[0]);
+    expect(said(el)).toBe('Hee hee!');
     v.destroy();
   });
-  it('grade 3: tapping an idea adds it to the plan board', () => {
+  it('grade 3: an idea goes on the board, words change the garden', () => {
+    const { el, v } = open(3);
+    expect(tabs(el)).toEqual(['Our plan', 'Ask for it']);
+    tap(all(el, 'idea')[0]);
+    expect(all(el, 'idea')[0].getAttribute('aria-pressed')).toBe('true');
+    expect(said(el)).not.toMatch(/wrong/i);
+    tap(all(el, 'scene-topic')[1]);
+    expect(all(el, 'words')).toHaveLength(4);
+    tap(all(el, 'words')[0]);
+    expect(said(el)).toBe('clean air');
+    v.destroy();
+  });
+});
+
+describe('Challenge pictures', () => {
+  const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  it('every question of every grade can be drawn', () => {
+    for (const g of [1, 2, 3] as Stage[]) for (const q of gen(g, 600)) {
+      const el = document.createElement('div');
+      teamUpToy.renderChallenge(el, q, mkCtx(g)).destroy();
+    }
+  });
+  it('grade 2: tap a picture, then a box, until all four are sorted', () => {
+    const q = gen(2, 1)[0];
+    if (!('items' in q)) throw new Error('grade 2 must sort');
     const el = document.createElement('div');
-    const v = teamUpToy.explore(el, mkCtx(3));
-    expect(lines(el)).toHaveLength(3);
-    lines(el)[0].click();
-    expect(el.querySelectorAll('[data-role="link"]')).toHaveLength(1);
+    const v = teamUpToy.renderChallenge(el, q, mkCtx(2));
+    const cards = el.querySelectorAll('[data-role="card"]'), bins = el.querySelectorAll('[data-role="bin"]');
+    q.items.forEach((item, i) => { tap(cards[i]); tap(bins[q.bins.findIndex(b => b.id === q.correct[item.id])]); });
+    expect(v.getAnswer()).toEqual(q.correct);
+    v.destroy();
+  });
+  it.each([1, 3] as Stage[])('grade %i: tapping the right pictures gives the right answer', g => {
+    const q = gen(g, 1)[0];
+    const el = document.createElement('div');
+    const v = teamUpToy.renderChallenge(el, q, mkCtx(g));
+    const want = 'targets' in q ? q.targets : 'target' in q ? [q.target] : [];
+    const choices = [...el.querySelectorAll('[data-role="choice"]')];
+    for (const t of want) tap(choices.find(c => c.getAttribute('aria-label') === t)!);
+    expect(teamUpToy.check(q, v.getAnswer()).correct).toBe(true);
     v.destroy();
   });
 });

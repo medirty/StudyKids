@@ -113,9 +113,9 @@ Kolom Beda/kelas: **ya** = Explore atau Challenge beda bentuk antar kelas, **tid
 | My Planet | 1 | pop-up: ketuk kegiatan (lampu dan wajah tumbuh di buku Kai); bangun menara cepat atau pelan | SD (seret atau ketuk gambar ke dua tempat: Learned/Felt, atau Did well/Try differently) |
 | My Planet | 2 | pop-up: ketuk teman lalu tempat memakainya; pohon belajar berbuah | ketuk 2 gambar dari 4 ke ransel |
 | My Planet | 3 | pop-up: tiga petunjuk mengubah pikiran Kai; tiap aksi mengubah planet | PK (ketuk satu gambar: pandangan yang berubah, atau satu aksi untuk dunia) |
-| Team Up | 1 | pop-up (mockup): beri bintang ke teman, poster bertambah; pilih cara berbagi katak | PK (satu gambar dari 3) |
-| Team Up | 2 | pop-up (mockup): pilih pendengar dan nada, lihat wajahnya; semua bicara atau bergiliran saat membangun jembatan | SD (seret 4 gambar ke 2 kotak) |
-| Team Up | 3 | pop-up (mockup): ide teman masuk poster; pilih ucapan ke kepala sekolah, taman berubah | pin 2 dari 4 gambar di papan tim |
+| Team Up | 1 | pop-up: beri bintang ke teman, poster bertambah; pilih cara berbagi katak | PK (ketuk satu gambar dari 3) |
+| Team Up | 2 | pop-up: pilih pendengar dan nada, lihat wajahnya; semua bicara atau bergiliran saat membangun jembatan | SD (seret 4 gambar ke 2 kotak) |
+| Team Up | 3 | pop-up: ide teman masuk poster; pilih ucapan ke kepala sekolah, taman berubah | pin 2 dari 4 gambar di papan tim |
 
 ### Art & Design
 | Mainan | Kelas | Explore | Challenge |
