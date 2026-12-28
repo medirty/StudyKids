@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main, lima tab Explore Measure It kelas 1 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: Explore Measure It kelas 1 disetujui Bimo. Berikutnya Challenge dan mainan lain satu per satu.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,8 +17,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-- [ ] Mode main, Measure It kelas 1, lima tab Explore: Long (ketuk ulat), Holds (keran dan ember), Compare, How full, Tools. Jalankan `npm run dev -- --host`, buka di HP atau tablet, coba tegak dan miring.
 
 
 
