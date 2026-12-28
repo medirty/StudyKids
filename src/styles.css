@@ -209,7 +209,7 @@ main > section.play-mode { animation: none; }
 .play-mode [data-role="mode"] { min-height: 40px; padding: 0 12px; white-space: nowrap; }
 .play-mode [data-role="progress"] { display: none; }
 .play-mode > div:last-child { flex: 1; min-height: 0; overflow: auto; } /* scrolling is for the results page only */
-.play-mode > div:last-child:has(.mi-scene) { overflow: visible; }
+.play-mode > div:last-child:has(.mi-scene):not(:has([data-role="results"])) { overflow: visible; }
 @media (max-width: 599px) { .play-mode .mode-word { display: none; } }
 @media (max-width: 400px) { .play-mode h2 { font-size: 15px; padding: 4px 4px; } .play-count { padding: 4px; } .play-mode > div:first-child { gap: 4px; } .play-mode [data-role="mode"] { padding: 0 9px; } }
 
@@ -240,8 +240,9 @@ main > section.play-mode { animation: none; }
 .play-mode [data-role="prompt"] p { font-size: 20px; }
 .play-mode .stage-box { grid-area: toy; min-height: 0; padding: 0 0 6px; border: 0; box-shadow: none; background: none; overflow: visible; }
 .play-mode .mi-game { height: 100%; max-width: none; }
-/* The results page scrolls, so a "Show me" picture there takes its height from its width. */
+/* The results page scrolls, so a "Show me" picture there takes its height from its width and stays inside its frame. */
 .play-mode [data-role="results"] .mi-page { flex: none; aspect-ratio: 4 / 3; }
+.play-mode [data-role="results"] .mi-scene { overflow: hidden; border-radius: 10px; }
 .play-mode .mi-game > :not(.mi-page) { flex: none; width: 100%; max-width: 640px; margin-inline: auto; }
 .play-mode .challenge-bar { grid-area: bar; position: relative; padding: 0 0 8px; gap: 6px; background: none; box-shadow: none; }
 .play-mode [data-role="check"], .play-mode [data-role="next"] { padding-block: 10px; font-size: 20px; }

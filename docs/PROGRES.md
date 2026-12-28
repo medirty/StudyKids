@@ -136,6 +136,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Lima tab Explore lain di Measure It kelas 1 disusun ulang (`measureIt/grade1.ts`), disetujui Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih; tes Explore Measure It kelas 1 perlu disesuaikan, tombol sekarang gambar)
   - [x] Mockup Challenge jungkat-jungkit Measure It kelas 1 (`phase2-mode-main-challenge.html`) disetujui Bimo 2026-12-28
   - [x] Challenge jungkat-jungkit Measure It kelas 1 dipasang di aplikasi, disetujui Bimo 2026-12-28. "Show me" di halaman hasil mode main diberi tinggi agar gambarnya tampil. Tes ditunda ke /gate (cek tipe bersih)
+  - [x] Perbaikan "Show me" di halaman review mode main (gambar meluber dan halaman tidak bisa di-scroll), menunggu dicoba Bimo. Tes ditunda ke /gate (di /gate: cek halaman review di browser)
   - [ ] Soal Challenge Measure It kelas 1 lainnya disusun ulang
   - [ ] Mainan dan kelas lain satu per satu
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
