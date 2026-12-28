@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-2 (soal kelas 1 minim bacaan) sudah dikerjakan, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-2 selesai dan disetujui Bimo. Berikutnya T-4 (mode main).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Kalimat pendek di Challenge kelas 1: Whose View? (cerita sekarang didengar lewat 🔊, di layar "Tap 🔊 to listen."), Fraction Pizza ("Feed the dog." / "Fill the box."), Number Line Hops ("Drag the frog."), Patterns ("Tap a picture."). Coba satu ronde tiap mainan.
 
