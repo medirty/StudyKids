@@ -190,22 +190,22 @@ if (location.protocol === 'file:') {
   const heavy = (page, say) => {
     sizeWatch?.disconnect();
     const reset = app.querySelector('[data-role="explore-reset"]');
-    let drawn = '';
+    let drawn = 0;
     const draw = () => {
       const cw = Math.round(page.clientWidth), ch = Math.round(page.clientHeight);
-      if (!cw || !ch || drawn === cw + 'x' + ch) return;
-      drawn = cw + 'x' + ch;
+      if (!cw || !ch || (drawn && Math.abs(cw / ch / drawn - 1) < 0.25)) return;
+      drawn = cw / ch;
       heavyStage?.destroy();
       const st = heavyStage = createStage();
       const tall = ch > cw * 0.9;
-      const W = tall ? 400 : Math.max(400, Math.round(380 * cw / ch));
+      const W = tall ? 400 : Math.max(520, Math.round(280 * cw / ch));
       const H = tall ? Math.round(400 * ch / cw) : Math.round(W * ch / cw);
       st.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       st.svg.dataset.full = '1';
       st.root.classList.add('heavy');
 
       // latar
-      const ground = H * (tall ? 0.74 : 0.8);
+      const ground = H * (tall ? 0.77 : 0.82);
       st.el('rect', { x: -900, y: -900, width: W + 1800, height: H + 1800, fill: '#c9ecf7' });
       const sun = st.paper(st.el('circle', { cx: W - 44, cy: H * 0.07 + 20, r: 24, fill: '#ffcf5a' }));
       for (const [x, y] of [[W * 0.14, H * 0.09], [W * 0.56, H * 0.05]]) st.paper(st.el('path', { d: `M${x - 18} ${y + 8} c-14 0 -10 -22 6 -18 c2 -20 34 -20 36 0 c20 -8 28 18 8 18z`, fill: '#fffdf7' }));
@@ -218,42 +218,71 @@ if (location.protocol === 'file:') {
       const veil = [...st.svg.querySelectorAll(':scope > rect')].pop();
       for (const [k, v] of Object.entries({ x: -900, y: -900, width: W + 1800, height: H + 1800 })) veil.setAttribute(k, v);
 
-      // jungkat-jungkit besar
-      const k = tall ? 1.22 : Math.min(1.25, H / 260);
+      // jungkat-jungkit
+      const k = tall ? 1.2 : 1;
       const big = st.el('g', {});
       const see = seesaw(st);
       big.append(...[...st.svg.children].slice(-2)); // alas dan papan
-      const pivot = tall ? ground - 12 : ground - 20;
-      big.setAttribute('transform', `translate(${W / 2 - 200 * k} ${pivot - 252 * k + 30}) scale(${k})`);
-      const pip = st.hohoAt(tall ? 58 : W * 0.08 + 20, H - (tall ? 26 : 16), tall ? 1.1 : 0.8);
+      const top = ground + 18 - 252 * k;
+      big.setAttribute('transform', `translate(${W / 2 - 200 * k} ${top}) scale(${k})`);
+      const hk = tall ? Math.max(0.55, Math.min(1, (H - ground - 12) / 105)) : 0.75;
+      const pip = st.hohoAt(tall ? 52 : W * 0.07 + 20, H - 8, hk);
 
-      // teman-teman: besar, di langit, diketuk langsung
-      const size = tall ? 74 : 80;
+      // teman-teman: diketuk langsung, gambar yang sama terbang ke jungkat-jungkit
+      const size = tall ? Math.min(72, H * 0.115) : Math.min(62, H * 0.23);
       const spots = tall
-        ? [[68, H * 0.18], [200, H * 0.2], [332, H * 0.18], [118, H * 0.42], [282, H * 0.42]].map(([x, y]) => [x, y + size / 3])
-        : FRIENDS.map((_, i) => [W * (0.14 + i * 0.18), H * 0.3 + (i % 2 ? 22 : 0)]);
-      const pics = FRIENDS.map((t, i) => item(st, spots[i][0], spots[i][1], t[0], size, t[1], () => tap(i)));
-      const show = () => {
-        see.put(see.left, onSeesaw[0] === undefined ? undefined : FRIENDS[onSeesaw[0]]);
-        see.put(see.right, onSeesaw[1] === undefined ? undefined : FRIENDS[onSeesaw[1]]);
-        pics.forEach((p, i) => { p.style.visibility = onSeesaw.includes(i) ? 'hidden' : ''; });
-        see.tilt(onSeesaw.length < 2 ? (onSeesaw.length ? -1 : 0) : Math.sign(FRIENDS[onSeesaw[1]][2] - FRIENDS[onSeesaw[0]][2]));
+        ? [[68, 0.21], [200, 0.23], [332, 0.21], [112, 0.42], [288, 0.42]].map(([x, y]) => [x, H * y])
+        : FRIENDS.map((_, i) => [W * (0.14 + i * 0.18), H * (i % 2 ? 0.36 : 0.3)]);
+      const pics = FRIENDS.map((t, i) => item(st, spots[i][0], spots[i][1], t[0], size, t[1], () => { void tap(i); }));
+      const ON = 0.82; // sedikit mengecil di atas papan
+      const sides = [see.left, see.right];
+      const tilt = () => onSeesaw.length < 2 ? (onSeesaw.length ? -1 : 0) : Math.sign(FRIENDS[onSeesaw[1]][2] - FRIENDS[onSeesaw[0]][2]);
+      let angle = 0; // kemiringan papan saat ini (derajat)
+      /** Posisi ujung papan di layar. */
+      const end = side => {
+        const a = angle * Math.PI / 180, x = side ? 105 : -105, y = -12;
+        return [W / 2 + (x * Math.cos(a) - y * Math.sin(a)) * k, top + (196 + x * Math.sin(a) + y * Math.cos(a)) * k];
       };
+      const tiltTo = d => { angle = d * 15; see.tilt(d); };
+      const bob = (p, yes) => p.querySelector('g:not([filter])')?.classList.toggle('mi-bob', yes);
+      const seat = (i, side) => { bob(pics[i], false); sides[side].append(pics[i]); st.place(pics[i], 0, 0, 0, ON / k); };
       const line = () => {
         if (!onSeesaw.length) return 'Drop two friends on the seesaw!';
         if (onSeesaw.length === 1) return 'Down it goes! Add one more.';
         const [a, b] = onSeesaw.map(i => FRIENDS[i]);
         return `The ${(b[2] > a[2] ? b : a)[1]} is heavier!`;
       };
-      const tap = i => {
-        onSeesaw = onSeesaw.length > 1 ? [i] : [...onSeesaw, i];
-        show(); pip.mood('wow'); pip.jump(); ctx.sfx.tick();
+      let busy = false;
+      const tap = async i => {
+        if (busy || onSeesaw.includes(i)) return;
+        busy = true;
+        if (onSeesaw.length > 1) { // yang lama pulang dulu
+          const back = onSeesaw.map((j, side) => {
+            const [x, y] = end(side), p = pics[j];
+            st.svg.append(p); st.place(p, x, y, angle, ON);
+            return st.go(p, spots[j][0], spots[j][1], { ms: 450, ease: 'ease-in-out' }).then(() => bob(p, true));
+          });
+          onSeesaw = [];
+          tiltTo(0);
+          await Promise.all(back);
+        }
+        const side = onSeesaw.length, [x, y] = end(side), p = pics[i];
+        onSeesaw = [...onSeesaw, i];
+        bob(p, false);
+        st.svg.append(p);
+        await st.go(p, x, y, { r: angle, s: ON, ms: 600, ease: 'cubic-bezier(.45,-0.35,.55,1)' });
+        if (!st.alive()) return;
+        seat(i, side);
+        st.play(p.lastElementChild.previousElementSibling ?? p, [{ scale: '1.2 .8' }, { scale: '1 1' }], { duration: 240 });
+        tiltTo(tilt()); pip.mood('wow'); pip.jump(); ctx.sfx.tick();
         say.textContent = line();
+        busy = false;
       };
+      onSeesaw.forEach(seat);
+      if (onSeesaw.length) tiltTo(tilt());
       page.replaceChildren(st.root);
       if (reset) st.root.append(reset);
       say.textContent = line();
-      if (onSeesaw.length) show();
     };
     sizeWatch = new ResizeObserver(draw);
     sizeWatch.observe(page);
