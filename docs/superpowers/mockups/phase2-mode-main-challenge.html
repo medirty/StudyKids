@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Challenge jungkat-jungkit</title>
+<style>
+/* pemilih alat (hanya bagian mockup, bukan bagian aplikasi) */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-challenge.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!new URLSearchParams(location.search).has('play')) {
+  // Pemilih alat: satu iframe yang diubah ukurannya (sama seperti memutar alat, jawaban tidak hilang).
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><div class="stage"><iframe title="mode main" src="?play"></iframe></div>';
+  const nav = root.querySelector('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const buttons = sizes.map(([name, w, h], i) => {
+    const b = document.createElement('button');
+    b.textContent = `${name} (${w}×${h})`;
+    b.onclick = () => { now = i; buttons.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); fit(); };
+    nav.append(b);
+    return b;
+  });
+  const full = document.createElement('a');
+  full.href = '?play'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  nav.append(full);
+  addEventListener('resize', fit);
+  buttons[0].click();
+} else {
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ measureItToy }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/measureIt/index.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const [{ createStage }, { seesaw }, { item }, { fitted, park, guide }] = await Promise.all([
+    import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/props.ts'),
+    import('/src/toys/math/measureIt/rest.ts'), import('/src/toys/math/measureIt/grade1.ts'),
+  ]);
+
+  const PICS = { 'a feather': '🪶', 'an apple': '🍎', 'a dog': '🐕', 'a car': '🚗', 'an elephant': '🐘' };
+  const ON = 0.82; // sedikit mengecil di atas papan
+
+  // Challenge jungkat-jungkit yang disusun ulang: gambar teman adalah tombolnya.
+  function seesawChallenge(el, q, ctx) {
+    let st, hoho, see, pics, spots, end, k, pick = null, tilt = 1, busy = false, root;
+    const bare = name => name.replace(/^(a|an) /, '');
+    const bob = (e, yes) => e.children[1].classList.toggle('mi-bob', yes);
+    const lean = d => { tilt = d; see.tilt(d); };
+    const seat = name => { const e = pics.get(name); bob(e, false); see.left.append(e); st.place(e, 0, 0, 0, ON / k); };
+
+    async function choose(name) {
+      if (busy || pick === name) return;
+      busy = true;
+      if (tilt !== 1) { lean(1); hoho.mood('calm'); await st.wait(500); }
+      const old = pick;
+      pick = name;
+      if (old) { // yang lama pulang
+        const e = pics.get(old), [x, y] = end();
+        st.svg.append(e); st.place(e, x, y, 15, ON);
+        void st.go(e, ...spots.get(old), { ms: 450, ease: 'ease-in-out' }).then(() => bob(e, true));
+      }
+      const e = pics.get(name), [x, y] = end();
+      bob(e, false);
+      st.svg.append(e);
+      await st.go(e, x, y, { r: 15, s: ON, ms: 600, ease: 'cubic-bezier(.45,-0.35,.55,1)' });
+      if (!st.alive() || !e.isConnected) return;
+      seat(name);
+      st.play(e.children[1], [{ scale: '1.2 .8' }, { scale: '1 1' }], { duration: 240 });
+      ctx.sfx.tick(); hoho.jump();
+      busy = false;
+    }
+
+    function build() {
+      st = createStage(); pick = null; tilt = 1; busy = false;
+      const page = document.createElement('div');
+      page.className = 'mi-page';
+      page.append(st.root);
+      root = document.createElement('div');
+      root.className = 'mi-game flex flex-col gap-2 w-full min-w-0';
+      root.append(page);
+      el.append(root);
+      fitted(st, p => {
+        const { W, H, tall, ground } = p;
+        busy = false;
+        park(st, p);
+        k = tall ? 1.2 : 1;
+        const top = ground + 18 - 252 * k;
+        const before = st.svg.children.length;
+        see = seesaw(st);
+        const big = st.el('g', { transform: `translate(${W / 2 - 200 * k} ${top}) scale(${k})` });
+        big.append(...[...st.svg.children].slice(before, -1));
+        hoho = guide(st, p);
+        const size = tall ? Math.min(84, H * 0.15) : Math.min(72, H * 0.24);
+        /** Ujung kiri papan saat sisi kanan di bawah. */
+        end = () => {
+          const a = 15 * Math.PI / 180;
+          return [W / 2 + (-105 * Math.cos(a) + 12 * Math.sin(a)) * k, top + (196 - 105 * Math.sin(a) - 12 * Math.cos(a)) * k];
+        };
+        // si berat yang sudah duduk di kanan
+        const given = st.g(0, 0, see.right);
+        st.place(given, 0, 0, 0, ON / k);
+        st.thing(PICS[q.given], size, given);
+        see.tilt(tilt);
+        spots = new Map(); pics = new Map();
+        q.options.forEach((name, i) => {
+          const at = tall ? [[68, 200, 332][i], H * [0.24, 0.17, 0.24][i]] : [W * [0.22, 0.5, 0.78][i], H * [0.3, 0.2, 0.3][i]];
+          const e = item(st, at[0], at[1], PICS[name], size, bare(name), () => { void choose(name); });
+          e.setAttribute('data-role', 'game-pick');
+          spots.set(name, at);
+          pics.set(name, e);
+        });
+        if (pick) seat(pick);
+      });
+    }
+
+    const drop = () => { st.destroy(); root.remove(); };
+    build();
+    return {
+      // Check memanggil ini: papan memperlihatkan akibat jawaban anak.
+      getAnswer: () => {
+        if (pick) void react(measureItToy.check(q, pick).correct);
+        return pick;
+      },
+      hasAnswer: () => pick !== null,
+      reset: () => { drop(); build(); },
+      destroy: drop,
+    };
+
+    async function react(ok) {
+      lean(ok ? -1 : 1);
+      await st.wait(600);
+      if (!st.alive()) return;
+      if (ok) { busy = true; st.win(end()[0] + 205 * k, end()[1] - 40, hoho); }
+      else { hoho.mood('hmm'); lean(0.6); }
+    }
+  }
+
+  // Satu ronde berisi soal jungkat-jungkit saja, supaya bisa dicoba berulang.
+  const toy = {
+    ...measureItToy,
+    renderChallenge: seesawChallenge,
+    generateQuestions: (stage, count, rng) => Array.from({ length: 30 }, () => measureItToy.generateQuestions(stage, 15, rng))
+      .flat().filter(q => q.kind === 'seesaw').slice(0, count).map((q, i) => ({ ...q, id: `seesaw-${i}` })),
+  };
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: true, speech: createSpeech(), sfx: createSfx(), celebrate() {} };
+  let view;
+  const open = mode => {
+    view?.destroy();
+    view = renderToyScreen(app, {
+      toy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('challenge'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+    });
+  };
+  open('challenge');
+}
+</script>
+</body>
+</html>

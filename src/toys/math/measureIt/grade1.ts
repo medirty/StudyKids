@@ -11,7 +11,7 @@ type Say = (text: string) => void;
 interface Page { W: number; H: number; tall: boolean; ground: number; all: { x: number; y: number; width: number; height: number } }
 
 /** Draws now, and again only when the shape of the screen really changes (not when the address bar hides). */
-function fitted(st: Stage2D, draw: (p: Page) => void): () => void {
+export function fitted(st: Stage2D, draw: (p: Page) => void): () => void {
   let drawn = 0; // width / height of the last drawing
   const paint = (force: boolean) => {
     const cw = st.root.clientWidth || 400, ch = st.root.clientHeight || 300;
@@ -44,7 +44,7 @@ function group<T>(st: Stage2D, transform: string, build: () => T): T {
 
 const wash = (st: Stage2D, p: Page) => st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.6 });
 
-function park(st: Stage2D, p: Page) {
+export function park(st: Stage2D, p: Page) {
   const { W, H, tall, ground } = p;
   st.el('rect', { ...p.all, fill: '#c9ecf7' });
   st.paper(st.el('circle', { cx: W - 44, cy: H * 0.07 + 20, r: 24, fill: '#ffcf5a' }));
@@ -65,7 +65,7 @@ function room(st: Stage2D, p: Page, key: string) {
   wash(st, p);
 }
 
-const guide = (st: Stage2D, p: Page, x = p.tall ? 52 : p.W * 0.07 + 20) =>
+export const guide = (st: Stage2D, p: Page, x = p.tall ? 52 : p.W * 0.07 + 20) =>
   st.hohoAt(x, p.H - 8, p.tall ? Math.max(0.55, Math.min(1, (p.H - p.ground - 12) / 105)) : 0.75);
 
 // ---------- Heavy: friends fly onto the seesaw ----------
