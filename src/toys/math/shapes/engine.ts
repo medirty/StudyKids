@@ -103,6 +103,11 @@ async function traceSides(
 function explore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage <= 3) {
     const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
+    // Grade 1 (mode main) takes its height from the screen, so no wrapper may sit in between.
+    if (ctx.stage === 1) {
+      el.append(scene.el);
+      return { destroy: () => { scene.destroy(); scene.el.remove(); } };
+    }
     const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
     el.append(root);
     return { destroy: () => { scene.destroy(); root.remove(); } };

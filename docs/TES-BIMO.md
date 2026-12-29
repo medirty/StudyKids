@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Shape Spotter kelas 1, mode main (Math). Explore: tab Corners (kura-kura keliling bangun), Things (ketuk benda jadi bangun ruang), Roll (gelinding atau meluncur). Challenge: ketuk bagian robot atau benda di rak, lalu Check; coba juga "Show me" di halaman hasil. Coba tegak dan miring: layar terisi, tanpa menggulir.
+- [ ] Shape Spotter kelas 1, mode main (Math). Layar putih di Explore sudah diperbaiki (muat ulang halaman dulu). Explore: tab Corners (kura-kura keliling bangun), Things (ketuk benda jadi bangun ruang), Roll (gelinding atau meluncur). Challenge: ketuk bagian robot atau benda di rak, lalu Check; coba juga "Show me" di halaman hasil. Coba tegak dan miring: layar terisi, tanpa menggulir.

@@ -381,3 +381,15 @@ describe('grades 2-6 quiz questions', () => {
     vi.useRealTimers();
   });
 });
+
+describe('grade 1 explore in mode main', () => {
+  // styles.css passes the screen height down with `.explore-frame > div` and `.mi-root`;
+  // an extra wrapper in between leaves the picture 0 px tall (a white screen).
+  it('puts the game directly in the holder', () => {
+    const el = document.createElement('div');
+    const v = shapesToy.explore(el, mkCtx());
+    expect(el.firstElementChild?.classList.contains('mi-root')).toBe(true);
+    v.destroy();
+    expect(el.childElementCount).toBe(0);
+  });
+});
