@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Money Shop kelas 1 mode main di-OK Bimo, task berikutnya mainan kelas 1 lain.**
+**Posisi sekarang: Fase 2, T-4 mode main: mockup Patterns & Sequences kelas 1 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,3 +17,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Mockup mode main Patterns & Sequences kelas 1 (`docs/superpowers/mockups/phase2-mode-main-patterns.html`): jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-patterns.html . Coba tombol Explore (3 tab), Gerbong, Kotak, Batu, Balon di ukuran HP, HP miring, iPad, iPad miring, dan Laptop. Baru di Explore "Pairs": tombol "One more / One less" diganti, teman di pintu diketuk untuk masuk, penari diketuk untuk pulang. ("Show me" di halaman hasil masih tampilan lama, ikut dirapikan saat dipasang.)

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Patterns kelas 1</title>
+<style>
+/* pemilih bagian dan alat (hanya bagian mockup, bukan bagian aplikasi) */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 0; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; margin-top: 8px; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const PARTS = [['explore', 'Explore'], ['picture', 'Gerbong'], ['parity', 'Kotak'], ['everyOther', 'Batu'], ['whichParity', 'Balon']];
+
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-patterns.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!params.has('play')) {
+  // Satu iframe: tombol alat mengubah ukurannya, tombol bagian memuat ulang isinya.
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><nav></nav><div class="stage"><iframe title="mode main" src="?play&part=explore"></iframe></div>';
+  const [partNav, sizeNav] = root.querySelectorAll('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const row = (nav, names, on) => {
+    const all = names.map((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.onclick = () => { all.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); on(i); };
+      nav.append(b);
+      return b;
+    });
+  };
+  row(partNav, PARTS.map(p => p[1]), i => { frame.src = `?play&part=${PARTS[i][0]}`; });
+  row(sizeNav, sizes.map(([name, w, h]) => `${name} (${w}×${h})`), i => { now = i; fit(); });
+  const full = document.createElement('a');
+  full.href = '?play&part=explore'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  sizeNav.append(full);
+  addEventListener('resize', fit);
+  fit();
+} else {
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ patternsToy }, { patternsPack }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/patterns/index.ts'), import('/src/packs/math/patterns.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const [{ createStage }, { fitted }, { box, word, boxTap, cut }, { tap }, { friend, L }, { button, h }] = await Promise.all([
+    import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/grade1.ts'),
+    import('/src/toys/math/count20/scenes.ts'), import('/src/toys/math/measureIt/rest.ts'),
+    import('/src/toys/math/measureIt/art.ts'), import('/src/ui/dom.ts'),
+  ]);
+
+  const INK = '#3a2a24';
+  const PETS = ['Dog', 'Cat', 'Turtle', 'Panda', 'Elephant'];
+  const SHAPES = {
+    '🍎': ['M0 -11 C6 -18 18 -12 16 2 C14 15 4 17 0 13 C-4 17 -14 15 -16 2 C-18 -12 -6 -18 0 -11Z M0 -11 L4 -19', '#e8413a'],
+    '🍌': ['M-16 -12 C-12 10 6 18 18 6 C14 20 -14 24 -20 -8Z', '#ffd93b'],
+    '🍇': ['M-8 -9a7 7 0 1 0 .1 0Z M8 -9a7 7 0 1 0 .1 0Z M0 3a7 7 0 1 0 .1 0Z M-9 0a6 6 0 1 0 .1 0Z M9 0a6 6 0 1 0 .1 0Z', '#8a63c9'],
+    '🍓': ['M-15 -8 C-8 -16 8 -16 15 -8 C14 6 6 16 0 18 C-6 16 -14 6 -15 -8Z', '#f0505f'],
+    '⭐': ['M0 -18 L5 -6 L18 -6 L8 3 L11 16 L0 9 L-11 16 L-8 3 L-18 -6 L-5 -6Z', '#ffcf3f'],
+    '🌙': ['M6 -17 A18 18 0 1 0 17 10 A14 14 0 1 1 6 -17Z', '#ffe08a'],
+    '🔺': ['M0 -17 L18 14 H-18Z', '#ff7a45'],
+    '🔵': ['M0 -16a16 16 0 1 0 .1 0Z', '#5aaef0'],
+    '🐟': ['M-19 0 C-10 -16 8 -14 12 0 C8 14 -10 16 -19 0Z M12 0 L20 -11 V11Z', '#ff8a3c'],
+    '🌸': ['M0 -5 C-8 -22 8 -22 0 -5 C16 -16 22 1 5 0 C22 9 8 22 2 5 C0 24 -16 16 -3 3 C-22 8 -20 -10 -5 -2 C-18 -14 -4 -20 0 -5Z', '#ff9ac1'],
+  };
+  const hop = (st, e, y = 14) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${y}px` }, { translate: '0 0' }], { duration: 340 });
+  const shake = (st, e) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+
+  // ---------- potongan kertas ----------
+  function fruit(st, x, y, k, parent, size = 1) {
+    const o = st.g(x, y, parent), c = cut(st, o);
+    const [d, fill] = SHAPES[k];
+    st.el('path', { d, fill, stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round', transform: `scale(${size})` }, c);
+    return o;
+  }
+  function pet(st, name, x, y, k, parent) {
+    const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-bob' }, o);
+    cut(st, b).innerHTML = friend(name, 'calm', k);
+    return o;
+  }
+  const dot = (st, x, y, r, fill, parent) => st.el('circle', { cx: x, cy: y, r, fill, stroke: INK, 'stroke-width': 2 }, parent);
+  /** Benda bergambar yang jadi tombol: bercincin bila dipilih. */
+  function thing(st, x, y, w, ht, label, parent, draw, fn) {
+    const o = st.g(x, y, parent);
+    draw(o);
+    return boxTap(st, o, w, ht, label, fn);
+  }
+  /** Latar sampai tepi layar, lalu satu lapisan lw x lh dipasang sebesar mungkin. Kiri atau bawah disisakan untuk Hoho. */
+  function scene(st, p, [lw, lh], wall, floorAt) {
+    const { W, H, tall } = p;
+    const x0 = tall ? 6 : 104, x1 = tall ? 6 : 14, y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
+    const s = Math.min((W - x0 - x1) / lw, (y1 - y0) / lh);
+    const tx = x0 + (W - x0 - x1 - lw * s) / 2, ty = y0 + (y1 - y0 - lh * s) / 2;
+    const top = ty + floorAt * s;
+    st.el('rect', { ...p.all, fill: wall });
+    st.piece(`<path d="M-400 -900 H${W + 400} V14 ` + Array.from({ length: Math.ceil((W + 800) / 90) }, () => 'q-45 34 -90 0').join(' ') + `Z" fill="#f0a08a" ${L}/>`, 60);
+    st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.45 });
+    box(st, -900, top, W + 1800, H + 900, '#e2b982', st.svg, 10);
+    return st.el('g', { transform: `translate(${tx} ${ty}) scale(${s})` });
+  }
+  const guide = (st, p) => st.hohoAt(p.tall ? 50 : 54, p.H - 8, p.tall ? 0.6 : 0.75);
+
+  // ---------- Explore: tiga mainan, semuanya dari bendanya sendiri ----------
+  // Tiap mainan menyimpan keadaannya di `s`, jadi memutar alat tidak menghapus apa pun.
+  const dance = {
+    name: 'Pairs', hello: 'Tap a friend at the door.', start: () => ({ n: 0 }),
+    draw(st, p, s, say, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#e3f1da', p.tall ? 260 : 120);
+      const spots = p.tall ? [[70, 118], [194, 118], [318, 118], [132, 236], [256, 236]] : [[52, 118], [160, 118], [268, 118], [106, 240], [214, 240]];
+      const door = p.tall ? [194, 420] : [500, 236];
+      const caption = word(st, p.tall ? 194 : 500, p.tall ? 20 : 34, '', 30, layer);
+      box(st, door[0] - 58, door[1] - (p.tall ? 130 : 160), 116, p.tall ? 132 : 162, '#b98556', layer, 40);
+      const floor = st.el('g', {}, layer);
+      const paint = () => {
+        floor.replaceChildren();
+        spots.forEach(([x, y], i) => {
+          const here = Math.max(0, Math.min(2, s.n - 2 * i));
+          st.el('ellipse', { cx: x, cy: y, rx: 52, ry: 14, fill: here === 2 ? '#9fd57a' : here === 1 ? '#f6a0a0' : '#fffdf7', stroke: INK, 'stroke-width': 2 }, floor);
+          for (let j = 0; j < here; j++) {
+            const name = PETS[(2 * i + j) % 5], o = pet(st, name, x + (j ? 26 : -26), y, 0.34, floor);
+            o.firstElementChild.before(st.el('rect', { x: -26, y: -72, width: 52, height: 76, fill: 'transparent' }, o));
+            tap(o, `Send ${name} home`, () => change(-1));
+          }
+        });
+        caption.textContent = s.n ? `${s.n} is ${s.n % 2 ? 'odd' : 'even'}` : '';
+      };
+      const change = d => {
+        const v = Math.max(0, Math.min(10, s.n + d));
+        if (v === s.n) return say('The floor is full.');
+        s.n = v;
+        ctx.sfx.tick();
+        paint();
+        waiting();
+        say(!v ? 'The floor is empty.' : v % 2 ? `${v} is odd. One has no partner.` : `${v} is even. Everyone has a partner.`);
+      };
+      const queue = st.el('g', {}, layer);
+      const waiting = () => {
+        queue.replaceChildren();
+        if (s.n >= 10) return;
+        const o = pet(st, PETS[s.n % 5], door[0], door[1], 0.5, queue);
+        o.firstElementChild.before(st.el('rect', { x: -48, y: -104, width: 96, height: 108, fill: 'transparent' }, o));
+        tap(o, 'Invite a dancer', () => change(1));
+      };
+      paint();
+      waiting();
+    },
+  };
+  const frog = {
+    name: 'Every other', hello: 'Tap stone 1 or stone 2. Then tap the frog.', start: () => ({ from: 0, at: 0 }),
+    draw(st, p, s, say, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#bfe3f7', p.tall ? 500 : 300);
+      const caption = word(st, p.tall ? 194 : 300, p.tall ? 14 : 34, '', 28, layer);
+      const pos = i => p.tall ? [52 + (i % 4) * 95, 66 + Math.floor(i / 4) * 68] : [39 + (i % 10) * 58, 102 + Math.floor(i / 10) * 76];
+      const rest = p.tall ? [194, 438] : [300, 266];
+      const stones = Array.from({ length: 20 }, (_, i) => {
+        const [x, y] = pos(i), o = st.g(x, y, layer), c = cut(st, o);
+        const e = st.el('ellipse', { rx: p.tall ? 36 : 27, ry: p.tall ? 24 : 21, fill: '#d9d2c4', stroke: INK, 'stroke-width': 2 }, c);
+        word(st, 0, 7, i + 1, 21, o);
+        return { o, e };
+      });
+      const lit = () => stones.forEach((x, i) => {
+        const n = i + 1, on = s.from && n >= s.from && n <= s.at && (n - s.from) % 2 === 0;
+        x.e.setAttribute('fill', on ? '#ffd766' : '#d9d2c4');
+      });
+      const where = () => { const [x, y] = s.at ? pos(s.at - 1) : rest; return [x, s.at ? y - 8 : y]; };
+      const eye = x => `<circle cx="${x}" cy="-25" r="7" fill="#62c24c" ${L}/><circle cx="${x}" cy="-25" r="3" fill="${INK}"/>`;
+      const f = st.g(...where(), layer), fb = cut(st, f);
+      fb.innerHTML = `<ellipse cy="-12" rx="17" ry="13" fill="#62c24c" ${L}/>${eye(-9)}${eye(9)}<path d="M-7 -9 Q0 -3 7 -9" fill="none" ${L}/>`;
+      st.el('rect', { x: -32, y: -44, width: 64, height: 56, fill: 'transparent' }, f);
+      st.place(f, ...where(), 0, p.tall ? 1.6 : 1.35);
+      const name = () => { caption.textContent = !s.from ? 'Pick a first stone' : s.from % 2 ? 'Odd numbers' : 'Even numbers'; };
+      const land = n => {
+        s.at = n;
+        lit();
+        const [x, y] = where();
+        void st.go(f, x, y, { ms: 450, s: p.tall ? 1.6 : 1.35 });
+        ctx.sfx.tick();
+      };
+      [1, 2].forEach(n => {
+        st.el('rect', { x: -28, y: -30, width: 56, height: 60, fill: 'transparent' }, stones[n - 1].o);
+        stones[n - 1].o.querySelector('g').classList.add('mi-bob');
+        tap(stones[n - 1].o, `Start on ${n}`, () => { s.from = n; land(n); name(); say(`Start on ${n}. Now tap the frog.`); });
+      });
+      tap(f, 'Jump two', () => {
+        if (!s.from) return say('Tap stone 1 or stone 2 first.');
+        if (s.at + 2 > 20) return say('Every other number. The frog is done.');
+        land(s.at + 2);
+        say(String(s.at));
+      });
+      lit();
+      name();
+    },
+  };
+  const UNITS = [['🍎', '🍌'], ['🍎', '🍎', '🍌'], ['🍎', '🍌', '🍇']];
+  const beads = {
+    name: 'Repeat', hello: 'Pick a basket. Then tap the string.', start: () => ({ u: 0, n: 0 }),
+    draw(st, p, s, say, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#fdeccd', p.tall ? 200 : 160);
+      const x = i => p.tall ? 30 + i * 41 : 36 + i * 66;
+      const y = i => 100 + Math.sin((i + 0.5) / 9 * Math.PI) * 30;
+      st.el('path', { d: p.tall ? 'M4 96 Q194 172 384 96' : 'M6 96 Q300 172 594 96', fill: 'none', stroke: '#8a5a34', 'stroke-width': 4 }, layer);
+      const caption = word(st, p.tall ? 194 : 300, p.tall ? 36 : 30, '', 24, layer);
+      const string = st.el('g', {}, layer);
+      const paint = () => {
+        string.replaceChildren();
+        const unit = UNITS[s.u];
+        for (let i = 0; i < s.n; i++) fruit(st, x(i), y(i), unit[i % unit.length], string, p.tall ? 1 : 1.35);
+        if (s.n < 9) {
+          const o = st.g(x(s.n), y(s.n), string);
+          st.el('circle', { class: 'mi-bob', r: p.tall ? 19 : 24, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, o);
+          word(st, 0, 10, '+', 30, o);
+        }
+        caption.textContent = s.n >= unit.length ? `This part repeats: ${unit.join(' ')}` : '';
+      };
+      // Seluruh tali bisa diketuk.
+      const hit = st.g(p.tall ? 194 : 300, 116, layer);
+      st.el('rect', { x: p.tall ? -194 : -300, y: -50, width: p.tall ? 388 : 600, height: 100, fill: 'transparent' }, hit);
+      layer.insertBefore(hit, string);
+      string.style.pointerEvents = 'none';
+      tap(hit, 'Add the next one', () => {
+        if (s.n >= 9) return say('Look. This part repeats.');
+        s.n++;
+        paint();
+        ctx.sfx.tick();
+        say(s.n >= UNITS[s.u].length ? 'Look. This part repeats.' : 'One more.');
+      });
+      const baskets = UNITS.map((u, i) => thing(st, p.tall ? 194 : 110 + i * 190, p.tall ? 254 + i * 76 : 222, p.tall ? 180 : 164, 62, `Pattern ${u.join('')}`, layer,
+        o => { box(st, p.tall ? -90 : -82, -31, p.tall ? 180 : 164, 62, '#fffdf7', o); u.forEach((k, j) => fruit(st, (j - (u.length - 1) / 2) * 42, 0, k, o)); },
+        () => {
+          s.u = i;
+          s.n = 0;
+          baskets.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+          ctx.sfx.tick();
+          paint();
+          say('Tap the string to add the next one.');
+        }));
+      baskets.forEach((b, j) => b.setAttribute('aria-pressed', String(j === s.u)));
+      paint();
+    },
+  };
+  const TOPICS = [dance, frog, beads];
+
+  function playExplore(el, ctx) {
+    const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
+    out.setAttribute('aria-live', 'polite');
+    const holder = h('div', { class: 'mi-page' });
+    let topic = 0, st, state;
+    const say = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
+    const tabs = TOPICS.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); }, 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
+    function show() {
+      st?.destroy();
+      const page = st = createStage();
+      holder.replaceChildren(page.root);
+      tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
+      const t = TOPICS[topic];
+      state = t.start();
+      out.textContent = t.hello;
+      fitted(page, p => { t.draw(page, p, state, say, ctx); guide(page, p); });
+    }
+    const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
+    tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+    const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, out, h('div', { class: 'mi-tools' }));
+    const root = h('div', { class: 'mi-root w-full min-w-0' }, explore);
+    el.append(root);
+    show();
+    return { destroy: () => { st.destroy(); root.remove(); } };
+  }
+
+  // ---------- Challenge ----------
+  /** Kartu jawaban. `game.chosen` disimpan di luar gambar supaya tidak hilang saat alat diputar. */
+  function answers(st, q, game, ctx, spots, w, ht, layer, draw, onPick) {
+    const all = q.options.map((o, i) => thing(st, ...spots[i], w, ht, o, layer, g => draw(g, o, i), () => {
+      if (game.busy) return;
+      game.chosen = o;
+      all.forEach((x, j) => x.setAttribute('aria-pressed', String(i === j)));
+      ctx.sfx.tick();
+      onPick?.(o);
+    }));
+    all.forEach((x, j) => x.setAttribute('aria-pressed', String(q.options[j] === game.chosen)));
+    return all;
+  }
+  const card = (st, o, w, ht, text, size) => { box(st, -w / 2, -ht / 2, w, ht, '#fffdf7', o); if (text) word(st, 0, size * 0.35, text, size, o); };
+  const grid = (p, xs, ys) => [0, 1, 2, 3].map(i => [xs[i % 2], ys[Math.floor(i / 2)]]);
+
+  const SCENES = {
+    picture(st, p, q, game, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#cdeafb', p.tall ? 226 : 134);
+      const n = q.strip.length;
+      let slot;
+      q.strip.forEach((sym, i) => {
+        const row = p.tall ? Math.floor(i / 5) : 0;
+        const inRow = p.tall ? Math.min(5, n - row * 5) : n;
+        const step = p.tall ? 76 : Math.min(74, 596 / n);
+        const x = (p.tall ? 194 : 300) + ((p.tall ? i % 5 : i) - (inRow - 1) / 2) * step;
+        const y = p.tall ? 80 + row * 96 : 80;
+        const o = st.g(x, y, layer), w = step - 6, last = i === n - 1;
+        box(st, -w / 2, -30, w, 60, last ? '#fffdf7' : '#f6b45e', o);
+        dot(st, -w / 4, 36, 7, INK, o);
+        dot(st, w / 4, 36, 7, INK, o);
+        if (last) { slot = st.g(0, 0, o); word(st, 0, 10, '?', 30, slot); }
+        else fruit(st, 0, 0, sym, o, Math.min(1.3, w / 46));
+      });
+      const fill = k => { slot.replaceChildren(); fruit(st, 0, 0, k, slot, 1.2); };
+      const c = q.options.length;
+      const spots = p.tall ? grid(p, [100, 288], [308, 408]) : q.options.map((_, i) => [300 + (i - (c - 1) / 2) * 140, 216]);
+      const all = answers(st, q, game, ctx, spots, p.tall ? 160 : 118, p.tall ? 84 : 86, layer, (g, o) => { card(st, g, p.tall ? 160 : 118, p.tall ? 84 : 86); fruit(st, 0, 0, o, g, 1.8); }, fill);
+      if (game.chosen) fill(game.chosen);
+      return { all };
+    },
+    parity(st, p, q, game, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#fdeccd', p.tall ? 316 : 144);
+      card(st, st.g(p.tall ? 194 : 300, p.tall ? 30 : 22, layer), 96, 48, String(q.num), 30);
+      const loose = i => p.tall ? [54 + (i % 5) * 70, 92 + Math.floor(i / 5) * 56] : [61 + (i % 10) * 53, 74 + Math.floor(i / 10) * 42];
+      const paired = i => {
+        const pair = Math.floor(i / 2);
+        return p.tall ? [54 + (pair % 5) * 70, 92 + Math.floor(pair / 5) * 116 + (i % 2) * 40] : [61 + pair * 53, 74 + (i % 2) * 42];
+      };
+      const balls = Array.from({ length: q.num }, (_, i) => {
+        const o = st.g(...(game.chosen ? paired(i) : loose(i)), layer);
+        dot(st, 0, 0, 17, '#5aaef0', cut(st, o));
+        return o;
+      });
+      const two = { even: 2, odd: 1 };
+      const spots = q.options.map((_, i) => [(p.tall ? [100, 288] : [180, 420])[i], p.tall ? 394 : 212]);
+      const w = p.tall ? 172 : 210;
+      const all = answers(st, q, game, ctx, spots, w, 104, layer, (g, o) => {
+        card(st, g, w, 104);
+        dot(st, two[o] === 2 ? -16 : 0, -16, 13, '#5aaef0', g);
+        if (two[o] === 2) dot(st, 16, -16, 13, '#5aaef0', g);
+        word(st, 0, 32, o === 'even' ? 'Even: all pairs' : 'Odd: one left', 18, g);
+      }, () => balls.forEach((b, i) => void st.go(b, ...paired(i), { ms: 500 })));
+      return { all };
+    },
+    everyOther(st, p, q, game, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#cdeafb', p.tall ? 196 : 146);
+      let last;
+      q.seq.forEach((v, i) => {
+        const hole = i === q.hole, o = st.g(p.tall ? 50 + i * 96 : 90 + i * 140, p.tall ? 100 : 80, layer);
+        st.el('ellipse', { rx: p.tall ? 44 : 60, ry: p.tall ? 34 : 42, fill: hole ? '#fffdf7' : '#ffd766', stroke: INK, 'stroke-width': 2.5 }, cut(st, o));
+        const t = word(st, 0, 12, hole ? '?' : v, 34, o);
+        if (hole) last = t;
+      });
+      const fill = k => { last.textContent = k; };
+      const spots = p.tall ? grid(p, [100, 288], [282, 396]) : q.options.map((_, i) => [90 + i * 140, 214]);
+      const w = p.tall ? 160 : 122, ht = p.tall ? 94 : 86;
+      const all = answers(st, q, game, ctx, spots, w, ht, layer, (g, o) => card(st, g, w, ht, o, 40), fill);
+      if (game.chosen) fill(game.chosen);
+      return { all };
+    },
+    whichParity(st, p, q, game, ctx) {
+      const layer = scene(st, p, p.tall ? [388, 460] : [600, 270], '#e3f1da', p.tall ? 440 : 250);
+      const spots = p.tall ? [[100, 112], [288, 142], [100, 316], [288, 346]] : q.options.map((_, i) => [90 + i * 140, 100 + (i % 2) * 44]);
+      const k = p.tall ? 1.9 : 1.5;
+      const all = answers(st, q, game, ctx, spots, 62 * k, 82 * k, layer, (g, o, i) => {
+        const b = st.el('g', { class: 'mi-bob' }, g), c = cut(st, b);
+        st.el('path', { d: `M0 ${34 * k} q${8 * k} ${12 * k} ${-2 * k} ${24 * k}`, fill: 'none', stroke: INK, 'stroke-width': 2 }, c);
+        st.el('ellipse', { rx: 30 * k, ry: 36 * k, fill: ['#f0a08a', '#ffd766', '#cdeafb', '#c9b8f4'][i % 4], stroke: INK, 'stroke-width': 2.5 }, c);
+        word(st, 0, 13, o, 38, b);
+      });
+      return { all };
+    },
+  };
+
+  function playChallenge(el, q, ctx) {
+    let st, root, page, made, hoho, acting, game;
+    const build = () => {
+      st = createStage();
+      game = { chosen: null, busy: false };
+      acting = undefined;
+      root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-page' }, st.root));
+      el.append(root);
+      fitted(st, p => { page = p; made = SCENES[q.kind](st, p, q, game, ctx); hoho = guide(st, p); });
+    };
+    const drop = () => { st.destroy(); root.remove(); };
+    const act = async ok => {
+      const mine = st, picked = made.all[q.options.indexOf(game.chosen)];
+      if (ok) { hop(mine, picked, 18); return mine.win(page.W / 2, page.H * 0.35, hoho); }
+      shake(mine, picked);
+      hoho.mood('hmm');
+      await mine.wait(1200);
+      game.busy = false;
+    };
+    build();
+    return {
+      getAnswer: () => {
+        if (game.chosen !== null) { game.busy = true; acting = act(patternsToy.check(q, game.chosen).correct); }
+        return game.chosen;
+      },
+      hasAnswer: () => game.chosen !== null,
+      settle: () => acting,
+      reset: () => { drop(); build(); },
+      destroy: drop,
+    };
+  }
+
+  const part = params.get('part') || 'explore';
+  const toy = {
+    ...patternsToy,
+    // Aplikasi memakai mode main untuk Measure It; mockup meminjam id-nya supaya tampilannya sama.
+    meta: { ...patternsToy.meta, id: 'measureIt' },
+    // Tiap tombol bagian hanya menampilkan satu jenis soal, supaya keempatnya bisa dicek.
+    generateQuestions: (stage, count, rng) => patternsToy.generateQuestions(stage, 200, rng).filter(q => q.kind === part).slice(0, count),
+    explore: playExplore,
+    renderChallenge: playChallenge,
+  };
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: true, speech: createSpeech(), sfx: createSfx(), pack: patternsPack, celebrate() {} };
+  let view;
+  const open = mode => {
+    view?.destroy();
+    view = renderToyScreen(app, {
+      toy, stage: 1, mode: part === 'explore' ? 'explore' : mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('explore'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'),
+      onMode: m => { if (m !== (part === 'explore' ? 'explore' : 'challenge')) alert('Di mockup, pakai tombol bagian di atas untuk pindah.'); },
+    });
+  };
+  open(part === 'explore' ? 'explore' : 'challenge');
+}
+</script>
+</body>
+</html>
