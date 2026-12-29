@@ -238,8 +238,8 @@ if (location.protocol === 'file:') {
   // Geser pagar: seikat sepuluh dan sembilan sedotan, pagar menutup sisanya.
   function gateGame(st, q, ctx) {
     let v = 0, repaint, mood = 'calm', at0, drawGate;
-    const X = i => 117 + i * 31;
-    const gateX = n => X(n) - 15.5; // tengah celah antara dua sedotan, supaya pagar tidak menimpa apa pun
+    const X = i => 110 + i * 30;
+    const gateX = n => X(n) - 5; // di tepi penutup: pinggiran kertas pagar lebih lebar daripada celah antara dua sedotan
     const set = n => {
       n = Math.max(0, Math.min(9, n));
       if (n === v) return;
@@ -265,13 +265,13 @@ if (location.protocol === 'file:') {
         drawGate = () => {
           cover.replaceChildren();
           if (v < 9) box(st, X(v) - 13, 56, X(8) - X(v) + 28, 90, '#c98a4b', cover, 8);
-          void st.go(gate, gateX(v), 100, { ms: still ? 0 : 150 });
+          st.place(gate, gateX(v), 100); // langsung: kalau meluncur, pagar melewati sedotan
           gate.setAttribute('aria-valuenow', String(v));
         };
         drawGate();
         slider(gate, 'The gate. Arrow keys move it.', d => set(v + d));
         const local = e => ({ x: (e.x - at0.ox) / at0.s, y: (e.y - at0.oy) / at0.s });
-        dragOn(st, e => { const l = local(e); return l.y > 30 && l.y < 200; }, e => set(Math.round((local(e).x - X(0) + 15) / 31)));
+        dragOn(st, e => { const l = local(e); return l.y > 30 && l.y < 200; }, e => set(Math.round((local(e).x - gateX(0)) / 30)));
       },
       answer: () => ({ t: 1, o: v }),
       react(ok) { mood = ok ? 'happy' : 'hmm'; repaint(); if (ok) st.burst(200, 120); },

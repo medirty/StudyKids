@@ -440,8 +440,8 @@ const gateGame: Maker = (st, _q, ctx) => {
   meadow(st, PALE_GREEN);
   bundle(st, 58, 128, st.svg, 1.3);
   word(st, 58, 186, '1 ten', 16);
-  const ones = st.el('g'), X = (i: number) => 117 + i * 31;
-  const gateX = (n: number) => X(n) - 15.5; // middle of the gap between two straws, so the gate covers neither
+  const ones = st.el('g'), X = (i: number) => 117 + i * 30;
+  const gateX = (n: number) => X(n) - 5; // on the edge of the cover: the paper rim and the shake need more room than the gap between two straws has
   const gate = st.g(gateX(0), 128), gb = cut(st, gate);
   for (let i = 0; i < 9; i++) stick(st, X(i), 128, ones);
   const cover = cut(st);
@@ -449,7 +449,7 @@ const gateGame: Maker = (st, _q, ctx) => {
   const draw = () => {
     cover.replaceChildren();
     if (v < 9) box(st, X(v) - 13, 92, X(8) - X(v) + 28, 74, '#c98a4b', cover, 8);
-    void move(st, gate, gateX(v), 128, 150);
+    st.place(gate, gateX(v), 128); // at once: a glide would pass over the straws
     gate.setAttribute('aria-valuenow', String(v));
   };
   box(st, -6, -46, 12, 92, '#d8423a', gb, 6);
@@ -463,7 +463,7 @@ const gateGame: Maker = (st, _q, ctx) => {
     ctx.sfx.tick();
   };
   slider(gate, 'The gate. Arrow keys move it.', d => set(v + d));
-  dragOn(st, p => p.y > 80 && p.y < 210, p => set(Math.round((p.x - X(0) + 15) / 31)));
+  dragOn(st, p => p.y > 80 && p.y < 210, p => set(Math.round((p.x - gateX(0)) / 30)));
   draw();
   return {
     answer: () => ({ t: 1, o: v }),
