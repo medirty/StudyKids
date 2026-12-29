@@ -38,8 +38,8 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   };
   const track = <T extends View>(v: T): T => { bodyViews.push(v); return v; };
 
-  // Mode main (T-4): the game fills the screen. One toy and grade first; the others follow one by one.
-  const play = toy.meta.id === 'measureIt' && props.stage === 1;
+  // Mode main (T-4): the game fills the screen. Grade 1 toys move over one by one.
+  const play = ['measureIt', 'count20'].includes(toy.meta.id) && props.stage === 1;
 
   const modePill = h('div', { class: 'inline-flex rounded-full bg-sand p-1 border-2 border-amber-200' });
   for (const [m, label] of [['explore', '🧭 Explore'], ['challenge', '⭐ Challenge']] as const) {

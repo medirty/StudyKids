@@ -1,9 +1,10 @@
 // Counting Jar as pop-up book scenes (approved mockup phase2-count20-popup.html).
-// Grade 1: an orchard. Grade 2: a night station. Grade 3: a block workshop.
+// Grade 1: an orchard (mode main, grade1.ts). Grade 2: a night station. Grade 3: a block workshop.
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { Count20Question } from '../../../packs/math/count20';
 import { numberWords } from './shared';
 import { button, h } from '../../../ui/dom';
+import { grade1Explore, grade1Game, type PlayGame } from './grade1';
 import { chooser, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, PALE_GREEN, meadow, sad, type Hoho } from '../mirrorMove/page';
@@ -42,7 +43,7 @@ export function boxTap(st: Stage2D, o: Piece, w: number, ht: number, label: stri
   return tap(o, label, fn) as Piece;
 }
 /** A small paper apple. `drop` makes it fall in, after that many milliseconds. */
-function apple(st: Stage2D, x: number, y: number, r: number, parent: Element, drop?: number) {
+export function apple(st: Stage2D, x: number, y: number, r: number, parent: Element, drop?: number) {
   const o = st.g(x, y, parent), b = st.el('g', {}, o);
   o.dataset.role = 'apple';
   st.el('circle', { r, fill: '#e8413a', stroke: INK, 'stroke-width': 1.8 }, b);
@@ -61,65 +62,8 @@ export function counter(st: Stage2D, x = 200, y = 30) {
   return { g: o, set(n: number | string) { t.textContent = String(n); hop(st, b); } };
 }
 
-// ---------- grade 1 pieces: two ten-frames, the covered box ----------
-function frames(st: Stage2D, ctx: ToyContext, changed: (n: number) => void, locked = false) {
-  const on = new Set<number>(), layer = st.el('g'), cells: { o: Piece; a: Piece }[] = [];
-  box(st, 56, 62, 288, 100, '#f7e3b0', layer);
-  box(st, 56, 168, 288, 100, '#f7e3b0', layer);
-  const set = (i: number, v: boolean, quiet = false) => {
-    const c = cells[i];
-    if (v) { if (!on.has(i)) apple(st, 0, 2, 17, c.a, 0); on.add(i); } else { on.delete(i); c.a.replaceChildren(); }
-    c.o.setAttribute('aria-pressed', String(v));
-    c.o.setAttribute('aria-label', `${v ? 'Apple' : 'Empty spot'} ${i + 1}`);
-    if (!quiet) changed(on.size);
-  };
-  for (let i = 0; i < 20; i++) {
-    const o = st.g(88 + (i % 5) * 56, 88 + Math.floor(i / 5) * 46 + (i > 9 ? 14 : 0), layer);
-    st.el('rect', { x: -25, y: -21, width: 50, height: 43, rx: 10, fill: '#fffdf7', stroke: INK, 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, o);
-    cells[i] = { o, a: st.g(0, 0, o) };
-    o.dataset.role = 'cell';
-    o.setAttribute('aria-label', `Empty spot ${i + 1}`);
-    if (!locked) tap(o, `Empty spot ${i + 1}`, () => { set(i, !on.has(i)); ctx.sfx.tick(); });
-  }
-  return { count: () => on.size, set, clear() { for (let i = 0; i < 20; i++) set(i, false, true); changed(0); } };
-}
-/** A wooden box with a lid: the apples show for a moment, then the lid drops and they are gone. */
-function lookBox(st: Stage2D) {
-  const o = st.g(200, 128), inside = st.el('g', {}, o);
-  box(st, -135, -70, 270, 140, '#fffdf7', inside);
-  const dots = st.el('g', {}, inside), lid = st.el<SVGGElement>('g', {}, o), lb = cut(st, lid);
-  st.el('rect', { x: -139, y: -74, width: 278, height: 148, rx: 14, fill: '#c98a4b', stroke: INK, 'stroke-width': 2.5 }, lb);
-  st.el('path', { d: 'M-139 -24 H139 M-139 26 H139', fill: 'none', stroke: '#9a6038', 'stroke-width': 3 }, lb);
-  for (const x of [-22, 22]) {
-    st.el('ellipse', { cx: x, cy: 0, rx: 11, ry: 15, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, lb);
-    st.el('circle', { cx: x, cy: 3, r: 6, fill: INK }, lb);
-  }
-  if (!still()) lid.style.transition = 'translate .3s';
-  o.dataset.role = 'look-box';
-  o.dataset.hidden = 'true';
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  return {
-    o,
-    show(n: number, then: () => void) {
-      clearTimeout(timer);
-      dots.replaceChildren();
-      for (let i = 0; i < n; i++) apple(st, (i % 5 - 2) * 48, Math.floor(i / 5) * 52 - 26, 19, dots);
-      o.dataset.hidden = 'false';
-      lid.style.translate = '0 -170px';
-      timer = setTimeout(() => {
-        if (!st.alive()) return;
-        o.dataset.hidden = 'true';
-        dots.replaceChildren();
-        lid.style.translate = '0 0';
-        then();
-      }, still() ? 2500 : FLASH_MS);
-    },
-    stop: () => clearTimeout(timer),
-  };
-}
-
 // ---------- grades 2 and 3: the jar ----------
-/** unit 1: apples (grade 1). unit 10 or 100: ten bands of that size. */
+/** Ten bands of `unit` (10 or 100) each. */
 function jar(st: Stage2D, x: number, unit: number, max: number) {
   const o = st.g(x, 0);
   box(st, -78, 30, 156, 192, '#d8f1fb', o, 30);
@@ -129,8 +73,7 @@ function jar(st: Stage2D, x: number, unit: number, max: number) {
   const set = (v: number) => {
     v = Math.max(0, Math.min(max, v));
     fill.replaceChildren();
-    if (unit === 1) for (let i = 0; i < v; i++) apple(st, (i % 5 - 2) * 27 + (Math.floor(i / 5) % 2 ? 6 : -6), 200 - Math.floor(i / 5) * 40, 15, fill);
-    else for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 10; i++) {
       const part = Math.max(0, Math.min(1, v / unit - i));
       st.el('rect', { x: -64, y: 199 - i * 17, width: 128, height: 15, rx: 4, fill: '#fffdf7', opacity: 0.8 }, fill);
       if (part) st.el('rect', { x: -64, y: 199 - i * 17, width: 128 * part, height: 15, rx: 4, fill: i % 2 ? '#e8413a' : '#ff8a3c', stroke: INK, 'stroke-width': 1.2 }, fill);
@@ -209,53 +152,6 @@ const PLACE_NAMES = ['hundreds', 'tens', 'ones'];
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void | (() => void)];
-
-/** Grade 1: tap a spot in the ten-frames. */
-function framesTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const num = counter(st, 200, 32), f = frames(st, ctx, n => { num.set(n); say(`${n}: ${numberWords(n)}.`, `${numberWords(n)}.`); });
-  const basket = st.g(366, 34), b = cut(st, basket, 'mi-bob');
-  st.el('path', { d: 'M-22 -6 H22 L15 20 H-15Z M-14 -6 Q0 -32 14 -6', fill: '#c98a4b', stroke: INK, 'stroke-width': 2.5 }, b);
-  boxTap(st, basket, 58, 54, 'Put all the apples back', () => { f.clear(); say('All back in the basket. Zero.'); });
-  say('Tap a spot to put an apple in. Count them.');
-}
-
-const LOOK = [3, 5, 7, 4, 8, 6, 9, 2, 10];
-let lookTurn = 0;
-/** Grade 1: peek in the box. */
-function peekTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st);
-  const b = lookBox(st);
-  let busy = false;
-  boxTap(st, b.o, 278, 148, 'Quick look', () => {
-    if (busy) return;
-    busy = true;
-    const n = LOOK[lookTurn++ % LOOK.length];
-    ctx.sfx.tick();
-    say('Look!');
-    b.show(n, () => { busy = false; say(n > 5 ? `There were ${n}. A row of 5 and ${n - 5} more.` : `There were ${n}. One look!`); });
-  });
-  say('Tap the box. How many apples can you see?');
-  return b.stop;
-}
-
-/** Grade 1: handfuls of five into a jar. */
-function handTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const j = jar(st, 200, 1, 20), num = counter(st, 200, 256);
-  boxTap(st, st.g(200, 126), 156, 190, 'Drop a handful of five apples in', () => {
-    if (j.count() >= 20) return say('The jar is full.');
-    j.set(j.count() + 5);
-    num.set(j.count());
-    ctx.sfx.tick();
-    say(`About ${j.count()}. ${plural(j.count() / 5, 'handful')} of five.`);
-  });
-  boxTap(st, st.g(200, 25), 130, 34, 'Empty the jar', () => { j.set(0); num.set(0); say('Empty again.'); });
-  say('Tap the jar. Each handful is five.');
-}
 
 /** Grade 2: a crate of one hundred, filled with sacks of ten and single apples. */
 function crateTopic(st: Stage2D, ctx: ToyContext, say: Say) {
@@ -392,13 +288,13 @@ function pourTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  1: [['Count', framesTopic], ['Quick look', peekTopic], ['Handfuls', handTopic]],
   2: [['Tens and ones', crateTopic], ['Fireflies', flyTopic], ['Tens jar', bandTopic]],
   3: [['Read a number', digitTopic], ['Fill the jar', pourTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[1];
+  if (ctx.stage === 1) return grade1Explore(ctx, speak);
+  const topics = TOPICS[ctx.stage];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div');
@@ -433,89 +329,6 @@ export interface Game {
 }
 /** `show` is true for "Show me": nothing hides or waits. */
 type Maker = (st: Stage2D, q: Count20Question, ctx: ToyContext, pip: Hoho, show: boolean) => Game;
-
-/** Grade 1: pick apples off the tree into the basket. */
-const treeGame: Maker = (st, _q, ctx) => {
-  meadow(st, BLUE_SKY);
-  const leaves = cut(st);
-  for (const [cx, cy, r] of [[110, 80, 76], [200, 66, 86], [290, 80, 76], [150, 130, 66], [250, 130, 66]]) st.el('circle', { cx, cy, r, fill: '#8fce6a' }, leaves);
-  const picked: number[] = [];
-  const home = (i: number): [number, number] => [96 + (i % 5) * 52, 34 + Math.floor(i / 5) * 40];
-  const nest = (k: number): [number, number] => [138 + (k % 10) * 20, 222 + Math.floor(k / 10) * 20];
-  box(st, -108, -28, 216, 62, '#c98a4b', st.g(228, 234));
-  const num = counter(st, 362, 240);
-  st.go(num.g, 362, 240, { s: 0.6, ms: 1 });
-  const rim = st.g(228, 238), apples: Piece[] = [];
-  boxTap(st, rim, 216, 56, 'Put one apple back', () => {
-    const i = picked.pop();
-    if (i === undefined) return;
-    apples[i].style.pointerEvents = '';
-    move(st, apples[i], ...home(i));
-    num.set(picked.length);
-    ctx.sfx.tick();
-  });
-  const pick = (i: number) => {
-    if (picked.includes(i)) return;
-    picked.push(i);
-    move(st, apples[i], ...nest(picked.length - 1));
-    apples[i].style.pointerEvents = 'none';
-    num.set(picked.length);
-    ctx.sfx.tick();
-  };
-  for (let i = 0; i < 20; i++) {
-    const o = st.g(...home(i));
-    apple(st, 0, 0, 14, o);
-    apples[i] = boxTap(st, o, 46, 38, 'Pick an apple', () => pick(i));
-  }
-  const fill = (n: number) => Array.from({ length: n }, (_, i) => () => { pick(i); return i + 1; });
-  return { answer: () => picked.length, choose: n => fill(n).forEach(f => f()), steps: fill };
-};
-
-/** Grade 1: look in the box, then make the same. */
-const copyGame: Maker = (st, q, ctx, _pip, show) => {
-  meadow(st, PALE_GREEN);
-  let f: ReturnType<typeof frames> | undefined;
-  let b: ReturnType<typeof lookBox> | undefined;
-  const make = () => {
-    b?.o.remove();
-    const num = counter(st, 200, 32);
-    f = frames(st, ctx, v => num.set(v), show);
-  };
-  if (show) make();
-  else { b = lookBox(st); b.show((q as Q<'flash'>).target, make); }
-  return {
-    answer: () => f?.count() || null,
-    choose: n => { for (let i = 0; i < 20; i++) f?.set(i, i < n); },
-    stop: () => b?.stop(),
-  };
-};
-
-/** Grade 1: which small jar looks like the big one? */
-const sampleGame: Maker = (st, q, ctx) => {
-  const { target, options } = q as Q<'estimate'>;
-  meadow(st, BLUE_SKY);
-  const miniJar = (x: number, y: number, n: number, k: number) => {
-    const o = st.g(x, y), g = st.el('g', { transform: `scale(${k})` }, o);
-    box(st, -38, -40, 76, 88, '#d8f1fb', g, 16);
-    box(st, -28, -48, 56, 9, '#d8423a', g, 4);
-    for (let i = 0; i < n; i++) apple(st, (i % 5 - 2) * 13.5, 38 - Math.floor(i / 5) * 17, 7.5, g);
-    return o;
-  };
-  const big = miniJar(200, 82, target, 1.45);
-  big.dataset.role = 'jar';
-  big.dataset.count = String(target);
-  const ch = chooser(ctx), made = new Map<number, SVGElement>();
-  options.forEach((v, i) => made.set(v, ch.add(String(v), pick => {
-    const o = miniJar(116 + i * 106, 226, v, 0.95);
-    o.dataset.role = 'game-pick';
-    word(st, 0, 66, `about ${v}`, 15, o);
-    return boxTap(st, o, 84, 100, `About ${v}`, pick);
-  })));
-  return {
-    answer: () => (ch.get() === null ? null : Number(ch.get())),
-    choose: v => made.get(v)?.dispatchEvent(new Event('click')),
-  };
-};
 
 /** Grade 2: load the train with wagons of ten and loose apples. */
 const trainGame: Maker = (st, _q, ctx) => {
@@ -703,32 +516,50 @@ export const estimateUnit = (q: Q<'estimate'>, stage: number) => q.unit ?? (stag
 
 function makerFor(q: Count20Question, stage: number): Maker {
   if (q.kind === 'build') return matGame;
-  if (q.kind === 'make') return stage === 2 || q.target > 20 ? trainGame : treeGame;
-  if (q.kind === 'flash') return stage === 1 ? copyGame : hopGame;
+  if (q.kind === 'make') return trainGame;
+  if (q.kind === 'flash') return hopGame;
   const unit = estimateUnit(q, stage);
-  return unit === 100 ? towerGame : unit === 10 ? tapeGame : sampleGame;
+  return unit === 100 ? towerGame : tapeGame;
 }
 
 export function buildGame(el: HTMLElement, q: Count20Question, ctx: ToyContext, show = false) {
-  const st = createStage(), pip = guide(st);
-  const game = makerFor(q, ctx.stage)(st, q, ctx, pip, show);
-  st.svg.append(pip); // Hoho stands in front of the scenery
-  const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
-  el.append(root);
+  const st = createStage();
+  let game: Game, pip: Hoho | undefined, root: HTMLElement;
+  if (ctx.stage === 1) {
+    // Mode main: the scene takes the shape of the free space, and redraws Hoho with everything else.
+    const play = grade1Game(st, q, ctx, show);
+    root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
+    el.append(root);
+    play.start();
+    game = play;
+  } else {
+    pip = guide(st);
+    game = makerFor(q, ctx.stage)(st, q, ctx, pip, show);
+    st.svg.append(pip); // Hoho stands in front of the scenery
+    root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
+    el.append(root);
+  }
   return { game, st, pip, root, destroy: () => { game.stop?.(); st.destroy(); root.remove(); } };
 }
 
 export function gameChallenge(el: HTMLElement, q: Count20Question, ctx: ToyContext): ChallengeView<number> {
   let page = buildGame(el, q, ctx);
   const right = q.kind === 'estimate' ? q.answer : q.target;
+  let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then shows how Hoho feels about it.
     getAnswer: () => {
       const a = page.game.answer();
       if (a === null) return -1;
-      if (a === right) page.st.win(200, 120, page.pip); else sad(page.st, page.pip);
+      if (!page.pip) {
+        (page.game as PlayGame).react(a === right);
+        acting = page.st.wait(700);
+      } else if (a === right) page.st.win(200, 120, page.pip);
+      else sad(page.st, page.pip);
       return a;
     },
+    // Mode main: the verdict waits until Hoho has reacted.
+    settle: () => acting,
     // Building answers can be empty (zero apples is a real answer), so only choosing needs something done.
     ...(q.kind === 'flash' || q.kind === 'estimate' ? { hasAnswer: () => page.game.answer() !== null } : {}),
     reset: () => { page.destroy(); page = buildGame(el, q, ctx); },

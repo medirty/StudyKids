@@ -25,7 +25,7 @@ function lookTip(n: number, scattered: boolean): string {
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
+  const root = h('div', { class: 'mi-root flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
   el.append(root);
   return { destroy: () => { scene.destroy(); root.remove(); } };
 }

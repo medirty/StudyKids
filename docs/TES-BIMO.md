@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: mockup Counting Jar kelas 1 disetujui Bimo, belum dipasang di aplikasi.**
+**Posisi sekarang: Fase 2, T-4 mode main: Counting Jar kelas 1 dipasang di aplikasi, menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,5 +15,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Bug: measure it tidak ada suaranya di handphone dan tablet
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Counting Jar kelas 1, mode main: tiga tab Explore (Count, Quick look, Handfuls) dan Challenge (petik apel, lihat lalu tiru, toples mirip). Coba di HP dan iPad, tegak dan miring, tanpa menggulir; cek juga "Show me" di halaman hasil.
