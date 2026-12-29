@@ -193,8 +193,6 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: ExploreAll)
   out.setAttribute('aria-live', 'polite');
   let spoken = '';
   const speak = () => { void ctx.speech.speak(spoken).catch(() => {}); };
-  const hear = button('🔊', speak, 'bg-white border-2 border-slate-300 text-xl rounded-full shrink-0', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
   const holder = h('div', { class: 'mi-page' });
   let st: Stage2D | undefined;
   const tabs = topics.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2 aria-pressed:bg-slate-800 aria-pressed:text-white', 'scene-topic'));
@@ -217,7 +215,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: ExploreAll)
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
-  const sayRow = h('div', { class: 'flex items-center gap-2 max-w-full', role: 'scene-say' }, out, hear);
+  const sayRow = h('div', { class: 'flex items-center gap-2 max-w-full', role: 'scene-say' }, out);
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, sayRow));
   el.append(root);

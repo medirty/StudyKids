@@ -38,8 +38,6 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
   out.setAttribute('aria-live', 'polite');
   let spoken = '', ready = false; // the first line is shown, not spoken
   const speak = () => { void ctx.speech.speak(spoken).catch(() => {}); };
-  const hear = button('🔊', speak, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
   const say: Say = (short, long = short) => {
     if (!st.alive()) return;
     out.textContent = short;
@@ -49,7 +47,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' },
       h('div', { class: 'mi-page' }, st.root),
-      h('div', { class: 'flex items-center justify-center gap-2', role: 'scene-say' }, out, hear)));
+      h('div', { class: 'flex items-center justify-center gap-2', role: 'scene-say' }, out)));
   el.append(root);
 
   const talk: Talk = { n: 0, answered: false };
@@ -154,11 +152,8 @@ function board(el: HTMLElement, q: Asks, ctx: ToyContext, game: Game) {
   const st = createStage();
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg', role: 'say' });
   out.setAttribute('aria-live', 'polite');
-  let spoken = q.prompt;
-  const say = (short: string, long = short) => { if (st.alive()) { out.textContent = short; spoken = long || q.prompt; } };
-  const hear = button('🔊', () => { void ctx.speech.speak(spoken).catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
-  hear.setAttribute('aria-label', 'Hear the story');
-  const line = h('div', { class: 'flex items-center gap-2 bg-white/90 rounded-2xl px-2' }, out, hear);
+  const say = (short: string) => { if (st.alive()) out.textContent = short; };
+  const line = h('div', { class: 'flex items-center gap-2 bg-white/90 rounded-2xl px-2' }, out);
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), line);
   el.append(root);
 
@@ -179,7 +174,7 @@ function board(el: HTMLElement, q: Asks, ctx: ToyContext, game: Game) {
       ctx.sfx.tick();
       mark();
       // A tapped friend is heard at once: the voice reads what a young child cannot yet.
-      say('Tap the 2 questions.', text);
+      say('Tap the 2 questions.');
       read(ctx, text);
     }, b => {
       art(st, b, card(176, 136));
@@ -190,7 +185,7 @@ function board(el: HTMLElement, q: Asks, ctx: ToyContext, game: Game) {
     popUp(st, art(st, layer, TOPIC_ART[q.topic], ...(p.tall ? [230, 346] : [446, 140]) as [number, number], 1.1).b);
     word(st, layer, p.tall ? 310 : 446, p.tall ? 352 : 204, q.topic, 20);
   });
-  say('Tap a friend to listen.', q.prompt);
+  say('Tap a friend to listen.');
   const clear = () => { game.got.length = 0; mark(); };
   return {
     st, root, line,

@@ -145,9 +145,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
   out.setAttribute('aria-live', 'polite');
   let spoken = '';
   const speak = () => { void ctx.speech.speak(spoken).catch(() => {}); };
-  const hear = button('🔊', speak, 'bg-white border-2 border-slate-300 text-xl rounded-full shrink-0 min-h-11 min-w-11 !p-0', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
-  const line = h('div', { class: 'flex items-center justify-center gap-2 min-w-0' }, out, hear);
+  const line = h('div', { class: 'flex items-center justify-center gap-2 min-w-0' }, out);
   Object.assign(line.style, { gridArea: 'say', position: 'relative', zIndex: '2' });
   const holder = h('div', { class: 'mi-page' });
   let topic = 0;

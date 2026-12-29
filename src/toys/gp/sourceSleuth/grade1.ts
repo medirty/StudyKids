@@ -30,15 +30,13 @@ function layerOf(st: Stage2D, p: Page, lw: number, lh: number, edge: number) {
   return { layer: st.el('g', { transform: `translate(${tx} ${ty}) scale(${s})` }), at: (x: number, y: number): [number, number] => [tx + x * s, ty + y * s] };
 }
 
-/** The words under the picture, with the speaker that says them again. */
-function sayRow(ctx: ToyContext, role: string, story: string, name: string) {
+/** The words under the picture. */
+function sayRow(ctx: ToyContext, role: string, story: string) {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role });
   out.setAttribute('aria-live', 'polite');
   let spoken = story;
   const speak = () => read(ctx, spoken);
-  const hear = button('🔊', speak, 'bg-white border-2 border-slate-300 text-xl rounded-full shrink-0', 'speak');
-  hear.setAttribute('aria-label', name);
-  const row = h('div', { class: 'flex items-center justify-center gap-2' }, out, hear);
+  const row = h('div', { class: 'flex items-center justify-center gap-2' }, out);
   const show = (short: string, long = short) => { out.textContent = short; spoken = long || story; };
   return { row, show, speak };
 }
@@ -46,7 +44,7 @@ function sayRow(ctx: ToyContext, role: string, story: string, name: string) {
 // ---------- Explore: open the book, or watch a person work ----------
 export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): View {
   const st = createStage();
-  const words = sayRow(ctx, 'verdict', '', 'Hear it again');
+  const words = sayRow(ctx, 'verdict', '');
   words.row.dataset.role = 'scene-say';
   let shown: { page?: string; person?: string } | null = null;
   const seen = new Set<string>();
@@ -121,7 +119,7 @@ type Where = SleuthQuestion & { kind: 'where' };
 
 export function grade1Challenge(el: HTMLElement, q: Where, ctx: ToyContext): ChallengeView<SleuthAnswer> {
   const st = createStage();
-  const words = sayRow(ctx, 'say', q.prompt, 'Hear the story');
+  const words = sayRow(ctx, 'say', q.prompt);
   const say = (short: string, long = short) => { if (st.alive()) words.show(short, long); }; // Challenge never speaks on its own
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), words.row);
   el.append(root);
