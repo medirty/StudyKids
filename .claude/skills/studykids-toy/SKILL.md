@@ -21,7 +21,7 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 - Di layar cukup beberapa kata; kalimat yang lebih panjang dibacakan suara.
 
 ## Gaya dan animasi (PRD §8; Math, Global Perspectives, Art & Design kelas 1-3)
-- Buku pop-up kertas buatan sendiri: potongan kertas bertepi krem, serat kertas, lapisan berdiri, tokoh Hoho dan teman. Mockup disetujui Bimo dulu (`docs/superpowers/mockups/phase2-*.html`), baru dipasang.
+- Buku pop-up kertas buatan sendiri: potongan kertas bertepi krem, serat kertas, lapisan berdiri, tokoh Hoho dan teman. Mapel baru, permainan baru, atau cara bermain yang diubah: mockup disetujui Bimo dulu (`docs/superpowers/mockups/phase2-*.html`), baru dipasang. Menyusun ulang mainan yang sudah jadi ke mode main: tanpa mockup, langsung dipasang di aplikasi (Bimo 2026-12-29).
 - Latar mengikuti pembahasan, 2-3 bentuk besar, pucat dan diam, tidak membocorkan jawaban. Hanya benda yang dibahas dan tokoh yang berwarna penuh dan bergerak.
 - Animasi menjelaskan isi (bereaksi, berubah, tumbuh, terisi), bukan sekadar bergeser. Visual dulu, teks pendek. Ringan, mati jika perangkat mengurangi gerak.
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.

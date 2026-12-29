@@ -250,7 +250,7 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Alur pendek, tidak berputar-putar. Login dan daftar berbentuk pop up.
 - Demo tidak boleh terasa seperti iklan yang menghalangi bermain.
 - Seluruh teks aplikasi dalam Bahasa Inggris, dipisah dari logika.
-- Mockup disetujui Bimo sebelum sebuah halaman baru dibuat.
+- Mockup disetujui Bimo sebelum sebuah halaman baru, mapel baru, atau permainan baru dibuat, juga kalau cara bermain di mainan lama diubah. Menyusun ulang mainan yang sudah jadi ke mode main tidak perlu mockup: langsung dipasang di aplikasi, lalu dicoba Bimo (Bimo 2026-12-29).
 
 ## 9. Anggaran performa (disetujui Bimo 2026-12-13)
 
