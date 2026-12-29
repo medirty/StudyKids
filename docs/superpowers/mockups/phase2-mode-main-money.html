@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Money Shop kelas 1</title>
+<style>
+/* pemilih bagian dan alat (hanya bagian mockup, bukan bagian aplikasi) */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 0; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; margin-top: 8px; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const PARTS = [['explore', 'Explore'], ['challenge', 'Challenge']];
+
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-money.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!params.has('play')) {
+  // Satu iframe: tombol alat mengubah ukurannya, tombol bagian memuat ulang isinya.
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><nav></nav><div class="stage"><iframe title="mode main" src="?play&part=explore"></iframe></div>';
+  const [partNav, sizeNav] = root.querySelectorAll('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const row = (nav, names, on) => {
+    const all = names.map((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.onclick = () => { all.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); on(i); };
+      nav.append(b);
+      return b;
+    });
+  };
+  row(partNav, PARTS.map(p => p[1]), i => { frame.src = `?play&part=${PARTS[i][0]}`; });
+  row(sizeNav, sizes.map(([name, w, h]) => `${name} (${w}×${h})`), i => { now = i; fit(); });
+  const full = document.createElement('a');
+  full.href = '?play&part=explore'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  sizeNav.append(full);
+  addEventListener('resize', fit);
+  fit();
+} else {
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ moneyShopToy }, { moneyShopPack }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/moneyShop/index.ts'), import('/src/packs/math/moneyShop.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const [{ createStage }, { fitted }, { box, word, boxTap, cut }, { tap }, { friend, L }, { button, h }, money_] = await Promise.all([
+    import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/grade1.ts'),
+    import('/src/toys/math/count20/scenes.ts'), import('/src/toys/math/measureIt/rest.ts'),
+    import('/src/toys/math/measureIt/art.ts'), import('/src/ui/dom.ts'), import('/src/toys/math/moneyShop/money.ts'),
+  ]);
+  const { CURRENCIES, CURRENCY_IDS, face, getCurrency, setCurrency, kindOf, money, spokenMoney } = money_;
+
+  const INK = '#3a2a24';
+  const FILL = ['#ffe08a', '#d8e0e8', '#ffd257', '#f6b778', '#9fd8f5', '#a8e6b0', '#ffb3bd', '#cdbdf5', '#d3ec8a', '#9fe0d5'];
+  const WALLET = { rupiah: [100, 200, 500, 1000, 2000, 5000, 10000], dollar: [5, 10, 25, 50, 100, 500, 1000] };
+  const noun = (cur, v) => `${spokenMoney(cur, v)} ${kindOf(cur, v)}`;
+  const inner = o => o.lastElementChild;
+  const hop = (st, e, y = 16) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${y}px` }, { translate: '0 0' }], { duration: 340 });
+  const shake = (st, e) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+
+  // ---------- potongan kertas ----------
+  function coin(st, cur, v, x, y, k, parent) {
+    const o = st.g(x, y, parent), b = cut(st, o);
+    st.place(o, x, y, 0, k);
+    const fill = FILL[CURRENCIES[cur].denoms.findIndex(d => d.value === v) % FILL.length];
+    if (kindOf(cur, v) === 'note') {
+      st.el('rect', { x: -31, y: -18, width: 62, height: 36, rx: 6, fill, stroke: INK, 'stroke-width': 2.2 }, b);
+      st.el('rect', { x: -26, y: -13, width: 52, height: 26, rx: 4, fill: 'none', stroke: '#fffdf7', 'stroke-width': 1.8 }, b);
+    } else {
+      st.el('circle', { r: 23, fill, stroke: INK, 'stroke-width': 2.2 }, b);
+      st.el('circle', { r: 18, fill: 'none', stroke: '#fffdf7', 'stroke-width': 1.8 }, b);
+    }
+    const f = face(cur, v);
+    if (f.top) { word(st, 0, -4, f.top, 9, b); word(st, 0, 11, f.main, f.main.length > 5 ? 11 : 13, b); }
+    else word(st, 0, 5, f.main, 15, b);
+    return o;
+  }
+  /** Uangnya sendiri tombolnya; area sentuh tembus pandang di belakangnya. */
+  function coinButton(st, o, label, fn) {
+    o.classList.add('ms-coin');
+    o.prepend(st.el('rect', { x: -32, y: -30, width: 64, height: 60, fill: 'transparent' }, o));
+    return tap(o, label, fn);
+  }
+  function sign(st, x, y, w, ht, text, size, parent) {
+    const o = st.g(x, y, parent), b = st.el('g', {}, o);
+    box(st, -w / 2, -ht / 2, w, ht, '#fffdf7', b);
+    const t = word(st, 0, size * 0.35, text, size, b, '#d8423a');
+    return { set(v) { t.textContent = v; st.play(b, [{ scale: '1.15' }, { scale: '1' }], { duration: 220 }); } };
+  }
+
+  /**
+   * Latar kios sampai tepi layar, lalu satu lapisan berukuran lw x lh dipasang sebesar mungkin di atasnya.
+   * Kiri (layar lebar) atau bawah (layar tegak) disisakan untuk Hoho.
+   */
+  function scene(st, p, lw, lh, counterAt) {
+    const { W, H, tall } = p;
+    const x0 = tall ? 6 : 104, x1 = tall ? 6 : 14, y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
+    const s = Math.min((W - x0 - x1) / lw, (y1 - y0) / lh);
+    const tx = x0 + (W - x0 - x1 - lw * s) / 2, ty = y0 + (y1 - y0 - lh * s) / 2;
+    const top = ty + counterAt * s;
+    st.el('rect', { ...p.all, fill: '#dff0f7' });
+    st.piece(`<path d="M-400 ${H + 400} V${top - 70} ` + Array.from({ length: Math.ceil((W + 800) / 200) }, (_, i) => `q100 ${i % 2 ? -46 : -16} 200 0`).join(' ') + `V${H + 400}Z" fill="#cfe8b8" ${L}/>`, 60);
+    for (let i = -1; i * 46 < W + 46; i++) st.el('path', { d: `M${i * 46} -900 H${i * 46 + 46} V20 A23 14 0 0 1 ${i * 46} 20Z`, fill: i % 2 ? '#fffdf7' : '#f58b84', stroke: INK, 'stroke-width': 1.8 });
+    st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.4 });
+    box(st, -900, top, W + 1800, H + 900, '#d9a25f', st.svg, 10);
+    st.el('path', { d: `M-900 ${top + 14} H${W + 900}`, stroke: '#8a5a34', 'stroke-width': 2, opacity: 0.5 });
+    return st.el('g', { transform: `translate(${tx} ${ty}) scale(${s})` });
+  }
+  const guide = (st, p) => st.hohoAt(p.tall ? 50 : 54, p.H - 8, p.tall ? 0.6 : 0.75);
+
+  // ---------- Explore: celengan ----------
+  const PIG = `<path d="M-46 30 V46 H-30 V34Z M30 34 V46 H46 V30Z" fill="#ef8f9c" ${L}/><ellipse rx="62" ry="44" fill="#ffb3c1" ${L}/><path d="M-48 -28 L-52 -54 L-28 -40Z" fill="#ffb3c1" ${L}/><ellipse cx="-46" cy="6" rx="19" ry="15" fill="#ef8f9c" ${L}/><circle cx="-52" cy="6" r="3.5" fill="${INK}"/><circle cx="-40" cy="6" r="3.5" fill="${INK}"/><ellipse cx="-32" cy="-18" rx="3.6" ry="4.8" fill="${INK}"/><rect x="-2" y="-45" width="34" height="7" rx="3" fill="${INK}"/><path d="M62 -4 q16 -6 8 -16 q-8 -4 -6 6" fill="none" ${L}/>`;
+
+  function playExplore(el, ctx) {
+    const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
+    out.setAttribute('aria-live', 'polite');
+    const holder = h('div', { class: 'mi-page' });
+    let cur = getCurrency(), st, last = null, busy = false, run = 0;
+    const speak = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
+    const tabs = CURRENCY_IDS.map(id => button(`${CURRENCIES[id].flag} ${CURRENCIES[id].label}`, () => { cur = id; setCurrency(id); last = null; ctx.sfx.tick(); show(); }, 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'currency'));
+    function show() {
+      st?.destroy();
+      const page = st = createStage();
+      holder.replaceChildren(page.root);
+      tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(CURRENCY_IDS[i] === cur)));
+      // Semua digambar ulang dari `last`, jadi memutar alat tidak menghilangkan apa pun.
+      fitted(page, p => {
+        run++; busy = false;
+        const layer = p.tall ? scene(page, p, 388, 460, 232) : scene(page, p, 600, 270, 236);
+        const [px, py] = p.tall ? [194, 82] : [120, 88];
+        const pig = page.g(px, py, layer), b = cut(page, pig);
+        page.place(pig, px, py, 0, 1.3);
+        b.innerHTML = PIG;
+        const total = sign(page, px, p.tall ? 190 : 196, 200, 46, last === null ? '?' : money(cur, last), 28, layer);
+        guide(page, p);
+        WALLET[cur].forEach((v, i) => {
+          const top = i < 4, col = top ? i : i - 4;
+          const x = p.tall ? (top ? 50 : 98) + col * 96 : (top ? 284 : 330) + col * 92;
+          const y = p.tall ? (top ? 292 : 398) : (top ? 82 : 180);
+          const c = coin(page, cur, v, x, y, p.tall ? 1.45 : 1.35, layer);
+          coinButton(page, c, noun(cur, v), async () => {
+            if (busy) return;
+            busy = true;
+            const mine = run, alive = () => mine === run && page.alive();
+            hop(page, inner(c), 14);
+            const fly = coin(page, cur, v, x, y, 1.45, layer);
+            fly.style.pointerEvents = 'none';
+            await page.go(fly, px + 14, py - 74, { ms: 520, s: 1.8 });
+            if (!alive()) return;
+            last = v;
+            total.set(money(cur, v));
+            speak(`${noun(cur, v)}.`);
+            await page.wait(700);
+            if (!alive()) return;
+            await page.go(fly, px + 14, py - 42, { ms: 300, s: 0.4, ease: 'ease-in' });
+            fly.remove();
+            hop(page, b, 12);
+            ctx.sfx.tick();
+            busy = false;
+          });
+        });
+      });
+    }
+    const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
+    tabRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+    const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, out, h('div', { class: 'mi-tools' }));
+    const root = h('div', { class: 'mi-root w-full min-w-0' }, explore);
+    el.append(root);
+    out.textContent = 'Tap money. Feed the piggy!';
+    show();
+    return { destroy: () => { st.destroy(); root.remove(); } };
+  }
+
+  // ---------- Challenge: "find" (cari uang untuk Cat) dan "read" (baca uang besar) ----------
+  function findScene(st, p, q, game) {
+    const layer = p.tall ? scene(st, p, 388, 440, 205) : scene(st, p, 600, 270, 236);
+    const hoho = guide(st, p);
+    const cx = p.tall ? 194 : 124;
+    sign(st, cx, p.tall ? 36 : 40, 210, 60, money(q.currency, q.answer), 36, layer);
+    const cat = st.g(cx, p.tall ? 190 : 232, layer), cb = cut(st, cat);
+    cb.innerHTML = `<g transform="scale(${p.tall ? 2.1 : 2.5})">${friend('Cat', 'calm', 0.34)}</g>`;
+    const coins = q.options.map((v, i) => {
+      const x = (p.tall ? [100, 288] : [342, 508])[i % 2], y = (p.tall ? [268, 378] : [80, 188])[Math.floor(i / 2)];
+      const c = coin(st, q.currency, v, x, y, p.tall ? 1.85 : 1.75, layer);
+      c.setAttribute('aria-pressed', String(game.chosen === v));
+      coinButton(st, c, noun(q.currency, v), () => {
+        if (game.busy) return;
+        game.chosen = v;
+        coins.forEach(x2 => x2.setAttribute('aria-pressed', String(x2 === c)));
+        hop(st, inner(c), 12);
+        game.tick();
+      });
+      return c;
+    });
+    return {
+      async react(ok) {
+        const c = coins[q.options.indexOf(game.chosen)];
+        if (!ok) return shake(st, inner(c));
+        await st.go(c, p.tall ? 194 : 200, p.tall ? 160 : 190, { ms: 600, s: 1.3 });
+        if (!st.alive()) return;
+        hop(st, cb, 24);
+      },
+      hoho,
+    };
+  }
+
+  function readScene(st, p, q, game) {
+    const layer = p.tall ? scene(st, p, 388, 440, 236) : scene(st, p, 600, 270, 236);
+    const hoho = guide(st, p);
+    const big = coin(st, q.currency, q.items[0], p.tall ? 194 : 148, p.tall ? 116 : 134, p.tall ? 3.8 : 3.6, layer);
+    st.loop(inner(big), [{ rotate: '-5deg' }, { rotate: '5deg' }], 1400);
+    const w = p.tall ? 168 : 132, ht = p.tall ? 76 : 92;
+    const all = q.options.map((v, i) => {
+      const o = st.g((p.tall ? [100, 288] : [368, 516])[i % 2], (p.tall ? [304, 396] : [82, 188])[Math.floor(i / 2)], layer);
+      o.classList.add('ms-card');
+      const b = cut(st, o, 'mi-bob');
+      box(st, -w / 2, -ht / 2, w, ht, '#fffdf7', b);
+      const t = money(q.currency, v, q.decimal).replace(/^Rp /, '');
+      if (q.currency === 'rupiah') word(st, 0, -10, 'Rp', 18, b);
+      word(st, 0, q.currency === 'rupiah' ? 22 : 11, t, 30, b);
+      boxTap(st, o, w, ht, money(q.currency, v, q.decimal), () => {
+        if (game.busy) return;
+        game.chosen = v;
+        all.forEach(x => x.setAttribute('aria-pressed', String(x === o)));
+        game.tick();
+      });
+      o.setAttribute('aria-pressed', String(game.chosen === v));
+      return o;
+    });
+    return { react: async ok => hop(st, inner(big), ok ? 26 : 10), hoho };
+  }
+
+  function playChallenge(el, q, ctx) {
+    let st, root, page, scenery, acting, game;
+    const build = () => {
+      st = createStage();
+      game = { chosen: null, busy: false, tick: () => ctx.sfx.tick() };
+      acting = undefined;
+      root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-page' }, st.root));
+      el.append(root);
+      fitted(st, p => { page = p; scenery = (q.kind === 'find' ? findScene : readScene)(st, p, q, game); });
+    };
+    const drop = () => { st.destroy(); root.remove(); };
+    const act = async ok => {
+      const mine = st, s = scenery;
+      await s.react(ok);
+      if (!mine.alive()) return;
+      if (ok) return mine.win(page.W / 2, page.H * 0.35, s.hoho);
+      s.hoho.mood('hmm');
+      await mine.wait(1200);
+      game.busy = false;
+    };
+    build();
+    return {
+      getAnswer: () => {
+        if (game.chosen !== null) { game.busy = true; acting = act(moneyShopToy.check(q, game.chosen).correct); }
+        return game.chosen;
+      },
+      hasAnswer: () => game.chosen !== null,
+      settle: () => acting,
+      reset: () => { drop(); build(); },
+      destroy: drop,
+    };
+  }
+
+  const part = params.get('part') || 'explore';
+  const toy = {
+    ...moneyShopToy,
+    // Aplikasi memakai mode main untuk Measure It; mockup meminjam id-nya supaya tampilannya sama.
+    meta: { ...moneyShopToy.meta, id: 'measureIt' },
+    explore: playExplore,
+    renderChallenge: playChallenge,
+  };
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: true, speech: createSpeech(), sfx: createSfx(), pack: moneyShopPack, celebrate() {} };
+  let view;
+  const open = mode => {
+    view?.destroy();
+    view = renderToyScreen(app, {
+      toy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('explore'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+    });
+  };
+  open(part === 'explore' ? 'explore' : 'challenge');
+}
+</script>
+</body>
+</html>

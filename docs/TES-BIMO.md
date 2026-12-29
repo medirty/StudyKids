@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Number Line Hops kelas 1 sudah dipasang di aplikasi, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: mockup Money Shop kelas 1 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Number Line Hops kelas 1 mode main (Explore tab Hop, Tricks, Big hops; Challenge; "Show me" di halaman hasil). Coba di HP tegak dan miring.
+- [ ] Mockup Money Shop kelas 1 mode main (Explore dan Challenge). Jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-money.html, coba pilihan HP, HP miring, dan iPad.
