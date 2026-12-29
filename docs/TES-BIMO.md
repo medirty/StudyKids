@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Place Value Blocks kelas 1 mode main disetujui, berikutnya mainan kelas 1 lain satu per satu.**
+**Posisi sekarang: Fase 2, T-4 mode main: mockup Number Line Hops kelas 1 menunggu dicoba Bimo (belum dipasang di aplikasi).**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It kelas 1: gerak Hoho sekarang halus (lambai saat halaman dibuka, lompat saat benar, bingung saat salah), tidak patah-patah dan tidak melompat saat ganti pose.
+- [ ] Mockup Number Line Hops kelas 1 mode main (Explore dan Challenge): jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-numberline.html, coba tiap ukuran layar (HP, HP miring, iPad).

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Number Line Hops kelas 1</title>
+<style>
+/* pemilih bagian dan alat (hanya bagian mockup, bukan bagian aplikasi) */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 0; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; margin-top: 8px; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const PARTS = [['explore', 'Explore'], ['challenge', 'Challenge']];
+
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-numberline.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!params.has('play')) {
+  // Satu iframe: tombol alat mengubah ukurannya, tombol bagian memuat ulang isinya.
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><nav></nav><div class="stage"><iframe title="mode main" src="?play&part=explore"></iframe></div>';
+  const [partNav, sizeNav] = root.querySelectorAll('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const row = (nav, names, on) => {
+    const all = names.map((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.onclick = () => { all.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); on(i); };
+      nav.append(b);
+      return b;
+    });
+  };
+  row(partNav, PARTS.map(p => p[1]), i => { frame.src = `?play&part=${PARTS[i][0]}`; });
+  row(sizeNav, sizes.map(([name, w, h]) => `${name} (${w}×${h})`), i => { now = i; fit(); });
+  const full = document.createElement('a');
+  full.href = '?play&part=explore'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  sizeNav.append(full);
+  addEventListener('resize', fit);
+  fit();
+} else {
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ numberLineToy }, { numberLinePack }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/numberLine/index.ts'), import('/src/packs/math/numberLine.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const [{ createStage }, { fitted, park, guide }, { box, word, boxTap, cut, dragOn, slider, at }, { button, h }, { spokenNum }] = await Promise.all([
+    import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/grade1.ts'),
+    import('/src/toys/math/count20/scenes.ts'), import('/src/ui/dom.ts'), import('/src/toys/math/numberLine/scale.ts'),
+  ]);
+
+  const INK = '#3a2a24';
+  const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const oneOf = a => a[between(0, a.length - 1)];
+
+  // ---------- kolam teratai 0-20 ----------
+  // Layar tegak: empat baris berisi lima (0 di ujung kiri baris pertama). Layar lebar: 0-10 lalu 11-20.
+  function layout(p, top) {
+    const { W, H, tall } = p;
+    if (tall) {
+      const rowH = Math.min(92, (H - 112 - top) / 3), k = Math.min(1.6, Math.max(1.1, rowH / 48));
+      const spots = Array.from({ length: 21 }, (_, n) => {
+        const row = n <= 5 ? 0 : Math.floor((n - 1) / 5), col = n === 0 ? 0 : (n - 1) % 5 + 1;
+        return [35 + col * 66, top + row * rowH];
+      });
+      return { spots, k, water: [4, top - 30 * k, 392, rowH * 3 + 66 * k] };
+    }
+    const x0 = Math.max(112, W * 0.07 + 84), dx = (W - x0 - 30) / 10, k = Math.min(1.7, Math.max(1, dx / 36));
+    const y1 = Math.max(top + 24, H * 0.47), y2 = Math.min(H - 74, y1 + Math.max(62, H * 0.27));
+    const spots = Array.from({ length: 21 }, (_, n) => [x0 + (n <= 10 ? n : n - 10) * dx, n <= 10 ? y1 : y2]);
+    return { spots, k, water: [x0 - 30, y1 - 30 * k, W - x0 + 24, y2 - y1 + 66 * k] };
+  }
+
+  function pond(st, p, top, start) {
+    const { spots, k, water } = layout(p, top);
+    box(st, ...water, '#4fb3ea', st.svg, 26);
+    const pads = spots.map(([x, y], n) => {
+      const o = st.g(x, y), in_ = st.el('g', { transform: `scale(${k})` }, o), b = cut(st, in_);
+      o.dataset.role = 'tick';
+      o.dataset.n = String(n);
+      st.el('path', { d: 'M0 4 L12 -3 A17 12 0 1 0 16 2Z', fill: n % 5 ? '#9fd57a' : '#62c24c', stroke: INK, 'stroke-width': 1.8 }, b);
+      word(st, 0, 27, n, 16, in_);
+      return o;
+    });
+    const spot = n => [spots[n][0], spots[n][1] - 6 * k];
+    const frog = st.g(...spot(start)), f = cut(st, frog), art = st.el('g', { transform: `scale(${k})` }, f);
+    art.innerHTML = `<ellipse cy="-9" rx="15" ry="12" fill="#62c24c" stroke="${INK}" stroke-width="2"/><ellipse cy="-5" rx="8" ry="6" fill="#dff3b0"/>`
+      + [-8, 8].map(x => `<circle cx="${x}" cy="-21" r="6.5" fill="#62c24c" stroke="${INK}" stroke-width="2"/><circle cx="${x}" cy="-21" r="2.8" fill="${INK}"/>`).join('')
+      + `<path d="M-6 -11 Q0 -6 6 -11" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="-13" cy="0" rx="7" ry="4" fill="#4f9f3f"/><ellipse cx="13" cy="0" rx="7" ry="4" fill="#4f9f3f"/>`;
+    frog.style.pointerEvents = 'none';
+    let pos = start;
+    return {
+      frog, body: f, pads, spots, k,
+      get: () => pos,
+      to(n, ctx) {
+        pos = n;
+        void st.go(frog, ...spot(n), { ms: 260 });
+        st.play(f, [{ translate: '0 0', scale: '1 1' }, { translate: `0 ${-24 * k}px`, scale: '.9 1.12' }, { translate: '0 0', scale: '1 1' }], { duration: 260 });
+        ctx.sfx.tick();
+      },
+    };
+  }
+
+  /** Geser katak, ketuk daun, atau tombol panah. */
+  function draggable(st, ctx, pd, changed = () => {}, rest = () => {}) {
+    const set = v => {
+      const n = Math.max(0, Math.min(20, v));
+      if (n === pd.get()) return;
+      pd.to(n, ctx);
+      pd.frog.setAttribute('aria-valuenow', String(n));
+      changed(n);
+    };
+    pd.pads.forEach((pad, n) => {
+      pad.style.cursor = 'pointer';
+      st.el('rect', { x: -20 * pd.k, y: -30 * pd.k, width: 40 * pd.k, height: 62 * pd.k, fill: 'transparent' }, pad);
+      pad.addEventListener('click', () => { set(n); rest(n); });
+    });
+    st.svg.append(pd.frog);
+    dragOn(st, () => true, q => {
+      let best = 0, d = Infinity;
+      pd.spots.forEach(([x, y], n) => { const v = (q.x - x) ** 2 + (q.y - y) ** 2; if (v < d) { d = v; best = n; } });
+      if (d < (40 * pd.k) ** 2) set(best);
+    });
+    pd.frog.style.pointerEvents = '';
+    pd.frog.classList.add('mi-tap');
+    slider(pd.frog, 'The frog. Arrow keys move it.', d => { set(pd.get() + d); rest(pd.get()); });
+    pd.frog.setAttribute('aria-valuemin', '0');
+    pd.frog.setAttribute('aria-valuemax', '20');
+    pd.frog.setAttribute('aria-valuenow', String(pd.get()));
+  }
+
+  // ---------- Explore ----------
+  // Tiap tab menyimpan ingatannya sendiri dan menggambar ulang darinya, jadi memutar alat tidak menghilangkan apa pun.
+  function hopTopic(st, ctx, say, speak) {
+    let pos = between(0, 20), said = pos, pd;
+    const rest = () => { if (pd.get() !== said) { said = pd.get(); speak(spokenNum(said)); } };
+    fitted(st, p => {
+      park(st, p);
+      guide(st, p);
+      const card = st.g(p.W / 2, p.tall ? 62 : 40);
+      box(st, -56, -32, 112, 64, '#fffdf7', card);
+      const num = word(st, 0, 15, pos, 42, card, '#d8423a');
+      pd = pond(st, p, p.tall ? 170 : 100, pos);
+      draggable(st, ctx, pd, n => { pos = n; num.textContent = String(n); }, rest);
+    });
+    // Sekali saja: menggambar ulang tidak boleh menumpuk pendengar.
+    st.svg.addEventListener('pointerup', ev => { if (at(st, ev)) rest(); });
+    say('Drag the frog. Or tap a lily pad.');
+  }
+
+  /** Kartu trik adalah gambar: ketuk, katak memperagakannya. */
+  function trickCards(st, ctx, say, list, ask) {
+    let pos = 0, chosen = null, done = false, run = 0, pd, cards, out;
+    const showSum = p => {
+      const [, a, b] = list[chosen];
+      const o = st.g(p.tall ? 252 : p.W / 2, p.tall ? p.H - 46 : p.H - 24, out);
+      box(st, -108, -22, 216, 44, '#fffdf7', o);
+      word(st, 0, 9, `${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${a + b}`, 26, o, '#d8423a');
+    };
+    let page;
+    const play = async i => {
+      const mine = ++run, alive = () => mine === run && st.alive();
+      const [, a, b, unit, note] = list[i];
+      chosen = i; done = false;
+      cards.forEach((c, j) => c.setAttribute('aria-pressed', String(i === j)));
+      out.replaceChildren();
+      pd.to(pos = a, ctx);
+      await st.wait(400);
+      for (let s = unit; s <= Math.abs(b); s += unit) {
+        if (!alive()) return;
+        pd.to(pos = a + Math.sign(b) * s, ctx);
+        await st.wait(450);
+      }
+      if (!alive()) return;
+      done = true;
+      showSum(page);
+      say(note);
+    };
+    fitted(st, p => {
+      page = p;
+      // Alat diputar saat katak melompat: langsung tampilkan hasilnya.
+      run++;
+      if (chosen !== null && !done) { pos = list[chosen][1] + list[chosen][2]; done = true; }
+      park(st, p);
+      guide(st, p);
+      const cols = p.tall ? Math.min(2, list.length) : list.length;
+      const x0 = p.tall ? 8 : 108, w = (p.W - x0 - 8) / cols;
+      pd = pond(st, p, p.tall ? (list.length > 2 ? 232 : 170) : 118, pos);
+      cards = list.map(([name, a, b], i) => {
+        const o = st.g(x0 + w * (i % cols) + w / 2, (p.tall ? 84 : 44) + Math.floor(i / cols) * 70), k = cut(st, o, 'mi-bob');
+        box(st, -w / 2 + 5, -31, w - 10, 62, '#fffdf7', k);
+        word(st, 0, -6, name, 17, k);
+        word(st, 0, 22, `${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)}`, 24, k, '#d8423a');
+        const card = boxTap(st, o, w - 10, 62, name, () => { void play(i); });
+        card.setAttribute('aria-pressed', String(chosen === i));
+        return card;
+      });
+      st.svg.append(pd.frog);
+      out = st.el('g');
+      if (done) showSum(p);
+    });
+    say(ask);
+  }
+
+  function tricksTopic(st, ctx, say) {
+    const a = between(2, 9), b = between(2, 9), c = between(8, 18), d = between(2, 7), e = between(2, 10), f = between(1, 9);
+    trickCards(st, ctx, say, [
+      ['Add', a, b, 1, `Plus hops forward. ${a} plus ${b} is ${a + b}.`],
+      ['Take away', c, -d, 1, `Take away hops back. ${c} take away ${d} is ${c - d}.`],
+      ['Double', e, e, 1, `Double ${e} is ${2 * e}.`],
+      ['Make 10', 10, -f, 1, `${f} and ${10 - f} make 10.`],
+    ], 'Tap a card. Watch the frog!');
+  }
+
+  function bigHopsTopic(st, ctx, say) {
+    const n = between(3, 6), a = 2 * between(0, 10 - n), m = between(1, 2), c = m === 2 ? 0 : oneOf([0, 10]);
+    const stops = (from, unit, k) => `${Array.from({ length: k }, (_, i) => from + unit * (i + 1)).join(', ')}.`;
+    trickCards(st, ctx, say, [
+      ['Count in 2s', a, 2 * n, 2, `Each hop is 2. ${stops(a, 2, n)}`],
+      ['Count in 10s', c, 10 * m, 10, `Each hop is 10. ${stops(c, 10, m)}`],
+    ], 'Tap a card. Big equal hops!');
+  }
+
+  const TOPICS = [['Hop', hopTopic], ['Tricks', tricksTopic], ['Big hops', bigHopsTopic]];
+
+  function playExplore(el, ctx) {
+    const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
+    out.setAttribute('aria-live', 'polite');
+    const holder = h('div', { class: 'mi-page' });
+    let st;
+    const tabs = TOPICS.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
+    function show(i) {
+      st?.destroy();
+      const page = st = createStage();
+      let ready = false;
+      holder.replaceChildren(page.root);
+      const speak = text => { if (page.alive() && ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
+      TOPICS[i][1](page, ctx, text => { if (!page.alive()) return; out.textContent = text; if (ready) speak(text); }, speak);
+      ready = true;
+      tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    }
+    const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-tabs grid grid-cols-3 gap-2' }, ...tabs), holder, out, h('div', { class: 'mi-tools' }));
+    const root = h('div', { class: 'mi-root w-full min-w-0' }, explore);
+    el.append(root);
+    show(0);
+    return { destroy: () => { st.destroy(); root.remove(); } };
+  }
+
+  // ---------- Challenge ----------
+  // Soalnya sudah ada di kotak atas; di kolam hanya katak di angka awal. Tidak ada petunjuk jawaban.
+  function playChallenge(el, q, ctx) {
+    let st, root, pos, mood, repaint, pd, acting, page;
+    const build = () => {
+      st = createStage();
+      pos = q.a; mood = 'calm'; acting = undefined;
+      root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-page' }, st.root));
+      el.append(root);
+      repaint = fitted(st, p => {
+        page = p;
+        park(st, p);
+        const hoho = guide(st, p);
+        hoho.mood(mood);
+        pd = pond(st, p, p.tall ? 80 : 60, pos);
+        draggable(st, ctx, pd, n => { pos = n; if (mood !== 'calm') { mood = 'calm'; hoho.mood(mood); } });
+      });
+    };
+    const drop = () => { st.destroy(); root.remove(); };
+    build();
+    return {
+      getAnswer: () => {
+        const ok = numberLineToy.check(q, pos).correct;
+        mood = ok ? 'happy' : 'hmm';
+        repaint();
+        if (ok) st.burst(page.W / 2, page.H * 0.3);
+        else st.play(pd.body, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+        acting = st.wait(700);
+        return pos;
+      },
+      settle: () => acting,
+      reset: () => { drop(); build(); },
+      destroy: drop,
+    };
+  }
+
+  const part = params.get('part') || 'explore';
+  const toy = {
+    ...numberLineToy,
+    // Aplikasi memakai mode main untuk Measure It; mockup meminjam id-nya supaya tampilannya sama.
+    meta: { ...numberLineToy.meta, id: 'measureIt' },
+    explore: playExplore,
+    renderChallenge: playChallenge,
+  };
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: true, speech: createSpeech(), sfx: createSfx(), pack: numberLinePack, celebrate() {} };
+  let view;
+  const open = mode => {
+    view?.destroy();
+    view = renderToyScreen(app, {
+      toy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('explore'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+    });
+  };
+  open(part === 'explore' ? 'explore' : 'challenge');
+}
+</script>
+</body>
+</html>
