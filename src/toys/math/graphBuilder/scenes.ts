@@ -9,7 +9,7 @@ import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, PALE_GREEN, guide, meadow, sad, type Hoho } from '../mirrorMove/page';
 
 const INK = '#3a2a24';
-const TINT = ['#f0a04a', '#e8605a', '#62a653', '#7a6ad0'];
+export const TINT = ['#f0a04a', '#e8605a', '#62a653', '#7a6ad0'];
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 type Say = (text: string) => void;
 type ViewOf<T extends GraphView['type']> = Extract<GraphView, { type: T }>;
@@ -19,12 +19,12 @@ const mix = <T>(a: T[]): T[] => { const o = [...a]; for (let i = o.length - 1; i
 const clear = (st: Stage2D) => st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
 
 // ---------- pieces of paper ----------
-function paper(st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg) {
+export function paper(st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg) {
   const o = st.paper(st.el('g', {}, parent));
   st.el('rect', { x, y, width: w, height: ht, rx: 12, fill, stroke: INK, 'stroke-width': 2.5 }, o);
   return o;
 }
-function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg) {
+export function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg) {
   const e = st.el('text', { x, y, 'font-size': size, fill: INK }, parent, t);
   e.style.pointerEvents = 'none';
   return e;
@@ -32,16 +32,16 @@ function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, 
 function popUp(st: Stage2D, e: Element, delay = 0) {
   st.play(e, [{ scale: '1 0', rotate: '-4deg' }, { scale: '1 1', rotate: '0deg' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 }
-function pic(st: Stage2D, x: number, y: number, ch: string, size: number, parent: Element = st.svg, delay = 0) {
+export function pic(st: Stage2D, x: number, y: number, ch: string, size: number, parent: Element = st.svg, delay = 0) {
   const o = st.g(x, y, parent), body = st.el('g', { class: 'mi-pop' }, o);
   st.thing(ch, size, body);
   popUp(st, body, delay);
   return o;
 }
-const hop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 360 });
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
+export const hop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 360 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
 /** A ring under it and a finger-sized area over it: the picture itself is the button. */
-function friendButton(st: Stage2D, x: number, y: number, ch: string, size: number, label: string, fn: () => void, parent: Element = st.svg) {
+export function friendButton(st: Stage2D, x: number, y: number, ch: string, size: number, label: string, fn: () => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent), w = Math.max(62, size + 10), ht = Math.max(62, size + 14);
   st.el('ellipse', { class: 'mi-ring', cy: 2, rx: w / 2, ry: 11 }, o);
   st.thing(ch, size, st.el('g', { class: 'mi-bob' }, o));
@@ -61,13 +61,13 @@ function disc(st: Stage2D, x: number, y: number, mark: string, label: string, fn
 
 // ---------- towers ----------
 /** One paper block of a tower that stands on y = 232. */
-function block(st: Stage2D, x: number, i: number, fill: string, parent: Element = st.svg, ht = 26) {
-  const o = st.g(x, 232 - i * ht, parent);
+export function block(st: Stage2D, x: number, i: number, fill: string, parent: Element = st.svg, ht = 26, base = 232) {
+  const o = st.g(x, base - i * ht, parent);
   st.el('rect', { x: -24, y: -ht + 2, width: 48, height: ht - 3, rx: 6, fill, stroke: INK, 'stroke-width': 2.5 }, st.paper(st.el('g', {}, o)));
   o.dataset.role = 'block';
   return o;
 }
-function drop(st: Stage2D, e: Piece, delay = 0) {
+export function drop(st: Stage2D, e: Piece, delay = 0) {
   const [x, y] = e._p;
   st.place(e, x, y - 90);
   return st.go(e, x, y, { ms: 520, delay });
@@ -170,8 +170,8 @@ function towerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   say('Tap a friend. One friend, one block.');
 }
 
-const BASKETS = [['red', '#e8605a'], ['yellow', '#ffd23f'], ['green', '#7cc46a']];
-const THINGS = [['🍎', 'red', 'apple'], ['🍌', 'yellow', 'banana'], ['🍃', 'green', 'leaf'], ['🍓', 'red', 'strawberry'], ['🌻', 'yellow', 'sunflower'], ['🐸', 'green', 'frog']];
+export const BASKETS = [['red', '#e8605a'], ['yellow', '#ffd23f'], ['green', '#7cc46a']];
+export const THINGS = [['🍎', 'red', 'apple'], ['🍌', 'yellow', 'banana'], ['🍃', 'green', 'leaf'], ['🍓', 'red', 'strawberry'], ['🌻', 'yellow', 'sunflower'], ['🐸', 'green', 'frog']];
 function basketTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   meadow(st, BLUE_SKY);
   const pip = guide(st, 30, 298), inside = [0, 0, 0];
