@@ -33,11 +33,11 @@ function cube(st: Stage2D, x: number, y: number, parent: Element) {
   st.el('rect', { x: -8, y: -8, width: 16, height: 16, rx: 3, fill: '#ffcf3f', stroke: INK, 'stroke-width': 1.5 }, o);
   return o;
 }
-function rod(st: Stage2D, x: number, y: number, parent: Element) {
+function rod(st: Stage2D, x: number, y: number, parent: Element, len = 104) {
   const o = st.g(x, y, parent);
   o.dataset.role = 'rod';
-  st.el('rect', { x: -8, y: -52, width: 16, height: 104, rx: 4, fill: '#62c24c', stroke: INK, 'stroke-width': 1.8 }, o);
-  for (let i = 1; i < 10; i++) st.el('path', { d: `M-8 ${-52 + i * 10.4} H8`, stroke: '#fffdf7', 'stroke-width': 1.2 }, o);
+  st.el('rect', { x: -8, y: -len / 2, width: 16, height: len, rx: 4, fill: '#62c24c', stroke: INK, 'stroke-width': 1.8 }, o);
+  for (let i = 1; i < 10; i++) st.el('path', { d: `M-8 ${-len / 2 + i * len / 10} H8`, stroke: '#fffdf7', 'stroke-width': 1.2 }, o);
   return o;
 }
 export function house(st: Stage2D, x: number, y: number, n: number) {
@@ -48,16 +48,16 @@ export function house(st: Stage2D, x: number, y: number, n: number) {
   return o;
 }
 
-/** The bench: an upright phone has the cubes under the rods, a wide screen beside them. */
+/** The bench: an upright phone has the cubes under the rods, a wide screen beside them. Rods stand five to a row. */
 export const benchSize = (p: Page) => p.tall
-  ? { w: 300, h: 326, mid: 150, rodX: 22, step: 32, rodY: 120, cube: (k: number): [number, number] => [15 + (k % 10) * 30, 198 + Math.floor(k / 10) * 28], tie: [150, 298] as const }
-  : { w: 420, h: 240, mid: 210, rodX: 18, step: 30, rodY: 130, cube: (k: number): [number, number] => [310 + (k % 5) * 22, 175 - Math.floor(k / 5) * 22], tie: [354, 214] as const };
+  ? { w: 300, h: 380, mid: 150, rodX: 38, rodY: 100, cube: (k: number): [number, number] => [15 + (k % 10) * 30, 256 + Math.floor(k / 10) * 28], tie: [150, 352] as const }
+  : { w: 420, h: 240, mid: 210, rodX: 30, rodY: 94, cube: (k: number): [number, number] => [310 + (k % 5) * 22, 175 - Math.floor(k / 5) * 22], tie: [354, 214] as const };
 
 /** Ten rods and loose cubes. Breaking and tying never changes the number. */
 export function bench(st: Stage2D, p: Page, ctx: ToyContext, state: { t: number; o: number }, fresh: boolean, changed: (how: 'break' | 'tie') => void) {
   const g = benchSize(p), layer = st.el('g');
   for (let i = 0; i < state.t; i++) {
-    boxTap(st, rod(st, g.rodX + i * g.step, g.rodY, layer), g.step, 112, 'Break a ten into ones', () => {
+    boxTap(st, rod(st, g.rodX + (i % 5) * 56, g.rodY + Math.floor(i / 5) * 94, layer, 80), 56, 88, 'Break a ten into ones', () => {
       if (state.o + 10 > 29) return;
       state.t--; state.o += 10; ctx.sfx.tick(); changed('break');
     });
