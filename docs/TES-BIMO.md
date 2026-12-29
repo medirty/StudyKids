@@ -20,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
 
-- [ ] Layar penuh otomatis dimatikan. Di iPad atau HP, buka mainan kelas 1, ketuk-ketuk di Explore dan Challenge: layar tidak berubah jadi penuh sendiri, bilah alamat tetap ada, permainan tetap muat tanpa digulir.
+- [x] Layar penuh otomatis dimatikan. Di iPad atau HP, buka mainan kelas 1, ketuk-ketuk di Explore dan Challenge: layar tidak berubah jadi penuh sendiri, bilah alamat tetap ada, permainan tetap muat tanpa digulir.
