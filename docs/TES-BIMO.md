@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: 4 mainan Art & Design kelas 1 menunggu dicoba. Semua mainan kelas 1 sudah dipasang.**
+**Posisi sekarang: Fase 2, T-4 mode main: Color Lab kelas 1 menunggu dicoba. Semua mainan kelas 1 sudah dipasang.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,7 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
 
-- [ ] Color Lab kelas 1: Explore dan Challenge (kalimat tanggapan Challenge sekarang di atas gambar)
-- [ ] Line & Texture kelas 1: Explore, Challenge
-- [ ] Mood Board kelas 1: Explore, Challenge (seret kartu), "Show me" (tampilan baru)
-- [ ] Art Detective kelas 1: Explore, Challenge
+- [ ] Color Lab kelas 1: Explore dan Challenge (kalimat tanggapan Challenge sekarang di bawah gambar, sama seperti mainan lain)

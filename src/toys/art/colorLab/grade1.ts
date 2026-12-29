@@ -74,7 +74,7 @@ export function grade1Challenge(el: HTMLElement, q: Mix, ctx: ToyContext): Chall
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
   const say: Say = text => { if (st.alive()) out.textContent = text; }; // Challenge never speaks on its own
-  const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, out, h('div', { class: 'mi-page' }, st.root));
+  const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), out);
   el.append(root);
   const two = q.kind === 'mix' && q.given.length === 2;
   const { inner, pip, fit } = popUpRoom(st, two ? '#dff3d8' : '#f7e4f0',
