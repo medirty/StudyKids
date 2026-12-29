@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: mockup Place Value Blocks kelas 1 disetujui, berikutnya dipasang di aplikasi.**
+**Posisi sekarang: Fase 2, T-4 mode main: Place Value Blocks kelas 1 mode main dipasang, menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,3 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Place Value Blocks kelas 1, mode main: Explore (Tie a ten, Tallest, The queue) dan Challenge (geser pagar, urutkan bebek, antrean), di HP, iPad, dan laptop, tegak dan miring. Putar alat di tengah soal: jawaban tidak hilang.

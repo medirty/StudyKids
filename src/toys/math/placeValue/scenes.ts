@@ -1,15 +1,16 @@
 // Place Value Blocks as pop-up book scenes for grades 1-3 (approved mockup phase2-placevalue-popup.html).
-// Grade 1: a duck farm. Grade 2: Turtle's post office. Grade 3: a robot factory.
+// Grade 1: a duck farm (mode main, grade1.ts). Grade 2: Turtle's post office. Grade 3: a robot factory.
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { BuildQuestion, PictureGame, PlaceValueQuestion, PlaceValueResponse, QuizQuestion } from '../../../packs/math/placeValue';
 import type { PlaceValueAnswer } from './columns';
 import { isQuiz } from './shared';
 import { numberToWords } from './words';
 import { button, h } from '../../../ui/dom';
-import { chooser, tap } from '../measureIt/rest';
+import { grade1Explore, grade1Game, type PlayGame } from './grade1';
+import { chooser } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, PALE_GREEN, meadow, sad, type Hoho } from '../mirrorMove/page';
-import { at, box, boxTap, counter, cut, dragOn, slider, word } from '../count20/scenes';
+import { box, boxTap, counter, cut, word } from '../count20/scenes';
 
 const INK = '#3a2a24';
 const NIGHT = '#d9d3f2';
@@ -28,19 +29,6 @@ const grow = (st: Stage2D, e: Element, delay: number) => st.play(e, [{ scale: '0
 const press = (all: Element[], e: Element) => all.forEach(x => x.setAttribute('aria-pressed', String(x === e)));
 
 // ---------- paper counting things ----------
-function stick(st: Stage2D, x: number, y: number, parent: Element) {
-  const o = st.g(x, y, parent);
-  st.el('rect', { x: -4, y: -26, width: 8, height: 52, rx: 4, fill: '#ffcf3f', stroke: INK, 'stroke-width': 1.6 }, o);
-  return o;
-}
-/** Ten sticks tied with a red band. */
-function bundle(st: Stage2D, x: number, y: number, parent: Element, s = 1) {
-  const o = st.g(x, y, parent), k = st.el('g', { transform: `scale(${s})` }, o);
-  o.dataset.role = 'bundle';
-  for (let i = 0; i < 10; i++) st.el('rect', { x: -20 + i * 4, y: -28 + (i % 3) * 2, width: 6, height: 54, rx: 3, fill: '#ffcf3f', stroke: INK, 'stroke-width': 1.2 }, k);
-  st.el('rect', { x: -24, y: -4, width: 50, height: 11, rx: 5, fill: '#d8423a', stroke: INK, 'stroke-width': 2 }, k);
-  return o;
-}
 function cube(st: Stage2D, x: number, y: number, parent: Element) {
   const o = st.g(x, y, parent);
   o.dataset.role = 'cube';
@@ -54,31 +42,6 @@ function rod(st: Stage2D, x: number, y: number, parent: Element) {
   for (let i = 1; i < 10; i++) st.el('path', { d: `M-8 ${-52 + i * 10.4} H8`, stroke: '#fffdf7', 'stroke-width': 1.2 }, o);
   return o;
 }
-function duck(st: Stage2D, x: number, y: number, label: number, parent: Element = st.svg) {
-  const o = st.g(x, y, parent), b = cut(st, o, 'mi-bob');
-  st.el('ellipse', { cx: 0, cy: 8, rx: 34, ry: 23, fill: '#ffd766', stroke: INK, 'stroke-width': 2.5 }, b);
-  st.el('circle', { cx: 14, cy: -18, r: 19, fill: '#ffd766', stroke: INK, 'stroke-width': 2.5 }, b);
-  st.el('path', { d: 'M30 -20 l17 5 -17 8Z', fill: '#ff8a3c', stroke: INK, 'stroke-width': 2 }, b);
-  st.el('circle', { cx: 18, cy: -23, r: 3.5, fill: INK }, b);
-  word(st, -6, 17, label, 21, b);
-  return o;
-}
-const PALS = ['🐕', '🐈', '🐢', '🐼', '🐘'];
-const ORD = ['1st', '2nd', '3rd', '4th', '5th'];
-const ORD_NAMES = ['first', 'second', 'third', 'fourth', 'fifth'];
-/** Five friends waiting at the pond, the first one next to the flag. */
-function queueLine(st: Stage2D, onTap: (i: number) => void) {
-  st.el('path', { d: 'M356 120 q30 -14 40 0 v110 h-40Z', fill: '#4fb3ea', stroke: INK, 'stroke-width': 2.5 });
-  word(st, 372, 104, '🏁', 28);
-  return mix(PALS).map((p, i) => {
-    const o = st.g(312 - i * 62, 188);
-    st.thing(p, 48, st.el('g', { class: 'mi-bob' }, o));
-    o.prepend(st.el('rect', { class: 'mi-ring', x: -30, y: -72, width: 60, height: 92, rx: 14 }, o));
-    st.el('rect', { x: -30, y: -72, width: 60, height: 92, fill: 'transparent' }, o);
-    return tap(o, `Friend ${i + 1} from the flag`, () => onTap(i)) as Piece;
-  });
-}
-
 // ---------- grade 2 pieces ----------
 /** Ten rods on the left, loose cubes on the right. Breaking and tying never changes the number. */
 function bench(st: Stage2D, ctx: ToyContext, t: number, o: number, changed: (tens: number, ones: number, how: 'break' | 'tie') => void) {
@@ -149,85 +112,6 @@ function ball(st: Stage2D, n: number, parent: Element = st.svg) {
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
-
-/** Grade 1: tap straws, the tenth ties them all into one ten. */
-function tieTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const num = counter(st, 200, 30), layer = st.el('g'), tied = st.el('g');
-  let n = 0;
-  const draw = () => {
-    layer.replaceChildren();
-    tied.replaceChildren();
-    if (n >= 10) {
-      const b = bundle(st, 130, 150, tied, 1.5);
-      if (n === 10) st.play(b.firstElementChild!, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, easing: 'cubic-bezier(.3,1.7,.5,1)' });
-      word(st, 130, 216, '1 ten', 17, tied);
-    }
-    const ones = n >= 10 ? n - 10 : n;
-    for (let i = 0; i < ones; i++) {
-      const s = stick(st, n >= 10 ? 214 + i * 19 : 72 + i * 30, 150, layer);
-      s.dataset.role = 'stick';
-      if (i === ones - 1) drop(st, s.firstElementChild!);
-    }
-    num.set(n);
-  };
-  const feed = st.g(330, 250), b = cut(st, feed, 'mi-bob');
-  for (let i = 0; i < 4; i++) stick(st, -18 + i * 12, -6, b);
-  box(st, -34, 6, 68, 26, '#c98a4b', b, 8);
-  boxTap(st, feed, 84, 74, 'Add one straw', () => {
-    if (n >= 20) return say('Twenty. That is two tens.');
-    n++;
-    draw();
-    ctx.sfx.tick();
-    say(n === 10 ? 'Ten straws. Tie them. One ten!' : n > 10 ? `${numberToWords(n)}. One ten and ${numberToWords(n - 10)}.` : numberToWords(n));
-  });
-  const bin = st.g(110, 262);
-  box(st, -42, -20, 84, 40, '#fffdf7', bin);
-  word(st, 0, 6, '↺', 22, bin);
-  boxTap(st, bin, 84, 40, 'Start again', () => { n = 0; draw(); say('Zero. Start again.'); });
-  say('Tap the pile. Put straws on the table.');
-}
-
-/** Grade 1: tap a duck, its number grows into a tower. */
-function towerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st);
-  const seen = new Set<number>();
-  mix(Array.from({ length: 18 }, (_, i) => i + 3)).slice(0, 3).forEach((n, i) => {
-    const x = 110 + i * 110, col = st.el('g'), d = duck(st, x, 232, n);
-    boxTap(st, d, 86, 70, `Duck ${n}`, () => {
-      if (seen.has(n)) return say(numberToWords(n));
-      seen.add(n);
-      for (let k = 0; k < n; k++) {
-        const c = st.g(x + (k < 10 ? -10 : 10), 188 - (k % 10) * 16, col);
-        const r = st.el('rect', { x: -9, y: -7, width: 18, height: 14, rx: 3, fill: k < 10 ? '#62c24c' : '#ffcf3f', stroke: INK, 'stroke-width': 1.3 }, c);
-        grow(st, r, k * 45);
-      }
-      ctx.sfx.tick();
-      const v = [...seen];
-      say(v.length < 3 ? `${numberToWords(n)}.` : `The tallest is ${Math.max(...v)}. The shortest is ${Math.min(...v)}.`);
-    });
-  });
-  say('Tap each duck. Whose tower is tallest?');
-}
-
-/** Grade 1: places in a line. */
-function lineTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const flag = st.el('g');
-  const q: Piece[] = queueLine(st, i => {
-    press(q, q[i]);
-    flag.replaceChildren();
-    box(st, 312 - i * 62 - 30, 62, 60, 40, '#fffdf7', flag);
-    word(st, 312 - i * 62, 90, ORD[i], 20, flag, '#d8423a');
-    st.svg.append(flag);
-    ctx.sfx.tick();
-    say(`${ORD_NAMES[i]}. ${i ? `${plural(i, 'friend')} in front.` : 'Nobody in front.'}`);
-  });
-  say('Tap a friend. Which place is it?');
-}
 
 /** Grade 2: break a ten, the number stays. */
 function swapTopic(st: Stage2D, ctx: ToyContext, say: Say) {
@@ -396,13 +280,13 @@ function hillTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  1: [['Tie a ten', tieTopic], ['Tallest', towerTopic], ['The queue', lineTopic]],
   2: [['Break a ten', swapTopic], ['Digit worth', digitTopic], ['Nearest ten', streetTopic]],
   3: [['Number names', nameTopic], ['Unpack', unpackTopic], ['The hill', hillTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[1];
+  if (ctx.stage === 1) return grade1Explore(ctx, speak);
+  const topics = TOPICS[ctx.stage];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div');
@@ -434,80 +318,6 @@ interface Game {
 }
 type Maker = (st: Stage2D, q: PlaceValueQuestion, ctx: ToyContext) => Game;
 const num = (q: PlaceValueQuestion) => (q as QuizQuestion).nums ?? [];
-
-/** Grade 1: open the gate until the number is made. */
-const gateGame: Maker = (st, _q, ctx) => {
-  meadow(st, PALE_GREEN);
-  bundle(st, 58, 128, st.svg, 1.3);
-  word(st, 58, 186, '1 ten', 16);
-  const ones = st.el('g'), X = (i: number) => 117 + i * 30;
-  const gateX = (n: number) => X(n) - 5; // on the edge of the cover: the paper rim and the shake need more room than the gap between two straws has
-  const gate = st.g(gateX(0), 128), gb = cut(st, gate);
-  for (let i = 0; i < 9; i++) stick(st, X(i), 128, ones);
-  const cover = cut(st);
-  let v = 0;
-  const draw = () => {
-    cover.replaceChildren();
-    if (v < 9) box(st, X(v) - 13, 92, X(8) - X(v) + 28, 74, '#c98a4b', cover, 8);
-    st.place(gate, gateX(v), 128); // at once: a glide would pass over the straws
-    gate.setAttribute('aria-valuenow', String(v));
-  };
-  box(st, -6, -46, 12, 92, '#d8423a', gb, 6);
-  word(st, 0, 66, '⇆', 26, gate);
-  st.svg.append(gate);
-  const set = (n: number) => {
-    n = Math.max(0, Math.min(9, n));
-    if (n === v) return;
-    v = n;
-    draw();
-    ctx.sfx.tick();
-  };
-  slider(gate, 'The gate. Arrow keys move it.', d => set(v + d));
-  dragOn(st, p => p.y > 80 && p.y < 210, p => set(Math.round((p.x - gateX(0)) / 30)));
-  draw();
-  return {
-    answer: () => ({ t: 1, o: v }),
-    choose: a => set((a as PlaceValueAnswer).o ?? 0),
-    wrong: () => shake(st, gb),
-  };
-};
-
-/** Grade 1: waddle into line, smallest first. */
-const duckGame: Maker = (st, q, ctx) => {
-  const ns = num(q), line: number[] = [];
-  meadow(st, BLUE_SKY);
-  box(st, 70, 70, 300, 70, '#4fb3ea');
-  for (const i of [0, 1, 2]) st.el('ellipse', { cx: 130 + i * 90, cy: 116, rx: 36, ry: 9, fill: '#fffdf7', opacity: 0.7 });
-  word(st, 96, 58, 'smallest', 14);
-  word(st, 344, 58, 'biggest', 14);
-  const home = (i: number): [number, number] => [110 + i * 110, 218];
-  const ducks: Piece[] = ns.map((n, i) => boxTap(st, duck(st, ...home(i), n), 86, 70, `Duck ${n}`, () => {
-    const k = line.indexOf(i);
-    if (k >= 0) { line.splice(k, 1); void move(st, ducks[i], ...home(i)); } else line.push(i);
-    line.forEach((d, j) => void move(st, ducks[d], 130 + j * 90, 98));
-    ctx.sfx.tick();
-  }) as Piece);
-  return {
-    answer: () => (line.length < 3 ? null : line.map(i => ns[i]).join(', ')),
-    choose: a => {
-      for (const i of [...line]) click(ducks[i]);
-      for (const n of String(a).split(', ')) click(ducks[ns.indexOf(Number(n))]);
-    },
-    wrong: () => ducks.forEach(d => shake(st, d)),
-  };
-};
-
-/** Grade 1: tap the friend in that place. */
-const queueGame: Maker = (st, _q, ctx) => {
-  meadow(st, BLUE_SKY);
-  let pick: number | null = null;
-  const q: Piece[] = queueLine(st, i => { press(q, q[i]); pick = i; ctx.sfx.tick(); });
-  return {
-    answer: () => (pick === null ? null : ORD[pick]),
-    choose: a => click(q[ORD.indexOf(String(a))]),
-    wrong: () => { if (pick !== null) shake(st, q[pick]); },
-  };
-};
 
 /** Grade 2: same number, fewer tens. */
 const breakGame: Maker = (st, q, ctx) => {
@@ -649,34 +459,50 @@ const rollGame: Maker = (st, q, ctx) => {
   };
 };
 
-const GAMES: Record<PictureGame, Maker> = { ducks: duckGame, queue: queueGame, kite: kiteGame, post: postGame, worth: worthGame, roll: rollGame };
+const GAMES: Record<Exclude<PictureGame, 'ducks' | 'queue'>, Maker> = { kite: kiteGame, post: postGame, worth: worthGame, roll: rollGame };
 
-function makerFor(q: PlaceValueQuestion, stage: number): Maker {
-  if (isQuiz(q)) return GAMES[q.game!];
-  if (q.tens !== undefined) return breakGame;
-  return stage === 1 ? gateGame : plateGame;
+function makerFor(q: PlaceValueQuestion): Maker {
+  if (isQuiz(q)) return GAMES[q.game as keyof typeof GAMES];
+  return q.tens !== undefined ? breakGame : plateGame;
 }
 
 export function buildGame(el: HTMLElement, q: PlaceValueQuestion, ctx: ToyContext) {
-  const st = createStage(), pip: Hoho = guide(st);
-  const game = makerFor(q, ctx.stage)(st, q, ctx);
-  st.svg.append(pip); // Hoho stands in front of the scenery
-  const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
-  el.append(root);
+  const st = createStage();
+  let game: Game | PlayGame, pip: Hoho | undefined, root: HTMLElement;
+  if (ctx.stage === 1) {
+    // Mode main: the scene takes the shape of the free space, and redraws Hoho with everything else.
+    const play = grade1Game(st, q, ctx);
+    root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
+    el.append(root);
+    play.start();
+    game = play;
+  } else {
+    pip = guide(st);
+    game = makerFor(q)(st, q, ctx);
+    st.svg.append(pip); // Hoho stands in front of the scenery
+    root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
+    el.append(root);
+  }
   return { game, st, pip, root, destroy: () => { st.destroy(); root.remove(); } };
 }
 
 export function gameChallenge(el: HTMLElement, q: PlaceValueQuestion, ctx: ToyContext, correct: (a: PlaceValueResponse) => boolean): ChallengeView<PlaceValueResponse> {
   let page = buildGame(el, q, ctx);
+  let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then shows how Hoho feels about it.
     getAnswer: () => {
       const a = page.game.answer();
       if (a === null) return a;
-      if (correct(a)) page.st.win(200, 120, page.pip);
-      else { sad(page.st, page.pip); page.game.wrong?.(); }
+      if (!page.pip) {
+        (page.game as PlayGame).react(correct(a));
+        acting = page.st.wait(700);
+      } else if (correct(a)) page.st.win(200, 120, page.pip);
+      else { sad(page.st, page.pip); (page.game as Game).wrong?.(); }
       return a;
     },
+    // Mode main: the verdict waits until Hoho has reacted.
+    settle: () => acting,
     hasAnswer: () => page.game.answer() !== null,
     reset: () => { page.destroy(); page = buildGame(el, q, ctx); },
     destroy: () => page.destroy(),

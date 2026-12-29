@@ -143,7 +143,7 @@ const inScenes = (stage: Stage) => stage <= 3;
 function explore(el: HTMLElement, ctx: ToyContext): View {
   if (inScenes(ctx.stage)) {
     const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
-    const page = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
+    const page = h('div', { class: 'mi-root flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
     el.append(page);
     return { destroy: () => { scene.destroy(); page.remove(); } };
   }

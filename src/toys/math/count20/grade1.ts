@@ -16,12 +16,14 @@ const still = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'
 type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 type Say = (text: string, spoken?: string) => void;
 
-/** Draws a picture `lw` x `lh` as large as the page allows. */
-function place(st: Stage2D, p: Page, lw: number, lh: number, build: () => void) {
+/** Draws a picture `lw` x `lh` as large as the page allows. Returns where it went, for dragging. */
+export function place(st: Stage2D, p: Page, lw: number, lh: number, build: () => void) {
   const { W, H, tall } = p;
   const x0 = tall ? 6 : 100, y0 = 6, y1 = tall ? H - 70 : H - 6;
   const s = Math.min((W - 2 * x0) / lw, (y1 - y0) / lh);
-  group(st, `translate(${(W - lw * s) / 2} ${y0 + (y1 - y0 - lh * s) / 2}) scale(${s})`, build);
+  const ox = (W - lw * s) / 2, oy = y0 + (y1 - y0 - lh * s) / 2;
+  group(st, `translate(${ox} ${oy}) scale(${s})`, build);
+  return { s, ox, oy };
 }
 
 /** Two ten-frames, 300 wide, from y = top. `fresh` is the apple that just dropped in. */
@@ -173,7 +175,7 @@ export interface PlayGame extends Game {
 }
 
 /** What the three games share: the park, Hoho and their mood, and the redraw. */
-function scene(st: Stage2D, draw: (p: Page) => void) {
+export function scene(st: Stage2D, draw: (p: Page) => void) {
   let mood: 'calm' | 'happy' | 'hmm' = 'calm';
   let repaint = () => {};
   let hoho: ReturnType<typeof guide>;
@@ -191,6 +193,8 @@ function scene(st: Stage2D, draw: (p: Page) => void) {
     repaint: () => repaint(),
     /** The child did something new: Hoho calms down. */
     touched() { mood = 'calm'; repaint(); },
+    /** The same without drawing again (dragging): only Hoho's face changes. */
+    calm() { if (mood !== 'calm') { mood = 'calm'; hoho.mood('calm'); } },
     react(ok: boolean) {
       mood = ok ? 'happy' : 'hmm';
       repaint();
