@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Measure It kelas 1 selesai dan di-OK Bimo; mainan atau kelas berikutnya belum dipilih.**
+**Posisi sekarang: Fase 2, T-4 mode main: mockup Counting Jar (Count to 20) kelas 1 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-
+- [ ] Mockup Counting Jar kelas 1, mode main (`phase2-mode-main-count20.html`): tiga tab Explore (Count, Quick look, Handfuls) dan tiga soal Challenge (petik apel, lihat lalu tiru, toples mirip). Coba di HP dan iPad, tegak dan miring.

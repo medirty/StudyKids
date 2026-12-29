@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mockup mode main: Counting Jar kelas 1</title>
+<style>
+/* pemilih bagian dan alat (hanya bagian mockup, bukan bagian aplikasi) */
+body { margin: 0; }
+.chooser { height: 100dvh; display: flex; flex-direction: column; background: #2b2a28; color: #fff; font-family: Fredoka, sans-serif; }
+.chooser nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 0; align-items: center; }
+.chooser nav button, .chooser nav a { font: 600 15px Fredoka, sans-serif; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid #6b675f; background: #3a3833; color: #fff; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.chooser nav button[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #2b2a28; }
+.chooser .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; margin-top: 8px; }
+.chooser iframe { position: absolute; left: 50%; top: 50%; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 0 0 8px #111, 0 18px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const PARTS = [['explore', 'Explore'], ['all', 'Challenge campur'], ['make', 'Petik apel'], ['flash', 'Lihat lalu tiru'], ['estimate', 'Toples mirip']];
+
+if (location.protocol === 'file:') {
+  // Dibuka dengan klik dua kali: permainan asli butuh server. Pindah ke server kalau sudah jalan.
+  const url = 'http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-count20.html';
+  document.body.innerHTML = `<p style="font:600 20px/1.6 sans-serif;max-width:32em;margin:40px auto;padding:0 16px">Mockup ini butuh server. Buka terminal di folder StudyKids, jalankan <code>npm run dev</code>, lalu klik <a href="${url}">${url}</a></p>`;
+  fetch(url, { mode: 'no-cors' }).then(() => location.replace(url), () => {});
+} else if (!params.has('play')) {
+  // Satu iframe: tombol alat mengubah ukurannya, tombol bagian memuat ulang isinya.
+  const sizes = [['HP', 360, 640], ['HP miring', 740, 360], ['iPad', 768, 1024], ['iPad miring', 1180, 740], ['Laptop', 1366, 680]];
+  const root = document.getElementById('app');
+  root.className = 'chooser';
+  root.innerHTML = '<nav></nav><nav></nav><div class="stage"><iframe title="mode main" src="?play&part=explore"></iframe></div>';
+  const [partNav, sizeNav] = root.querySelectorAll('nav'), stage = root.querySelector('.stage'), frame = root.querySelector('iframe');
+  let now = 0;
+  const fit = () => {
+    const [, w, h] = sizes[now];
+    const k = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`;
+    frame.style.transform = `translate(-50%,-50%) scale(${k})`;
+  };
+  const row = (nav, names, on) => {
+    const all = names.map((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.onclick = () => { all.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); on(i); };
+      nav.append(b);
+      return b;
+    });
+  };
+  row(partNav, PARTS.map(p => p[1]), i => { frame.src = `?play&part=${PARTS[i][0]}`; });
+  row(sizeNav, sizes.map(([name, w, h]) => `${name} (${w}×${h})`), i => { now = i; fit(); });
+  const full = document.createElement('a');
+  full.href = '?play&part=explore'; full.textContent = 'Buka penuh (untuk HP/iPad asli)';
+  sizeNav.append(full);
+  addEventListener('resize', fit);
+  fit();
+} else {
+  await Promise.all([
+    import('@fontsource/fredoka/500.css'), import('@fontsource/fredoka/600.css'), import('@fontsource/fredoka/700.css'),
+    import('@fontsource/nunito/700.css'), import('/src/styles.css'),
+  ]);
+  const [{ count20Toy }, { renderToyScreen }, { createSpeech }, { createSfx }, { mulberry32 }] = await Promise.all([
+    import('/src/toys/math/count20/index.ts'), import('/src/ui/screens/toyScreen.ts'),
+    import('/src/core/speech.ts'), import('/src/core/sfx.ts'), import('/src/core/rng.ts'),
+  ]);
+  const [{ createStage }, { fitted, group, park, guide }, { box, word, boxTap, counter }, { button, h }, { numberWords }] = await Promise.all([
+    import('/src/toys/math/measureIt/stage.ts'), import('/src/toys/math/measureIt/grade1.ts'),
+    import('/src/toys/math/count20/scenes.ts'), import('/src/ui/dom.ts'), import('/src/toys/math/count20/shared.ts'),
+  ]);
+
+  const INK = '#3a2a24';
+
+  /** Pasang gambar berukuran lw x lh sebesar mungkin di atas latar. */
+  function place(st, p, lw, lh, build) {
+    const { W, H, tall } = p;
+    const x0 = tall ? 6 : 100, y0 = 6, y1 = tall ? H - 70 : H - 6;
+    const s = Math.min((W - 2 * x0) / lw, (y1 - y0) / lh);
+    group(st, `translate(${(W - lw * s) / 2} ${y0 + (y1 - y0 - lh * s) / 2}) scale(${s})`, build);
+  }
+
+  function apple(st, x, y, r, parent, drop) {
+    const o = st.g(x, y, parent), b = st.el('g', {}, o);
+    st.el('circle', { r, fill: '#e8413a', stroke: INK, 'stroke-width': 1.8 }, b);
+    st.el('path', { d: `M0 ${-r} q${r * 0.7} ${-r * 0.8} ${r} ${-r * 0.1} q${-r * 0.4} ${r * 0.6} ${-r} ${r * 0.1}Z`, fill: '#62c24c', stroke: INK, 'stroke-width': 1.2 }, b);
+    st.el('circle', { cx: -r * 0.35, cy: -r * 0.3, r: r * 0.22, fill: '#fff', opacity: 0.8 }, b);
+    o.style.pointerEvents = 'none';
+    if (drop !== undefined) st.play(b, [{ translate: '0 -46px', scale: '.9 1.15' }, { translate: '0 0', scale: '1.18 .82', offset: 0.7 }, { translate: '0 0', scale: '1 1' }], { duration: 420, delay: drop, easing: 'ease-in', fill: 'backwards' });
+    return o;
+  }
+
+  /** Dua ten-frame, lebar 300, mulai dari y = top. */
+  function frames(st, on, top, fresh, toggle) {
+    box(st, 6, top, 288, 100, '#f7e3b0');
+    box(st, 6, top + 106, 288, 100, '#f7e3b0');
+    for (let i = 0; i < 20; i++) {
+      const o = st.g(38 + (i % 5) * 56, top + 26 + Math.floor(i / 5) * 46 + (i > 9 ? 14 : 0));
+      st.el('rect', { x: -25, y: -21, width: 50, height: 43, rx: 10, fill: '#fffdf7', stroke: INK, 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, o);
+      if (on.has(i)) apple(st, 0, 2, 17, o, i === fresh ? 0 : undefined);
+      boxTap(st, o, 52, 44, `${on.has(i) ? 'Apple' : 'Empty spot'} ${i + 1}`, () => toggle(i));
+    }
+  }
+
+  /** Kotak bertutup: n apel terlihat, atau tutupnya bermata. */
+  function lookBox(st, x, y, n) {
+    const o = st.g(x, y);
+    box(st, -135, -70, 270, 140, '#fffdf7', o);
+    if (n !== null) { for (let i = 0; i < n; i++) apple(st, (i % 5 - 2) * 48, Math.floor(i / 5) * 52 - 26, 19, o); return o; }
+    st.el('rect', { x: -139, y: -74, width: 278, height: 148, rx: 14, fill: '#c98a4b', stroke: INK, 'stroke-width': 2.5 }, o);
+    st.el('path', { d: 'M-139 -24 H139 M-139 26 H139', fill: 'none', stroke: '#9a6038', 'stroke-width': 3 }, o);
+    for (const ex of [-22, 22]) {
+      st.el('ellipse', { cx: ex, cy: 0, rx: 11, ry: 15, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, o);
+      st.el('circle', { cx: ex, cy: 3, r: 6, fill: INK }, o);
+    }
+    return o;
+  }
+
+  // ---------- Explore ----------
+  // Tiap tab menyimpan ingatannya sendiri dan menggambar ulang darinya, jadi memutar alat tidak menghilangkan apa pun.
+  function countTopic(st, ctx, say) {
+    const on = new Set();
+    let fresh, repaint;
+    const told = () => say(`${on.size}: ${numberWords(on.size)}.`);
+    repaint = fitted(st, p => {
+      park(st, p);
+      guide(st, p);
+      place(st, p, 300, 268, () => {
+        const num = counter(st, 120, 26);
+        num.set(on.size);
+        frames(st, on, 56, fresh, i => { if (on.has(i)) on.delete(i); else on.add(i); fresh = on.has(i) ? i : undefined; ctx.sfx.tick(); told(); repaint(); });
+        const basket = st.g(252, 28), b = st.paper(st.el('g', { class: 'mi-bob' }, basket));
+        st.el('path', { d: 'M-22 -6 H22 L15 20 H-15Z M-14 -6 Q0 -32 14 -6', fill: '#c98a4b', stroke: INK, 'stroke-width': 2.5 }, b);
+        boxTap(st, basket, 62, 54, 'Put all the apples back', () => { on.clear(); fresh = undefined; say('All back in the basket. Zero.'); repaint(); });
+      });
+      fresh = undefined;
+    });
+    say('Tap a spot to put an apple in. Count them.');
+  }
+
+  const LOOK = [3, 5, 7, 4, 8, 6, 9, 2, 10];
+  let lookTurn = 0;
+  function peekTopic(st, ctx, say) {
+    let n = null, timer, repaint;
+    repaint = fitted(st, p => {
+      park(st, p);
+      guide(st, p);
+      place(st, p, 286, 156, () => {
+        lookBox(st, 143, 78, n);
+        boxTap(st, st.g(143, 78), 278, 148, 'Quick look', () => {
+          if (n !== null) return;
+          const now = LOOK[lookTurn++ % LOOK.length];
+          n = now;
+          ctx.sfx.tick();
+          say('Look!');
+          repaint();
+          timer = setTimeout(() => {
+            if (!st.alive()) return;
+            n = null;
+            repaint();
+            say(now > 5 ? `There were ${now}. A row of 5 and ${now - 5} more.` : `There were ${now}. One look!`);
+          }, 1500);
+        });
+      });
+    });
+    say('Tap the box. How many apples can you see?');
+    return () => clearTimeout(timer);
+  }
+
+  function handTopic(st, ctx, say) {
+    let n = 0, fresh = false, repaint;
+    repaint = fitted(st, p => {
+      park(st, p);
+      guide(st, p);
+      place(st, p, 180, 284, () => {
+        box(st, 12, 30, 156, 192, '#d8f1fb', st.svg, 30);
+        box(st, 32, 16, 116, 18, '#d8423a', st.svg, 6);
+        const fill = st.el('g');
+        for (let i = 0; i < n; i++) apple(st, 90 + (i % 5 - 2) * 27 + (Math.floor(i / 5) % 2 ? 6 : -6), 200 - Math.floor(i / 5) * 40, 15, fill, fresh && i >= n - 5 ? (i % 5) * 60 : undefined);
+        st.el('path', { d: 'M28 46 Q22 110 28 180', fill: 'none', stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.8 });
+        counter(st, 90, 256).set(n);
+        boxTap(st, st.g(90, 126), 156, 190, 'Drop a handful of five apples in', () => {
+          if (n >= 20) return say('The jar is full.');
+          n += 5;
+          fresh = true;
+          ctx.sfx.tick();
+          say(`About ${n}. ${n / 5} handful${n === 5 ? '' : 's'} of five.`);
+          repaint();
+        });
+        boxTap(st, st.g(90, 24), 130, 34, 'Empty the jar', () => { n = 0; say('Empty again.'); repaint(); });
+      });
+      fresh = false;
+    });
+    say('Tap the jar. Each handful is five.');
+  }
+
+  const TOPICS = [['🍎 Count', countTopic], ['👀 Quick look', peekTopic], ['✋ Handfuls', handTopic]];
+
+  function playExplore(el, ctx) {
+    const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
+    out.setAttribute('aria-live', 'polite');
+    const holder = h('div', { class: 'mi-page' });
+    let st, stop;
+    const tabs = TOPICS.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
+    const close = () => { stop?.(); st?.destroy(); };
+    function show(i) {
+      close();
+      const page = st = createStage();
+      let ready = false;
+      holder.replaceChildren(page.root);
+      stop = TOPICS[i][1](page, ctx, text => { if (!page.alive()) return; out.textContent = text; if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); });
+      ready = true;
+      tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    }
+    const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-tabs grid grid-cols-3 gap-2' }, ...tabs), holder, out, h('div', { class: 'mi-tools' }));
+    const root = h('div', { class: 'mi-root w-full min-w-0' }, explore);
+    el.append(root);
+    show(0);
+    return { destroy: () => { close(); root.remove(); } };
+  }
+
+  // ---------- Challenge ----------
+  // Petik apel: pohon dan keranjang (layar lebar: keranjang di samping pohon).
+  function treeGame(st, q, ctx) {
+    const picked = [];
+    let fresh, repaint, mood = 'calm';
+    return {
+      bind(r) { repaint = r; },
+      draw(p) {
+        park(st, p);
+        const hoho = guide(st, p);
+        hoho.mood(mood);
+        const wide = !p.tall;
+        place(st, p, wide ? 540 : 300, wide ? 210 : 300, () => {
+          for (const [cx, cy, r] of [[62, 80, 62], [150, 64, 70], [238, 80, 62], [100, 130, 54], [200, 130, 54]]) st.paper(st.el('circle', { cx, cy, r, fill: '#8fce6a' }));
+          const bx = wide ? 420 : 150, by = wide ? 160 : 248;
+          box(st, -114, -30, 228, 66, '#c98a4b', st.g(bx, by));
+          counter(st, bx, wide ? 66 : 196).set(picked.length);
+          boxTap(st, st.g(bx, by + 3), 228, 66, 'Put one apple back', () => { if (!picked.length) return; picked.pop(); fresh = undefined; mood = 'calm'; ctx.sfx.tick(); repaint(); });
+          for (let i = 0; i < 20; i++) {
+            const home = [38 + (i % 5) * 56, 30 + Math.floor(i / 5) * 40];
+            const k = picked.indexOf(i);
+            const [x, y] = k < 0 ? home : [bx - 95 + (k % 10) * 21, by - 8 + Math.floor(k / 10) * 24];
+            const o = st.g(x, y);
+            apple(st, 0, 0, k < 0 ? 15 : 11, o);
+            if (k < 0) boxTap(st, o, 52, 38, 'Pick an apple', () => { picked.push(i); fresh = i; mood = 'calm'; ctx.sfx.tick(); repaint(); });
+            else {
+              o.style.pointerEvents = 'none';
+              if (i === fresh) { st.place(o, ...home); void st.go(o, x, y, { ms: 420 }); }
+            }
+          }
+        });
+        fresh = undefined;
+      },
+      answer: () => picked.length,
+      react(ok) { mood = ok ? 'happy' : 'hmm'; repaint(); if (ok) st.burst(200, 120); },
+    };
+  }
+
+  // Lihat lalu tiru: kotak terbuka sebentar, lalu petak kosong.
+  function copyGame(st, q, ctx) {
+    const on = new Set();
+    let peek = true, fresh, repaint, mood = 'calm', timer;
+    return {
+      bind(r) {
+        repaint = r;
+        timer = setTimeout(() => { if (!st.alive()) return; peek = false; repaint(); }, 1500);
+      },
+      draw(p) {
+        park(st, p);
+        guide(st, p).mood(mood);
+        if (peek) place(st, p, 286, 156, () => { lookBox(st, 143, 78, q.target); });
+        else place(st, p, 300, 268, () => {
+          counter(st, 150, 26).set(on.size);
+          frames(st, on, 56, fresh, i => { if (on.has(i)) on.delete(i); else on.add(i); fresh = on.has(i) ? i : undefined; mood = 'calm'; ctx.sfx.tick(); repaint(); });
+        });
+        fresh = undefined;
+      },
+      answer: () => (on.size || null),
+      react(ok) { mood = ok ? 'happy' : 'hmm'; repaint(); if (ok) st.burst(200, 120); },
+      stop: () => clearTimeout(timer),
+    };
+  }
+
+  // Toples mirip: satu toples besar, tiga toples kecil yang diketuk.
+  function sampleGame(st, q, ctx) {
+    let pick = null, repaint, mood = 'calm';
+    const miniJar = (x, y, n, k) => {
+      const o = st.g(x, y), g = st.el('g', { transform: `scale(${k})` }, o);
+      box(st, -38, -40, 76, 88, '#d8f1fb', g, 16);
+      box(st, -28, -48, 56, 9, '#d8423a', g, 4);
+      for (let i = 0; i < n; i++) apple(st, (i % 5 - 2) * 13.5, 38 - Math.floor(i / 5) * 17, 7.5, g);
+      return o;
+    };
+    return {
+      bind(r) { repaint = r; },
+      draw(p) {
+        park(st, p);
+        guide(st, p).mood(mood);
+        const wide = !p.tall;
+        place(st, p, wide ? 500 : 330, wide ? 190 : 320, () => {
+          if (wide) miniJar(72, 100, q.target, 1.7); else miniJar(165, 82, q.target, 1.6);
+          q.options.forEach((v, i) => {
+            const x = wide ? 215 + i * 115 : 55 + i * 110, y = wide ? 100 : 222;
+            const o = miniJar(x, y, v, 1);
+            word(st, 0, 74, `about ${v}`, 18, o);
+            boxTap(st, o, 96, 108, `About ${v}`, () => { pick = v; mood = 'calm'; ctx.sfx.tick(); repaint(); });
+            o.setAttribute('aria-pressed', String(pick === v));
+          });
+        });
+      },
+      answer: () => pick,
+      react(ok) { mood = ok ? 'happy' : 'hmm'; repaint(); if (ok) st.burst(200, 120); },
+    };
+  }
+
+  const GAMES = { make: treeGame, flash: copyGame, estimate: sampleGame };
+
+  function playChallenge(el, q, ctx) {
+    let st, root, game, acting;
+    const build = () => {
+      st = createStage(); game = GAMES[q.kind](st, q, ctx); acting = undefined;
+      root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-page' }, st.root));
+      el.append(root);
+      game.bind(fitted(st, p => game.draw(p)));
+    };
+    const drop = () => { game.stop?.(); st.destroy(); root.remove(); };
+    build();
+    return {
+      getAnswer: () => {
+        const a = game.answer();
+        if (a === null) return -1;
+        game.react(count20Toy.check(q, a).correct);
+        acting = st.wait(700);
+        return a;
+      },
+      settle: () => acting,
+      ...(q.kind === 'make' ? {} : { hasAnswer: () => game.answer() !== null }),
+      reset: () => { drop(); build(); },
+      destroy: drop,
+    };
+  }
+
+  const part = params.get('part') || 'explore';
+  const toy = {
+    ...count20Toy,
+    // Aplikasi baru memakai mode main untuk Measure It; mockup meminjam id-nya supaya tampilannya sama.
+    meta: { ...count20Toy.meta, id: 'measureIt' },
+    explore: playExplore,
+    renderChallenge: playChallenge,
+    generateQuestions: (stage, count, rng) => {
+      const pool = Array.from({ length: 6 }, () => count20Toy.generateQuestions(stage, 10, rng)).flat();
+      const kinds = part in GAMES ? [part] : Object.keys(GAMES);
+      return Array.from({ length: count }, (_, i) => {
+        const list = pool.filter(q => q.kind === kinds[i % kinds.length]);
+        return { ...list[Math.floor(i / kinds.length) % list.length], id: `c${i}` };
+      });
+    },
+  };
+  const app = document.getElementById('app');
+  const ctx = { stage: 1, autoRead: true, speech: createSpeech(), sfx: createSfx(), celebrate() {} };
+  let view;
+  const open = mode => {
+    view?.destroy();
+    view = renderToyScreen(app, {
+      toy, stage: 1, mode, ctx, rng: mulberry32(Date.now() % 100000),
+      onHome: () => open('explore'), onBack: () => alert('✕ menutup permainan dan kembali ke daftar mainan.'), onMode: open,
+    });
+  };
+  open(part === 'explore' ? 'explore' : 'challenge');
+}
+</script>
+</body>
+</html>
