@@ -151,7 +151,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
     - [x] Hoho bersendi dipasang di aplikasi (`measureIt/hohoRig.ts`), di-OK Bimo 2026-12-29. Tes ditunda ke /gate (hanya cek tipe)
     - [x] Gerak Hoho dibuat halus (tiap frame, tanpa lompatan pose) dan jadi default di PRD dan skill `studykids-toy` (permintaan Bimo 2026-12-29). Menunggu dicoba. Tes ditunda ke /gate
     - [x] Mockup Number Line Hops kelas 1 mode main (`phase2-mode-main-numberline.html`), disetujui Bimo 2026-12-29. Pemasangan di aplikasi belum
-    - [ ] Perbaikan mode main Challenge: pesan setelah Check melayang di atas permainan sehingga ukurannya tidak berubah (`styles.css`, berlaku untuk semua mainan mode main), menunggu dicoba Bimo. Belum dilihat di browser oleh Claude. Tes ditunda ke /gate
+    - [x] Perbaikan mode main Challenge: pesan setelah Check melayang di atas permainan sehingga ukurannya tidak berubah (`styles.css`, berlaku untuk semua mainan mode main), di-OK Bimo 2026-12-29. Tes ditunda ke /gate
   - [x] Perbaikan suara di HP dan tablet (suara dibuka pada ketukan pertama, `speech.ts` dan `sfx.ts`), dicoba dan di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih; di /gate: jalankan tes baru di `tests/core/speech.test.ts`)
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
