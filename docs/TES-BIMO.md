@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Measure It kelas 2 (contoh) menunggu dicoba Bimo. Sesudah OK: sisa Math kelas 2 dengan agent paralel.**
+**Posisi sekarang: Fase 2, T-4 mode main: Math kelas 2 gelombang 1 (6 mainan) menunggu dicoba Bimo. Sesudah OK: gelombang 2 Math kelas 2.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,9 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It kelas 2, mode main, di HP dan iPad, tegak dan mendatar. Coba 6 tab Explore dan satu ronde Challenge: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa. Di soal jembatan, gergaji digeser dengan jari; di soal air, ketuk keran atau ember.
-- [ ] Measure It kelas 1 dan 2, tab Compare, di HP dan iPad: ukuran gambar sama sebelum dan sesudah mengetuk Length, Mass, atau Holds (tidak membesar).
+- [ ] Counting Jar kelas 2, mode main. Coba di HP (tegak dan mendatar) dan iPad: semua tab Explore dan satu ronde Challenge muat satu layar tanpa digulir, tidak ada gambar tertimpa, dan memutar alat di tengah soal tidak menghapus jawaban.
+- [ ] Place Value Blocks kelas 2, mode main. Batang puluhan agak sempit saat diketuk: cek apakah jari anak masih bisa mengenainya.
+- [ ] Number Line Hops kelas 2, mode main. Di Challenge, ketuk papan terakhir untuk membuang, putar alat (papan harus tetap), lalu Check.
+- [ ] Money Shop kelas 2, mode main. Di Explore bayar mainan lalu buka dua dompet; di Challenge taruh uang dan putar alat sebelum Check.
+- [ ] Patterns & Sequences kelas 2, mode main. Di Explore geser keranjang di dalam gambar (pengganti slider lama).
+- [ ] Fraction Pizza kelas 2, mode main. Di HP mendatar, cek lingkaran jawaban, kartu, dan stroberi masih bisa diketuk (agak kecil).

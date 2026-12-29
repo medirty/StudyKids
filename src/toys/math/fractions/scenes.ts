@@ -1,6 +1,6 @@
 // Fraction Pizza as pop-up book scenes for grades 1-3 (approved mockup phase2-fractions-popup.html).
-// Grade 1: halves (its own page, grade1.ts). Grade 2: quarters. Grade 3: parts of wholes and of groups.
-import type { ChallengeView, Stage, ToyContext, View } from '../../../core/types';
+// Grades 1 and 2 play in mode main (grade1.ts, grade2.ts). Grade 3: parts of wholes and of groups.
+import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion } from '../../../packs/math/fractions';
 import { button, h } from '../../../ui/dom';
 import { highlight } from '../../../ui/motion';
@@ -12,6 +12,8 @@ import { box, cut, word } from '../count20/scenes';
 import { narrator } from '../numberLine/scenes';
 import { isQuiz, spokenize } from './shared';
 import { grade1Challenge, grade1Explore, grade1Scene } from './grade1';
+import { grade2Explore } from './grade2';
+import { grade2Challenge, grade2Scene } from './grade2Challenge';
 import { fractionWords } from './words';
 
 const INK = '#3a2a24';
@@ -79,7 +81,7 @@ export function pizza(st: Stage2D, x: number, y: number, r: number, cuts: number
   return { o, els };
 }
 /** A bar of `n` equal squares. */
-function bar(st: Stage2D, x: number, y: number, w: number, n: number, ht = 46, parent: Element = st.svg) {
+export function bar(st: Stage2D, x: number, y: number, w: number, n: number, ht = 46, parent: Element = st.svg) {
   const o = st.g(x, y, parent), c = cut(st, o);
   st.el('rect', { x: -4, y: -4, width: w + 8, height: ht + 8, rx: 8, fill: '#8a5a34', stroke: INK, 'stroke-width': 2.5 }, c);
   const els = Array.from({ length: n }, (_, i) => {
@@ -90,7 +92,7 @@ function bar(st: Stage2D, x: number, y: number, w: number, n: number, ht = 46, p
   return { o, els };
 }
 /** Makes every slice or square a button. */
-function parts(els: Part[], name: string, fn: (i: number) => void) {
+export function parts(els: Part[], name: string, fn: (i: number) => void) {
   els.forEach((e, i) => {
     e.dataset.role = 'slice';
     e.classList.add('fp-slice');
@@ -108,7 +110,7 @@ export function berry(st: Stage2D, x: number, y: number) {
   st.el('path', { d: 'M-8 -10 L0 -7 L8 -10 L3 -15 L-3 -15Z', fill: '#62c24c', stroke: INK, 'stroke-width': 1.5 }, c);
   return o;
 }
-function marble(st: Stage2D, x: number, y: number, fill: string, r = 11) {
+export function marble(st: Stage2D, x: number, y: number, fill: string, r = 11) {
   const o = st.g(x, y), b = cut(st, o);
   const ball = st.el('circle', { r, fill, stroke: INK, 'stroke-width': 2 }, b);
   st.el('circle', { cx: -r / 3, cy: -r / 3, r: r / 4, fill: '#fff' }, b);
@@ -125,9 +127,9 @@ export function pet(st: Stage2D, name: string, x: number, y: number, k = 0.3, pa
   return o;
 }
 /** Round minus and plus buttons on each side of x. */
-export function stepper(st: Stage2D, x: number, y: number, label: string, fn: (d: number) => void, half = 46) {
+export function stepper(st: Stage2D, x: number, y: number, label: string, fn: (d: number) => void, half = 46, parent: Element = st.svg) {
   [['−', -half], ['+', half]].forEach(([t, dx]) => {
-    const o = st.g(x + Number(dx), y), b = cut(st, o);
+    const o = st.g(x + Number(dx), y, parent), b = cut(st, o);
     st.el('circle', { class: 'mi-ring', r: 30 }, o);
     o.append(b);
     st.el('circle', { r: 23, fill: '#047857', stroke: INK, 'stroke-width': 2.5 }, b);
@@ -140,92 +142,7 @@ export function stepper(st: Stage2D, x: number, y: number, label: string, fn: (d
 // ---------- Explore ----------
 interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho }
 type Topic = [string, (p: Page) => void];
-const cheer = (p: Page) => { p.pip.mood('happy'); p.pip.jump(); };
 
-function foldTopic({ st, say, ctx }: Page) {
-  table(st, '#e3f1da');
-  let n = 0;
-  const area = st.el('g'), caption = word(st, 200, 268, '', 21);
-  const paper = (w: number, ht: number) => box(st, 90, 56, w, ht, '#ffd766', area, 4);
-  const draw = () => {
-    area.replaceChildren();
-    st.el('rect', { x: 90, y: 56, width: 220, height: 140, rx: 4, fill: 'none', stroke: INK, 'stroke-width': 2.5, 'stroke-dasharray': '7 7' }, area);
-    const sheet = paper(n > 0 ? 110 : 220, n > 1 ? 70 : 140);
-    if (n) st.play(sheet, [{ transform: n === 1 ? 'scaleX(2)' : 'scaleY(2)', transformOrigin: '90px 56px' }, { transform: 'scale(1)', transformOrigin: '90px 56px' }], { duration: 500 });
-    caption.textContent = ['1 whole', '1/2', '1/4'][n];
-    st.el('rect', { x: 90, y: 56, width: 220, height: 140, fill: 'transparent' }, area);
-  };
-  tap(area, 'Fold the paper', () => {
-    n = (n + 1) % 3;
-    ctx.sfx.tick();
-    draw();
-    if (n === 0) st.el('path', { d: 'M200 56 V196 M90 126 H310', stroke: INK, 'stroke-width': 3, 'stroke-dasharray': '8 7' }, area);
-    say(['Open it. Four equal parts: four quarters make one whole.', 'Fold once. This is one half.', 'Fold again. This is one quarter. Two quarters make one half.'][n]);
-  });
-  draw();
-  say('Tap the paper to fold it.');
-}
-function bowlsTopic({ st, say, ctx }: Page) {
-  table(st);
-  const n = 4 * (2 + rnd(2)), each = n / 4;
-  const on = new Set<number>();
-  let dealt = 0, moving = false;
-  const bowls = [0, 1, 2, 3].map(i => {
-    const x = 62 + i * 92, o = st.g(x, 190), c = cut(st, o);
-    const shape = st.el('path', { d: 'M-40 0 H40 Q36 46 0 46 Q-36 46 -40 0Z', fill: '#cdeafb', stroke: INK, 'stroke-width': 2.5 }, c);
-    return { o, shape, x };
-  });
-  const beads = Array.from({ length: n }, (_, i) => marble(st, 130 + (i % 6) * 28, 66 + Math.floor(i / 6) * 26, PURPLE));
-  beads.forEach(b => b.classList.add('mi-ghost')); // a marble in a bowl must not block the tap
-  const caption = word(st, 200, 272, '', 20);
-  const deal = async () => {
-    if (moving || dealt >= n) return;
-    moving = true;
-    while (dealt < n) {
-      const i = dealt++, b = bowls[i % 4], nth = Math.floor(i / 4);
-      ctx.sfx.tick();
-      await st.go(beads[i], b.x - 14 + nth % 3 * 14, 184 - Math.floor(nth / 3) * 12, { ms: 170 });
-      if (!st.alive()) return;
-    }
-    moving = false;
-    say(`${n} shared into 4 bowls. Each bowl is one quarter. Tap the bowls.`);
-  };
-  bowls.forEach((b, i) => {
-    st.el('rect', { x: -42, y: -44, width: 84, height: 92, fill: 'transparent' }, b.o);
-    tap(b.o, `Bowl ${i + 1}`, () => {
-      if (moving || dealt < n) return void deal();
-      if (!on.delete(i)) on.add(i);
-      b.shape.setAttribute('fill', on.has(i) ? '#f6b45e' : '#cdeafb');
-      ctx.sfx.tick();
-      const k = on.size;
-      caption.textContent = k ? `${k}/4 of ${n} = ${k * each}` : '';
-      if (k) say(`${fractionWords(k, 4)} of ${n} is ${k * each}.`);
-    });
-  });
-  say(`Tap a bowl to share ${n} marbles.`);
-}
-function sameTopic(p: Page) {
-  const { st, say, pip, ctx } = p;
-  table(st, '#e3f1da');
-  const top = bar(st, 60, 66, 280, 2), low = bar(st, 60, 158, 280, 4);
-  const a = word(st, 370, 96, '0', 20), b = word(st, 370, 188, '0', 20);
-  const update = () => {
-    const x = count(top.els), y = count(low.els);
-    a.textContent = `${x}/2`;
-    b.textContent = `${y}/4`;
-    if (!x && !y) return;
-    const same = x / 2 === y / 4;
-    say(same ? `Same amount! ${fractionWords(x, 2)} is the same as ${fractionWords(y, 4)}.` : x / 2 > y / 4 ? 'The top is more.' : 'The bottom is more.');
-    if (same) cheer(p); else pip.mood('calm');
-  };
-  [top, low].forEach(({ els }) => parts(els, 'Square', i => {
-    const n = count(els) === i + 1 ? i : i + 1;
-    els.forEach((s, j) => s.paint(j < n));
-    ctx.sfx.tick();
-    update();
-  }));
-  say('Tap the two chocolate bars. Can they match?');
-}
 function sizeTopic({ st, say, ctx }: Page) {
   table(st, '#e3f1da');
   pizza(st, 125, 130, 78, 2, [1]);
@@ -293,15 +210,12 @@ function friendsTopic({ st, say, ctx }: Page) {
   say('Add friends with plus. Watch each part.');
 }
 
-type Grade = 2 | 3;
-const TOPICS: Record<Grade, Topic[]> = {
-  2: [['Fold it', foldTopic], ['Bowls', bowlsTopic], ['Same', sameTopic]],
-  3: [['Big, small', sizeTopic], ['Group', groupTopic], ['Add', addTopic], ['Share', friendsTopic]],
-};
+const TOPICS: Topic[] = [['Big, small', sizeTopic], ['Group', groupTopic], ['Add', addTopic], ['Share', friendsTopic]];
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
-  const topics = TOPICS[Math.min(ctx.stage, 3) as Extract<Stage, Grade>];
+  if (ctx.stage === 2) return grade2Explore(el, ctx);
+  const topics = TOPICS;
   let topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -394,49 +308,6 @@ export const CUTS: Record<string, number[]> = {
   'Four parts, some bigger than others': [60, 120, 240, 360],
 };
 
-function fairGame(p: Play): Game {
-  const { st, q } = p;
-  table(st);
-  const spots = mix(q.options.length === 4 ? [[95, 120], [250, 108], [150, 220], [320, 200]] : [[90, 110], [205, 200], [315, 110]]);
-  const ch = chooser(p.ctx);
-  q.options.forEach((o, i) => picture(p, ch, o, spots[i][0], spots[i][1], 104, 104, g => { pizza(st, 0, 0, 40, CUTS[o], [], g); }));
-  p.say('Tap a pizza.');
-  return cardGame(st, ch, q.target);
-}
-function nameGame(p: Play, d: number): Game {
-  const { st, q } = p;
-  table(st, '#e3f1da');
-  pizza(st, 200, 108, 66, d, [1]);
-  const ch = chooser(p.ctx);
-  q.options.forEach((t, i) => picture(p, ch, t, (i % 2) * 150 + 125, 214 + Math.floor(i / 2) * 56, 128, 52, o => wordCard(st, o, t)));
-  return cardGame(st, ch, q.target);
-}
-/** Move things one by one into the box on the right. */
-function moveGame({ st, ctx, q, say, locked }: Play, n: number): Game {
-  const strawberries = q.prompt.startsWith('What is half');
-  table(st, strawberries ? '#fdeccd' : '#e3f1da');
-  if (strawberries) { pet(st, 'Dog', 352, 190); plate(st, 280, 214, 70); }
-  else { pet(st, 'Panda', 348, 212); box(st, 214, 190, 116, 70, '#cdeafb'); }
-  const on = new Set<number>();
-  const things = Array.from({ length: n }, (_, i) => {
-    const x = 50 + (i % 5) * 40, y = 72 + Math.floor(i / 5) * 38;
-    const o = strawberries ? berry(st, x, y) : marble(st, x, y, PURPLE);
-    st.el('rect', { x: -19, y: -19, width: 38, height: 38, fill: 'transparent' }, o);
-    tap(o, `${strawberries ? 'Strawberry' : 'Marble'} ${i + 1}`, () => {
-      if (locked()) return;
-      const moved = !on.delete(i);
-      if (moved) on.add(i);
-      void st.go(o, moved ? 228 + (i % 5) * 22 : x, moved ? 200 + Math.floor(i / 5) * 17 : y, { ms: 380 });
-      ctx.sfx.tick();
-    });
-    return o;
-  });
-  say(strawberries ? 'Feed the dog.' : 'Fill the box.');
-  return {
-    answer: () => (on.size ? String(on.size) : null),
-    solve: () => things.slice(0, Number(q.target)).forEach(o => o.dispatchEvent(new Event('click'))),
-  };
-}
 /** Too many to move one by one: count the picture and pick a number. */
 function pileGame(p: Play, n: number): Game {
   const { st, q } = p;
@@ -445,43 +316,7 @@ function pileGame(p: Play, n: number): Game {
   Array.from({ length: n }, (_, i) => marble(st, 200 + (i % per - (Math.min(n, per) - 1) / 2) * dx, 56 + Math.floor(i / per) * (per === 20 ? 22 : 28), PURPLE, per === 20 ? 7 : 11));
   return cardGame(st, circles(p, 240), q.target);
 }
-/** How many wholes or halves or quarters, shown with pizzas. */
-function howManyGame(p: Play, k: number, toWhole: boolean): Game {
-  const { st, q } = p;
-  table(st, '#e3f1da');
-  if (toWhole) Array.from({ length: 2 * k }, (_, i) => halfPizza(st, 56 + (i % 5) * 72, 80 + Math.floor(i / 5) * 82, 30, i % 2));
-  else {
-    const gap = Math.min(110, 370 / k);
-    Array.from({ length: k }, (_, i) => pizza(st, 200 + (i - (k - 1) / 2) * gap, 118, Math.min(40, gap / 2 - 8), 1));
-  }
-  return cardGame(st, circles(p, 262), q.target);
-}
-function quarterGame({ st, ctx, q, say, locked }: Play, half: boolean): Game {
-  table(st);
-  chalk(st, 56, 66, half ? '1 half' : '1 whole');
-  let k = 0;
-  const area = st.el('g');
-  const draw = () => { area.replaceChildren(); pizza(st, 200, 130, 62, 4, [0, 1, 2, 3].map(i => i < k), area); };
-  draw();
-  stepper(st, 200, 262, 'Quarter', d => {
-    if (locked()) return;
-    k = Math.max(0, Math.min(4, k + d));
-    ctx.sfx.tick();
-    draw();
-  });
-  say('Add quarters with plus.');
-  return {
-    answer: () => (k ? String(k) : null),
-    solve: () => { k = Number(q.target); draw(); },
-  };
-}
-function stripGame(p: Play, d: number): Game {
-  const { st, q } = p;
-  table(st);
-  bar(st, 40, 86, 320, d).els[rnd(d)].paint(true, RED);
-  return cardGame(st, circles(p, 220, q.options, 30), q.target);
-}
-function rankGame(p: Play, grade: number): Game {
+function rankGame(p: Play): Game {
   const { st, q } = p;
   table(st, '#e3f1da');
   const game = cardGame(st, circles(p, 130, q.options, 42, 26), q.target);
@@ -489,7 +324,6 @@ function rankGame(p: Play, grade: number): Game {
     ...game,
     reveal: () => q.options.forEach((t, i) => {
       const x = 226 - (q.options.length - 1) * 55 + i * 110;
-      if (grade === 2) return void pizza(st, x, 232, 26, 4, [0, 1, 2, 3].map(j => j < value(t) * 4));
       bar(st, x - 42, 212, 84, Math.round(value(t) * 120), 22).els.forEach(e => { e.paint(true); e.setAttribute('stroke-width', '0'); });
     }),
   };
@@ -588,18 +422,11 @@ function cutShareGame({ st, ctx, say, locked }: Play, d: number): Game {
 }
 
 /** Picks the picture that fits the words of the question. */
-function quizGame(p: Play, grade: number): Game {
+function quizGame(p: Play): Game {
   const { q } = p, text = q.prompt;
   let m: RegExpMatchArray | null;
-  if (text.includes('Which cut did')) return fairGame(p);
-  if ((m = text.match(/into (\d+) equal parts\. What do we call/))) return nameGame(p, Number(m[1]));
-  if ((m = text.match(/^What is (half|a quarter|three quarters) of (\d+)\?/))) return Number(m[2]) <= 20 ? moveGame(p, Number(m[2])) : pileGame(p, Number(m[2]));
   if ((m = text.match(/^What is 1\/\d+ of (\d+)\?/))) return pileGame(p, Number(m[1]));
-  if ((m = text.match(/^How many wholes do (\d+) halves make/))) return howManyGame(p, Number(m[1]) / 2, true);
-  if ((m = text.match(/^How many quarters make 1 (whole|half)/))) return quarterGame(p, m[1] === 'half');
-  if ((m = text.match(/^How many (?:halves|quarters) are in (\d+)/))) return howManyGame(p, Number(m[1]), false);
-  if ((m = text.match(/into (\d+) equal parts\. What fraction/))) return stripGame(p, Number(m[1]));
-  if (text.startsWith('Which is the')) return rankGame(p, grade);
+  if (text.startsWith('Which is the')) return rankGame(p);
   if ((m = text.match(/same as (\S+)\?/))) return equalGame(p, m[1]);
   if ((m = text.match(/^What is (\S+) ([+−]) (\S+)\?/))) return sumGame(p, m[1], m[2], m[3]);
   if ((m = text.match(/^(\w+) eats half of a big .*?\. (\w+) eats/))) return bigGame(p, [m[1], m[2]]);
@@ -631,7 +458,7 @@ function buildGame(el: HTMLElement, q: FractionQuestion, ctx: ToyContext, note?:
   const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
   const lock = { on: false };
   const play = { st, ctx, say, locked: () => lock.on };
-  const game: Game = isQuiz(q) ? quizGame({ ...play, q }, ctx.stage) : paintGame(play, q);
+  const game: Game = isQuiz(q) ? quizGame({ ...play, q }) : paintGame(play, q);
   const pip = guide(st);
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, note ?? out);
   el.append(root);
@@ -640,6 +467,7 @@ function buildGame(el: HTMLElement, q: FractionQuestion, ctx: ToyContext, note?:
 
 export function gameChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): ChallengeView<FractionResponse> {
   if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
+  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
   let page = buildGame(el, q, ctx);
   const nothing = () => { const a = page.game.answer(); return a === null || a === 0; };
   return {
@@ -671,7 +499,7 @@ export function gameChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyCont
 export async function gameDemonstrate(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): Promise<View> {
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text: isQuiz(q) ? q.note : `${q.num}/${q.den} means ${q.num} of ${q.den} equal parts.` });
   note.style.visibility = 'hidden';
-  const page = ctx.stage === 1 ? grade1Scene(el, q, ctx, note) : buildGame(el, q, ctx, note);
+  const page = ctx.stage === 1 ? grade1Scene(el, q, ctx, note) : ctx.stage === 2 ? grade2Scene(el, q, ctx, note) : buildGame(el, q, ctx, note);
   page.st.root.style.pointerEvents = 'none'; // pictures are buttons, so the page stops listening
   const view: View = { destroy: page.destroy };
   const nar = narrator(ctx, () => page.root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
@@ -679,7 +507,7 @@ export async function gameDemonstrate(el: HTMLElement, q: FractionQuestion, ctx:
     nar.speak(spokenize(q.tip));
     if (!await nar.beat()) return view;
     page.game.solve();
-    (page.game as Game).reveal?.(); // grade 1 has no extra picture
+    (page.game as Game).reveal?.(); // only some games have an extra picture
     ctx.sfx.tick();
     nar.speak(spokenize(`The answer is ${q.target}.`));
   } else {

@@ -145,11 +145,18 @@ function handTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 const TOPICS = [['🍎 Count', countTopic], ['👀 Quick look', peekTopic], ['✋ Handfuls', handTopic]] as const;
 
 export function grade1Explore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
+  return playExplore(TOPICS, ctx, speak);
+}
+
+export type PlayTopic = readonly [string, (st: Stage2D, ctx: ToyContext, say: Say) => void | (() => void)];
+
+/** The mode main Explore page: tabs, one scene, one spoken line. */
+export function playExplore(topics: readonly PlayTopic[], ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let st: Stage2D | undefined, stop: void | (() => void);
-  const tabs = TOPICS.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
+  const tabs = topics.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   const close = () => { stop?.(); st?.destroy(); };
   function show(topic: number) {
     close();
@@ -157,7 +164,7 @@ export function grade1Explore(ctx: ToyContext, speak: (text: string) => void): {
     let ready = false; // the first line is shown, not spoken
     const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; if (ready) speak(spoken); };
     holder.replaceChildren(page.root);
-    stop = TOPICS[topic][1](page, ctx, say);
+    stop = topics[topic][1](page, ctx, say);
     ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
@@ -174,8 +181,8 @@ export interface PlayGame extends Game {
   react(ok: boolean): void;
 }
 
-/** What the three games share: the park, Hoho and their mood, and the redraw. */
-export function scene(st: Stage2D, draw: (p: Page) => void) {
+/** What the games share: the background, Hoho and their mood, and the redraw. */
+export function scene(st: Stage2D, draw: (p: Page) => void, back: (st: Stage2D, p: Page) => void = park) {
   let mood: 'calm' | 'happy' | 'hmm' = 'calm';
   let repaint = () => {};
   let hoho: ReturnType<typeof guide>;
@@ -183,7 +190,7 @@ export function scene(st: Stage2D, draw: (p: Page) => void) {
   return {
     start() {
       repaint = fitted(st, p => {
-        park(st, p);
+        back(st, p);
         hoho = guide(st, p);
         hoho.mood(mood);
         mid = [p.W / 2, p.H * 0.35];

@@ -1,5 +1,5 @@
 // Money Shop as pop-up book scenes for grades 1-3 (approved mockup phase2-money-popup.html).
-// Grade 1: the piggy bank (mode main, grade1.ts). Grade 2: the toy shop and two purses. Grade 3: two toys and the change.
+// Grades 1 and 2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts). Grade 3 is here: two toys and the change.
 import type { ChallengeView, Stage, ToyContext, View } from '../../../core/types';
 import type { MoneyQuestion } from '../../../packs/math/moneyShop';
 import { button, h } from '../../../ui/dom';
@@ -14,6 +14,8 @@ import {
   CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
 } from './money';
 import { grade1Challenge, grade1Explore } from './grade1';
+import { grade2Explore } from './grade2';
+import { grade2Challenge } from './grade2Challenge';
 
 const INK = '#3a2a24';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
@@ -29,16 +31,16 @@ export const WALLET: Record<CurrencyId, Record<Grade, number[]>> = {
 const MAX_ON_COUNTER = 10;
 
 const rnd = (n: number) => Math.floor(Math.random() * n);
-const between = (a: number, b: number) => a + rnd(b - a + 1);
-const oneOf = <T,>(a: T[]) => a[rnd(a.length)];
+export const between = (a: number, b: number) => a + rnd(b - a + 1);
+export const oneOf = <T,>(a: T[]) => a[rnd(a.length)];
 const gradeOf = (stage: Stage): Grade => (stage >= 3 ? 3 : stage as Grade);
 export const noun = (cur: CurrencyId, v: number) => `${spokenMoney(cur, v)} ${kindOf(cur, v)}`;
 
 // ---------- paper pieces ----------
-const hop = (st: Stage2D, e: Element, height = 16) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${height}px` }, { translate: '0 0' }], { duration: 340 });
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
-const popUp = (st: Stage2D, e: Element, delay = 0) => st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
-const inner = (o: Element) => o.lastElementChild!;
+export const hop = (st: Stage2D, e: Element, height = 16) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${height}px` }, { translate: '0 0' }], { duration: 340 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+export const popUp = (st: Stage2D, e: Element, delay = 0) => st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
+export const inner = (o: Element) => o.lastElementChild!;
 /** Text size that keeps `t` inside `w`. */
 const fit = (t: string, w: number, max: number) => Math.min(max, Math.floor(w / (t.length * 0.6)));
 
@@ -80,7 +82,7 @@ function wallet(st: Stage2D, cur: CurrencyId, values: number[], fn: (v: number, 
   });
 }
 /** Coins laid out in rows, centred on cx. */
-function layout(st: Stage2D, cur: CurrencyId, values: number[], cx: number, y: number, role: string, per = 4, parent: Element = st.svg, dx = 66, k = 1) {
+export function layout(st: Stage2D, cur: CurrencyId, values: number[], cx: number, y: number, role: string, per = 4, parent: Element = st.svg, dx = 66, k = 1) {
   return values.map((v, i) => {
     const r = Math.floor(i / per), inRow = Math.min(per, values.length - r * per);
     return coin(st, cur, v, cx - (inRow - 1) * dx / 2 + (i % per) * dx, y + r * 46, role, parent, k);
@@ -107,35 +109,35 @@ const THINGS: Record<string, string> = {
   'puzzle': `<path d="M-24 0 V-18 q12 4 12 -6 t-12 -6 V-48 H-6 q-4 -12 6 -12 t6 12 H24 V0Z" fill="#b58be0" ${L}/>`,
   'lunch box': `<path d="M-14 -38 q0 -14 14 -14 t14 14" fill="none" ${L}/><rect x="-28" y="-38" width="56" height="38" rx="8" fill="#62c24c" ${L}/><path d="M-28 -24 H28" fill="none" ${L}/>`,
 };
-const EXPLORE_THINGS = ['teddy bear', 'ball', 'kite', 'book'];
+export const EXPLORE_THINGS = ['teddy bear', 'ball', 'kite', 'book'];
 /** The things named in a question, in the order they are named. */
 const thingsIn = (prompt: string) => {
   const text = prompt.toLowerCase();
   return Object.keys(THINGS).map(name => [name, text.search(new RegExp(`\\ba ${name}\\b`))] as const)
     .filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([name]) => name);
 };
-function thing(st: Stage2D, x: number, y: number, name: string, k = 1, parent: Element = st.svg) {
+export function thing(st: Stage2D, x: number, y: number, name: string, k = 1, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = cut(st, o, 'mi-bob');
   b.innerHTML = THINGS[name];
   st.place(o, x, y, 0, k);
   return o;
 }
 /** The cat and the dog, the same friends as in the other scenes. */
-function pal(st: Stage2D, name: 'Cat' | 'Dog', x: number, y: number, size: number) {
+export function pal(st: Stage2D, name: 'Cat' | 'Dog', x: number, y: number, size: number) {
   const o = st.g(x, y), b = cut(st, o);
   b.innerHTML = `<g transform="scale(${size / 48})">${friend(name, 'calm', 0.34)}</g>`;
   return o;
 }
-function priceTag(st: Stage2D, x: number, y: number, t: string, w = 104) {
-  const o = st.g(x, y), b = cut(st, o);
+export function priceTag(st: Stage2D, x: number, y: number, t: string, w = 104, parent: Element = st.svg) {
+  const o = st.g(x, y, parent), b = cut(st, o);
   st.el('path', { d: `M${-w / 2} 0 L${-w / 2 + 14} -18 H${w / 2} V18 H${-w / 2 + 14}Z`, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
   st.el('circle', { cx: -w / 2 + 13, r: 4, fill: INK }, b);
   word(st, 6, 6, t, fit(t, w - 24, 18), b, '#d8423a').dataset.role = 'price';
   return o;
 }
 /** A number or a sum on a paper card. */
-function tag(st: Stage2D, x: number, y: number, t: string, role = 'tag', size = 24, w = 150) {
-  const o = st.g(x, y), b = st.el('g', {}, o);
+export function tag(st: Stage2D, x: number, y: number, t: string, role = 'tag', size = 24, w = 150, parent: Element = st.svg) {
+  const o = st.g(x, y, parent), b = st.el('g', {}, o);
   box(st, -w / 2, -21, w, 42, '#fffdf7', b);
   const text = word(st, 0, size * 0.35, t, fit(t || '0', w - 14, size), b, '#d8423a');
   text.dataset.role = role;
@@ -149,13 +151,13 @@ function tag(st: Stage2D, x: number, y: number, t: string, role = 'tag', size = 
   };
 }
 /** A purse: closed lid on top, coins come out of it. */
-function purse(st: Stage2D, x: number, y: number, name: string, color: string, parent: Element = st.svg) {
+export function purse(st: Stage2D, x: number, y: number, name: string, color: string, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = cut(st, o);
   b.innerHTML = `<path d="M-42 0 Q-48 -44 -16 -52 H16 Q48 -44 42 0Z" fill="${color}" ${L}/><path d="M-20 -52 q0 -16 20 -16 t20 16" fill="none" ${L}/><circle cy="-51" r="6" fill="#ffd766" ${L}/>`;
   word(st, 0, -14, name, 28, o, '#fffdf7');
   return o;
 }
-const PURSES: [string, string][] = [['A', '#6D5BD0'], ['B', '#2f9e77']];
+export const PURSES: [string, string][] = [['A', '#6D5BD0'], ['B', '#2f9e77']];
 
 /** Put the coins out one by one while the number grows. False once the page is gone. */
 async function countUp(st: Stage2D, ctx: ToyContext, coins: Piece[], values: number[], into: ReturnType<typeof tag>, fmt: (n: number) => string, from = 0) {
@@ -206,71 +208,7 @@ function counter(st: Stage2D, ctx: ToyContext, cur: CurrencyId, pool: number[], 
 // ---------- Explore ----------
 interface Page { st: Stage2D; ctx: ToyContext; cur: CurrencyId; say: Say; fmt: (n: number) => string; again: () => void }
 type Topic = [string, (p: Page) => void];
-const price2 = (cur: CurrencyId) => (cur === 'rupiah' ? 500 * between(2, 16) : 5 * between(3, 30));
 const guide = (st: Stage2D, x = 30, y = 298) => st.hohoAt(x, y, 0.36);
-
-/** Grade 2: pay at the toy shop and get the change. */
-function shopTopic({ st, ctx, cur, say, fmt, again }: Page) {
-  stall(st);
-  const price = price2(cur), name = oneOf(EXPLORE_THINGS);
-  const it = thing(st, 72, 190, name, 1.15);
-  const label = priceTag(st, 120, 60, fmt(price), 124);
-  guide(st);
-  const total = tag(st, 286, 60, fmt(0), 'tray-total', 22);
-  tap(label, 'Change the price', again);
-  inner(label).classList.add('mi-bob');
-  let change: Piece[] = [];
-  counter(st, ctx, cur, WALLET[cur][2], say, {
-    price, stopWhenPaid: true,
-    changed(paid) {
-      const n = sum(paid);
-      total.set(fmt(n));
-      change.forEach(c => c.remove());
-      change = [];
-      if (n < price) return say(`${spokenMoney(cur, price - n)} more.`);
-      if (n === price) {
-        hop(st, inner(it), 30);
-        st.burst(72, 150);
-        return say('Exactly right! No change.');
-      }
-      change = layout(st, cur, fewest(cur, n - price), 230, 188, 'change-item', 6, st.svg, 52, 0.8);
-      change.forEach((c, i) => popUp(st, inner(c), i * 120));
-      say(`Your change is ${spokenMoney(cur, n - price)}.`);
-    },
-  });
-  say(`The ${name} costs ${spokenMoney(cur, price)}. Tap money to pay. Tap the price tag for a new one.`);
-}
-
-/** Grade 2: open two purses and see which has more. */
-function pursesTopic({ st, cur, ctx, say, fmt }: Page) {
-  stall(st);
-  const make = () => Array.from({ length: between(2, 3) }, () => oneOf(WALLET[cur][2])).sort((a, b) => b - a);
-  const a = make();
-  let b = make();
-  while (sum(a) === sum(b)) b = make();
-  const sums = [a, b], opened: (number | undefined)[] = [undefined, undefined], started = [false, false];
-  guide(st);
-  PURSES.forEach(([name, color], i) => {
-    const x = 110 + i * 180, p = purse(st, x, 134, name, color);
-    p.dataset.role = 'purse';
-    st.el('rect', { x: -44, y: -70, width: 88, height: 74, fill: 'transparent' }, p);
-    tap(p, `Open purse ${name}`, async () => {
-      if (started[i]) return;
-      started[i] = true;
-      const total = tag(st, x, 268, fmt(0), 'purse-total', 22, 140);
-      const coins = layout(st, cur, sums[i], x, 170, 'compare-item', 2);
-      coins.forEach(c => { c.style.visibility = 'hidden'; });
-      if (!await countUp(st, ctx, coins, sums[i], total, fmt)) return;
-      opened[i] = sum(sums[i]);
-      const other = opened[1 - i];
-      if (other === undefined) return say(`Purse ${name} has ${spokenMoney(cur, opened[i]!)}. Now open the other one.`);
-      const w = opened[i]! > other ? i : 1 - i;
-      st.burst(110 + w * 180, 100);
-      say(`Purse ${PURSES[w][0]} has more. ${spokenMoney(cur, opened[w]!)} is more than ${spokenMoney(cur, opened[1 - w]!)}.`);
-    });
-  });
-  say('Tap a purse. Which one has more?');
-}
 
 /** Grade 3: tap two things and add the prices. */
 function twoTopic({ st, ctx, cur, say, fmt }: Page) {
@@ -342,15 +280,13 @@ function changeTopic({ st, ctx, cur, say, fmt }: Page) {
   say('Tap the dog. Count the change.');
 }
 
-// Grade 1 has its own page (grade1.ts).
-const TOPICS: Record<Exclude<Grade, 1>, Topic[]> = {
-  2: [['Shop', shopTopic], ['Purses', pursesTopic]],
-  3: [['Two things', twoTopic], ['Change', changeTopic]],
-};
+// Grades 1 and 2 have their own pages (grade1.ts, grade2.ts).
+const TOPICS: Topic[] = [['Two things', twoTopic], ['Change', changeTopic]];
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
-  const topics = TOPICS[gradeOf(ctx.stage) as Exclude<Grade, 1>];
+  if (ctx.stage === 2) return grade2Explore(el, ctx);
+  const topics = TOPICS;
   let cur = getCurrency(), topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -443,45 +379,6 @@ function turns(st: Stage2D) {
   };
 }
 
-function findGame({ st, ctx, q, cur, say, pip }: Play): Game {
-  stall(st);
-  const cat = pal(st, 'Cat', 96, 196, 92);
-  tag(st, 250, 96, money(cur, q.answer), 'wanted', 34, 190);
-  const turn = turns(st);
-  let chosen: number | null = null;
-  const coins = q.options.map((v, i) => {
-    const c = coin(st, cur, v, 96 + i * 84, 248, 'option', st.svg, 1.2);
-    inner(c).setAttribute('data-role', 'option-piece');
-    c.setAttribute('aria-pressed', 'false');
-    return coinButton(st, c, noun(cur, v), () => {
-      if (turn.busy()) return;
-      chosen = v;
-      coins.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-      hop(st, inner(c), 12);
-      ctx.sfx.tick();
-    });
-  });
-  return {
-    answer: () => chosen,
-    async react(ok) {
-      const c = coins[q.options.indexOf(chosen!)];
-      turn.start();
-      if (ok) {
-        await st.go(c, 140, 150, { ms: 600, s: 1.2 });
-        if (!st.alive()) return;
-        hop(st, inner(cat), 24);
-        st.win(200, 110, pip());
-        turn.end();
-        return say(`Yes! That is ${spokenMoney(cur, q.answer)}.`);
-      }
-      shake(st, inner(c));
-      sad(st, pip());
-      say('Look at the number on each one. Try again.');
-      turn.again();
-    },
-  };
-}
-
 function countGame(p: Play): Game {
   const { st, ctx, q, cur, say, fmt, pip } = p;
   stall(st);
@@ -506,47 +403,6 @@ function countGame(p: Play): Game {
       if (!await countUp(st, ctx, coins, q.items, total, fmt)) return;
       say('Now tap the card that matches.');
       turn.again(() => total.g.remove());
-    },
-  };
-}
-
-function compareGame({ st, ctx, q, cur, say, fmt, pip }: Play): Game {
-  stall(st);
-  const turn = turns(st);
-  let chosen: number | null = null;
-  const coins: Piece[][] = [];
-  const groups = q.purses.map((items, i) => {
-    const x = 110 + i * 180, [name, color] = PURSES[i], o = st.g(0, 0);
-    o.classList.add('ms-card');
-    st.el('rect', { class: 'mi-ring', x: x - 82, y: 42, width: 164, height: 214, rx: 30 }, o);
-    st.el('rect', { x: x - 82, y: 42, width: 164, height: 214, fill: 'transparent' }, o);
-    const bag = purse(st, x, 112, name, color, o);
-    coins[i] = layout(st, cur, items, x, 148, 'shown-item', 2, o);
-    o.dataset.role = 'purse';
-    o.setAttribute('aria-pressed', 'false');
-    return tap(o, `Purse ${name}`, () => {
-      if (turn.busy()) return;
-      chosen = i + 1;
-      groups.forEach(g => g.setAttribute('aria-pressed', String(g === o)));
-      hop(st, bag.firstElementChild!, 10);
-      ctx.sfx.tick();
-    });
-  });
-  return {
-    answer: () => chosen,
-    async react(ok) {
-      turn.start();
-      if (ok) {
-        st.win(110 + (q.answer - 1) * 180, 90, pip());
-        turn.end();
-        return say(`Yes! Purse ${PURSES[q.answer - 1][0]}.`);
-      }
-      sad(st, pip());
-      say('Count each purse.');
-      const totals = [0, 1].map(i => tag(st, 110 + i * 180, 274, '', 'purse-total', 20, 130));
-      for (const i of [0, 1]) if (!await countUp(st, ctx, coins[i], q.purses[i], totals[i], fmt)) return;
-      say('Now tap again.');
-      turn.again(() => totals.forEach(t => t.g.remove()));
     },
   };
 }
@@ -668,10 +524,10 @@ function notationGame(p: Play): Game {
   };
 }
 
-// 'read' is asked in grade 1 only.
-type Kind = Exclude<MoneyQuestion['kind'], 'read'>;
+// The other kinds are asked in grades 1 and 2 only.
+type Kind = Exclude<MoneyQuestion['kind'], 'read' | 'find' | 'compare'>;
 const GAMES: Record<Kind, (p: Play) => Game> = {
-  find: findGame, count: countGame, compare: compareGame,
+  count: countGame,
   pay: payGame, total: totalGame, change: changeGame, notation: notationGame,
 };
 
@@ -691,6 +547,7 @@ function buildGame(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) {
 
 export function gameChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): ChallengeView<number | null> {
   if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
+  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
   let page = buildGame(el, q, ctx);
   let seen: Promise<void> | void;
   return {
@@ -716,7 +573,7 @@ export async function gameDemonstrate(el: HTMLElement, q: MoneyQuestion, ctx: To
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result' });
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, note);
   el.append(root);
-  if (ctx.stage === 1) { // mode main sizes the picture through .mi-page
+  if (ctx.stage !== 3) { // mode main sizes the picture through .mi-page
     const holder = h('div', { class: 'mi-page' });
     st.root.replaceWith(holder);
     holder.append(st.root);

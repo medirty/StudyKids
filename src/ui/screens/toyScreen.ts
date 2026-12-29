@@ -40,7 +40,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
 
   // Mode main (T-4): the game fills the screen. Toys move over one by one, grade 1 first.
   const play = ['measureIt', 'count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'shapes', 'clock', 'graphBuilder', 'mirrorMove', 'timeTrip', 'treasureMap', 'causeChain', 'myPlanet', 'questionQuest', 'sourceSleuth', 'teamUp', 'whoseView', 'colorLab', 'lineTexture', 'moodBoard', 'artDetective'].includes(toy.meta.id) && props.stage === 1
-    || toy.meta.id === 'measureIt' && props.stage === 2;
+    || ['measureIt', 'count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions'].includes(toy.meta.id) && props.stage === 2;
 
   const modePill = h('div', { class: 'inline-flex rounded-full bg-sand p-1 border-2 border-amber-200' });
   for (const [m, label] of [['explore', '🧭 Explore'], ['challenge', '⭐ Challenge']] as const) {

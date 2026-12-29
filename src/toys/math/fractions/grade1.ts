@@ -13,18 +13,19 @@ import { isQuiz, spokenize } from './shared';
 
 type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 type Say = (text: string) => void;
+type Hoho = ReturnType<typeof guide>;
 
-const hop = (st: Stage2D, e: Element, y = 14) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${y}px` }, { translate: '0 0' }], { duration: 340 });
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
-const wall = (st: Stage2D, p: Page, colour: string) => scene(st, p, colour, 250, 150);
+export const hop = (st: Stage2D, e: Element, y = 14) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${y}px` }, { translate: '0 0' }], { duration: 340 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+export const wall = (st: Stage2D, p: Page, colour: string) => scene(st, p, colour, 250, 150);
 /** A see-through button over pieces that are drawn already. */
-function area(st: Stage2D, layer: Element, x: number, y: number, w: number, ht: number, label: string, fn: () => void) {
+export function area(st: Stage2D, layer: Element, x: number, y: number, w: number, ht: number, label: string, fn: () => void) {
   return boxTap(st, st.g(x, y, layer), w, ht, label, fn);
 }
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
-interface Topic<S> { name: string; start: () => S; hello: (s: S) => string; draw: (play: Play, s: S) => void }
+interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext; pip: () => Hoho }
+export interface Topic<S> { name: string; start: () => S; hello: (s: S) => string; draw: (play: Play, s: S) => void }
 
 /** Two ways to cut the pizza: only the cut through the middle is fair. */
 const cutIt: Topic<{ fair?: boolean }> = {
@@ -126,23 +127,27 @@ const joinIt: Topic<{ joined: boolean[] }> = {
 
 const TOPICS = [cutIt, shareIt, joinIt] as unknown as Topic<object>[];
 
-export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
+export const grade1Explore = (el: HTMLElement, ctx: ToyContext): View => playExplore(el, ctx, TOPICS);
+
+/** The Explore page of mode main: one tab for each topic. */
+export function playExplore(el: HTMLElement, ctx: ToyContext, topics: Topic<object>[]): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let topic = 0;
   let st: Stage2D | undefined;
   const say: Say = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(spokenize(text)).catch(() => {}); };
-  const tabs = TOPICS.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
+  const tabs = topics.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show() {
     st?.destroy();
     const page = st = createStage();
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-    const t = TOPICS[topic], state = t.start();
+    const t = topics[topic], state = t.start();
     out.textContent = t.hello(state);
-    fitted(page, p => { t.draw({ st: page, p, say, ctx }, state); guide(page, p); });
+    let hoho: Hoho;
+    fitted(page, p => { t.draw({ st: page, p, say, ctx, pip: () => hoho }, state); hoho = guide(page, p); });
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
@@ -155,12 +160,19 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
 
 // ---------- Challenge ----------
 /** What the child did is kept outside the drawing, so turning the device keeps it. */
-interface State { chosen: string | null; on: Set<number>; busy: boolean }
-interface Round { st: Stage2D; p: Page; state: State; ctx: ToyContext }
-interface Drawn { solve: () => void; paint?: (i: number) => void }
+export interface State { chosen: string | null; on: Set<number>; busy: boolean }
+export interface Round { st: Stage2D; p: Page; state: State; ctx: ToyContext }
+export interface Drawn {
+  solve: () => void;
+  paint?: (i: number) => void;
+  /** Only when the answer is not the chosen card or the number of coloured parts. */
+  answer?: () => FractionResponse;
+  /** Extra picture once the answer is right. */
+  reveal?: () => void;
+}
 
 /** The pictures that are the answers. The ring follows the shape: round for pizzas and numbers. */
-function choices(r: Round, q: QuizQuestion, layer: Element, spots: number[][], w: number, ht: number, draw: (o: Piece, option: string) => void): Drawn {
+export function choices(r: Round, q: QuizQuestion, layer: Element, spots: number[][], w: number, ht: number, draw: (o: Piece, option: string) => void): Drawn {
   const all: Piece[] = q.options.map((option, i) => {
     const o = r.st.g(spots[i][0], spots[i][1], layer);
     o.classList.add('fp-card');
@@ -178,14 +190,14 @@ function choices(r: Round, q: QuizQuestion, layer: Element, spots: number[][], w
   });
   return { solve: () => { all[q.options.indexOf(q.target)].dispatchEvent(new Event('click')); } };
 }
-const sign = (st: Stage2D, layer: Element, x: number, y: number, t: string, w: number, size: number) => {
+export const sign = (st: Stage2D, layer: Element, x: number, y: number, t: string, w: number, size: number) => {
   const o = st.g(x, y, layer);
   box(st, -w / 2, -size * 0.8, w, size * 1.6, '#fffdf7', o);
   word(st, 0, size * 0.35, t, size, o);
 };
 
 /** Colour the slices of one big pizza. */
-function paintScene(r: Round, num: number, den: number): Drawn {
+export function paintScene(r: Round, num: number, den: number): Drawn {
   const { st, p, state, ctx } = r;
   const layer = wall(st, p, '#fdeccd');
   const { els } = pizza(st, p.tall ? 194 : 240, p.tall ? 264 : 135, p.tall ? 160 : 122, den, Array.from({ length: den }, (_, i) => state.on.has(i)), layer);
@@ -205,7 +217,7 @@ function paintScene(r: Round, num: number, den: number): Drawn {
   return { paint, solve: () => els.forEach((_, i) => i < num && paint(i)) };
 }
 /** Which pizza is cut in halves. */
-function cutScene(r: Round, q: QuizQuestion): Drawn {
+export function cutScene(r: Round, q: QuizQuestion): Drawn {
   const { st, p } = r;
   const layer = wall(st, p, '#fdeccd');
   const spots = q.options.map((_, i) => p.tall ? [[99, 130], [289, 130], [99, 320], [289, 320]][i] : [75 + i * 150, 130]);
@@ -213,7 +225,7 @@ function cutScene(r: Round, q: QuizQuestion): Drawn {
   return choices(r, q, layer, spots, d, d, (o, option) => { pizza(st, 0, 0, d / 2 - 12, CUTS[option], [], o); });
 }
 /** What is one part called. */
-function nameScene(r: Round, q: QuizQuestion, parts: number): Drawn {
+export function nameScene(r: Round, q: QuizQuestion, parts: number): Drawn {
   const { st, p } = r;
   const layer = wall(st, p, '#e3f1da');
   pizza(st, p.tall ? 194 : 142, p.tall ? 134 : 135, p.tall ? 118 : 108, parts, [true], layer);
@@ -224,23 +236,26 @@ function nameScene(r: Round, q: QuizQuestion, parts: number): Drawn {
     word(st, 0, 8, option, 24, o);
   });
 }
-/** Half of a number: feed the dog by moving strawberries onto its plate. */
-function feedScene(r: Round, n: number): Drawn {
+export interface Food { make: (st: Stage2D) => Piece; holder: (st: Stage2D, x: number, y: number, rx: number) => Element; pet: string; name: string; text: string }
+const STRAWBERRIES: Food = { make: st => berry(st, 0, 0), holder: plate, pet: 'Dog', name: 'Strawberry', text: 'Feed the dog' };
+
+/** A part of a number: move things one by one to the friend. */
+export function feedScene(r: Round, n: number, want: number, food = STRAWBERRIES): Drawn {
   const { st, p, state, ctx } = r;
   const layer = wall(st, p, '#fdeccd');
   const size = p.tall ? 1.7 : 1.5;
-  const dish = plate(st, p.tall ? 164 : 450, p.tall ? 374 : 226, p.tall ? 150 : 140);
+  const dish = food.holder(st, p.tall ? 164 : 450, p.tall ? 374 : 226, p.tall ? 150 : 140);
   layer.append(dish);
-  pet(st, 'Dog', p.tall ? 338 : 516, p.tall ? 332 : 170, p.tall ? 0.45 : 0.55, layer);
-  sign(st, layer, p.tall ? 140 : 384, p.tall ? 444 : 40, 'Feed the dog', 176, 22);
+  pet(st, food.pet, p.tall ? 338 : 516, p.tall ? 332 : 170, p.tall ? 0.45 : 0.55, layer);
+  sign(st, layer, p.tall ? 140 : 384, p.tall ? 444 : 40, food.text, 176, 22);
   const start = (i: number): [number, number] => p.tall ? [54 + (i % 5) * 70, 36 + Math.floor(i / 5) * 62] : [34 + (i % 5) * 56, 42 + Math.floor(i / 5) * 60];
   const fed = (i: number): [number, number] => [(p.tall ? 76 : 362) + (i % 5) * 44, (p.tall ? 354 : 210) + Math.floor(i / 5) * 12];
   const things = Array.from({ length: n }, (_, i) => {
-    const o = berry(st, 0, 0);
+    const o = food.make(st);
     st.place(o, ...(state.on.has(i) ? fed(i) : start(i)), 0, size);
     st.el('rect', { x: -17, y: -17, width: 34, height: 34, fill: 'transparent' }, o);
     layer.append(o);
-    return tap(o, `Strawberry ${i + 1}`, () => {
+    return tap(o, `${food.name} ${i + 1}`, () => {
       if (state.busy) return;
       const moved = !state.on.delete(i);
       if (moved) state.on.add(i);
@@ -248,10 +263,13 @@ function feedScene(r: Round, n: number): Drawn {
       ctx.sfx.tick();
     });
   });
-  return { solve: () => things.slice(0, Math.floor(n / 2)).forEach(o => o.dispatchEvent(new Event('click'))) };
+  return {
+    answer: () => (state.on.size ? String(state.on.size) : null),
+    solve: () => things.slice(0, want).forEach(o => o.dispatchEvent(new Event('click'))),
+  };
 }
 /** How many wholes or halves: count the pizzas, tap a number. */
-function howManyScene(r: Round, q: QuizQuestion, k: number, toWhole: boolean): Drawn {
+export function howManyScene(r: Round, q: QuizQuestion, k: number, toWhole: boolean): Drawn {
   const { st, p } = r;
   const layer = wall(st, p, '#e3f1da');
   if (toWhole) {
@@ -262,10 +280,10 @@ function howManyScene(r: Round, q: QuizQuestion, k: number, toWhole: boolean): D
       layer.append(halfPizza(st, x, (p.tall ? 64 : 54) + Math.floor(i / per) * (p.tall ? 104 : 94), p.tall ? 40 : 42, side));
     });
   } else {
-    const per = p.tall ? 3 : 5;
+    const per = p.tall ? 3 : 6, gap = p.tall ? 128 : Math.min(112, 580 / k);
     Array.from({ length: k }, (_, i) => {
       const line = Math.floor(i / per), inLine = Math.min(per, k - line * per);
-      pizza(st, (p.tall ? 194 : 300) + ((i % per) - (inLine - 1) / 2) * (p.tall ? 128 : 112), p.tall ? 90 + line * 140 : 92, p.tall ? 52 : 46, 1, [], layer);
+      pizza(st, (p.tall ? 194 : 300) + ((i % per) - (inLine - 1) / 2) * gap, p.tall ? 90 + line * 140 : 92, p.tall ? 52 : Math.min(46, gap / 2 - 8), 1, [], layer);
     });
   }
   const spots = q.options.map((_, i) => [p.tall ? 50 + i * 96 : 150 + i * 100, p.tall ? 386 : 230]);
@@ -282,30 +300,27 @@ function draw(r: Round, q: FractionQuestion): Drawn {
   let m: RegExpMatchArray | null;
   if (text.includes('Which cut did')) return cutScene(r, q);
   if ((m = text.match(/into (\d+) equal parts\. What do we call/))) return nameScene(r, q, Number(m[1]));
-  if ((m = text.match(/^What is half of (\d+)\?/))) return feedScene(r, Number(m[1]));
+  if ((m = text.match(/^What is half of (\d+)\?/))) return feedScene(r, Number(m[1]), Number(q.target));
   if ((m = text.match(/^How many wholes do (\d+) halves make/))) return howManyScene(r, q, Number(m[1]) / 2, true);
   if ((m = text.match(/^How many halves are in (\d+)/))) return howManyScene(r, q, Number(m[1]), false);
   throw new Error(`not a grade 1 question: ${text}`);
 }
 
 /** One question's picture. Used by Challenge and by "Show me", which puts its note under it. */
-export function grade1Scene(el: HTMLElement, q: FractionQuestion, ctx: ToyContext, note?: HTMLElement) {
+export function grade1Scene(el: HTMLElement, q: FractionQuestion, ctx: ToyContext, note?: HTMLElement, make: (r: Round, q: FractionQuestion) => Drawn = draw) {
   const st = createStage();
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), note ?? null);
   el.append(root);
   const state: State = { chosen: null, on: new Set(), busy: false };
   let page!: Page, drawn!: Drawn, hoho!: ReturnType<typeof guide>;
-  fitted(st, p => { page = p; drawn = draw({ st, p, state, ctx }, q); hoho = guide(st, p); });
-  const answer = (): FractionResponse => {
-    if (!isQuiz(q)) return state.on.size;
-    return q.prompt.startsWith('What is half') ? (state.on.size ? String(state.on.size) : null) : state.chosen;
-  };
+  fitted(st, p => { page = p; drawn = make({ st, p, state, ctx }, q); hoho = guide(st, p); });
+  const answer = (): FractionResponse => (drawn.answer ? drawn.answer() : isQuiz(q) ? state.chosen : state.on.size);
   return {
     st, root, answer,
-    game: { solve: () => drawn.solve(), paint: (i: number) => drawn.paint?.(i) },
+    game: { solve: () => drawn.solve(), paint: (i: number) => drawn.paint?.(i), reveal: () => drawn.reveal?.() },
     async react(ok: boolean) {
       state.busy = true;
-      if (ok) { hop(st, st.root, 8); return st.win(page.W / 2, page.H * 0.35, hoho); }
+      if (ok) { drawn.reveal?.(); hop(st, st.root, 8); return st.win(page.W / 2, page.H * 0.35, hoho); }
       shake(st, st.root);
       hoho.mood('hmm');
       await st.wait(1200);
@@ -316,8 +331,8 @@ export function grade1Scene(el: HTMLElement, q: FractionQuestion, ctx: ToyContex
 }
 
 // The scene never says which one is right: the question stands above it.
-export function grade1Challenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): ChallengeView<FractionResponse> {
-  let view = grade1Scene(el, q, ctx);
+export function grade1Challenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext, scene = grade1Scene): ChallengeView<FractionResponse> {
+  let view = scene(el, q, ctx);
   let acting: Promise<void> | undefined;
   const has = () => { const a = view.answer(); return a !== null && a !== 0; };
   return {
@@ -330,7 +345,7 @@ export function grade1Challenge(el: HTMLElement, q: FractionQuestion, ctx: ToyCo
     hasAnswer: has,
     // Mode main: the verdict waits until the scene has reacted.
     settle: () => acting,
-    reset: () => { view.destroy(); acting = undefined; view = grade1Scene(el, q, ctx); },
+    reset: () => { view.destroy(); acting = undefined; view = scene(el, q, ctx); },
     destroy: () => view.destroy(),
   };
 }

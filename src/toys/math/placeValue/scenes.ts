@@ -1,5 +1,6 @@
 // Place Value Blocks as pop-up book scenes for grades 1-3 (approved mockup phase2-placevalue-popup.html).
-// Grade 1: a duck farm (mode main, grade1.ts). Grade 2: Turtle's post office. Grade 3: a robot factory.
+// Grade 1: a duck farm (mode main, grade1.ts). Grade 2: Turtle's post office (mode main, grade2.ts and
+// grade2Challenge.ts). Grade 3: a robot factory.
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { BuildQuestion, PictureGame, PlaceValueQuestion, PlaceValueResponse, QuizQuestion } from '../../../packs/math/placeValue';
 import type { PlaceValueAnswer } from './columns';
@@ -7,9 +8,11 @@ import { isQuiz } from './shared';
 import { numberToWords } from './words';
 import { button, h } from '../../../ui/dom';
 import { grade1Explore, grade1Game, type PlayGame } from './grade1';
+import { grade2Explore } from './grade2';
+import { grade2Game } from './grade2Challenge';
 import { chooser } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
-import { BLUE_SKY, PALE_GREEN, meadow, sad, type Hoho } from '../mirrorMove/page';
+import { BLUE_SKY, meadow, sad, type Hoho } from '../mirrorMove/page';
 import { box, boxTap, counter, cut, word } from '../count20/scenes';
 
 const INK = '#3a2a24';
@@ -24,63 +27,8 @@ const between = (a: number, b: number) => a + Math.floor(Math.random() * (b - a 
 const mix = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 const click = (e?: Element) => { e?.dispatchEvent(new Event('click')); };
 const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
-const drop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 -40px' }, { translate: '0 0', offset: 0.75 }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-in' });
 const grow = (st: Stage2D, e: Element, delay: number) => st.play(e, [{ scale: '0' }, { scale: '1' }], { duration: 260, delay, fill: 'backwards' });
 const press = (all: Element[], e: Element) => all.forEach(x => x.setAttribute('aria-pressed', String(x === e)));
-
-// ---------- paper counting things ----------
-function cube(st: Stage2D, x: number, y: number, parent: Element) {
-  const o = st.g(x, y, parent);
-  o.dataset.role = 'cube';
-  st.el('rect', { x: -8, y: -8, width: 16, height: 16, rx: 3, fill: '#ffcf3f', stroke: INK, 'stroke-width': 1.5 }, o);
-  return o;
-}
-function rod(st: Stage2D, x: number, y: number, parent: Element) {
-  const o = st.g(x, y, parent);
-  o.dataset.role = 'rod';
-  st.el('rect', { x: -8, y: -52, width: 16, height: 104, rx: 4, fill: '#62c24c', stroke: INK, 'stroke-width': 1.8 }, o);
-  for (let i = 1; i < 10; i++) st.el('path', { d: `M-8 ${-52 + i * 10.4} H8`, stroke: '#fffdf7', 'stroke-width': 1.2 }, o);
-  return o;
-}
-// ---------- grade 2 pieces ----------
-/** Ten rods on the left, loose cubes on the right. Breaking and tying never changes the number. */
-function bench(st: Stage2D, ctx: ToyContext, t: number, o: number, changed: (tens: number, ones: number, how: 'break' | 'tie') => void) {
-  const layer = st.el('g');
-  let tens = t, ones = o;
-  const draw = (fresh = false) => {
-    layer.replaceChildren();
-    for (let i = 0; i < tens; i++) {
-      boxTap(st, rod(st, 62 + i * 26, 128, layer), 24, 110, 'Break a ten into ones', () => {
-        if (ones + 10 > 29) return;
-        tens--; ones += 10; draw(true); ctx.sfx.tick(); changed(tens, ones, 'break');
-      });
-    }
-    for (let k = 0; k < ones; k++) {
-      const c = cube(st, 312 + (k % 5) * 19, 178 - Math.floor(k / 5) * 19, layer);
-      if (fresh && k >= ones - 10) st.play(c.firstElementChild!, [{ translate: '-150px -40px', scale: '1 3' }, { translate: '0 0', scale: '1 1' }], { duration: 420, delay: (k - ones + 10) * 35, fill: 'backwards' });
-    }
-  };
-  const tie = st.g(348, 226);
-  box(st, -46, -20, 92, 40, '#fffdf7', tie);
-  word(st, 0, 6, 'tie 10', 17, tie);
-  boxTap(st, tie, 92, 40, 'Tie ten ones into a ten', () => {
-    if (ones < 10 || tens >= 9) return;
-    ones -= 10; tens++; draw(); ctx.sfx.tick(); changed(tens, ones, 'tie');
-  });
-  draw();
-  return {
-    layer,
-    get: () => ({ t: tens, o: ones }),
-    set(a: number, b: number) { tens = a; ones = b; draw(); },
-  };
-}
-function house(st: Stage2D, x: number, y: number, n: number) {
-  const o = st.g(x, y), b = cut(st, o);
-  st.el('rect', { x: -32, y: -30, width: 64, height: 52, rx: 5, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
-  st.el('path', { d: 'M-40 -28 L0 -60 L40 -28Z', fill: '#d8423a', stroke: INK, 'stroke-width': 2.5 }, b);
-  word(st, 0, 4, n, 22, b);
-  return o;
-}
 
 // ---------- grade 3 pieces ----------
 function plate(st: Stage2D, x: number, y: number, v: number, w = 62) {
@@ -112,73 +60,6 @@ function ball(st: Stage2D, n: number, parent: Element = st.svg) {
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
-
-/** Grade 2: break a ten, the number stays. */
-function swapTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const t = between(3, 6), o = between(1, 9), num = counter(st, 200, 30);
-  num.set(t * 10 + o);
-  bench(st, ctx, t, o, (a, b, how) => {
-    num.set(a * 10 + b);
-    say(`${how === 'break' ? 'One ten became ten ones.' : 'Ten ones became one ten.'} ${plural(a, 'ten')} and ${b} ones. Still ${a * 10 + b}.`);
-  });
-  say('Tap a green ten to break it. The number stays!');
-}
-
-/** Grade 2: what each digit is worth. */
-function digitTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st);
-  const t = between(2, 9), o = between(1, 9), out = st.el('g');
-  [t, o].forEach((v, i) => {
-    const x = 150 + i * 100, c = st.g(x, 62);
-    box(st, -36, -38, 72, 76, '#fffdf7', c);
-    word(st, 0, 17, v, 48, c, i ? '#c9780a' : '#2f7d32');
-    boxTap(st, c, 72, 76, `Digit ${v}`, () => {
-      out.replaceChildren();
-      for (let k = 0; k < v; k++) drop(st, (i ? cube(st, 120 + k * 24, 188, out) : rod(st, 96 + k * 28, 178, out)).firstElementChild!);
-      box(st, 132, 240, 160, 40, '#fffdf7', out);
-      word(st, 212, 267, `${v} is worth ${i ? v : v * 10}`, 19, out);
-      ctx.sfx.tick();
-      say(`The ${v} is worth ${numberToWords(i ? v : v * 10)}.`);
-    });
-  });
-  say(`This is ${t * 10 + o}. Tap each digit.`);
-}
-
-/** Grade 2: Turtle walks a letter to the nearest ten. */
-function streetTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const lo = between(1, 8) * 10, X = (v: number) => 80 + (v - lo) * 27;
-  house(st, X(lo), 128, lo);
-  house(st, X(lo + 10), 128, lo + 10);
-  st.el('path', { d: 'M70 206 H362', stroke: '#9a6038', 'stroke-width': 6, 'stroke-linecap': 'round' });
-  const turtle = st.g(X(lo + 5), 196);
-  st.thing('🐢', 44, turtle);
-  turtle.style.pointerEvents = 'none';
-  let busy = false;
-  for (const k of [1, 3, 5, 7, 9]) {
-    const s = st.g(X(lo + k), 240);
-    box(st, -24, -20, 48, 40, '#fffdf7', s, 8);
-    word(st, 0, 7, lo + k, 18, s);
-    boxTap(st, s, 48, 44, `Post to ${lo + k}`, async () => {
-      if (busy) return;
-      busy = true;
-      const to = k >= 5 ? lo + 10 : lo;
-      await move(st, turtle, X(lo + k), 196, 350);
-      if (!st.alive()) return;
-      say(k === 5 ? `${lo + k} is halfway. Halfway goes up.` : `${lo + k} is closer to ${to}.`);
-      await st.wait(600);
-      if (!st.alive()) return;
-      await move(st, turtle, X(to), 196, 600);
-      busy = false;
-      ctx.sfx.tick();
-    });
-  }
-  say('Tap a letter. Turtle walks to the nearest ten.');
-}
 
 /** Grade 3: change a digit, the robot says the new name. */
 function nameTopic(st: Stage2D, ctx: ToyContext, say: Say) {
@@ -280,12 +161,12 @@ function hillTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  2: [['Break a ten', swapTopic], ['Digit worth', digitTopic], ['Nearest ten', streetTopic]],
   3: [['Number names', nameTopic], ['Unpack', unpackTopic], ['The hill', hillTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
   if (ctx.stage === 1) return grade1Explore(ctx, speak);
+  if (ctx.stage === 2) return grade2Explore(ctx, speak);
   const topics = TOPICS[ctx.stage];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
@@ -319,21 +200,7 @@ interface Game {
 type Maker = (st: Stage2D, q: PlaceValueQuestion, ctx: ToyContext) => Game;
 const num = (q: PlaceValueQuestion) => (q as QuizQuestion).nums ?? [];
 
-/** Grade 2: same number, fewer tens. */
-const breakGame: Maker = (st, q, ctx) => {
-  const { target, tens = 0 } = q as BuildQuestion;
-  meadow(st, BLUE_SKY);
-  box(st, 56, 6, 288, 42);
-  word(st, 200, 34, `${target} with only ${plural(tens, 'ten')}`, 20);
-  const b = bench(st, ctx, Math.floor(target / 10), target % 10, () => {});
-  return {
-    answer: () => b.get(),
-    choose: a => { const x = a as PlaceValueAnswer; b.set(x.t ?? 0, x.o ?? 0); },
-    wrong: () => shake(st, b.layer),
-  };
-};
-
-/** Grade 2 and 3: which sign goes between the two kites? */
+/** Grade 3: which sign goes between the two kites? */
 const kiteGame: Maker = (st, q, ctx) => {
   meadow(st, NIGHT);
   num(q).forEach((n, i) => {
@@ -356,29 +223,6 @@ const kiteGame: Maker = (st, q, ctx) => {
     answer: ch.get,
     choose: a => click(signs.get(String(a))),
     wrong: () => shake(st, slot.firstElementChild!),
-  };
-};
-
-/** Grade 2: post the letter to the nearest ten. */
-const postGame: Maker = (st, q, ctx) => {
-  const [n, ...values] = num(q);
-  meadow(st, BLUE_SKY);
-  let pick: number | null = null;
-  const houses: Piece[] = values.map((v, i) => boxTap(st, house(st, 100 + i * 110, 128, v), 86, 110, `House ${v}`, () => {
-    pick = v;
-    press(houses, houses[i]);
-    void move(st, letter, 100 + i * 110, 196);
-    ctx.sfx.tick();
-  }) as Piece);
-  const letter = st.g(210, 252), l = cut(st, letter, 'mi-bob');
-  box(st, -34, -22, 68, 44, '#fffdf7', l, 6);
-  st.el('path', { d: 'M-34 -20 L0 4 L34 -20', fill: 'none', stroke: INK, 'stroke-width': 1.5 }, l);
-  word(st, 0, 17, n, 19, l);
-  letter.style.pointerEvents = 'none';
-  return {
-    answer: () => (pick === null ? null : String(pick)),
-    choose: a => click(houses[values.indexOf(Number(a))]),
-    wrong: () => shake(st, l),
   };
 };
 
@@ -459,19 +303,19 @@ const rollGame: Maker = (st, q, ctx) => {
   };
 };
 
-const GAMES: Record<Exclude<PictureGame, 'ducks' | 'queue'>, Maker> = { kite: kiteGame, post: postGame, worth: worthGame, roll: rollGame };
+const GAMES: Record<Exclude<PictureGame, 'ducks' | 'queue' | 'post'>, Maker> = { kite: kiteGame, worth: worthGame, roll: rollGame };
 
 function makerFor(q: PlaceValueQuestion): Maker {
   if (isQuiz(q)) return GAMES[q.game as keyof typeof GAMES];
-  return q.tens !== undefined ? breakGame : plateGame;
+  return plateGame;
 }
 
 export function buildGame(el: HTMLElement, q: PlaceValueQuestion, ctx: ToyContext) {
   const st = createStage();
   let game: Game | PlayGame, pip: Hoho | undefined, root: HTMLElement;
-  if (ctx.stage === 1) {
+  if (ctx.stage <= 2) {
     // Mode main: the scene takes the shape of the free space, and redraws Hoho with everything else.
-    const play = grade1Game(st, q, ctx);
+    const play = ctx.stage === 1 ? grade1Game(st, q, ctx) : grade2Game(st, q, ctx);
     root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
     el.append(root);
     play.start();

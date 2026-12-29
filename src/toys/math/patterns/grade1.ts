@@ -10,19 +10,19 @@ import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { fruit } from './scenes';
 
-const INK = '#3a2a24';
+export const INK = '#3a2a24';
 const PETS = ['Dog', 'Cat', 'Turtle', 'Panda', 'Elephant'];
 
-type Page = Parameters<Parameters<typeof fitted>[1]>[0];
+export type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 type Say = (text: string) => void;
 
-const hop = (st: Stage2D, e: Element, y = 14) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${y}px` }, { translate: '0 0' }], { duration: 340 });
+export const hop = (st: Stage2D, e: Element, y = 14) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${y}px` }, { translate: '0 0' }], { duration: 340 });
 const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
-const dot = (st: Stage2D, x: number, y: number, r: number, fill: string, parent: Element) => st.el('circle', { cx: x, cy: y, r, fill, stroke: INK, 'stroke-width': 2 }, parent);
+export const dot = (st: Stage2D, x: number, y: number, r: number, fill: string, parent: Element) => st.el('circle', { cx: x, cy: y, r, fill, stroke: INK, 'stroke-width': 2 }, parent);
 /** A see-through area that makes a small piece finger sized. */
 const hit = (st: Stage2D, o: Element, x: number, y: number, w: number, ht: number) => st.el('rect', { x, y, width: w, height: ht, fill: 'transparent' }, o);
 
-function pal(st: Stage2D, name: string, x: number, y: number, k: number, parent: Element) {
+export function pal(st: Stage2D, name: string, x: number, y: number, k: number, parent: Element) {
   const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-bob' }, o);
   cut(st, b).innerHTML = friend(name, 'calm', k);
   return o;
@@ -54,8 +54,8 @@ export function scene(st: Stage2D, p: Page, wall: string, floorTall: number, flo
 export const guide = (st: Stage2D, p: Page) => st.hohoAt(p.tall ? 50 : 54, p.H - 8, p.tall ? 0.6 : 0.75);
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
-interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
+export interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
+export interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
 
 /** Odd and even: tap the friend at the door to dance, tap a dancer to send them home. */
 const dance: Topic<{ n: number }> = {
@@ -211,21 +211,22 @@ const beads: Topic<{ u: number; n: number }> = {
 
 const TOPICS = [dance, frog, beads] as unknown as Topic<object>[];
 
-export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
+/** The Explore page for grades that play in mode main. */
+export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<object>[] = TOPICS): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let topic = 0;
   let st: Stage2D | undefined;
   const say: Say = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
-  const tabs = TOPICS.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
+  const tabs = topics.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show() {
     st?.destroy();
     const page = st = createStage();
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-    const t = TOPICS[topic], state = t.start();
+    const t = topics[topic], state = t.start();
     out.textContent = t.hello;
     fitted(page, p => { t.draw({ st: page, p, say, ctx }, state); guide(page, p); });
   }
@@ -241,10 +242,10 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
 // ---------- Challenge ----------
 /** What the child chose is kept outside the drawing, so turning the device keeps it. */
 interface Game { chosen: string | null; busy: boolean }
-interface Round { st: Stage2D; p: Page; q: PatternQuestion; game: Game; ctx: ToyContext }
+export interface Round { st: Stage2D; p: Page; q: PatternQuestion; game: Game; ctx: ToyContext }
 
 /** The pictures that are the answers. `onPick` shows the choice in the picture. */
-function answers(r: Round, spots: number[][], w: number, ht: number, layer: Element, draw: (g: Piece, option: string, i: number) => void, onPick?: (option: string) => void) {
+export function answers(r: Round, spots: number[][], w: number, ht: number, layer: Element, draw: (g: Piece, option: string, i: number) => void, onPick?: (option: string) => void) {
   const { st, q, game, ctx } = r;
   const all: Piece[] = q.options.map((option, i) => {
     const o = st.g(spots[i][0], spots[i][1], layer);
@@ -262,12 +263,12 @@ function answers(r: Round, spots: number[][], w: number, ht: number, layer: Elem
   });
   return all;
 }
-const card = (st: Stage2D, o: Element, w: number, ht: number, text?: string, size = 40) => {
+export const card = (st: Stage2D, o: Element, w: number, ht: number, text?: string, size = 40) => {
   box(st, -w / 2, -ht / 2, w, ht, '#fffdf7', o);
   if (text !== undefined) word(st, 0, size * 0.35, text, size, o);
 };
-const grid = (xs: number[], ys: number[]) => [0, 1, 2, 3].map(i => [xs[i % 2], ys[Math.floor(i / 2)]]);
-const row = (q: PatternQuestion, centre: number, gap: number, y: number) => q.options.map((_, i) => [centre + (i - (q.options.length - 1) / 2) * gap, y]);
+export const grid = (xs: number[], ys: number[]) => [0, 1, 2, 3].map(i => [xs[i % 2], ys[Math.floor(i / 2)]]);
+export const row = (q: PatternQuestion, centre: number, gap: number, y: number) => q.options.map((_, i) => [centre + (i - (q.options.length - 1) / 2) * gap, y]);
 
 /** Wagons with a repeating part; the last one is empty. */
 function pictureScene(r: Round) {
@@ -348,18 +349,19 @@ function balloonScene(r: Round) {
     word(st, 0, 13, o, 38, b);
   });
 }
-const SCENES: Partial<Record<PatternQuestion['kind'], (r: Round) => Piece[]>> = {
+export type Scenes = Partial<Record<PatternQuestion['kind'], (r: Round) => Piece[]>>;
+const SCENES: Scenes = {
   picture: pictureScene, parity: parityScene, everyOther: stoneScene, whichParity: balloonScene,
 };
 
 /** One question's picture. Used by Challenge and by "Show me", which puts its note under it. */
-export function grade1Scene(el: HTMLElement, q: PatternQuestion, ctx: ToyContext, note?: HTMLElement) {
+export function grade1Scene(el: HTMLElement, q: PatternQuestion, ctx: ToyContext, note?: HTMLElement, scenes: Scenes = SCENES) {
   const st = createStage();
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), note ?? null);
   el.append(root);
   const state: Game = { chosen: null, busy: false };
   let page!: Page, all: Piece[] = [], hoho!: ReturnType<typeof guide>;
-  fitted(st, p => { page = p; all = SCENES[q.kind]!({ st, p, q, game: state, ctx }); hoho = guide(st, p); });
+  fitted(st, p => { page = p; all = scenes[q.kind]!({ st, p, q, game: state, ctx }); hoho = guide(st, p); });
   return {
     st, root, state,
     game: { solve: () => { all[q.options.indexOf(q.target)].dispatchEvent(new Event('click')); } },
@@ -377,8 +379,9 @@ export function grade1Scene(el: HTMLElement, q: PatternQuestion, ctx: ToyContext
 }
 
 // The scene never says which one is right: the question stands above it.
-export function grade1Challenge(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): ChallengeView<string | null> {
-  let view = grade1Scene(el, q, ctx);
+export function grade1Challenge(el: HTMLElement, q: PatternQuestion, ctx: ToyContext, scenes?: Scenes): ChallengeView<string | null> {
+  const draw = () => grade1Scene(el, q, ctx, undefined, scenes);
+  let view = draw();
   let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then acts out what the child chose.
@@ -390,7 +393,7 @@ export function grade1Challenge(el: HTMLElement, q: PatternQuestion, ctx: ToyCon
     hasAnswer: () => view.state.chosen !== null,
     // Mode main: the verdict waits until the scene has reacted.
     settle: () => acting,
-    reset: () => { view.destroy(); acting = undefined; view = grade1Scene(el, q, ctx); },
+    reset: () => { view.destroy(); acting = undefined; view = draw(); },
     destroy: () => view.destroy(),
   };
 }

@@ -11,6 +11,8 @@ import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, meadow, sad, type Hoho } from '../mirrorMove/page';
 import { box, boxTap, cut, word } from '../count20/scenes';
 import { grade1Challenge, grade1Explore } from './grade1';
+import { SMALL, grade2Explore, river } from './grade2';
+import { grade2Challenge } from './grade2Challenge';
 import { JUMPS, MAX_JUMPS, fmtJump, hopPath, jumpsFor, planksFor, spokenNum } from './scale';
 
 const INK = '#3a2a24';
@@ -38,20 +40,6 @@ const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const move = (st: Stage2D, o: Piece, x: number, y: number, ms = 450) => void st.go(o, x, y, { ms });
 const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
 const popUp = (st: Stage2D, e: Element) => st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, easing: 'cubic-bezier(.3,1.7,.5,1)' });
-/** A number or a sum on a paper tag. */
-function tag(st: Stage2D, x: number, y: number, t: string | number, size = 32, w = 90, parent: Element = st.svg) {
-  const o = st.g(x, y, parent), b = st.el('g', {}, o);
-  box(st, -w / 2, -26, w, 52, '#fffdf7', b);
-  const text = word(st, 0, size * 0.35, t, size, b, '#d8423a');
-  return {
-    g: o, text,
-    set(v: string | number) {
-      text.textContent = String(v);
-      st.play(b, [{ scale: '1.15' }, { scale: '1' }], { duration: 220 });
-    },
-  };
-}
-
 // ---------- grade 1: the frog pond ----------
 const PAD = (n: number): [number, number] => (n <= 10 ? [24 + n * 35.2, 150] : [41.6 + (n - 11) * 35.2, 224]);
 
@@ -90,74 +78,6 @@ function pond(st: Stage2D, start: number) {
   };
 }
 type Pond = ReturnType<typeof pond>;
-
-// ---------- grade 2: the cat and the fish ----------
-function river(st: Stage2D, layer: Element, from: number, to: number, showTo: boolean) {
-  layer.replaceChildren();
-  const gap = to - from;
-  box(st, 66, 128, 268, 86, '#4fb3ea', layer, 6);
-  [0, 1, 2].forEach(i => {
-    const w = st.el('path', { d: `M${92 + i * 76} 192 q12 -9 24 0 t24 0`, fill: 'none', stroke: '#fffdf7', 'stroke-width': 3, 'stroke-linecap': 'round' }, layer);
-    st.loop(w, [{ translate: '-8px 0' }, { translate: '8px 0' }], 1500 + i * 200);
-  });
-  box(st, -8, 120, 78, 108, '#c98a4b', layer);
-  box(st, 330, 120, 78, 108, '#c98a4b', layer);
-  box(st, -8, 112, 78, 18, '#86c763', layer, 8);
-  box(st, 330, 112, 78, 18, '#86c763', layer, 8);
-  word(st, 31, 170, from, 26, layer, '#fffdf7');
-  const far = word(st, 369, 170, showTo ? to : '?', 26, layer, '#fffdf7');
-  const deck = st.el('g', {}, layer);
-  st.thing('🐠', 34, st.g(368, 212, layer));
-  const cat = st.g(30, 114, layer);
-  st.thing('🐈', 48, cat);
-  return {
-    deck, cat, far,
-    /** `labels` writes the number reached at each ten and at the last plank (never in Challenge). */
-    set(planks: number[], labels: boolean, takeAway?: () => void) {
-      let x = 68, reached = from;
-      deck.replaceChildren();
-      planks.forEach((v, i) => {
-        const w = (v / gap) * 264, last = i === planks.length - 1;
-        reached += v;
-        const o = st.g(x, 132, deck), b = cut(st, o);
-        o.dataset.role = 'plank';
-        st.el('rect', { x: 0.5, y: -9, width: Math.max(3, w - 1), height: v === 10 ? 16 : 14, rx: 3, fill: v === 10 ? '#e8a24a' : '#ffcf3f', stroke: INK, 'stroke-width': 1.4 }, b);
-        if (labels && (v === 10 || last)) word(st, x + w, v === 10 ? 104 : 90, reached, 15, deck);
-        if (takeAway && last) {
-          st.el('rect', { x: -6, y: -24, width: Math.max(w + 12, 44), height: 44, fill: 'transparent' }, o);
-          o.dataset.role = 'undo';
-          tap(o, 'Take the last plank away', takeAway);
-        }
-        x += w;
-      });
-    },
-    home: () => move(st, cat, 30, 114),
-    cross: () => move(st, cat, 378, 114, 1100),
-  };
-}
-type River = ReturnType<typeof river>;
-
-/** The cat hops along the bridge and counts it, then the whole sum stays on the page. */
-async function countUp(st: Stage2D, ctx: ToyContext, r: River, planks: number[], gap: number, alive: () => boolean) {
-  const count = tag(st, 200, 76, '', 32);
-  let n = 0, x = 68;
-  for (const v of planks) {
-    x += (v / gap) * 264;
-    n += v;
-    move(st, r.cat, Math.min(378, x), 114, 360);
-    st.play(r.cat.firstElementChild!, [{ translate: '0 0' }, { translate: '0 -26px' }, { translate: '0 0' }], { duration: 360 });
-    count.set(n);
-    ctx.sfx.tick();
-    await st.wait(v === 10 ? 650 : 450);
-    if (!alive()) return undefined;
-  }
-  const line = `${planks.join(' + ')} = ${n}`;
-  count.g.remove();
-  const whole = tag(st, 200, 76, line, Math.min(28, 700 / line.length), 384);
-  popUp(st, whole.g.firstElementChild!);
-  await st.wait(500);
-  return alive() ? whole.g : undefined;
-}
 
 // ---------- grade 3: the rocket trip ----------
 function space(st: Stage2D, from: number, to: number) {
@@ -213,56 +133,6 @@ const sign = (v: number) => (v > 0 ? '+' : '−');
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say, speak: Say) => void];
 
-/** Three random rivers, each fish with a different number. */
-function rivers(): [number, number][] {
-  const all: [number, number][] = [];
-  while (all.length < 3) {
-    const gap = 10 * between(1, 3) + between(1, 9), a = between(11, 99 - gap);
-    if (all.every(r => r[1] !== a + gap)) all.push([a, a + gap]);
-  }
-  return all;
-}
-
-/** Grade 2: tap a fish, the bridge grows and the cat counts it. */
-function bridgeTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const all = rivers();
-  meadow(st, BLUE_SKY);
-  const layer = st.el('g'), extra = st.el('g');
-  river(st, layer, ...all[0], false);
-  st.hohoAt(30, 298, 0.42);
-  let run = 0;
-  const fish: Piece[] = all.map(([from, to], i) => {
-    const o = st.g(104 + i * 96, 256), k = cut(st, o, 'mi-bob');
-    st.el('path', { d: 'M26 0 L42 -16 V16Z', fill: '#ff8a3c', stroke: INK, 'stroke-width': 2.5 }, k);
-    st.el('ellipse', { rx: 34, ry: 23, fill: '#ff8a3c', stroke: INK, 'stroke-width': 2.5 }, k);
-    st.el('circle', { cx: -20, cy: -6, r: 3.5, fill: INK }, k);
-    word(st, 4, 8, to, 22, k);
-    o.dataset.role = 'fish';
-    return boxTap(st, o, 82, 52, `Fish at ${to}`, async () => {
-      const mine = ++run;
-      const alive = () => mine === run && st.alive();
-      fish.forEach((f, j) => f.setAttribute('aria-pressed', String(i === j)));
-      extra.replaceChildren();
-      const r = river(st, layer, from, to, true), planks: number[] = [];
-      for (const v of planksFor(to - from)) {
-        await st.wait(550);
-        if (!alive()) return;
-        planks.push(v);
-        r.set(planks, true);
-        ctx.sfx.tick();
-      }
-      await st.wait(400);
-      if (!alive()) return;
-      const whole = await countUp(st, ctx, r, planks, to - from, alive);
-      if (!whole) return;
-      extra.append(whole);
-      r.cross();
-      say(`From ${from} to ${to} is ${to - from}. Tens first, then ones.`);
-    });
-  });
-  say('Tap a fish. Watch the bridge grow!');
-}
-
 /** Grade 3: tap a cloud, the rocket jumps and the sum is shown. */
 function rocketTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   const first = between(120, 880);
@@ -281,14 +151,14 @@ function rocketTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   say('Tap a cloud. Watch the number change!');
 }
 
-// Grade 1 has its own page (grade1.ts).
+// Grades 1 and 2 have their own pages (grade1.ts, grade2.ts).
 const TOPICS: Record<number, Topic[]> = {
-  2: [['Bridge', bridgeTopic]],
   3: [['Rocket', rocketTopic]],
 };
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
+  if (ctx.stage === 2) return grade2Explore(el, ctx);
   const topics = TOPICS[ctx.stage];
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -323,66 +193,6 @@ interface Game {
   hasAnswer?(): boolean;
   /** What happens in the scene on Check. Resolves when the child has seen it. */
   react(ok: boolean): Promise<void> | void;
-}
-
-function bridgeGame(st: Stage2D, q: NumberLineQuestion, ctx: ToyContext, say: Say, pip: () => Hoho): Game {
-  const gap = q.b, to = q.a + gap;
-  meadow(st, BLUE_SKY);
-  const r = river(st, st.el('g'), q.a, to, true);
-  let planks: number[] = [], busy = false, done = false;
-  let tidy = () => {}; // clears what the last Check left on the page
-  const trail = word(st, 200, 56, '', 20);
-  trail.dataset.role = 'trail';
-  const draw = () => {
-    r.set(planks, false, () => { if (busy || done) return; planks.pop(); ctx.sfx.tick(); draw(); });
-    trail.textContent = planks.map(v => `+${v}`).join(' ');
-  };
-  for (const [v, x, w] of [[10, 128, 108], [1, 272, 46]]) {
-    const o = st.g(x, 256), k = cut(st, o);
-    for (const dy of [8, 0, -8]) st.el('rect', { x: -w / 2, y: dy - 7, width: w, height: 13, rx: 4, fill: v === 10 ? '#e8a24a' : '#ffcf3f', stroke: INK, 'stroke-width': 1.8 }, k);
-    word(st, 0, -20, `+${v}`, 19, o);
-    o.dataset.role = `plank-${v}`;
-    boxTap(st, o, Math.max(w + 8, 64), 56, `Add a plank of ${v}`, () => {
-      if (busy || done) return;
-      if (sum(planks) + v > gap + 10) return say('The bridge is very long now. Tap the last plank to take it away.');
-      planks.push(v);
-      ctx.sfx.tick();
-      draw();
-    });
-  }
-  draw();
-  say('Tap the wood to build the bridge.');
-  return {
-    answer: () => sum(planks),
-    hasAnswer: () => planks.length > 0,
-    async react(ok) {
-      tidy();
-      busy = true;
-      trail.textContent = '';
-      say('Let us count the bridge.');
-      const whole = await countUp(st, ctx, r, planks, gap, st.alive);
-      if (!whole) return;
-      if (ok) {
-        done = true;
-        r.cross();
-        st.win(200, 110, pip());
-        return say(`The bridge is ${gap} long.`);
-      }
-      shake(st, r.deck);
-      sad(st, pip());
-      say(sum(planks) < gap ? 'The bridge does not reach the fish yet.' : 'Too long. Tap the last plank to take it away.');
-      const clear = () => {
-        if (tidy !== clear || !st.alive()) return;
-        tidy = () => {};
-        whole.remove();
-        r.home();
-        draw();
-        busy = false;
-      };
-      tidy = clear;
-      void st.wait(1800).then(clear);
-    },
-  };
 }
 
 function rocketGame(st: Stage2D, q: NumberLineQuestion, ctx: ToyContext, say: Say, pip: () => Hoho): Game {
@@ -471,9 +281,8 @@ function buildGame(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext) {
   out.setAttribute('aria-live', 'polite');
   const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
   let hoho: Hoho;
-  const maker = q.kind === 'bridge' ? bridgeGame : rocketGame;
-  const game = maker(st, q, ctx, say, () => hoho);
-  hoho = q.kind === 'rocket' ? st.hohoAt(28, 298, 0.36) : st.hohoAt(30, 298, 0.42); // in front of the scenery
+  const game = rocketGame(st, q, ctx, say, () => hoho);
+  hoho = st.hohoAt(28, 298, 0.36); // in front of the scenery
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, out);
   el.append(root);
   return { game, st, root, hoho: hoho!, destroy: () => { st.destroy(); root.remove(); } };
@@ -481,6 +290,7 @@ function buildGame(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext) {
 
 export function gameChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
   if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
+  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
   let page = buildGame(el, q, ctx);
   let seen: Promise<void> | void;
   return {
@@ -491,7 +301,7 @@ export function gameChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyCo
       return a;
     },
     settle: () => seen,
-    ...(q.kind === 'bridge' || q.kind === 'rocket' ? { hasAnswer: () => page.game.hasAnswer!() } : {}),
+    ...(q.kind === 'rocket' ? { hasAnswer: () => page.game.hasAnswer!() } : {}),
     reset: () => { page.destroy(); seen = undefined; page = buildGame(el, q, ctx); },
     destroy: () => page.destroy(),
   };
@@ -505,7 +315,7 @@ export async function gameDemonstrate(el: HTMLElement, q: NumberLineQuestion, ct
   let finish = () => {};
   if (isBridge) {
     meadow(st, BLUE_SKY);
-    const r = river(st, st.el('g'), q.a, q.a + q.b, true), planks: number[] = [];
+    const r = river(st, st.el('g'), SMALL, q.a, q.a + q.b, true), planks: number[] = [];
     step = v => { planks.push(v); r.set(planks, true); return q.a + sum(planks); };
     finish = r.cross;
   } else if (isRocket) {
@@ -521,7 +331,7 @@ export async function gameDemonstrate(el: HTMLElement, q: NumberLineQuestion, ct
   st.root.style.pointerEvents = 'none'; // pictures are buttons, so the page stops listening
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text: how });
   note.style.visibility = 'hidden';
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, ctx.stage === 1 ? h('div', { class: 'mi-page' }, st.root) : st.root, note);
+  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, ctx.stage <= 2 ? h('div', { class: 'mi-page' }, st.root) : st.root, note);
   el.append(root);
   const view: View = { destroy: () => { st.destroy(); root.remove(); } };
   const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly

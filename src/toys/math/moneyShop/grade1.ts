@@ -27,6 +27,17 @@ function sign(st: Stage2D, x: number, y: number, w: number, ht: number, text: st
   return { set(v: string) { t.textContent = v; st.play(b, [{ scale: '1.15' }, { scale: '1' }], { duration: 220 }); } };
 }
 
+/** The market stall out to the edges of the screen, with its wooden counter from `top` down. */
+export function backdrop(st: Stage2D, p: Page, top: number) {
+  const { W, H } = p;
+  st.el('rect', { ...p.all, fill: '#dff0f7' });
+  st.piece(`<path d="M-400 ${H + 400} V${top - 70} ` + Array.from({ length: Math.ceil((W + 800) / 200) }, (_, i) => `q100 ${i % 2 ? -46 : -16} 200 0`).join(' ') + `V${H + 400}Z" fill="#cfe8b8" ${L}/>`, 60);
+  for (let i = -1; i * 46 < W + 46; i++) st.el('path', { d: `M${i * 46} -900 H${i * 46 + 46} V20 A23 14 0 0 1 ${i * 46} 20Z`, fill: i % 2 ? '#fffdf7' : '#f58b84', stroke: INK, 'stroke-width': 1.8 });
+  st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.4 });
+  box(st, -900, top, W + 1800, H + 900, '#d9a25f', st.svg, 10);
+  st.el('path', { d: `M-900 ${top + 14} H${W + 900}`, stroke: '#8a5a34', 'stroke-width': 2, opacity: 0.5 });
+}
+
 /**
  * The stall reaches the edges of the screen; one layer of lw x lh sits on it as large as it fits.
  * The left side (wide) or the bottom (upright) is kept free for Hoho.
@@ -43,12 +54,7 @@ function scene(st: Stage2D, p: Page, lw: number, lh: number, counterAt: number) 
   // A wide layer that reaches down to Hoho leaves the same room on both sides.
   if (!tall && ty + lh * s > H - 92) ({ s, tx, ty } = fit(104));
   const top = ty + counterAt * s;
-  st.el('rect', { ...p.all, fill: '#dff0f7' });
-  st.piece(`<path d="M-400 ${H + 400} V${top - 70} ` + Array.from({ length: Math.ceil((W + 800) / 200) }, (_, i) => `q100 ${i % 2 ? -46 : -16} 200 0`).join(' ') + `V${H + 400}Z" fill="#cfe8b8" ${L}/>`, 60);
-  for (let i = -1; i * 46 < W + 46; i++) st.el('path', { d: `M${i * 46} -900 H${i * 46 + 46} V20 A23 14 0 0 1 ${i * 46} 20Z`, fill: i % 2 ? '#fffdf7' : '#f58b84', stroke: INK, 'stroke-width': 1.8 });
-  st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.4 });
-  box(st, -900, top, W + 1800, H + 900, '#d9a25f', st.svg, 10);
-  st.el('path', { d: `M-900 ${top + 14} H${W + 900}`, stroke: '#8a5a34', 'stroke-width': 2, opacity: 0.5 });
+  backdrop(st, p, top);
   return st.el('g', { transform: `translate(${tx} ${ty}) scale(${s})` });
 }
 const guide = (st: Stage2D, p: Page) => st.hohoAt(p.tall ? 50 : 54, p.H - 8, p.tall ? 0.6 : 0.75);

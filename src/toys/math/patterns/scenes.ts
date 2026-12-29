@@ -1,7 +1,7 @@
 // Patterns & Sequences as pop-up book scenes for grades 1-3 (approved mockup phase2-patterns-popup.html).
-// Grade 1 has its own page (grade1.ts).
+// Grades 1-2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts); the pages here are grade 3.
 // Explore makes up its own examples. Challenge draws the question from the content pack.
-import type { ChallengeView, Stage, ToyContext, View } from '../../../core/types';
+import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { PatternQuestion } from '../../../packs/math/patterns';
 import { button, h } from '../../../ui/dom';
 import { highlight } from '../../../ui/motion';
@@ -10,12 +10,13 @@ import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { sad, type Hoho } from '../mirrorMove/page';
 import { box, cut, word } from '../count20/scenes';
 import { narrator } from '../numberLine/scenes';
-import { pet, stepper, table } from '../fractions/scenes';
+import { stepper, table } from '../fractions/scenes';
 import { grade1Challenge, grade1Explore, grade1Scene } from './grade1';
+import { GRADE2_TOPICS } from './grade2';
+import { GRADE2_SCENES } from './grade2Challenge';
 
 const INK = '#3a2a24';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
-const PETS = ['Dog', 'Cat', 'Turtle', 'Panda', 'Elephant'];
 type Say = (text: string) => void;
 
 const rnd = (n: number) => Math.floor(Math.random() * n);
@@ -70,94 +71,6 @@ function blocks(st: Stage2D, x: number, base: number, n: number, parent: Element
 interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; tools: HTMLElement }
 type Topic = [string, (p: Page) => void];
 const cheer = (p: Page) => { p.pip.mood('happy'); p.pip.jump(); };
-
-/** Grade 2, odd and even: slide to hang more socks on the line. */
-function socksTopic({ st, ctx, say, tools }: Page) {
-  table(st, '#e3f1da');
-  const area = st.el('g'), caption = word(st, 200, 262, '', 21);
-  const sock = (x: number, y: number, fill: string) => {
-    const o = st.g(x, y, area), c = cut(st, o);
-    o.dataset.role = 'sock';
-    st.el('path', { d: 'M-6 0 H6 V20 Q14 22 12 30 Q8 34 -4 30 Q-7 28 -6 22Z', fill, stroke: INK, 'stroke-width': 1.8 }, c);
-  };
-  const draw = (n: number) => {
-    area.replaceChildren();
-    for (let p = 0; p < Math.ceil(n / 2); p++) {
-      const x = 44 + (p % 5) * 78, y = 72 + Math.floor(p / 5) * 58, full = 2 * p + 1 < n;
-      if (p % 5 === 0) st.el('path', { d: `M8 ${y} H392`, stroke: '#8a5a34', 'stroke-width': 3 }, area);
-      sock(x - 9, y, full ? '#5aaef0' : '#f0635a');
-      if (full) sock(x + 11, y, '#5aaef0');
-    }
-    caption.textContent = `${n} is ${n % 2 ? 'odd' : 'even'}`;
-  };
-  const range = h('input', { class: 'w-full h-14 accent-emerald-700', role: 'socks', attrs: { type: 'range', min: '1', max: '30', 'aria-label': 'Number of socks' } });
-  range.value = '7';
-  range.addEventListener('input', () => draw(Number(range.value)));
-  range.addEventListener('change', () => { ctx.sfx.tick(); say(`${caption.textContent}.`); });
-  tools.append(range);
-  draw(7);
-  say('Slide to hang more socks. Watch the last one.');
-}
-/** Grade 2, repeating pictures: stamp a part, then repeat it. */
-function stampTopic(p: Page) {
-  const { st, ctx, say } = p;
-  table(st);
-  let unit: string[] = [];
-  const area = st.el('g'), caption = word(st, 200, 206, '', 18);
-  const draw = (repeat = false) => {
-    area.replaceChildren();
-    box(st, 12, 66, 376, 60, '#fffdf7', area);
-    const list = repeat ? Array.from({ length: 9 }, (_, i) => unit[i % unit.length]) : unit;
-    list.forEach((k, i) => { fruit(st, 38 + i * 40.5, 96, k, area).dataset.role = 'stamp'; });
-  };
-  ['🍎', '🍌', '🍇', '⭐'].forEach((k, i) => thing(st, 52 + i * 66, 166, 58, 54, `Stamp ${k}`, () => {
-    if (unit.length >= 4) unit = [];
-    unit.push(k);
-    ctx.sfx.tick();
-    caption.textContent = '';
-    draw();
-  }, o => { paperCard(st, o, 48, 44, '#cdeafb'); fruit(st, 0, 0, k, o); }));
-  thing(st, 348, 166, 80, 54, 'Repeat', () => {
-    if (unit.length < 2) return say('Stamp two or more first.');
-    draw(true);
-    cheer(p);
-    caption.textContent = 'Your part repeats again and again.';
-    say('This part repeats.');
-  }, o => { paperCard(st, o, 72, 44, '#ffd766'); word(st, 0, 6, 'Repeat', 17, o); });
-  draw();
-  say('Stamp a few pictures. Then tap Repeat.');
-}
-/** Grade 2, number patterns: a jump of 2, 5 or 10. */
-function jumpTopic({ st, ctx, say }: Page) {
-  table(st, '#e3f1da');
-  let step = 2, terms = [rnd(10)];
-  const area = st.el('g'), caption = word(st, 200, 208, '', 19);
-  const draw = () => {
-    area.replaceChildren();
-    st.el('path', { d: 'M10 140 H390', stroke: INK, 'stroke-width': 4 }, area);
-    terms.slice(-5).forEach((v, i) => {
-      const x = 44 + i * 78;
-      if (i) {
-        st.el('path', { d: `M${x - 78} 128 Q${x - 39} 76 ${x} 128`, fill: 'none', stroke: '#047857', 'stroke-width': 3, 'stroke-dasharray': '6 5' }, area);
-        word(st, x - 39, 96, `+${step}`, 16, area);
-      }
-      const f = cut(st, area);
-      st.el('rect', { x: x - 24, y: 142, width: 48, height: 34, rx: 8, fill: '#fffdf7', stroke: INK, 'stroke-width': 2 }, f);
-      word(st, x, 166, v, 19, area).dataset.role = 'term';
-    });
-    caption.textContent = terms.length > 1 ? `Rule: add ${step}` : '';
-  };
-  const ch = chooser(ctx, k => { step = Number(k); terms = [terms[0]]; draw(); say(`Jump in ${k}s.`); });
-  [2, 5, 10].forEach((v, i) => ch.add(String(v), pick => thing(st, 104 + i * 78, 262, 76, 52, `${v}s`, pick, o => { paperCard(st, o, 66, 42); word(st, 0, 7, `${v}s`, 20, o); })));
-  thing(st, 348, 262, 70, 52, 'Jump', () => {
-    terms.push(terms[terms.length - 1] + step);
-    draw();
-    ctx.sfx.tick();
-    say(String(terms[terms.length - 1]));
-  }, o => { paperCard(st, o, 60, 40, '#ffd766'); word(st, 0, 6, 'Jump', 17, o); });
-  draw();
-  say('Pick a jump. Then tap Jump.');
-}
 
 /** Grade 3, odd and even with big numbers: only the last digit decides. */
 function digitTopic({ st, ctx, say }: Page) {
@@ -271,15 +184,12 @@ function towerTopic({ st, ctx, say }: Page) {
   say('Pick how many to add. Then tap Build.');
 }
 
-type Grade = 2 | 3;
-const TOPICS: Record<Grade, Topic[]> = {
-  2: [['Pairs', socksTopic], ['Repeat', stampTopic], ['Jumps', jumpTopic]],
-  3: [['Last digit', digitTopic], ['Lift', liftTopic], ['Star box', starTopic], ['Towers', towerTopic]],
-};
+const TOPICS: Topic[] = [['Last digit', digitTopic], ['Lift', liftTopic], ['Star box', starTopic], ['Towers', towerTopic]];
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
-  const topics = TOPICS[Math.min(ctx.stage, 3) as Extract<Stage, Grade>];
+  if (ctx.stage === 2) return grade1Explore(el, ctx, GRADE2_TOPICS);
+  const topics = TOPICS;
   let topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -338,86 +248,6 @@ const cardGame = (st: Stage2D, ch: ReturnType<typeof chooser>, target: string): 
 });
 const rowX = (i: number, n: number, gap: number) => 200 + (i - (n - 1) / 2) * gap;
 
-/** Grade 2: flags with a repeating part; the last one is empty. */
-function pictureGame(p: Play): Game {
-  const { st, q, ctx } = p;
-  table(st, '#fdeccd');
-  const strip = q.strip!, n = strip.length, w = Math.min(56, 388 / n), k = Math.min(0.82, w / 52);
-  let slot: Piece | undefined;
-  st.el('path', { d: 'M6 82 Q200 130 394 82', fill: 'none', stroke: '#8a5a34', 'stroke-width': 3 });
-  strip.forEach((s, i) => {
-    const x = rowX(i, n, w), last = i === n - 1;
-    const holder = st.g(x, 102 + Math.sin((i + 0.5) / n * Math.PI) * 22);
-    holder.dataset.role = 'strip-item';
-    st.el('path', { d: `M${-w / 2 + 2} -18 H${w / 2 - 2} L0 38Z`, fill: last ? '#fff' : '#fdeccd', stroke: INK, 'stroke-width': 2 }, cut(st, holder));
-    if (last) { slot = st.g(0, 0, holder); word(st, 0, 7, '?', 22, slot); }
-    else fruit(st, 0, 0, s, holder, k);
-  });
-  const ch = chooser(ctx, key => { slot!.replaceChildren(); fruit(st, 0, 0, key, slot!, k); });
-  q.options.forEach((o, i) => choice(p, ch, o, rowX(i, q.options.length, 76), 240, 68, 60, g => { paperCard(st, g, 56, 48); fruit(st, 0, 0, o, g); }));
-  p.say('Tap a picture.');
-  return cardGame(st, ch, q.target);
-}
-/** Grade 2: post the letter into the odd or even box. */
-function postGame(p: Play): Game {
-  const { st, q, ctx } = p;
-  table(st, '#cdeafb');
-  const letter = st.g(200, 82);
-  box(st, -40, -26, 80, 52, '#fffdf7', letter);
-  word(st, 0, 9, q.num!, 26, letter);
-  const ch = chooser(ctx, k => { void st.go(letter, k === 'odd' ? 140 : 300, 128, { ms: 500 }); });
-  ([['odd', 140, '#f0a08a'], ['even', 300, '#9fd57a']] as const).forEach(([k, x, c]) => choice(p, ch, k, x, 200, 130, 100, o => {
-    box(st, -52, -40, 104, 88, c, o);
-    box(st, -32, -28, 64, 10, INK, o, 4);
-    word(st, 0, 24, k, 24, o);
-  }));
-  p.say('Post the letter.');
-  return cardGame(st, ch, q.target);
-}
-/** Grades 2-3, which number is odd or even: tickets for the panda. */
-function ticketGame(p: Play): Game {
-  const { st, q, ctx } = p;
-  table(st);
-  pet(st, 'Panda', 200, 140, 0.34);
-  word(st, 200, 62, `I only take ${q.prompt.includes('even') ? 'even' : 'odd'} tickets.`, 19);
-  const ch = chooser(ctx);
-  q.options.forEach((o, i) => textChoice(p, ch, o, rowX(i, q.options.length, 84), 220, 78, 66, 24));
-  p.say('Tap a ticket.');
-  return cardGame(st, ch, q.target);
-}
-/** Grade 2: a train of numbers with one wagon empty. */
-function trainGame(p: Play): Game {
-  const { st, q, ctx } = p;
-  table(st, '#e3f1da');
-  let slot: SVGElement | undefined;
-  st.el('path', { d: 'M0 160 H400', stroke: INK, 'stroke-width': 4 });
-  q.seq!.forEach((v, i) => {
-    const x = rowX(i, q.seq!.length, 76), hole = i === q.hole;
-    box(st, x - 34, 100, 68, 48, hole ? '#fffdf7' : '#f6b45e');
-    dot(st, x - 18, 152, INK, st.svg);
-    dot(st, x + 18, 152, INK, st.svg);
-    const t = word(st, x, 133, hole ? '?' : v, 23);
-    if (hole) slot = t;
-  });
-  const ch = chooser(ctx, k => { slot!.textContent = k; });
-  q.options.forEach((o, i) => textChoice(p, ch, o, rowX(i, q.options.length, 82) + 15, 230));
-  p.say('Tap the number for the empty wagon.');
-  return cardGame(st, ch, q.target);
-}
-/** Grade 2: numbers on steps; pick the sign that tells the rule. */
-function signGame(p: Play): Game {
-  const { st, q, ctx } = p;
-  table(st);
-  q.seq!.forEach((v, i) => {
-    const x = 56 + i * 96, y = q.down ? 70 + i * 22 : 136 - i * 22;
-    box(st, x - 34, y, 68, 40);
-    word(st, x, y + 27, v, 21);
-  });
-  const ch = chooser(ctx);
-  q.options.forEach((o, i) => textChoice(p, ch, o, (i % 2) * 150 + 148, 212 + Math.floor(i / 2) * 56, 144, 52, 19));
-  p.say('Tap a sign.');
-  return cardGame(st, ch, q.target);
-}
 /** Grade 3: switch on the odd or the even lamp. */
 function lampGame(p: Play): Game {
   const { st, q, ctx } = p;
@@ -531,15 +361,15 @@ function towerGame(p: Play): Game {
   return { answer: () => (k ? String(k) : null), solve: () => { k = Number(q.target); draw(); } };
 }
 
-function makeGame(p: Play, grade: number): Game {
+function makeGame(p: Play): Game {
   switch (p.q.kind) {
-    case 'picture': return pictureGame(p);
-    case 'parity': return grade === 2 ? postGame(p) : lampGame(p);
-    case 'whichParity': return grade === 2 ? ticketGame(p) : bigCardGame(p);
-    case 'everyOther': throw new Error('grade 1 only'); // grade1.ts
+    case 'picture':
+    case 'everyOther': throw new Error('grades 1-2 only'); // grade1.ts, grade2Challenge.ts
+    case 'parity': return lampGame(p);
+    case 'whichParity': return bigCardGame(p);
     case 'next':
-    case 'missing': return grade === 2 ? trainGame(p) : floorGame(p);
-    case 'rule': return grade === 2 ? signGame(p) : ruleGame(p);
+    case 'missing': return floorGame(p);
+    case 'rule': return ruleGame(p);
     case 'unknown': return unknownGame(p);
     case 'spatial': return towerGame(p);
   }
@@ -551,7 +381,7 @@ function buildGame(el: HTMLElement, q: PatternQuestion, ctx: ToyContext, note?: 
   out.setAttribute('aria-live', 'polite');
   const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
   const lock = { on: false };
-  const game = makeGame({ st, ctx, q, say, locked: () => lock.on }, Math.min(ctx.stage, 3));
+  const game = makeGame({ st, ctx, q, say, locked: () => lock.on });
   const pip = guide(st);
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, note ?? out);
   el.append(root);
@@ -560,6 +390,7 @@ function buildGame(el: HTMLElement, q: PatternQuestion, ctx: ToyContext, note?: 
 
 export function gameChallenge(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): ChallengeView<string | null> {
   if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
+  if (ctx.stage === 2) return grade1Challenge(el, q, ctx, GRADE2_SCENES);
   let page = buildGame(el, q, ctx);
   return {
     // Check calls this: the scene then reacts to what the child chose.
@@ -589,7 +420,7 @@ export function gameChallenge(el: HTMLElement, q: PatternQuestion, ctx: ToyConte
 export async function gameDemonstrate(el: HTMLElement, q: PatternQuestion, ctx: ToyContext): Promise<View> {
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text: q.note });
   note.style.visibility = 'hidden';
-  const page = ctx.stage === 1 ? grade1Scene(el, q, ctx, note) : buildGame(el, q, ctx, note);
+  const page = ctx.stage <= 2 ? grade1Scene(el, q, ctx, note, ctx.stage === 2 ? GRADE2_SCENES : undefined) : buildGame(el, q, ctx, note);
   page.st.root.style.pointerEvents = 'none'; // pictures are buttons, so the page stops listening
   const view: View = { destroy: page.destroy };
   const nar = narrator(ctx, () => page.root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
