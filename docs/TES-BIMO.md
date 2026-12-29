@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Counting Jar kelas 1 disetujui; suara di HP dan tablet sudah beres. Berikutnya: mode main untuk mainan lain.**
+**Posisi sekarang: Fase 2, T-4 mode main: mockup Place Value Blocks kelas 1 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,4 +17,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(kosong)
+- [ ] Mockup mode main Place Value Blocks kelas 1: jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-placevalue.html (coba Explore dan Challenge, ukuran HP, HP miring, iPad)
