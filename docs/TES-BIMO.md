@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Time Trip kelas 1 menunggu dicoba. Berikutnya mainan kelas 1 lain.**
+**Posisi sekarang: Fase 2, T-4 mode main: Time Trip kelas 1 di-OK. Berikutnya mainan kelas 1 lain.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Time Trip kelas 1 (mode main): Explore 4 tab (My day, Week, Months, How long), ketuk gambarnya. Challenge, ketuk jawaban atau susun gambar (ketuk lagi untuk mengambil kembali) lalu Check. Coba putar HP, dan lihat "Show me" di halaman hasil.
