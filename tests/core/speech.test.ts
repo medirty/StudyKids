@@ -58,6 +58,14 @@ const settled = async (p: Promise<void>) => {
 };
 
 describe('createSpeech', () => {
+  it('unlocks on the first tap, so speech after an animation is heard on phones', () => {
+    const s = fakeSynth();
+    make(s);
+    window.dispatchEvent(new Event('click'));
+    window.dispatchEvent(new Event('click'));
+    expect(s.spoken).toHaveLength(1);
+  });
+
   it('is unavailable and silent without speechSynthesis', async () => {
     const s = createSpeech(undefined);
     expect(s.available).toBe(false);

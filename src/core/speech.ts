@@ -73,6 +73,19 @@ export function createSpeech(
     f?.();
   };
 
+  // Phones and tablets only allow speech once something was spoken inside a tap, and many toys speak
+  // after an animation. So the first tap speaks a silent line, unless that tap already spoke.
+  globalThis.addEventListener?.('click', () => {
+    try {
+      if (synth.speaking || synth.pending) return;
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      synth.speak(u);
+    } catch {
+      /* speech is best-effort */
+    }
+  }, { once: true });
+
   return {
     available: true,
     speak(text, opts) {

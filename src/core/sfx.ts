@@ -63,6 +63,15 @@ export function createSfx(): Sfx {
     }
   };
 
+  // Phones and tablets only start audio inside a tap; sounds after an animation would stay silent.
+  globalThis.addEventListener?.('click', () => {
+    try {
+      getCtx();
+    } catch {
+      /* audio is best-effort */
+    }
+  }, true);
+
   return {
     tick(major = false) {
       const now = performance.now();
