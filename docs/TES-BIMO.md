@@ -15,6 +15,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup mode main Place Value Blocks kelas 1: jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-placevalue.html (coba Explore dan Challenge, ukuran HP, HP miring, iPad)
+- [ ] Mockup mode main Place Value Blocks kelas 1: jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-placevalue.html (coba Explore dan Challenge, ukuran HP, HP miring, iPad). Sudah diperbaiki, cek di "Geser pagar": pagar merah tidak lagi menimpa sedotan kuning, di posisi awal maupun saat digeser
