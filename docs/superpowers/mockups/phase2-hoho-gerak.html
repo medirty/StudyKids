@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: gerak Hoho</title>
+<style>
+  :root { --ink: #3a2a24; --paper: #fffdf7; --table: #f3e6cf; --sun: #ffd23f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--table); color: var(--ink); font-family: Nunito, "Segoe UI Rounded", "Trebuchet MS", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 16px 24px; }
+  h1 { font-size: 20px; margin: 0 0 10px; }
+  .page { border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; background: #dff0f7; box-shadow: 0 8px 18px rgb(58 42 36 / .18); }
+  svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  #hoho { cursor: pointer; outline: none; }
+  #hoho:focus-visible #ring { opacity: 1; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  button { min-height: 52px; font-family: inherit; font-weight: 800; font-size: 14px; line-height: 1.2; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; cursor: pointer; padding: 6px; }
+  button:hover { background: #fff3c4; }
+  button:active { translate: 0 2px; }
+  button[aria-pressed="true"] { background: var(--sun); }
+  button:focus-visible { outline: 3px solid #2a7ab0; outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  p { font-size: 14px; line-height: 1.45; margin: 10px 0 0; }
+  @media (max-width: 420px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gerak Hoho</h1>
+  <div class="page">
+    <svg viewBox="0 0 400 300" role="img" aria-label="Hoho the owl">
+      <rect width="400" height="300" fill="#dff0f7"/>
+      <path d="M-10 222 Q70 178 160 214 T410 196 V310 H-10Z" fill="#cfe6bd"/>
+      <path d="M-10 252 Q120 228 230 250 T410 244 V310 H-10Z" fill="#b9d8a2"/>
+      <g id="apple" transform="translate(338 170)">
+        <path d="M0 -14 C-30 -30 -36 22 0 24 C36 22 30 -30 0 -14Z" fill="#e8605a" stroke="#3a2a24" stroke-width="3"/>
+        <path d="M0 -14 q0 -10 8 -16" fill="none" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+        <path d="M6 -22 q14 -12 24 -2 q-12 12 -24 2Z" fill="#7cc46a" stroke="#3a2a24" stroke-width="2.5"/>
+      </g>
+      <ellipse id="shadow" cx="200" cy="266" rx="62" ry="8" fill="#3a2a24" opacity=".18"/>
+      <g id="scraps"></g>
+      <g id="hoho" role="button" tabindex="0" aria-label="Tap Hoho">
+        <ellipse id="ring" cx="200" cy="268" rx="78" ry="13" fill="none" stroke="#2a7ab0" stroke-width="3" opacity="0"/>
+        <g id="whole"></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="grid" id="actions"></div>
+  <div class="row">
+    <button id="twos" aria-pressed="true">Gaya komik (patah-patah)</button>
+    <button id="smooth" aria-pressed="false">Gaya halus</button>
+  </div>
+  <p>Ketuk Hoho untuk melambai. "Cara sekarang" adalah lompatan yang dipakai aplikasi saat ini, untuk pembanding.</p>
+  <p id="calm" hidden>Perangkatmu mengurangi animasi, jadi Hoho hanya berganti pose tanpa bergerak.</p>
+</main>
+
+<script>
+/* Bentuk Hoho disalin dari sumber aslinya (src/toys/math/measureIt/art.ts), hanya dipisah per sendi. */
+const INK = '#3a2a24', K = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const P = (d, fill, extra = K) => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const O = (x, y, rx, ry, fill, extra = K) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const line = (d, w = 5, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dPath = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+let uid = 0;
+function cut(d, base, shade, gloss) {
+  const id = 'c' + uid++;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(-13 -9)"/></g>`
+    + P(d, 'none') + (gloss ? O(gloss[0], gloss[1], 9, 6, '#fff', `opacity=".55" transform="rotate(-35 ${gloss[0]} ${gloss[1]})"`) : '');
+}
+const wing = d => cut(d, '#6D5BD0', '#4C3FA6').replace(/stroke-linecap=/g, 'vector-effect="non-scaling-stroke" stroke-linecap=');
+const ARMS = {
+  calm: [wing('M74 154Q52 172 58 190Q76 186 84 164Z'), wing('M126 154Q148 172 142 190Q124 186 116 164Z')],
+  up:   [wing('M74 160Q40 150 36 122Q58 116 82 148Z'), wing('M126 160Q160 150 164 122Q142 116 118 148Z')],
+  chin: [wing('M74 154Q52 172 58 190Q76 186 84 164Z'), wing('M128 158Q142 170 108 150Q108 138 122 142Z')],
+};
+const foot = x => cut(dPath(x, 197, 19, 10), '#F59E0B', '#c9780a');
+
+function face(mood) {
+  const eye = x => mood === 'happy' ? line(`M${x - 11} 90q11 -20 22 0`, 6) : mood === 'blink' ? line(`M${x - 11} 87q11 9 22 0`, 5)
+    : `<ellipse cx="${x}" cy="86" rx="${mood === 'wow' ? 12 : 10}" ry="${mood === 'wow' ? 18 : 15}" fill="${INK}"/><ellipse cx="${x - 3}" cy="80" rx="3.8" ry="5.5" fill="#fff"/><circle cx="${x + 3}" cy="93" r="2" fill="#fff"/>`;
+  const brow = mood === 'hmm' ? line('M60 64l21 -7') + line('M119 58l21 7') : '';
+  const open = mood === 'happy' || mood === 'wow';
+  return eye(72) + eye(128) + brow + O(56, 105, 13, 8, '#ff7878', 'opacity=".5"') + O(144, 105, 13, 8, '#ff7878', 'opacity=".5"')
+    + (open ? P('M89 108q11 -8 22 0l-11 24z', '#F59E0B') + P('M94 118h12l-6 11z', '#8a2a2a', '') : P('M90 108q10 -6 20 0l-10 17z', '#F59E0B'));
+}
+
+/* Susunan: kaki, badan, sayap belakang, kepala, sayap depan. */
+const whole = document.getElementById('whole');
+whole.innerHTML = `<g id="puppet">
+  <g id="footL">${foot(80)}</g><g id="footR">${foot(120)}</g>
+  <g id="torso">${cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z', '#6D5BD0', '#4C3FA6')}${O(100, 174, 25, 21, '#F4ECFF', '')}${line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0', 3.5, '#B9A8F0')}</g>
+  <g id="backL"></g><g id="backR"></g>
+  <g id="head">${cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z', '#6D5BD0', '#4C3FA6', [64, 44])}
+    <g id="eyes">${O(72, 88, 31, 33, '#F4ECFF', '')}${O(128, 88, 31, 33, '#F4ECFF', '')}</g><g id="face"></g></g>
+  <g id="frontL"></g><g id="frontR"></g>
+</g>`;
+const $ = id => document.getElementById(id);
+
+/* Satu pose. Sudut dalam derajat; sayap kiri positif = naik ke samping, kanan negatif = naik ke samping. */
+const REST = { x: 0, y: 0, sx: 1, sy: 1, head: 0, hx: 0, hy: 0, look: 0, aL: 0, aR: 0, fL: 0, fR: 0, sL: 1, sR: 1, arms: 'calm', armsR: '', front: '', mood: 'calm' };
+const k = (t, p) => ({ t, ...REST, ...p });
+
+const ACTIONS = {
+  Lambai: [
+    k(0), k(.16, { head: 5, aL: -18, sy: .96, sx: 1.03 }),
+    ...[[.34, 14], [.52, -20], [.70, 14], [.88, -20], [1.08, 10]].map(([t, a]) =>
+      k(t, { head: a > 0 ? 12 : 8, hx: 6, arms: 'up', armsR: 'calm', aL: a, sL: 1.85, mood: 'happy', y: t === .34 ? -6 : 0 })),
+    k(1.34, { aL: -6, head: 3 }), k(1.55),
+  ],
+  Tunjuk: [
+    k(0), k(.18, { x: -10, head: -8, aR: 22, sy: .96, look: -3 }),
+    k(.36, { x: 12, head: 12, aR: -92, sR: 2.3, front: 'R', look: 9, mood: 'wow', fR: -10 }),
+    k(.52, { x: 7, head: 8, aR: -70, sR: 2, front: 'R', look: 7, fR: -6 }),
+    k(1.5, { x: 8, head: 9, aR: -75, sR: 2.1, front: 'R', look: 7, mood: 'happy', fR: -6 }),
+    k(1.8),
+  ],
+  Senang: [
+    k(0), k(.2, { sy: .82, sx: 1.14, hy: 8, aL: -10, aR: 10 }),
+    k(.38, { y: -54, sy: 1.1, sx: .93, aL: -30, aR: 30, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, fL: -9, fR: -9, hy: -5 }),
+    k(.55, { y: -60, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, aL: -16, aR: 16, head: -6, fL: -12, fR: -4 }),
+    k(.74, { sy: .84, sx: 1.14, hy: 9, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, aL: -40, aR: 40 }),
+    k(.92, { y: -24, sy: 1.05, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, aL: -18, aR: 18, head: 6 }),
+    k(1.1, { sy: .91, sx: 1.07, mood: 'happy' }),
+    k(1.3, { mood: 'happy', head: -3 }), k(1.5),
+  ],
+  Bingung: [
+    k(0), k(.18, { head: 6, sy: .97, look: 3 }),
+    k(.42, { head: -19, hy: 3, arms: 'chin', front: 'R', mood: 'hmm', look: -5 }),
+    k(.56, { head: -15, arms: 'chin', front: 'R', aR: 9, mood: 'hmm', look: -5 }),
+    k(.70, { head: -15, arms: 'chin', front: 'R', aR: -7, mood: 'hmm', look: 4 }),
+    k(.84, { head: -15, arms: 'chin', front: 'R', aR: 9, mood: 'hmm', look: 4 }),
+    k(1.6, { head: -16, arms: 'chin', front: 'R', mood: 'hmm' }),
+    k(1.9),
+  ],
+  Angguk: [
+    k(0), k(.14, { hy: -8, sy: 1.02 }), k(.3, { hy: 17, sy: .95, mood: 'happy' }),
+    k(.46, { hy: -5, mood: 'happy' }), k(.62, { hy: 13, sy: .96, mood: 'happy' }), k(.8, { hy: -2, mood: 'happy' }), k(1),
+  ],
+  Geleng: [
+    k(0), k(.16, { head: 5, look: 4 }),
+    k(.34, { head: -10, hx: -9, look: -10 }), k(.54, { head: 10, hx: 9, look: 10 }),
+    k(.74, { head: -8, hx: -7, look: -8 }), k(.94, { head: 6, hx: 5, look: 6 }), k(1.2),
+  ],
+  Jalan: [k(0), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => {
+    const odd = i % 2, x = [-22, -44, -44, -22, 0, 26, 26, 0][i - 1];
+    return k(i * .22, { x, y: odd ? -7 : 0, head: odd ? -6 : 6, look: i < 4 ? -6 : 6, fL: odd ? -14 : 0, fR: odd ? 0 : -14, aL: odd ? 22 : -8, aR: odd ? 8 : -22 });
+  }), k(2)],
+  'Cara sekarang': [k(0), k(.17, { y: -34, sx: .95, sy: 1.08 }), k(.35, { sx: 1.12, sy: .88 }), k(.52), k(.69, { y: -34, sx: .95, sy: 1.08 }), k(.87, { sx: 1.12, sy: .88 }), k(1.04)],
+};
+const NUM = ['x', 'y', 'sx', 'sy', 'head', 'hx', 'hy', 'look', 'aL', 'aR', 'fL', 'fR', 'sL', 'sR'];
+
+const last = {};
+function set(id, html) { if (last[id] !== html) { $(id).innerHTML = html; last[id] = html; } }
+
+function draw(p) {
+  /* Alas badan di (100, 207) diletakkan di (200, 265). */
+  whole.setAttribute('transform', `translate(${200 + p.x} ${265 + p.y}) scale(${p.sx} ${p.sy}) translate(-100 -207)`);
+  $('head').setAttribute('transform', `translate(${p.hx} ${p.hy}) rotate(${p.head} 100 146)`);
+  $('face').setAttribute('transform', `translate(${p.look} 0)`);
+  $('footL').setAttribute('transform', `translate(0 ${p.fL})`);
+  $('footR').setAttribute('transform', `translate(0 ${p.fR})`);
+  const frontL = p.front.includes('L'), frontR = p.front.includes('R');
+  const L = ARMS[p.arms][0], R = ARMS[p.armsR || p.arms][1];
+  set('backL', frontL ? '' : L); set('backR', frontR ? '' : R);
+  set('frontL', frontL ? L : ''); set('frontR', frontR ? R : '');
+  /* Sayap memanjang sedikit saat bergerak (trik kartun), supaya tidak tertutup kepala. */
+  const stretch = (x, a, n) => `translate(${x} 156) rotate(${a}) scale(${n}) translate(${-x} -156)`;
+  const rl = stretch(78, p.aL, p.sL), rr = stretch(122, p.aR, p.sR);
+  $('backL').setAttribute('transform', rl); $('frontL').setAttribute('transform', rl);
+  $('backR').setAttribute('transform', rr); $('frontR').setAttribute('transform', rr);
+  set('face', face(p.mood));
+  const h = Math.min(1, -p.y / 60);
+  $('shadow').setAttribute('cx', 200 + p.x);
+  $('shadow').setAttribute('rx', 62 - 24 * h);
+}
+
+const ease = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2;
+function poseAt(keys, t) {
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+  const a = keys[i], b = keys[i + 1], u = ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))));
+  const p = { ...(u < .5 ? a : b) };
+  for (const n of NUM) p[n] = a[n] + (b[n] - a[n]) * u;
+  return p;
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let action = null, start = 0, twos = true, scraps = [];
+
+function burst(now) {
+  scraps = Array.from({ length: 10 }, (_, i) => ({ born: now, x: 200 + (i < 5 ? -48 : 48), vx: (i < 5 ? -1 : 1) * (30 + i % 5 * 22), vy: -70 - (i * 37) % 80, c: ['#fffdf7', '#ffd23f', '#f08a80', '#8fd0ee'][i % 4] }));
+}
+
+function play(name) {
+  const keys = ACTIONS[name];
+  if (calm.matches) { // tanpa gerak: tampilkan pose utamanya saja, lalu kembali
+    action = null;
+    draw(keys[Math.floor(keys.length / 2)]);
+    setTimeout(() => draw(REST), 1200);
+    return;
+  }
+  action = { name, keys, burst: false };
+  start = performance.now();
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (calm.matches) return;
+  const step = twos && action?.name !== 'Cara sekarang' ? Math.floor(now / (1000 / 12)) * (1000 / 12) : now;
+  let p;
+  if (action) {
+    const t = Math.max(0, step - start) / 1000;
+    p = poseAt(action.keys, t);
+    if (action.name === 'Senang' && t >= .72 && !action.burst) { burst(now); action.burst = true; }
+    if (t > action.keys.at(-1).t) action = null;
+  } else {
+    // diam: napas pelan, sesekali berkedip
+    const b = Math.sin(step / 1000 * 3.2);
+    p = { ...REST, sy: 1 + b * .018, sx: 1 - b * .012, hy: b * -1.4, aL: b * 3, aR: b * -3, mood: step % 3600 < 170 ? 'blink' : 'calm' };
+  }
+  draw(p);
+  set('scraps', scraps.map((s, i) => {
+    const t = (step - s.born) / 1000;
+    if (t < 0 || t > .8) return '';
+    return `<rect x="-6" y="-4" width="12" height="8" fill="${s.c}" stroke="${INK}" stroke-width="1.5" transform="translate(${s.x + s.vx * t} ${262 + s.vy * t + 190 * t * t}) rotate(${t * (i % 2 ? 420 : -360)})"/>`;
+  }).join(''));
+}
+
+for (const name of Object.keys(ACTIONS)) {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => play(name);
+  $('actions').append(b);
+}
+$('hoho').onclick = () => play('Lambai');
+$('hoho').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play('Lambai'); } };
+for (const id of ['twos', 'smooth']) $(id).onclick = () => {
+  twos = id === 'twos';
+  $('twos').setAttribute('aria-pressed', twos);
+  $('smooth').setAttribute('aria-pressed', !twos);
+};
+$('calm').hidden = !calm.matches;
+draw(REST);
+/* untuk pemeriksaan tampilan: ?pose=Senang&t=0.55 membekukan satu pose */
+const q = new URLSearchParams(location.search);
+if (q.has('pose')) draw(poseAt(ACTIONS[q.get('pose')], Number(q.get('t'))));
+else requestAnimationFrame(frame);
+</script>
+</body>
+</html>
