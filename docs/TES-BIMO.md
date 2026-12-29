@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup mode main Place Value Blocks kelas 1: jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-placevalue.html (coba Explore dan Challenge, ukuran HP, HP miring, iPad). Sudah diperbaiki, cek di "Geser pagar": pagar merah tidak lagi menimpa sedotan kuning, di posisi awal maupun saat digeser
+- [ ] Mockup mode main Place Value Blocks kelas 1: jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-placevalue.html (coba Explore dan Challenge, ukuran HP, HP miring, iPad). Sudah diperbaiki lagi, cek "Geser pagar" di mockup DAN di aplikasi (Math, Place Value Blocks, kelas 1, Challenge): pagar merah tidak menimpa sedotan kuning terakhir, di posisi awal, saat digeser, dan di ujung kanan

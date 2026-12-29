@@ -440,17 +440,19 @@ const gateGame: Maker = (st, _q, ctx) => {
   meadow(st, PALE_GREEN);
   bundle(st, 58, 128, st.svg, 1.3);
   word(st, 58, 186, '1 ten', 16);
-  const ones = st.el('g'), X = (i: number) => 108 + i * 31, gate = st.g(X(0) - 15, 128), gb = cut(st, gate);
+  const ones = st.el('g'), X = (i: number) => 117 + i * 31;
+  const gateX = (n: number) => X(n) - 15.5; // middle of the gap between two straws, so the gate covers neither
+  const gate = st.g(gateX(0), 128), gb = cut(st, gate);
   for (let i = 0; i < 9; i++) stick(st, X(i), 128, ones);
   const cover = cut(st);
   let v = 0;
   const draw = () => {
     cover.replaceChildren();
     if (v < 9) box(st, X(v) - 13, 92, X(8) - X(v) + 28, 74, '#c98a4b', cover, 8);
-    void move(st, gate, X(v) - 15, 128, 150);
+    void move(st, gate, gateX(v), 128, 150);
     gate.setAttribute('aria-valuenow', String(v));
   };
-  box(st, -9, -46, 18, 92, '#d8423a', gb, 6);
+  box(st, -6, -46, 12, 92, '#d8423a', gb, 6);
   word(st, 0, 66, '⇆', 26, gate);
   st.svg.append(gate);
   const set = (n: number) => {

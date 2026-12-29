@@ -238,7 +238,7 @@ if (location.protocol === 'file:') {
   // Geser pagar: seikat sepuluh dan sembilan sedotan, pagar menutup sisanya.
   function gateGame(st, q, ctx) {
     let v = 0, repaint, mood = 'calm', at0, drawGate;
-    const X = i => 116 + i * 31;
+    const X = i => 117 + i * 31;
     const gateX = n => X(n) - 15.5; // tengah celah antara dua sedotan, supaya pagar tidak menimpa apa pun
     const set = n => {
       n = Math.max(0, Math.min(9, n));
@@ -259,7 +259,7 @@ if (location.protocol === 'file:') {
           cover = cut(st);
           gate = st.g(gateX(v), 100);
           const gb = cut(st, gate);
-          box(st, -7, -58, 14, 116, '#d8423a', gb, 6);
+          box(st, -6, -58, 12, 116, '#d8423a', gb, 6);
           word(st, 0, 80, '⇆', 30, gate);
         });
         drawGate = () => {
