@@ -19,3 +19,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Perbaikan Claude, menunggu dicoba Bimo
 
 - [ ] Measure It kelas 2, mode main, di HP dan iPad, tegak dan mendatar. Coba 6 tab Explore dan satu ronde Challenge: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa. Di soal jembatan, gergaji digeser dengan jari; di soal air, ketuk keran atau ember.
+- [ ] Measure It kelas 1 dan 2, tab Compare, di HP dan iPad: ukuran gambar sama sebelum dan sesudah mengetuk Length, Mass, atau Holds (tidak membesar).

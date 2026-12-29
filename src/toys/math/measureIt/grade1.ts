@@ -262,6 +262,8 @@ export function compareTopicOne(st: Stage2D, ctx: ToyContext, say: Say, again: (
   function open(f: Family) { fam = f; two = []; mark(); redraw(); say(words()); }
   mark();
   say(words());
+  // The page shrinks once the buttons below are in place, so draw again to that size (browser only).
+  if (typeof ResizeObserver === 'function') queueMicrotask(() => { if (st.alive()) redraw(); });
   return h('div', { class: 'grid grid-cols-3 gap-2' }, ...subs);
 }
 
