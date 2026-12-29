@@ -15,7 +15,7 @@ const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-1
 type Say = (text: string) => void;
 type Cell = { r: number; c: number };
 
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const spoken = (move: string) => move.replace(', ', ', then ');
 
 // ---------- our own cut-paper things, feet at 0,0 ----------
@@ -30,7 +30,7 @@ const OWN: Record<string, string> = {
   drum: `<path d="M-24 -34 V-8 Q0 6 24 -8 V-34Z" fill="#e8413a" ${L}/><path d="M-24 -30 L-12 -2 L0 -28 L12 -2 L24 -30" fill="none" stroke="#fffdf7" stroke-width="3"/><ellipse cy="-34" rx="24" ry="9" fill="#fff1d8" ${L}/>`,
   chest: `<path d="M-30 0 V-30 H30 V0Z" fill="#c98a4b" ${L}/><path d="M-30 -30 Q0 -52 30 -30Z" fill="#8a5a34" ${L}/><rect x="-6" y="-34" width="12" height="14" rx="3" fill="#ffcf3f" ${L}/>`,
 };
-function art(st: Stage2D, name: string, k: number, parent: Element) {
+export function art(st: Stage2D, name: string, k: number, parent: Element) {
   const o = st.paper(st.el('g', {}, st.el('g', {}, parent)));
   o.setAttribute('transform', `scale(${k})`);
   o.innerHTML = name === 'cat' || name === 'dog' ? friend(cap(name), 'calm', 0.34) : OWN[name] ?? ART[name === 'fish' ? '🐠' : '🍎'];
@@ -38,18 +38,18 @@ function art(st: Stage2D, name: string, k: number, parent: Element) {
 }
 
 // ---------- the map sheet ----------
-interface Sheet { rows: number; cols: number; cell: number; top: number; x0: number; xy(r: number, c: number): [number, number]; inside(r: number, c: number): boolean }
-function sheet(st: Stage2D, rows: number, cols: number, cell: number, top: number, sea = false): Sheet {
-  const x0 = 200 - cols * cell / 2;
+export interface Sheet { rows: number; cols: number; cell: number; top: number; x0: number; xy(r: number, c: number): [number, number]; inside(r: number, c: number): boolean }
+export function sheet(st: Stage2D, rows: number, cols: number, cell: number, top: number, sea = false, parent: Element = st.svg, cx = 200): Sheet {
+  const x0 = cx - cols * cell / 2;
   const xy = (r: number, c: number): [number, number] => [x0 + c * cell + cell / 2, top + r * cell + cell / 2];
-  paper(st, 200, top + rows * cell / 2, cols * cell + 14, rows * cell + 14, sea ? '#d9eefa' : '#f7e7bd', st.svg, 14);
+  paper(st, cx, top + rows * cell / 2, cols * cell + 14, rows * cell + 14, sea ? '#d9eefa' : '#f7e7bd', parent, 14);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
-    st.el('rect', { x: x0 + c * cell + 2, y: top + r * cell + 2, width: cell - 4, height: cell - 4, rx: 9, fill: (r + c) % 2 ? (sea ? '#c7e4f5' : '#efdba6') : (sea ? '#d2eaf8' : '#f4e4b4') });
+    st.el('rect', { x: x0 + c * cell + 2, y: top + r * cell + 2, width: cell - 4, height: cell - 4, rx: 9, fill: (r + c) % 2 ? (sea ? '#c7e4f5' : '#efdba6') : (sea ? '#d2eaf8' : '#f4e4b4') }, parent);
   return { rows, cols, cell, top, x0, xy, inside: (r, c) => r >= 0 && c >= 0 && r < rows && c < cols };
 }
 /** A thing standing in a square; a button when `fn` is given. */
-function stand(st: Stage2D, m: Sheet, t: MapItem, fn?: () => void, role = 'map-item') {
-  const [x, y] = m.xy(t.r, t.c), o = st.g(x, y + m.cell * 0.38), b = st.el('g', {}, o);
+export function stand(st: Stage2D, m: Sheet, t: MapItem, fn?: () => void, role = 'map-item', parent: Element = st.svg) {
+  const [x, y] = m.xy(t.r, t.c), o = st.g(x, y + m.cell * 0.38, parent), b = st.el('g', {}, o);
   art(st, t.name, m.cell / 86, b);
   popUp(st, b);
   if (!fn) { o.classList.add('mi-ghost'); return o; }
@@ -60,8 +60,8 @@ function stand(st: Stage2D, m: Sheet, t: MapItem, fn?: () => void, role = 'map-i
   return tap(o, t.name, fn);
 }
 /** A square you can tap. */
-function spot(st: Stage2D, m: Sheet, r: number, c: number, label: string, fn: () => void) {
-  const o = st.g(...m.xy(r, c));
+export function spot(st: Stage2D, m: Sheet, r: number, c: number, label: string, fn: () => void, parent: Element = st.svg) {
+  const o = st.g(...m.xy(r, c), parent);
   o.setAttribute('data-role', 'map-square');
   st.el('rect', { x: -m.cell / 2 + 3, y: -m.cell / 2 + 3, width: m.cell - 6, height: m.cell - 6, fill: 'transparent' }, o);
   return tap(o, label, fn);
@@ -97,7 +97,7 @@ function explorer(st: Stage2D, ctx: ToyContext, m: Sheet, from: Cell, boat = fal
   };
 }
 /** A dotted arrow from one square to another. */
-function arrow(st: Stage2D, m: Sheet, a: Cell, b: Cell, parent: Element) {
+export function arrow(st: Stage2D, m: Sheet, a: Cell, b: Cell, parent: Element) {
   const [x1, y1] = m.xy(a.r, a.c), [x2, y2] = m.xy(b.r, b.c), o = st.el('g', {}, parent);
   o.classList.add('mi-ghost');
   const ang = Math.atan2(y2 - y1, x2 - x1), ex = x2 - Math.cos(ang) * 26, ey = y2 - Math.sin(ang) * 26;
@@ -123,13 +123,13 @@ function compass(st: Stage2D, m: Sheet, fn?: (way: string) => void, hidden = fal
     return [way, { o, show: () => { text.textContent = way[0].toUpperCase(); } }] as const;
   }));
 }
-const lit = (all: Iterable<Element>, one: Element | null) => { for (const e of all) e.setAttribute('aria-pressed', String(e === one)); };
-function treasure(st: Stage2D, m: Sheet, at: Cell) {
-  const [x, y] = m.xy(at.r, at.c), o = st.g(x, y + m.cell * 0.4), b = st.el('g', {}, o);
+export const lit = (all: Iterable<Element>, one: Element | null) => { for (const e of all) e.setAttribute('aria-pressed', String(e === one)); };
+export function treasure(st: Stage2D, m: Sheet, at: Cell, parent: Element = st.svg) {
+  const [x, y] = m.xy(at.r, at.c), o = st.g(x, y + m.cell * 0.4, parent), b = st.el('g', {}, o);
   o.classList.add('mi-ghost');
   art(st, 'chest', m.cell / 90, b);
   popUp(st, b);
-  st.burst(x, y - 10, ['#ffcf3f', '#ffd766', '#f59e0b'], 14);
+  if (parent === st.svg) st.burst(x, y - 10, ['#ffcf3f', '#ffd766', '#f59e0b'], 14);
 }
 /** A round green key with a sign on it. */
 function key(st: Stage2D, x: number, y: number, turn: number, label: string, role: string, fn: () => void) {
@@ -163,8 +163,8 @@ function movePad(st: Stage2D, ctx: ToyContext, ways: Way[], y: number) {
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
-const place = (list: readonly (readonly [string, number, number])[]): MapItem[] => list.map(([name, r, c]) => ({ ...THINGS.find(t => t.name === name)!, r, c }));
-function relationOf(ways: Way[], a: Cell, b: Cell) { return ways.find(k => Math.sign(a.r - b.r) === k.dr && Math.sign(a.c - b.c) === k.dc)!; }
+export const place = (list: readonly (readonly [string, number, number])[]): MapItem[] => list.map(([name, r, c]) => ({ ...THINGS.find(t => t.name === name)!, r, c }));
+export function relationOf(ways: Way[], a: Cell, b: Cell) { return ways.find(k => Math.sign(a.r - b.r) === k.dr && Math.sign(a.c - b.c) === k.dc)!; }
 
 /** Grade 1: the cat jumps above, below and beside the box. */
 function aboveTopic(st: Stage2D, ctx: ToyContext, say: Say) {

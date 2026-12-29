@@ -1,6 +1,7 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { MapQuestion } from '../../../packs/math/treasureMap';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { gameChallenge, gameShow, sceneExplore } from './scenes';
 
 export type { MapQuestion };
@@ -10,6 +11,7 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 
 /** Grades 1-3 play on pop-up pages (scenes.ts). */
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage === 1) return grade1Explore(el, ctx);
   const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
   el.append(root);
@@ -26,10 +28,10 @@ export const treasureMapEngine: ToyEngine<MapQuestion, string | null> = {
     },
   },
   explore,
-  renderChallenge: gameChallenge,
+  renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : gameChallenge)(el, q, ctx),
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
   async demonstrate(el, q, ctx) {
-    const { box, view } = gameShow(el, q, ctx);
+    const { box, view } = (ctx.stage === 1 ? grade1Show : gameShow)(el, q, ctx);
     box.append(h('p', { class: 'font-display text-xl font-bold text-center text-emerald-700', role: 'demo-answer', text: q.target }));
     await sleep(400);
     if (!box.isConnected) return view; // removed mid-way: stay silent
