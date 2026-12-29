@@ -1,5 +1,5 @@
 // Number Line Hops as pop-up book scenes for grades 1-3 (approved mockup phase2-numberline-popup.html).
-// Grade 1: the frog pond. Grade 2: the cat builds a bridge to a fish. Grade 3: a rocket trip to a planet.
+// Grade 1: the frog pond (mode main, grade1.ts). Grade 2: the cat builds a bridge to a fish. Grade 3: a rocket trip to a planet.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { NumberLineQuestion } from '../../../packs/math/numberLine';
 import { scaled } from '../../../core/demoSpeed';
@@ -9,7 +9,8 @@ import { L } from '../measureIt/art';
 import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, meadow, sad, type Hoho } from '../mirrorMove/page';
-import { box, boxTap, cut, dragOn, at, word } from '../count20/scenes';
+import { box, boxTap, cut, word } from '../count20/scenes';
+import { grade1Challenge, grade1Explore } from './grade1';
 import { JUMPS, MAX_JUMPS, fmtJump, hopPath, jumpsFor, planksFor, spokenNum } from './scale';
 
 const INK = '#3a2a24';
@@ -33,7 +34,6 @@ export function narrator(ctx: ToyContext, alive: () => boolean) {
 }
 
 const between = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
-const oneOf = <T,>(a: T[]) => a[between(0, a.length - 1)];
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const move = (st: Stage2D, o: Piece, x: number, y: number, ms = 450) => void st.go(o, x, y, { ms });
 const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
@@ -90,45 +90,6 @@ function pond(st: Stage2D, start: number) {
   };
 }
 type Pond = ReturnType<typeof pond>;
-
-/** Drag the frog, tap a lily pad, or use the arrow keys. `rest` runs where the frog comes to a stop. */
-function draggable(st: Stage2D, ctx: ToyContext, p: Pond, changed: (n: number) => void = () => {}, rest: (n: number) => void = () => {}) {
-  const set = (v: number) => {
-    const n = Math.max(0, Math.min(20, v));
-    if (n === p.get()) return;
-    p.to(n, ctx);
-    p.frog.setAttribute('aria-valuenow', String(n));
-    changed(n);
-  };
-  p.pads.forEach((pad, n) => {
-    pad.style.cursor = 'pointer';
-    st.el('rect', { x: -17, y: -30, width: 35, height: 62, fill: 'transparent' }, pad);
-    pad.addEventListener('click', () => { set(n); rest(n); });
-  });
-  dragOn(st, () => true, q => {
-    let best = 0, d = Infinity;
-    for (let n = 0; n <= 20; n++) {
-      const [x, y] = PAD(n), k = (q.x - x) ** 2 + (q.y - y) ** 2;
-      if (k < d) { d = k; best = n; }
-    }
-    if (d < 2500) set(best);
-  });
-  // A finger that lifts off the pond says where the frog stopped (a tap on a pad does so through its click).
-  st.svg.addEventListener('pointerup', ev => { if (at(st, ev)) rest(p.get()); });
-  p.frog.style.pointerEvents = '';
-  p.frog.classList.add('mi-tap');
-  p.frog.setAttribute('tabindex', '0');
-  p.frog.setAttribute('role', 'slider');
-  p.frog.setAttribute('aria-label', 'The frog. Arrow keys move it.');
-  p.frog.setAttribute('aria-valuemin', '0');
-  p.frog.setAttribute('aria-valuemax', '20');
-  p.frog.setAttribute('aria-valuenow', String(p.get()));
-  p.frog.addEventListener('keydown', ev => {
-    const d = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as Record<string, number>)[(ev as KeyboardEvent).key];
-    if (d) { ev.preventDefault(); set(p.get() + d); rest(p.get()); }
-  });
-  return set;
-}
 
 // ---------- grade 2: the cat and the fish ----------
 function river(st: Stage2D, layer: Element, from: number, to: number, showTo: boolean) {
@@ -252,77 +213,6 @@ const sign = (v: number) => (v > 0 ? '+' : '−');
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say, speak: Say) => void];
 
-/** Grade 1: drag the frog; the number is said where it comes to rest. */
-function hopTopic(st: Stage2D, ctx: ToyContext, say: Say, speak: Say) {
-  const start = between(0, 20), p = pond(st, start);
-  st.hohoAt(30, 298, 0.42);
-  const num = tag(st, 200, 50, start, 34, 120);
-  num.text.dataset.role = 'count';
-  st.svg.append(p.frog);
-  let said = start;
-  draggable(st, ctx, p, n => num.set(n), n => { if (n !== said) { said = n; speak(spokenNum(n)); } });
-  say('Drag the frog. Or tap a lily pad.');
-}
-
-/** A trick card: where the frog starts, how far it goes, the size of one hop and what to say. */
-type Card = [name: string, a: number, b: number, unit: number, note: string];
-
-/** The trick cards are pictures: tap one and the frog acts it out. */
-function trickCards(st: Stage2D, ctx: ToyContext, say: Say, list: Card[], ask: string) {
-  const p = pond(st, 0);
-  st.hohoAt(30, 298, 0.42);
-  const out = st.el('g');
-  st.svg.append(p.frog);
-  let run = 0;
-  const cards: Piece[] = list.map(([name, a, b, unit, note], i) => {
-    const w = 380 / list.length, o = st.g(10 + w * i + w / 2, 78), k = cut(st, o, 'mi-bob');
-    const sumText = `${a} ${b < 0 ? '−' : '+'} ${Math.abs(b)}`;
-    box(st, -w / 2 + 5, -28, w - 10, 56, '#fffdf7', k);
-    word(st, 0, -4, name, 16, k);
-    word(st, 0, 20, sumText, 18, k, '#d8423a');
-    o.dataset.role = 'trick';
-    o.dataset.trick = name;
-    return boxTap(st, o, w - 10, 56, name, async () => {
-      const mine = ++run;
-      const alive = () => mine === run && st.alive();
-      cards.forEach(c => c.setAttribute('aria-pressed', String(c === o)));
-      out.replaceChildren();
-      p.to(a, ctx);
-      await st.wait(400);
-      for (let s = unit; s <= Math.abs(b); s += unit) {
-        if (!alive()) return;
-        p.to(a + Math.sign(b) * s, ctx);
-        await st.wait(450);
-      }
-      if (!alive()) return;
-      box(st, 105, 263, 190, 34, '#fffdf7', out);
-      word(st, 200, 287, `${sumText} = ${a + b}`, 20, out, '#d8423a').dataset.role = 'trick-sum';
-      say(note);
-    });
-  });
-  say(ask);
-}
-
-/** New numbers every time the page opens. */
-function tricksTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const a = between(2, 9), b = between(2, 9), c = between(8, 18), d = between(2, 7), e = between(2, 10), f = between(1, 9);
-  trickCards(st, ctx, say, [
-    ['Add', a, b, 1, `Plus hops forward. ${a} plus ${b} is ${a + b}.`],
-    ['Take away', c, -d, 1, `Take away hops back. ${c} take away ${d} is ${c - d}.`],
-    ['Double', e, e, 1, `Double ${e} is ${2 * e}.`],
-    ['Make 10', 10, -f, 1, `${f} and ${10 - f} make 10.`],
-  ], 'Tap a card. Watch the frog!');
-}
-
-function bigHopsTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const n = between(3, 6), a = 2 * between(0, 10 - n), m = between(1, 2), c = m === 2 ? 0 : oneOf([0, 10]);
-  const stops = (from: number, unit: number, k: number) => `${Array.from({ length: k }, (_, i) => from + unit * (i + 1)).join(', ')}.`;
-  trickCards(st, ctx, say, [
-    ['Count in 2s', a, 2 * n, 2, `Each hop is 2. ${stops(a, 2, n)}`],
-    ['Count in 10s', c, 10 * m, 10, `Each hop is 10. ${stops(c, 10, m)}`],
-  ], 'Tap a card. Big equal hops!');
-}
-
 /** Three random rivers, each fish with a different number. */
 function rivers(): [number, number][] {
   const all: [number, number][] = [];
@@ -391,14 +281,15 @@ function rocketTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   say('Tap a cloud. Watch the number change!');
 }
 
+// Grade 1 has its own page (grade1.ts).
 const TOPICS: Record<number, Topic[]> = {
-  1: [['Hop', hopTopic], ['Tricks', tricksTopic], ['Big hops', bigHopsTopic]],
   2: [['Bridge', bridgeTopic]],
   3: [['Rocket', rocketTopic]],
 };
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[1];
+  if (ctx.stage === 1) return grade1Explore(el, ctx);
+  const topics = TOPICS[ctx.stage];
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
   const hear = button('🔊', () => { void ctx.speech.speak(out.textContent ?? '').catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
@@ -432,22 +323,6 @@ interface Game {
   hasAnswer?(): boolean;
   /** What happens in the scene on Check. Resolves when the child has seen it. */
   react(ok: boolean): Promise<void> | void;
-}
-
-function frogGame(st: Stage2D, q: NumberLineQuestion, ctx: ToyContext, say: Say, pip: () => Hoho): Game {
-  const p = pond(st, q.a);
-  tag(st, 200, 50, `${q.a} ${q.op} ${q.b}`, 30, 190);
-  st.svg.append(p.frog);
-  draggable(st, ctx, p);
-  say('Drag the frog.');
-  return {
-    answer: () => p.get(),
-    react(ok) {
-      if (ok) return st.win(200, 110, pip());
-      shake(st, p.body);
-      sad(st, pip());
-    },
-  };
 }
 
 function bridgeGame(st: Stage2D, q: NumberLineQuestion, ctx: ToyContext, say: Say, pip: () => Hoho): Game {
@@ -596,7 +471,7 @@ function buildGame(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext) {
   out.setAttribute('aria-live', 'polite');
   const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
   let hoho: Hoho;
-  const maker = q.kind === 'bridge' ? bridgeGame : q.kind === 'rocket' ? rocketGame : frogGame;
+  const maker = q.kind === 'bridge' ? bridgeGame : rocketGame;
   const game = maker(st, q, ctx, say, () => hoho);
   hoho = q.kind === 'rocket' ? st.hohoAt(28, 298, 0.36) : st.hohoAt(30, 298, 0.42); // in front of the scenery
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, out);
@@ -605,6 +480,7 @@ function buildGame(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext) {
 }
 
 export function gameChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
+  if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
   let page = buildGame(el, q, ctx);
   let seen: Promise<void> | void;
   return {
@@ -645,7 +521,7 @@ export async function gameDemonstrate(el: HTMLElement, q: NumberLineQuestion, ct
   st.root.style.pointerEvents = 'none'; // pictures are buttons, so the page stops listening
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text: how });
   note.style.visibility = 'hidden';
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, note);
+  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, ctx.stage === 1 ? h('div', { class: 'mi-page' }, st.root) : st.root, note);
   el.append(root);
   const view: View = { destroy: () => { st.destroy(); root.remove(); } };
   const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly

@@ -150,7 +150,8 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
     - [x] Mockup gerak karakter Hoho bersendi (`phase2-hoho-gerak.html`, permintaan Bimo 2026-12-29) disetujui Bimo dan jadi default persendian karakter (skill `studykids-toy`). Dipasang di task berikut
     - [x] Hoho bersendi dipasang di aplikasi (`measureIt/hohoRig.ts`), di-OK Bimo 2026-12-29. Tes ditunda ke /gate (hanya cek tipe)
     - [x] Gerak Hoho dibuat halus (tiap frame, tanpa lompatan pose) dan jadi default di PRD dan skill `studykids-toy` (permintaan Bimo 2026-12-29). Menunggu dicoba. Tes ditunda ke /gate
-    - [x] Mockup Number Line Hops kelas 1 mode main (`phase2-mode-main-numberline.html`), disetujui Bimo 2026-12-29. Pemasangan di aplikasi belum
+    - [x] Mockup Number Line Hops kelas 1 mode main (`phase2-mode-main-numberline.html`), disetujui Bimo 2026-12-29. Pemasangan di aplikasi ada di baris di bawah
+    - [x] Number Line Hops kelas 1 mode main dipasang di aplikasi (`numberLine/grade1.ts`), menunggu dicoba Bimo. Kelas 2-6 tidak berubah. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: sesuaikan tes yang mencari `[data-role="say"]` atau tombol 🔊 di Explore kelas 1, cek geser katak dan "Show me")
     - [x] Perbaikan mode main Challenge: pesan setelah Check melayang di atas permainan sehingga ukurannya tidak berubah (`styles.css`, berlaku untuk semua mainan mode main), di-OK Bimo 2026-12-29. Tes ditunda ke /gate
   - [x] Perbaikan suara di HP dan tablet (suara dibuka pada ketukan pertama, `speech.ts` dan `sfx.ts`), dicoba dan di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih; di /gate: jalankan tes baru di `tests/core/speech.test.ts`)
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
