@@ -62,7 +62,7 @@ export function thing(st: Stage2D, x: number, y: number, w: number, ht: number, 
 
 // ---------- the paper clock: red short hand, blue long hand ----------
 const pt = (a: number, r: number): [number, number] => [+(r * Math.sin(a * Math.PI / 180)).toFixed(1), +(-r * Math.cos(a * Math.PI / 180)).toFixed(1)];
-function sector(from: number, to: number, r: number) {
+export function sector(from: number, to: number, r: number) {
   if (to - from <= 0) return '';
   const end = Math.min(to, from + 359);
   return `M0 0L${pt(from, r)}A${r} ${r} 0 ${end - from > 180 ? 1 : 0} 1 ${pt(end, r)}Z`;
@@ -124,7 +124,7 @@ export function clock(st: Stage2D, x: number, y: number, r: number, parent: Elem
 type Clock = ReturnType<typeof clock>;
 
 /** Drag the long hand (or the short one when the finger is near the middle); arrow keys move the long hand. */
-function dragHands(st: Stage2D, c: Clock, x: number, y: number, r: number, snap: number, ctx: ToyContext, onMove?: (v: number) => void, onEnd?: (v: number) => void) {
+export function dragHands(st: Stage2D, c: Clock, x: number, y: number, r: number, snap: number, ctx: ToyContext, onMove?: (v: number) => void, onEnd?: (v: number) => void) {
   let which: 'short' | 'long' = 'long', dragged = false;
   const put = (v: number) => {
     if (v === c.get()) return;
@@ -163,9 +163,9 @@ const DAY = {
   play: `<circle r="23" fill="#e8413a" ${L}/><path d="M-22 -6Q0 8 22 -6M-8 -21Q4 0 -4 22" fill="none" stroke="#fffdf7" stroke-width="4"/>`,
   bed: `<path d="M10 -24A26 26 0 1 0 24 12A20 20 0 0 1 10 -24Z" fill="#ffd766" ${L}/><path d="M18 -18l3 7 7 2 -7 3 -3 7 -2 -7 -7 -3 7 -2Z" fill="#fffdf7" ${L}/>`,
 };
-type DayKey = keyof typeof DAY;
-const SKY: Record<DayKey, string> = { wake: '#ffe0c2', lunch: '#cdeafb', play: '#e3f1da', bed: '#b9b4e8' };
-function dayCut(st: Stage2D, k: DayKey, parent: Element, size: number) {
+export type DayKey = keyof typeof DAY;
+export const SKY: Record<DayKey, string> = { wake: '#ffe0c2', lunch: '#cdeafb', play: '#e3f1da', bed: '#b9b4e8' };
+export function dayCut(st: Stage2D, k: DayKey, parent: Element, size: number) {
   const c = cut(st, parent);
   c.innerHTML = `<g transform="scale(${size})">${DAY[k]}</g>`;
   return c;
