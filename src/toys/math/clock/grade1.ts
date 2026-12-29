@@ -13,7 +13,7 @@ import { sameTime } from './time';
 type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 
 /** dragHands works in page units; `scene` moves and scales its layer. */
-function onPage(layer: Element, x: number, y: number, r: number): [number, number, number] {
+export function onPage(layer: Element, x: number, y: number, r: number): [number, number, number] {
   const [tx, ty, s] = (layer.getAttribute('transform')!.match(/-?[\d.]+(e-?\d+)?/g) ?? []).map(Number);
   return [tx + s * x, ty + s * y, s * r];
 }

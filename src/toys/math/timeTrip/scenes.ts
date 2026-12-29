@@ -1,4 +1,5 @@
-// Time Trip grades 2-3 (and the pictures grade1.ts shares) as pop-up book scenes (approved mockup phase2-timetrip-popup.html).
+// Time Trip grade 3 (and the pictures grades 1-2 share) as pop-up book scenes (approved mockup phase2-timetrip-popup.html).
+// Grades 1-2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts).
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { TimeQuestion } from '../../../packs/math/timeTrip';
 import { button, h } from '../../../ui/dom';
@@ -7,16 +8,15 @@ import { tap } from '../measureIt/rest';
 import { createStage, type Stage2D } from '../measureIt/stage';
 import { clock, note, page, paper, popUp, shake, thing, word } from '../clock/scenes';
 import { BLUE_SKY, PALE_GREEN, sad, type Hoho } from '../mirrorMove/page';
-import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, UNITS, fmtLength, fmtTime, sortKey } from './words';
+import { ACTIVITIES, DAYS, DAY_EVENTS, MONTHS, fmtLength, fmtTime, sortKey } from './words';
 
 const INK = '#3a2a24', CREAM = '#fdeccd', WHITE = '#fffdf7';
-const GOLD = '#ffcf3f', GREEN = '#62c24c', CORAL = '#ff8a6b', BLUE = '#4fb3ea', PEACH = '#ffe0c2', PICKED = '#bbf7d0';
+const GOLD = '#ffcf3f', GREEN = '#62c24c', CORAL = '#ff8a6b', BLUE = '#4fb3ea';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 /** Shows a line under the picture and reads it. */
 type Say = (text: string) => void;
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const ord = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 const short = (t: string) => t.replace(/minutes?/, 'min').replace(/hours?/, 'h');
 /** "9:30" to minutes on a 12-hour clock face. */
 const minutesOf = (t: string) => { const [hh, mm] = t.split(':').map(Number); return (hh % 12) * 60 + mm; };
@@ -54,7 +54,7 @@ export function actPic(st: Stage2D, say: string, parent: Element, size = 1) {
   return PIC[say] ? cutOut(st, PIC[say], parent, size) : word(st, 0, 14 * size, EMOJI[say] ?? '⏳', 42 * size, parent);
 }
 /** A paper friend, feet on x,y. */
-function pet(st: Stage2D, name: string, x: number, y: number, k: number, parent: Element = st.svg) {
+export function pet(st: Stage2D, name: string, x: number, y: number, k: number, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   o.classList.add('mi-ghost');
   st.el('g', { class: 'mi-bob' }, o).innerHTML = friend(name, 'calm', k);
@@ -104,21 +104,6 @@ export function ring(st: Stage2D, onTap: (i: number) => void, parent: Element = 
     word(st, 0, 6, m.name.slice(0, 3), 18, b);
   }, parent));
 }
-/** A calendar page; a month can need six rows. */
-const cellAt = (start: number, d: number): [number, number] => { const k = start + d - 1; return [44 + (k % 7) * 52, 168 + Math.floor(k / 7) * 36]; };
-function calendar(st: Stage2D, month: string, start: number, days: number, onTap?: (d: number) => void, parent: Element = st.svg) {
-  paper(st, 200, 231, 384, 270, WHITE, parent, 16);
-  word(st, 200, 118, month, 20, parent);
-  DAYS.forEach((d, i) => word(st, 44 + i * 52, 142, d.slice(0, 3), 14, parent, i > 4 ? '#b4322c' : INK));
-  return Array.from({ length: days }, (_, i) => {
-    const d = i + 1, o = st.g(...cellAt(start, d), parent);
-    o.classList.add('sh-pick');
-    st.el('rect', { class: 'mi-ring', x: -25, y: -18, width: 50, height: 35, rx: 10 }, o);
-    word(st, 0, 6, d, 18, o);
-    st.el('rect', { x: -26, y: -18, width: 52, height: 36, fill: 'transparent' }, o);
-    return onTap ? tap(o, ord(d), () => onTap(d)) : o;
-  });
-}
 /** A timetable; times are buttons when `onTap` is given. cells[row * 4 + col]. */
 function timetable(st: Stage2D, rows: string[][], onTap?: (r: number, c: number) => void) {
   return rows.flatMap((row, r) => row.map((t, c) => {
@@ -159,90 +144,6 @@ export function showSpeed(st: Stage2D, rank: number, o: Element) {
       st.play(q, [{ scale: '0' }, { scale: '1' }], { duration: 300, delay: k * 450, fill: 'backwards' });
     }
   }
-}
-
-/** Grade 2: each step of the time stairs is filled with smaller ones. */
-function stairsTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, PALE_GREEN);
-  const label = note(st, 'Tap a step');
-  const FILL = [GOLD, CORAL, '#9b85e0', BLUE, GREEN, '#f9b561', '#e8b86a'];
-  const FACT: [string, number][] = [['a second: one quick clap', 1], ['1 minute = 60 seconds', 60], ['1 hour = 60 minutes', 60], ['1 day = 24 hours', 24],
-    ['1 week = 7 days', 7], ['1 month = 28 to 31 days', 30], ['1 year = 12 months', 12]];
-  let show: SVGElement | undefined;
-  const steps: Element[] = UNITS.map((u, i) => {
-    const ht = 46 + i * 22, o = st.g(32 + i * 56, 372);
-    o.classList.add('sh-pick');
-    st.el('rect', { class: 'mi-ring', x: -29, y: -ht - 5, width: 58, height: ht + 8, rx: 12 }, o);
-    st.el('rect', { x: -25, y: -ht, width: 50, height: ht, rx: 8, fill: FILL[i], stroke: INK, 'stroke-width': 2.5 }, st.paper(st.el('g', {}, o)));
-    word(st, 0, -12, u, u.length > 5 ? 14 : 15, o);
-    return tap(o, u, () => {
-      ctx.sfx.tick();
-      lit(steps, i);
-      show?.remove();
-      show = st.el('g');
-      const [text, n] = FACT[i], per = n > 40 ? 12 : n > 20 ? 10 : n > 7 ? 6 : 7, r = n > 40 ? 6 : n > 20 ? 7.5 : 11;
-      for (let k = 0; k < n; k++) {
-        const dot = st.el('circle', { cx: 150 + ((k % per) - (per - 1) / 2) * (r * 2 + 4), cy: 112 + Math.floor(k / per) * (r * 2 + 4), r, fill: k % 2 ? BLUE : GOLD, stroke: INK, 'stroke-width': 1.5, class: 'mi-ghost' }, show);
-        st.play(dot, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: k * (1500 / n), fill: 'backwards' });
-      }
-      label.textContent = text;
-      say(`${text.replace('=', 'is')}.`);
-    });
-  });
-  say('Climb the time stairs. Each step is longer.');
-}
-
-/** Grade 2: tap a date and the turtle walks one week. */
-function calendarTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, BLUE_SKY);
-  const label = note(st, 'Tap a date');
-  let m = 3, ui: SVGElement | undefined;
-  const draw = () => {
-    ui?.remove();
-    ui = st.el('g');
-    const start = (m * 3 + 2) % 7, { name, days } = MONTHS[m];
-    let turtle: SVGElement | undefined;
-    const cells: Element[] = calendar(st, name, start, days, d => {
-      ctx.sfx.tick();
-      const day = DAYS[(start + d - 1) % 7], later = d + 7 <= days, [x, y] = cellAt(start, d);
-      lit(cells, d - 1);
-      turtle?.remove();
-      const t = turtle = pet(st, 'Turtle', x + 16, y + 16, 0.14, ui);
-      if (later) {
-        const [a, b] = cellAt(start, d + 7);
-        void st.go(t, a + 16, b + 16, { ms: 700, delay: 500 }).then(() => flash(st, cells[d + 6]));
-      }
-      label.textContent = later ? `${ord(d)} ${day} ➜ +7 ➜ ${ord(d + 7)}` : `${ord(d)} is a ${day}`;
-      say(`The ${ord(d)} is a ${day}.` + (later ? ` One week later is the ${ord(d + 7)}.` : ''));
-    }, ui);
-    ([['◀', 40, -1, 'month before'], ['▶', 360, 1, 'month after']] as const).forEach(([sign, x, by, text]) =>
-      card(st, x, 108, 56, 38, text, () => { m = (m + by + 12) % 12; ctx.sfx.tick(); label.textContent = 'Tap a date'; draw(); }, o => word(st, 0, 7, sign, 20, o), ui));
-  };
-  draw();
-  say('Tap a date. The turtle walks one week.');
-}
-
-/** Grade 2: the two neighbours close in like a sandwich. */
-function betweenTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, CREAM);
-  const label = note(st, 'Tap a month');
-  let ui: SVGElement | undefined;
-  const months: Element[] = ring(st, i => {
-    ctx.sfx.tick();
-    lit(months, i);
-    ui?.remove();
-    ui = st.el('g', { class: 'mi-ghost' });
-    const before = (i + 11) % 12, after = (i + 1) % 12;
-    ([[before, 140, GOLD, -70], [i, 200, PICKED, 0], [after, 260, '#cdeafb', 70]] as const).forEach(([j, x, fill, from]) => {
-      const o = st.g(x + from, 238, ui);
-      paper(st, 0, 0, 56, 52, fill, o);
-      word(st, 0, 7, MONTHS[j].name.slice(0, 3), 20, o);
-      void st.go(o, x, 238, { ms: 600 });
-    });
-    label.textContent = `between ${MONTHS[before].name.slice(0, 3)} and ${MONTHS[after].name.slice(0, 3)}`;
-    say(`${MONTHS[i].name} is between ${MONTHS[before].name} and ${MONTHS[after].name}.`);
-  });
-  say('Tap a month. Who is on each side?');
 }
 
 /** Grade 3: a picture walks to the unit it needs. */
@@ -379,13 +280,10 @@ function whenTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   say('Tap a card. A time is a pin. A length is a ribbon.');
 }
 
-const TOPICS: Record<number, Topic[]> = {
-  2: [['Units', stairsTopic], ['Calendar', calendarTopic], ['Between', betweenTopic]],
-  3: [['Units', fitTopic], ['Start, end', hopTopic], ['Bus', busTopic], ['When?', whenTopic]],
-};
+const TOPICS: Topic[] = [['Units', fitTopic], ['Start, end', hopTopic], ['Bus', busTopic], ['When?', whenTopic]];
 
 export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
+  const topics = TOPICS;
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div');
@@ -445,33 +343,6 @@ export function itemFace(st: Stage2D, o: Element, label: string, width: number) 
   wrap(st, 0, 17, label, width, 11, o);
 }
 
-/** Tap pictures to fill the boxes in order; tap a box to take its picture back. */
-const orderGame: Build = (st, ctx, q) => {
-  const tiles = q.tiles!, n = tiles.length, step = Math.min(120, 368 / n), X = (k: number) => 200 + (k - (n - 1) / 2) * step;
-  let placed: number[] = [];
-  let ui: SVGElement | undefined;
-  const face = (o: Element, tile: string) => tileFace(st, o, tile, step);
-  const paint = () => {
-    ui?.remove();
-    ui = st.el('g');
-    for (let k = 0; k < n; k++) {
-      paper(st, X(k), 170, step - 10, 92, '#f2e2c4', ui, 14);
-      word(st, X(k), 236, ['1st', '2nd', '3rd', '4th'][k], 16, ui);
-      const j = placed[k];
-      if (j !== undefined) card(st, X(k), 170, step - 6, 92, `Take back ${tiles[j]}`, () => { placed.splice(k, 1); ctx.sfx.tick(); paint(); }, o => face(o, tiles[j]), ui);
-    }
-    tiles.forEach((tile, j) => {
-      if (!placed.includes(j)) card(st, X(j), 310, step - 6, 92, tile, () => { placed.push(j); ctx.sfx.tick(); paint(); }, o => face(o, tile), ui);
-    });
-  };
-  paint();
-  return {
-    answer: () => placed.length === n ? placed.map(j => tiles[j]).join('|') : null,
-    reset: () => { placed = []; paint(); },
-    show: () => { placed = q.target.split('|').map(t => tiles.indexOf(t)); paint(); },
-  };
-};
-
 /** Tap a picture, then a basket. Tap a picture in a basket to take it back. */
 const sortGame: Build = (st, ctx, q) => {
   const { items, bins } = q.sort!;
@@ -508,12 +379,6 @@ const sortGame: Build = (st, ctx, q) => {
   };
 };
 
-const monthGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q);
-  ring(st, i => ch.pick(MONTHS[i].name)()).forEach((e, i) => ch.add(MONTHS[i].name, e));
-  return ch.game;
-};
-
 /** Word cards under or in the middle of the page: up to three in a row, four in two rows. */
 function wordCards(st: Stage2D, ch: ReturnType<typeof chooser>, list: string[], y: number) {
   list.forEach((v, k) => {
@@ -541,29 +406,6 @@ const balloonGame: Build = (st, ctx, q) => {
     st.el('ellipse', { rx: 42, ry: 48, fill: 'transparent' }, o);
     ch.add(v, tap(o, v, ch.pick(v)));
   });
-  return ch.game;
-};
-
-/** weekLater and nthDay: tap a date. */
-const dateGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q), cal = q.calendar!;
-  calendar(st, cal.month, cal.startCol, cal.days, d => ch.pick(String(d))()).forEach((e, i) => ch.add(String(i + 1), e));
-  return ch.game;
-};
-/** weekdayOf: the date is marked, tap the name at the top of its column. */
-const weekdayGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q), cal = q.calendar!, date = Number(/the (\d+)/.exec(q.prompt)?.[1]);
-  calendar(st, cal.month, cal.startCol, cal.days)[date - 1]?.setAttribute('aria-pressed', 'true');
-  DAYS.forEach((name, i) => ch.add(name, thing(st, 44 + i * 52, 137, 50, 40, name, ch.pick(name), o => {
-    paper(st, 0, 0, 46, 30, GOLD, o, 8);
-    word(st, 0, 5, name.slice(0, 3), 14, o);
-  })));
-  return ch.game;
-};
-const countDayGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q), cal = q.calendar!;
-  calendar(st, cal.month, cal.startCol, cal.days);
-  q.options.forEach((v, k) => ch.add(v, card(st, 120 + k * 76, 381, 72, 36, v, ch.pick(v), o => word(st, 0, 7, v, 22, o))));
   return ch.game;
 };
 
@@ -634,16 +476,11 @@ const lengthGame: Build = (st, ctx, q) => {
 };
 
 function choose(q: TimeQuestion): [string, Build] {
-  if (q.form === 'order') return [PEACH, orderGame];
-  if (q.form === 'sort') return [q.kind === 'sortQuick' ? BLUE_SKY : CREAM, sortGame];
+  if (q.form === 'sort') return [CREAM, sortGame];
   if (q.form === 'dial') return [PALE_GREEN, dialGame];
-  if (q.form === 'date') return [BLUE_SKY, dateGame];
   if (q.form === 'cell') return [BLUE_SKY, cellGame];
   switch (q.kind) {
-    case 'monthNext': case 'monthBefore': case 'monthBetween': return [CREAM, monthGame];
     case 'unitFact': return [BLUE_SKY, balloonGame];
-    case 'weekdayOf': return [BLUE_SKY, weekdayGame];
-    case 'countDay': return [BLUE_SKY, countDayGame];
     case 'tableBus': case 'tableNext': case 'tableTrip': return [BLUE_SKY, tableGame];
     case 'chooseUnit': return [CREAM, unitGame];
     case 'length': return [BLUE_SKY, lengthGame];

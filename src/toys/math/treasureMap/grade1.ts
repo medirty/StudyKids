@@ -19,7 +19,7 @@ type Cell = { r: number; c: number };
 const CREAM = '#fdeccd', WHITE = '#fffdf7';
 
 /** The room of a scene; the layer is 388x460 upright and 600x270 wide. */
-const room = (st: Stage2D, p: Page, wall: string) => scene(st, p, wall, 400, 230);
+export const room = (st: Stage2D, p: Page, wall: string) => scene(st, p, wall, 400, 230);
 /** The 3x3 map: in the middle, as large as the layer allows. */
 const square = (st: Stage2D, p: Page, layer: Element) =>
   p.tall ? sheet(st, 3, 3, 116, 30, false, layer, 194) : sheet(st, 3, 3, 84, 9, false, layer, 300);
@@ -35,8 +35,9 @@ function catAt(st: Stage2D, x: number, y: number, k: number, layer: Element) {
 }
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
-interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
+/** `mood` is Hoho's face; Hoho is drawn after the scene, so call it from a tap. */
+export interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext; mood(m: 'calm' | 'hmm'): void }
+export interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
 
 const SPOTS = [[0, 1, 'above the box'], [2, 1, 'below the box'], [1, 0, 'to the left of the box'], [1, 2, 'to the right of the box']] as const;
 /** The cat jumps above, below and beside the box. */
@@ -120,26 +121,27 @@ const theMap: Topic<{ first: MapItem | null; line: [MapItem, MapItem] | null }> 
 
 const TOPICS = [around, between, theMap] as unknown as Topic<object>[];
 
-export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
+export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<object>[] = TOPICS): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let topic = 0;
   let st: Stage2D | undefined;
   const say: Say = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
-  const tabs = TOPICS.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
+  const tabs = topics.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show() {
     st?.destroy();
     const page = st = createStage();
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-    const t = TOPICS[topic], state = t.start();
+    const t = topics[topic], state = t.start();
     out.textContent = t.hello;
-    fitted(page, p => { t.draw({ st: page, p, say, ctx }, state); guide(page, p); });
+    let hoho: ReturnType<typeof guide> | undefined;
+    fitted(page, p => { t.draw({ st: page, p, say, ctx, mood: m => hoho?.mood(m) }, state); hoho = guide(page, p); });
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
-  tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+  tabRow.style.gridTemplateColumns = `repeat(${topics.length}, minmax(0, 1fr))`;
   const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, out, h('div', { class: 'mi-tools' }));
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' }, explore);
   el.append(root);
@@ -149,10 +151,10 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
 
 // ---------- Challenge ----------
 /** What the child did is kept outside the drawing, so turning the device keeps it. */
-interface Game { chosen: string | null; cell: Cell | null; busy: boolean; solved: boolean }
-interface Round { st: Stage2D; p: Page; q: MapQuestion; game: Game; ctx: ToyContext }
+export interface Game { chosen: string | null; cell: Cell | null; move: [number, number]; busy: boolean; solved: boolean }
+export interface Round { st: Stage2D; p: Page; q: MapQuestion; game: Game; ctx: ToyContext }
 /** Draws the picture and gives back what it does on Check: act the answer out, or shake. */
-type Scene = (r: Round) => (ok: boolean) => Promise<void>;
+export type Scene = (r: Round) => (ok: boolean) => Promise<void>;
 
 const itemNamed = (q: MapQuestion, name: string) => q.map.items.find(i => i.name === name)!;
 
@@ -237,12 +239,14 @@ const relationScene: Scene = ({ st, p, q, game, ctx }) => {
   };
 };
 
+const scene1 = (q: MapQuestion): Scene => q.kind === 'put' ? putScene : q.kind === 'relation' ? relationScene : thingScene;
+
 /** One question's picture. Used by Challenge and by "Show me". */
-function board(el: HTMLElement, q: MapQuestion, ctx: ToyContext, game: Game) {
+function board(el: HTMLElement, q: MapQuestion, ctx: ToyContext, game: Game, sceneFor: (q: MapQuestion) => Scene) {
   const st = createStage();
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
   el.append(root);
-  const draw = q.kind === 'put' ? putScene : q.kind === 'relation' ? relationScene : thingScene;
+  const draw = sceneFor(q);
   let page!: Page, act!: ReturnType<Scene>, hoho!: ReturnType<typeof guide>;
   fitted(st, p => { page = p; act = draw({ st, p, q, game, ctx }); hoho = guide(st, p); });
   return {
@@ -261,12 +265,12 @@ function board(el: HTMLElement, q: MapQuestion, ctx: ToyContext, game: Game) {
   };
 }
 
-const fresh = (): Game => ({ chosen: null, cell: null, busy: false, solved: false });
+const fresh = (): Game => ({ chosen: null, cell: null, move: [0, 0], busy: false, solved: false });
 
 // The scene never gives the answer away: a wrong try only gets a gentle shake and a puzzled Hoho.
-export function grade1Challenge(el: HTMLElement, q: MapQuestion, ctx: ToyContext): ChallengeView<string | null> {
+export function grade1Challenge(el: HTMLElement, q: MapQuestion, ctx: ToyContext, sceneFor = scene1): ChallengeView<string | null> {
   let game = fresh();
-  let view = board(el, q, ctx, game);
+  let view = board(el, q, ctx, game, sceneFor);
   let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then shows what the child's answer does.
@@ -277,20 +281,21 @@ export function grade1Challenge(el: HTMLElement, q: MapQuestion, ctx: ToyContext
     hasAnswer: () => game.chosen !== null,
     // Mode main: the verdict waits until the scene has reacted.
     settle: () => acting,
-    reset: () => { view.destroy(); acting = undefined; game = fresh(); view = board(el, q, ctx, game); },
+    reset: () => { view.destroy(); acting = undefined; game = fresh(); view = board(el, q, ctx, game, sceneFor); },
     destroy: () => view.destroy(),
   };
 }
 
 /** "Show me": the right answer chosen, and the map acts it out. */
-export function grade1Show(el: HTMLElement, q: MapQuestion, ctx: ToyContext): { box: HTMLElement; view: View } {
+export function grade1Show(el: HTMLElement, q: MapQuestion, ctx: ToyContext, sceneFor = scene1): { box: HTMLElement; view: View } {
   const game = fresh();
   game.chosen = q.target;
+  if (q.kind === 'route') game.move = [...q.moves!];
   if (q.kind === 'put') {
     const t = itemNamed(q, q.from!), way = waysFor(1).find(k => cap(k.rel) === q.target)!;
     game.cell = { r: t.r + way.dr, c: t.c + way.dc };
   }
-  const view = board(el, q, ctx, game);
+  const view = board(el, q, ctx, game, sceneFor);
   view.st.root.style.pointerEvents = 'none';
   void view.react(true);
   return { box: view.root, view: { destroy: view.destroy } };

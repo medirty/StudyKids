@@ -2,7 +2,9 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { shapesPack, FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
+import { grade1Explore as grade2Explore } from '../patterns/grade1';
 import { gameChallenge, gameShow, sceneExplore } from './scenes';
+import { GRADE2_TOPICS } from './grade2';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
 import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, REGULARITY, SOLID_PARTS, factFor, type CirclePart, type ShapeId } from './data';
 
@@ -101,9 +103,10 @@ async function traceSides(
 
 /** Grades 1-3 play on pop-up pages (scenes.ts); grades 4-6 keep the tiles below. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  // Grades 1 and 2 (mode main) take their height from the screen, so no wrapper may sit in between.
+  if (ctx.stage === 2) return grade2Explore(el, ctx, GRADE2_TOPICS);
   if (ctx.stage <= 3) {
     const scene = sceneExplore(ctx, t => (ctx.autoRead ? say(ctx, t) : undefined));
-    // Grade 1 (mode main) takes its height from the screen, so no wrapper may sit in between.
     if (ctx.stage === 1) {
       el.append(scene.el);
       return { destroy: () => { scene.destroy(); scene.el.remove(); } };

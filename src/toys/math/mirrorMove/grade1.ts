@@ -81,13 +81,13 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
 
 // ---------- Challenge ----------
 /** What the child did is kept outside the drawing, so turning the device keeps it. */
-interface Game { chosen: string | null; busy: boolean; solved: boolean }
-interface Round { st: Stage2D; p: Page; q: MirrorQuestion; game: Game; ctx: ToyContext }
+export interface Game { chosen: string | null; busy: boolean; solved: boolean }
+export interface Round { st: Stage2D; p: Page; q: MirrorQuestion; game: Game; ctx: ToyContext }
 /** Draws the picture and gives back what it does on Check. */
-type Scene = (r: Round) => (ok: boolean, pip: ReturnType<typeof guide>) => Promise<void>;
+export type Scene = (r: Round) => (ok: boolean, pip: ReturnType<typeof guide>) => Promise<void>;
 
 /** The picture is the answer: ring the tapped one. */
-function picker({ game, ctx }: Round) {
+export function picker({ game, ctx }: Round) {
   const all: SVGElement[] = [];
   return (e: SVGElement, key: string, label: string) => {
     all.push(e);
@@ -157,11 +157,11 @@ const boxScene: Scene = r => {
 };
 
 /** One question's picture. Used by Challenge and by "Show me". */
-function room(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext, game: Game) {
+function room(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext, game: Game, scenes?: Scene) {
   const st = createStage();
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
   el.append(root);
-  const draw = q.kind === 'sameTurned' ? fitScene : boxScene;
+  const draw = scenes ?? (q.kind === 'sameTurned' ? fitScene : boxScene);
   let page!: Page, act!: ReturnType<Scene>, hoho!: ReturnType<typeof guide>;
   fitted(st, p => { page = p; act = draw({ st, p, q, game, ctx }); hoho = guide(st, p); });
   return {
@@ -183,9 +183,9 @@ function room(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext, game: Game) {
 const fresh = (): Game => ({ chosen: null, busy: false, solved: false });
 
 // The scene never gives the answer away: a wrong try only gets a gentle shake and a puzzled Hoho.
-export function grade1Challenge(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext): ChallengeView<string | null> {
+export function grade1Challenge(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext, scenes?: Scene): ChallengeView<string | null> {
   let game = fresh();
-  let view = room(el, q, ctx, game);
+  let view = room(el, q, ctx, game, scenes);
   let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then shows what the child's answer does.
@@ -196,16 +196,16 @@ export function grade1Challenge(el: HTMLElement, q: MirrorQuestion, ctx: ToyCont
     hasAnswer: () => game.chosen !== null,
     // Mode main: the verdict waits until the scene has reacted.
     settle: () => acting,
-    reset: () => { view.destroy(); acting = undefined; game = fresh(); view = room(el, q, ctx, game); },
+    reset: () => { view.destroy(); acting = undefined; game = fresh(); view = room(el, q, ctx, game, scenes); },
     destroy: () => view.destroy(),
   };
 }
 
 /** "Show me": the right answer ringed, and the block where it belongs. */
-export function grade1Show(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext): View {
+export function grade1Show(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext, scenes?: Scene): View {
   const game = fresh();
   game.chosen = q.target;
-  const view = room(el, q, ctx, game);
+  const view = room(el, q, ctx, game, scenes);
   view.st.root.querySelectorAll<HTMLElement>('[data-role="scene"]').forEach(e => { e.style.pointerEvents = 'none'; });
   view.st.root.style.pointerEvents = 'none';
   void view.react(true);

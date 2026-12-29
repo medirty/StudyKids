@@ -1,23 +1,26 @@
 // Times Tables as pop-up book scenes: grade 2 bakery, grade 3 chocolate (approved mockup phase2-multiply-popup.html).
+// Grade 2 plays in mode main (grade2.ts, grade2Challenge.ts); the pages here are grade 3.
 // Explore makes up its own examples. Challenge draws the question from the content pack.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MultiplyQuestion } from '../../../packs/math/multiply';
 import { button, h } from '../../../ui/dom';
 import { L } from '../measureIt/art';
-import { chooser, tap } from '../measureIt/rest';
+import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { sad, type Hoho } from '../mirrorMove/page';
 import { box, cut, word } from '../count20/scenes';
 import { isArray } from './kinds';
+import { grade2Explore } from './grade2';
 
-const INK = '#3a2a24';
+export { bakeryChallenge } from './grade2Challenge';
+
+export const INK = '#3a2a24';
 const CHOC = '#8a5a34';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
-const BOX_SIZES = [2, 5, 10];
-const TRAY = 10; // boxes on the shelf, rows of a bar and each side of the tray
+const TRAY = 10; // rows of a bar
 type Say = (text: string) => void;
 
-const spoken = (t: string) => t.replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ');
+export const spoken = (t: string) => t.replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ');
 
 // ---------- paper pieces ----------
 function page(st: Stage2D, sky = '#fdeccd') {
@@ -27,11 +30,11 @@ function page(st: Stage2D, sky = '#fdeccd') {
   st.piece(`<path d="M-10 374 H410 V410 H-10Z" fill="#c98a4b" ${L}/>`, 0);
   st.el('rect', { width: 400, height: 400, fill: '#fffaf0', opacity: 0.45 });
 }
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
-const paper = (st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg, rx = 12) =>
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+export const paper = (st: Stage2D, x: number, y: number, w: number, ht: number, fill = '#fffdf7', parent: Element = st.svg, rx = 12) =>
   box(st, x - w / 2, y - ht / 2, w, ht, fill, parent, rx);
 /** A picture button with its own finger area. */
-function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, role: string, fn: () => void, draw?: (o: Piece) => void, parent: Element = st.svg) {
+export function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, role: string, fn: () => void, draw?: (o: Piece) => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   o.classList.add('fp-card');
   st.el('rect', { class: 'mi-ring', x: -w / 2, y: -ht / 2, width: w, height: ht, rx: 16 }, o);
@@ -40,17 +43,6 @@ function thing(st: Stage2D, x: number, y: number, w: number, ht: number, label: 
   o.dataset.role = role;
   return tap(o, label, fn) as Piece;
 }
-function cookie(st: Stage2D, x: number, y: number, r: number, parent: Element) {
-  const o = st.g(x, y, parent), c = cut(st, o);
-  st.el('circle', { r, fill: '#e8b86a', stroke: INK, 'stroke-width': 1.5 }, c);
-  for (const [a, b] of [[-0.4, -0.3], [0.35, -0.1], [-0.05, 0.4]]) st.el('circle', { cx: a * r, cy: b * r, r: r * 0.17, fill: CHOC }, c);
-  o.style.pointerEvents = 'none';
-  o.dataset.role = 'cookie';
-  return o;
-}
-const drop = (st: Stage2D, o: Element, delay: number) =>
-  st.play(o.firstElementChild!, [{ translate: '0 -40px', opacity: 0 }, { translate: '0 3px', opacity: 1, offset: 0.7 }, { translate: '0 0' }], { duration: 420, delay, fill: 'backwards' });
-
 /** A chocolate bar drawn around (x, y); `split` > 0 leaves a gap after that column. */
 function bar(st: Stage2D, parent: Element, x: number, y: number, r: number, c: number, q: number, split = 0) {
   const o = st.g(x, y, parent), gap = split ? q * 0.8 : 0, w = c * q + gap, ht = r * q, sheet = cut(st, o);
@@ -83,52 +75,6 @@ function breakArrows(st: Stage2D, parent: Element, y: number, r: number, c: numb
 // ---------- Explore ----------
 interface Page { st: Stage2D; ctx: ToyContext; say: Say }
 type Topic = [string, (p: Page) => void];
-
-/** Grade 2: boxes of cookies add up. */
-function boxesTopic({ st, ctx, say }: Page) {
-  page(st, '#e3f1da');
-  let size = 5, n = 2;
-  const area = st.el('g'), sum = word(st, 216, 322, '', 17);
-  sum.dataset.role = 'sum';
-  const line = () => (n ? `${n} ${n === 1 ? 'box' : 'boxes'} of ${size}. ${n} × ${size} = ${n * size}` : 'Tap the dotted place to add a box.');
-  const draw = (fresh = -1) => {
-    area.replaceChildren();
-    for (let i = 0; i < Math.min(TRAY, n + 1); i++) {
-      const x = 106 + (i % 2) * 188, y = 60 + Math.floor(i / 2) * 49, filled = i < n;
-      thing(st, x, y, 184, 46, filled ? `Take box ${i + 1} away` : 'Add a box', filled ? 'box' : 'box-more', () => {
-        n += filled ? -1 : 1;
-        ctx.sfx.tick();
-        draw(filled ? -1 : n - 1);
-        say(line());
-      }, o => {
-        if (filled) {
-          paper(st, 0, 0, 182, 40, '#f6b45e', o, 10);
-          for (let k = 0; k < size; k++) {
-            const c = cookie(st, (k - (size - 1) / 2) * 17, 0, 8, o);
-            if (i === fresh) drop(st, c, k * 60);
-          }
-        } else {
-          st.el('rect', { x: -90, y: -20, width: 180, height: 40, rx: 10, fill: '#fffdf7', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '7 6' }, o);
-          word(st, 0, 7, '+ box', 17, o);
-        }
-      }, area);
-    }
-    sum.textContent = n ? `${Array(n).fill(size).join(' + ')} = ${n * size}` : '';
-  };
-  const ch = chooser(ctx, key => { size = Number(key); draw(); say(line()); });
-  BOX_SIZES.forEach((v, i) => ch.add(String(v), pick => {
-    const big = v === 10;
-    const o = thing(st, 114 + i * (big ? 106 : 96), 352, big ? 118 : 80, 44, `${v} in a box`, 'size', pick, g => {
-      paper(st, 0, 0, big ? 112 : 74, 38, '#cdeafb', g);
-      for (let k = 0; k < v; k++) cookie(st, (k - (v - 1) / 2) * 10.5, -5, 5, g);
-      word(st, 0, 15, v, 13, g);
-    });
-    o.dataset.size = String(v);
-    return o;
-  }));
-  draw();
-  say('Tap the dotted place to add a box. Watch the cookies add up!');
-}
 
 /** Grade 3: one more row means count on. */
 function rowsTopic({ st, ctx, say }: Page) {
@@ -202,13 +148,11 @@ function breakTopic({ st, ctx, say }: Page) {
   say('Tap a green arrow to break the bar there.');
 }
 
-const TOPICS: Record<2 | 3, Topic[]> = {
-  2: [['Boxes', boxesTopic]],
-  3: [['Rows', rowsTopic], ['Turn', turnTopic], ['Break', breakTopic]],
-};
+const TOPICS: Topic[] = [['Rows', rowsTopic], ['Turn', turnTopic], ['Break', breakTopic]];
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
-  const topics = TOPICS[ctx.stage === 2 ? 2 : 3];
+  if (ctx.stage === 2) return grade2Explore(el, ctx);
+  const topics = TOPICS;
   let topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -216,7 +160,7 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   hear.setAttribute('aria-label', 'Hear it again');
   const holder = h('div');
   let st: Stage2D | undefined;
-  const tabs = topics.length > 1 ? topics.map(([name], i) => button(name, () => { topic = i; show(); }, PLAIN, 'scene-topic')) : [];
+  const tabs = topics.map(([name], i) => button(name, () => { topic = i; show(); }, PLAIN, 'scene-topic'));
   function show() {
     st?.destroy();
     const sheet = st = createStage();
@@ -234,7 +178,7 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   }
   show();
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' },
-    ...(tabs.length ? [h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...tabs)] : []),
+    h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...tabs),
     holder, h('div', { class: 'flex items-center gap-2' }, out, hear));
   el.append(root);
   return { destroy: () => { st?.destroy(); root.remove(); } };
@@ -257,108 +201,6 @@ function react(st: Stage2D, pip: Hoho, say: Say, correct: boolean, yes: string, 
   shake(st, what);
   sad(st, pip);
   say(no);
-}
-
-/** Grade 2: make the order on the tray, bake it, then count the cookies. */
-export function bakeryChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext): ChallengeView<number | null> {
-  const { a, b } = q as { a: number; b: number }; // grade 2 questions are always a rows of b
-  const C = 24;
-  let rows = 0, cols = 0, digits = '', baked = false;
-  let shown: SVGElement | undefined;
-  const { st, say, destroy } = challengePage(el);
-  page(st);
-  let pip = st.hohoAt(34, 396, 0.4);
-  ticket(st, `Order: ${a} × ${b}. ${a} rows of ${b}.`, 20);
-
-  const tray = st.g(0, 0);
-  paper(st, 200, 178, 254, 254, '#c9d3da', tray, 14);
-  const cells = st.el('g', {}, tray), layer = st.el('g', {}, tray);
-  const fill = (r: number, c: number) => {
-    if (baked || (r === rows && c === cols)) return;
-    rows = r;
-    cols = c;
-    layer.replaceChildren();
-    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) cookie(st, 92 + x * C, 70 + y * C, 10, layer);
-    say(`${r} rows of ${c}`);
-    ctx.sfx.tick();
-  };
-  for (let i = 0; i < TRAY * TRAY; i++) {
-    const r = Math.floor(i / TRAY) + 1, c = (i % TRAY) + 1;
-    const cell = st.el('rect', { x: 80 + (c - 1) * C + 1, y: 58 + (r - 1) * C + 1, width: C - 2, height: C - 2, rx: 6, fill: '#fffdf7', stroke: '#8f9fbc' }, cells);
-    cell.dataset.role = 'cell';
-    cell.dataset.i = String(i);
-    tap(cell, `Row ${r}, column ${c}`, () => fill(r, c));
-  }
-  cells.style.touchAction = 'none';
-  // A finger keeps sending events to the cell it started on, so look up the cell under it.
-  cells.addEventListener('pointermove', ev => {
-    const e = ev as PointerEvent;
-    if (!e.buttons) return;
-    const i = (document.elementFromPoint?.(e.clientX, e.clientY) as SVGElement | null)?.dataset.i;
-    if (i !== undefined) fill(Math.floor(Number(i) / TRAY) + 1, (Number(i) % TRAY) + 1);
-  });
-
-  const press = (k: string) => {
-    if (!shown) return;
-    if (k === 'back') digits = digits.slice(0, -1);
-    else if (digits.length < 3) digits = digits === '0' ? k : digits + k;
-    shown.textContent = digits || '?';
-    ctx.sfx.tick();
-  };
-  const count = () => {
-    tray.remove();
-    pip.remove();
-    pip = st.hohoAt(48, 190, 0.4);
-    paper(st, 200, 123, 148, 148, '#c9d3da');
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) drop(st, cookie(st, 137 + x * 14, 60 + y * 14, 6.4, st.svg), (y * cols + x) * 12);
-    paper(st, 200, 228, 130, 46);
-    shown = word(st, 200, 240, '?', 34);
-    shown.dataset.role = 'answer';
-    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'back'].forEach((k, i) => {
-      const key = thing(st, 38 + (i % 6) * 65, 292 + Math.floor(i / 6) * 58, k === 'back' ? 62 : 60, 52, k === 'back' ? 'Delete last digit' : k, 'pad-key', () => press(k), o => {
-        paper(st, 0, 0, 54, 46, '#cdeafb', o);
-        word(st, 0, 8, k === 'back' ? '⌫' : k, 22, o);
-      });
-      key.dataset.key = k;
-    });
-    say('The tray is ready. How many cookies?');
-  };
-  const oven = thing(st, 212, 336, 130, 66, 'Bake the tray', 'bake', () => {
-    if (!((rows === a && cols === b) || (rows === b && cols === a))) {
-      shake(st, tray);
-      sad(st, pip);
-      say('Look at the order again. How many rows? How many in each row?');
-      return;
-    }
-    baked = true;
-    oven.remove();
-    void st.go(tray, 0, 310, { s: 0.2, ms: 600, ease: 'ease-in' }).then(() => st.wait(350)).then(() => { if (st.alive()) count(); });
-  }, o => {
-    paper(st, 0, 0, 124, 60, '#d8423a', o);
-    paper(st, -12, 2, 76, 36, INK, o, 6);
-    for (const y of [-14, 1, 16]) st.el('circle', { cx: 44, cy: y, r: 5, fill: '#ffd766' }, o);
-    word(st, -12, 8, 'Bake', 17, o, '#fffdf7');
-  });
-
-  const onKey = (e: KeyboardEvent) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[0-9]$/.test(e.key)) press(e.key);
-    else if (e.key === 'Backspace') press('back');
-  };
-  document.addEventListener('keydown', onKey);
-  say(`Make ${a} rows of ${b}. Tap or drag on the tray.`);
-
-  return {
-    getAnswer: () => {
-      if (!digits) return null;
-      const n = Number(digits);
-      react(st, pip, say, n === q.answer, `Yes! ${a} × ${b} = ${n}`, `Count in ${b}s, ${a} times.`, st.root);
-      return n;
-    },
-    hasAnswer: () => digits !== '',
-    reset: () => { digits = ''; if (shown) shown.textContent = '?'; pip.mood('calm'); },
-    destroy: () => { document.removeEventListener('keydown', onKey); destroy(); },
-  };
 }
 
 /** Grade 3, number lock: the chest opens when Check finds the right number on the wheels. */

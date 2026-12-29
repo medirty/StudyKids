@@ -1,5 +1,5 @@
 // Shape Spotter grades 1-3 as pop-up book scenes (approved mockup phase2-shapes-popup.html).
-// Grade 1 has its own page (grade1.ts).
+// Grades 1 and 2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts); grade 3 is here.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { FACE_PRINTS, SHAPES, THREE_D, cornersOf, type ShapeId } from './data';
@@ -9,6 +9,7 @@ import { chooser, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, PALE_GREEN, sad, type Hoho } from '../mirrorMove/page';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
+import { grade2Challenge, grade2Show } from './grade2Challenge';
 
 const INK = '#3a2a24';
 const CREAM = '#fdeccd';
@@ -40,16 +41,10 @@ export function word(st: Stage2D, x: number, y: number, t: string | number, size
   e.style.pointerEvents = 'none';
   return e;
 }
-/** The label across the top of the page. */
-function note(st: Stage2D, text: string, size = 22) {
-  paper(st, 200, 62, 384, 40);
-  return word(st, 200, 68, text, size);
-}
 const popUp = (st: Stage2D, e: Element, delay: number) => {
   e.classList.add('mi-pop');
   st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 };
-const fadeIn = (st: Stage2D, e: Element, delay: number) => st.play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay, fill: 'backwards' });
 const hop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 360 });
 const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
 const clickOn = (e: Element) => e.dispatchEvent(new Event('click'));
@@ -70,7 +65,7 @@ export const FLAT: Record<Flat, { c: string; p?: (r: number) => Pt[] }> = {
   octagon: { c: GOLD, p: r => around(8, r, Math.PI / 8) },
 };
 const dOf = (p: Pt[]) => 'M' + p.map(q => q.join(' ')).join('L') + 'Z';
-const flatD = (id: Flat, r: number) => {
+export const flatD = (id: Flat, r: number) => {
   const f = FLAT[id].p;
   return f ? dOf(f(r)) : `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 };
@@ -122,7 +117,7 @@ export function turtle(st: Stage2D, x: number, y: number, k: number) {
 }
 
 // ---------- picture buttons: the choice mark has the outline of the picture ----------
-function shaped(st: Stage2D, x: number, y: number, d: string, label: string, fn: () => void, draw: (parent: Element) => void, parent: Element = st.svg, hit = 86, ring = 1.22) {
+export function shaped(st: Stage2D, x: number, y: number, d: string, label: string, fn: () => void, draw: (parent: Element) => void, parent: Element = st.svg, hit = 86, ring = 1.22) {
   const o = st.g(x, y, parent);
   o.classList.add('sh-pick');
   st.el('path', { class: 'mi-ring', d, transform: `scale(${ring})` }, o);
@@ -161,116 +156,6 @@ const shapeWith = (st: Stage2D, parent: Element, n: number, pull: number, fill: 
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say, tools: HTMLElement) => void];
-
-/** Grade 2: pop a number on every corner. */
-function cornerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, PALE_GREEN);
-  guide(st);
-  const area = st.el('g');
-  let id: Flat = 'pentagon', seen: number[] = [];
-  const draw = () => {
-    area.replaceChildren();
-    paper(st, 200, 62, 384, 40, WHITE, area);
-    word(st, 200, 68, `${id}: ${seen.length} ${seen.length === 1 ? 'corner' : 'corners'}`, 22, area);
-    const p = FLAT[id].p!(100);
-    flatCut(st, id, 100, st.g(200, 208, area));
-    p.forEach(([x, y], i) => {
-      const at = seen.indexOf(i);
-      shaped(st, 200 + x, 208 + y, flatD('circle', 17), `Corner ${i + 1}`, () => {
-        if (seen.includes(i)) return;
-        seen.push(i);
-        ctx.sfx.tick();
-        draw();
-        say(seen.length === p.length ? `${p.length} corners and ${p.length} sides.` : String(seen.length));
-      }, b => {
-        flatCut(st, 'circle', 17, b, at < 0 ? WHITE : RED);
-        if (at >= 0) word(st, 0, 7, at + 1, 19, b, WHITE);
-      }, area, 52);
-    });
-  };
-  (['pentagon', 'hexagon', 'octagon'] as const).forEach((s, i) =>
-    flatBtn(st, 140 + i * 92, 348, s, 28, s, () => { id = s; seen = []; draw(); say(`${s}. Tap every corner.`); }).setAttribute('data-shape', s));
-  draw();
-  say('Tap every corner.');
-}
-
-/** Grade 2: the centre and the boundary of a round pond. */
-function pondTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, BLUE_SKY);
-  guide(st);
-  const label = note(st, 'Tap the pond');
-  flatCut(st, 'circle', 112, st.g(200, 214), BLUE);
-  const rim = st.g(200, 214), line = st.el('circle', { r: 112, fill: 'none', stroke: 'transparent', 'stroke-width': 30 }, rim);
-  const bug = turtle(st, 200, 340, 0.24), rays = st.el('g');
-  rays.style.pointerEvents = 'none';
-  tap(rim, 'The outside line', () => {
-    ctx.sfx.tick();
-    label.textContent = 'boundary';
-    say('The boundary goes all the way around.');
-    line.setAttribute('stroke', RED);
-    line.setAttribute('stroke-width', '10');
-    st.play(line, [{ strokeDasharray: '0 704' }, { strokeDasharray: '704 0' }], { duration: 2200 });
-    st.play(bug, Array.from({ length: 25 }, (_, i) => {
-      const a = Math.PI + i / 24 * 6.283;
-      return { transform: `translate(${200 + 112 * Math.sin(a)}px,${214 - 112 * Math.cos(a)}px)` };
-    }), { duration: 2200 });
-  });
-  rim.dataset.part = 'boundary';
-  shaped(st, 200, 214, flatD('circle', 16), 'The middle dot', () => {
-    ctx.sfx.tick();
-    label.textContent = 'centre';
-    say('The centre is in the middle.');
-    rays.replaceChildren();
-    for (let i = 0; i < 8; i++) {
-      const a = i * 0.785;
-      fadeIn(st, st.el('line', { x1: 200 + 18 * Math.cos(a), y1: 214 + 18 * Math.sin(a), x2: 200 + 104 * Math.cos(a), y2: 214 + 104 * Math.sin(a), stroke: WHITE, 'stroke-width': 3, 'stroke-dasharray': '6 6' }, rays), i * 80);
-    }
-  }, b => flatCut(st, 'circle', 14, b, GOLD), st.svg, 60).setAttribute('data-part', 'centre');
-  say('Tap the line. Tap the dot.');
-}
-
-/** Grade 2: a cube, part by part. */
-const V: Record<string, Pt> = { a: [0, -100], b: [90, -50], c: [0, 0], d: [-90, -50], e: [0, 110], f: [90, 60], g: [-90, 60] };
-const EDGES = ['ab', 'bc', 'cd', 'da', 'ce', 'bf', 'dg', 'ef', 'eg'];
-const PART_LINE = {
-  faces: ['6 faces (3 are hiding)', 'A face is a flat side. A cube has 6.'],
-  edges: ['12 edges (3 are hiding)', 'An edge is where two faces meet. A cube has 12.'],
-  corners: ['8 corners (1 is hiding)', 'A corner is where edges meet. A cube has 8.'],
-} as const;
-function cubeTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, CREAM);
-  guide(st);
-  const area = st.el('g');
-  const P = (k: string): Pt => [200 + V[k][0], 214 + V[k][1]];
-  const draw = (part: keyof typeof PART_LINE) => {
-    area.replaceChildren();
-    solidCut(st, 'cube', 2.4, st.g(200, 214, area));
-    paper(st, 200, 62, 384, 40, WHITE, area);
-    word(st, 200, 68, PART_LINE[part][0], 21, area);
-    if (part === 'faces') {
-      ([[200, 168], [160, 250], [240, 250]] as const).forEach(([x, y], i) => {
-        const o = st.g(x, y, area);
-        popUp(st, flatCut(st, 'circle', 18, o, WHITE), i * 300);
-        word(st, 0, 7, i + 1, 20, o);
-      });
-    }
-    if (part === 'edges') {
-      EDGES.forEach((e, i) => {
-        const p = P(e[0]), q = P(e[1]);
-        fadeIn(st, st.el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: RED, 'stroke-width': 8, 'stroke-linecap': 'round' }, area), i * 180);
-      });
-    }
-    if (part === 'corners') Object.keys(V).forEach((k, i) => popUp(st, flatCut(st, 'circle', 13, st.g(...P(k), area), GOLD), i * 200));
-  };
-  (['faces', 'edges', 'corners'] as const).forEach((part, i) => {
-    boxBtn(st, 150 + i * 100, 352, 88, 44, part, () => { ctx.sfx.tick(); draw(part); say(PART_LINE[part][1]); }, o => {
-      paper(st, 0, 0, 86, 42, WHITE, o);
-      word(st, 0, 6, part, 18, o);
-    }).setAttribute('data-part', part);
-  });
-  draw('faces');
-  say('A cube has faces, edges and corners.');
-}
 
 /** Grade 3: pull a corner and watch the side lengths. */
 function pullTopic(st: Stage2D, ctx: ToyContext, say: Say, tools: HTMLElement) {
@@ -330,13 +215,12 @@ function printTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  2: [['Corners', cornerTopic], ['Circle', pondTopic], ['Cube', cubeTopic]],
   3: [['Regular', pullTopic], ['Faces', printTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
   if (ctx.stage === 1) return grade1Explore(ctx, speak);
-  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
+  const topics = TOPICS[ctx.stage] ?? TOPICS[3];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div'), tools = h('div');
@@ -390,25 +274,6 @@ function picks(st: Stage2D, ctx: ToyContext, pip: Hoho, add: (ch: (key: string, 
   };
 }
 
-function cornersGame(st: Stage2D, q: QuizQuestion, ctx: ToyContext, id: Flat): Game {
-  page(st, PALE_GREEN);
-  const pip = guide(st);
-  flatCut(st, id, 90, st.g(200, 190));
-  return picks(st, ctx, pip, add => q.options.forEach((n, i) => add(n, pick => {
-    const x = 96 + (i % 5) * 68, y = i > 4 ? 356 : 308;
-    return shaped(st, x, y, flatD('circle', 21), n, pick, b => { flatCut(st, 'circle', 21, b, WHITE); word(st, 0, 7, n, 21, b); }, st.svg, 50);
-  })), () => FLAT[id].p!(90).forEach(([x, y], i) => popUp(st, flatCut(st, 'circle', 12, st.g(200 + x, 190 + y), RED), i * 150)));
-}
-
-function spotGame(st: Stage2D, ctx: ToyContext): Game {
-  page(st, BLUE_SKY);
-  const pip = guide(st);
-  flatCut(st, 'circle', 112, st.g(200, 224), BLUE);
-  const SPOTS = { centre: [200, 224], boundary: [279, 145], water: [146, 268], outside: [340, 336] } as const;
-  return picks(st, ctx, pip, add => Object.entries(SPOTS).forEach(([key, [x, y]], i) =>
-    add(key, pick => shaped(st, x, y, flatD('circle', 16), `Spot ${i + 1}`, pick, b => flatCut(st, 'circle', 15, b, WHITE), st.svg, 52))));
-}
-
 /** Four named solids to pick from. */
 const solidPicks = (st: Stage2D, q: QuizQuestion, ctx: ToyContext, pip: Hoho, y: number, gap: number, named: boolean) =>
   picks(st, ctx, pip, add => q.options.forEach((id, i) => add(id, pick => {
@@ -416,14 +281,6 @@ const solidPicks = (st: Stage2D, q: QuizQuestion, ctx: ToyContext, pip: Hoho, y:
     if (named) word(st, 0, 48, id, 17, e);
     return e;
   })));
-
-function thingGame(st: Stage2D, q: QuizQuestion, ctx: ToyContext, id: ShapeId): Game {
-  page(st, CREAM);
-  const pip = guide(st);
-  paper(st, 200, 152, 150, 116);
-  thingCut(st, id, st.g(200, 152), 1.4);
-  return solidPicks(st, q, ctx, pip, 248, 86, true);
-}
 
 function printsGame(st: Stage2D, q: QuizQuestion, ctx: ToyContext, id: ShapeId): Game {
   page(st, BLUE_SKY);
@@ -473,11 +330,9 @@ function mendGame(st: Stage2D, ctx: ToyContext, n: number, start: number, tools:
 }
 
 function gameFor(st: Stage2D, q: QuizQuestion, ctx: ToyContext, tools: HTMLElement): Game {
-  const v = q.view!;
+  // The other views are grade 2 (grade2Challenge.ts).
+  const v = q.view as Exclude<NonNullable<QuizQuestion['view']>, { type: 'corners' | 'spot' | 'thing' }>;
   switch (v.type) {
-    case 'corners': return cornersGame(st, q, ctx, v.id as Flat);
-    case 'spot': return spotGame(st, ctx);
-    case 'thing': return thingGame(st, q, ctx, v.id);
     case 'prints': return printsGame(st, q, ctx, v.id);
     case 'post': return postGame(st, ctx, cornersOf(v.id), v.pull);
     case 'mend': return mendGame(st, ctx, cornersOf(v.id), v.pull, tools);
@@ -497,6 +352,7 @@ function build(el: HTMLElement, q: QuizQuestion, ctx: ToyContext) {
 export function gameChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): ChallengeView<string | null> {
   // Only grade 1 asks "find" questions.
   if (q.kind !== 'quiz') return grade1Challenge(el, q, ctx);
+  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
   let made = build(el, q, ctx);
   return {
     // Check calls this: the scene then shows what the child's answer does.
@@ -513,6 +369,7 @@ export function gameChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext
 
 export function gameShow(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): View {
   if (q.kind !== 'quiz') return grade1Show(el, q, ctx);
+  if (ctx.stage === 2) return grade2Show(el, q, ctx);
   const made = build(el, q, ctx);
   made.game.choose(q.target);
   made.game.react(true);

@@ -1,5 +1,5 @@
 // Mirror & Move as pop-up book scenes (approved mockup phase2-mirror-popup.html).
-// Grade 1 turns a block into its hole, grade 2 folds paper, blows a pinwheel and uses a pond mirror, grade 3 is in grid.ts.
+// Grade 1 plays in grade1.ts and grade 2 in grade2.ts (both mode main), grade 3 is in grid.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MirrorQuestion } from '../../../packs/math/mirrorMove';
 import { button, h } from '../../../ui/dom';
@@ -7,10 +7,8 @@ import { L } from '../measureIt/art';
 import { chooser, sign, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { blotTopic, findGame, halfGame, stickTopic } from './grid';
-import { BLUE_SKY, PALE_GREEN, guide, meadow, sad, type Hoho } from './page';
-import {
-  GRID, SHAPE_NAMES, SOLIDS, cellName, hasSymmetry, inSentence, mirrorDistance, reflectCell, turnCells, type Axis, type Cell,
-} from './shared';
+import { BLUE_SKY, guide, meadow, sad, type Hoho } from './page';
+import { SHAPE_NAMES, SOLIDS, inSentence, turnCells, type Cell } from './shared';
 
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 const INK = '#3a2a24';
@@ -18,15 +16,6 @@ const row = (...kids: HTMLElement[]) => h('div', { class: 'grid grid-flow-col au
 const column = (...kids: HTMLElement[]) => h('div', { class: 'flex flex-col gap-2 w-full min-w-0' }, ...kids);
 const press = (b: HTMLButtonElement, on: boolean) => { b.setAttribute('aria-pressed', String(on)); return b; };
 type Say = (text: string) => void;
-
-/** A paper disc or tag with words on it. */
-function tag(st: Stage2D, x: number, y: number, text: string | number, size = 40) {
-  const t = st.g(x, y);
-  t.style.pointerEvents = 'none';
-  st.el('rect', { x: -size / 2, y: -size / 2, width: size, height: size, rx: 8, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, t);
-  st.el('text', { y: size / 5, 'font-size': size * 0.55, fill: INK }, t, text);
-  return t;
-}
 
 // ---------- shapes made of paper blocks ----------
 export function cells(st: Stage2D, parent: Element, shape: Cell[], U: number, fill: string) {
@@ -58,115 +47,6 @@ export const shake = async (st: Stage2D, o: Piece) => {
   await st.go(o, x, y, { ms: 160 });
 };
 export const sameShape = (a: Cell[], b: Cell[]) => JSON.stringify(turnCells(a, 0)) === JSON.stringify(turnCells(b, 0));
-
-// ---------- a paper shape that folds ----------
-const CX = 215, CY = 150;
-const unit = (rows: string[]) => Math.min(38, Math.floor(160 / rows.length));
-function paper(st: Stage2D, rows: string[]) {
-  const U = unit(rows), w = rows[0].length * U, ht = rows.length * U;
-  const o = st.g(CX, CY);
-  const half = (axis: Axis | null, far: boolean) => {
-    const group = st.el('g', {}, o);
-    rows.forEach((line, r) => [...line].forEach((ch, c) => {
-      if (ch !== '#') return;
-      let x = c * U - w / 2, y = r * U - ht / 2, cw = U, chh = U;
-      if (axis === 'vertical') { const a = far ? Math.max(x, 0) : x, b = far ? x + cw : Math.min(x + cw, 0); if (b <= a) return; x = a; cw = b - a; }
-      if (axis === 'horizontal') { const a = far ? Math.max(y, 0) : y, b = far ? y + chh : Math.min(y + chh, 0); if (b <= a) return; y = a; chh = b - a; }
-      st.el('rect', { x, y, width: cw, height: chh, rx: 3, fill: '#ff8a3c', stroke: INK, 'stroke-width': 2 }, group);
-    }));
-    return group;
-  };
-  const open = () => { o.replaceChildren(); half(null, false); };
-  open();
-  return Object.assign(o, {
-    open,
-    async fold(axis: Axis, ms = 1100) {
-      o.replaceChildren();
-      half(axis, false);
-      const flap = half(axis, true);
-      flap.dataset.role = 'flap';
-      flap.style.transformOrigin = '0px 0px';
-      const end = axis === 'vertical' ? '-1 1' : '1 -1', mid = axis === 'vertical' ? '.05 1.12' : '1.12 .05';
-      flap.querySelectorAll('rect').forEach(e => { e.setAttribute('fill', '#ffd766'); e.setAttribute('fill-opacity', '.8'); });
-      flap.style.scale = end;
-      st.play(flap, [{ scale: '1 1' }, { scale: mid }, { scale: end }], { duration: ms, easing: 'ease-in-out' });
-      await st.wait(ms);
-    },
-  });
-}
-function foldLine(st: Stage2D, axis: Axis, rows: string[]) {
-  const U = unit(rows), w = rows[0].length * U / 2 + 14, ht = rows.length * U / 2 + 14, v = axis === 'vertical';
-  return st.el('line', {
-    x1: v ? CX : CX - w, y1: v ? CY - ht : CY, x2: v ? CX : CX + w, y2: v ? CY + ht : CY,
-    stroke: '#d8423a', 'stroke-width': 4, 'stroke-dasharray': '8 7', 'stroke-linecap': 'round', 'pointer-events': 'none',
-  });
-}
-
-// ---------- a pinwheel ----------
-function wheel(st: Stage2D, n: number, mark: boolean) {
-  const o = st.g(215, 128);
-  st.el('rect', { x: -6, y: 0, width: 12, height: 150, fill: '#9a6038', stroke: INK, 'stroke-width': 2.5 }, o);
-  const blades = st.paper(st.el('g', {}, o));
-  for (let i = 0; i < n; i++) {
-    st.el('path', { d: 'M0 0 C4 -40 24 -92 54 -76 C58 -46 30 -20 0 0Z', fill: mark && i === 0 ? '#ffcf3f' : '#4fb3ea', stroke: INK, 'stroke-width': 2.5, transform: `rotate(${i * 360 / n})`, 'data-role': 'blade' }, blades);
-  }
-  st.el('circle', { r: 12, fill: '#fffdf7', stroke: INK, 'stroke-width': 3 }, o);
-  let k = 0;
-  return {
-    /** One step to the next match; returns how many steps so far. */
-    async step(ms = 550) {
-      k++;
-      const to = `${k * 360 / n}deg`;
-      blades.style.rotate = to;
-      st.play(blades, [{ rotate: `${(k - 1) * 360 / n}deg` }, { rotate: to }], { duration: ms, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-      await st.wait(ms);
-      if (st.alive()) tag(st, 30 + (k - 1) * 46, 28, k, 38);
-      return k;
-    },
-  };
-}
-
-// ---------- the pond mirror ----------
-const P0 = 104, Q0 = 26, C = 43;
-const mid = ([r, c]: Cell): [number, number] => [P0 + c * C + C / 2, Q0 + r * C + C / 2];
-const cellAt = (name: string): Cell => [Number(name.slice(1)) - 1, 'ABCDEF'.indexOf(name[0])];
-function frog(st: Stage2D, cell: Cell, ghost = false) {
-  const o = st.g(...mid(cell)), body = st.paper(st.el('g', {}, o));
-  const eye = (x: number) => `<ellipse cx="${x}" cy="-10" rx="3.6" ry="4.8" fill="${INK}"/><circle cx="${x + 1.2}" cy="-11.8" r="1.5" fill="#fff"/>`;
-  body.innerHTML = `<ellipse cy="4" rx="17" ry="13" fill="#62c24c" ${L}/><circle cx="-9" cy="-9" r="7" fill="#62c24c" ${L}/><circle cx="9" cy="-9" r="7" fill="#62c24c" ${L}/>${eye(-9)}${eye(9)}<path d="M-7 5 Q0 11 7 5" fill="none" ${L}/>`;
-  o.dataset.role = ghost ? 'reflection' : 'frog';
-  o.style.pointerEvents = 'none';
-  if (ghost) o.style.opacity = '0.6';
-  return o;
-}
-function pond(st: Stage2D, axis: Axis, onPick: (cell: Cell) => void) {
-  st.el('rect', { width: 400, height: 300, fill: BLUE_SKY });
-  for (let i = 0; i < GRID; i++) {
-    st.el('text', { x: P0 + i * C + C / 2, y: 19, 'font-size': 16, fill: INK }, st.svg, 'ABCDEF'[i]);
-    st.el('text', { x: P0 - 13, y: Q0 + i * C + C / 2 + 6, 'font-size': 16, fill: INK }, st.svg, i + 1);
-  }
-  for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
-    const square = st.el('rect', { x: P0 + c * C + 1, y: Q0 + r * C + 1, width: C - 2, height: C - 2, rx: 9, fill: (r + c) % 2 ? '#8fd0ea' : '#7cc4e4', 'data-role': 'mirror-cell', 'data-cell': cellName([r, c]) });
-    tap(square, `Square ${cellName([r, c])}`, () => onPick([r, c]));
-  }
-  const m = C * 3, v = axis === 'vertical';
-  st.el('line', {
-    x1: v ? P0 + m : P0 - 6, y1: v ? Q0 - 6 : Q0 + m, x2: v ? P0 + m : P0 + m * 2 + 6, y2: v ? Q0 + m * 2 + 6 : Q0 + m,
-    stroke: '#f59e0b', 'stroke-width': 6, 'stroke-dasharray': '12 7', 'stroke-linecap': 'round', 'pointer-events': 'none',
-  });
-  return st.hohoAt(46, 292, 0.62);
-}
-/** Numbered stepping stones from a square to the mirror, or (`beyond`) from the mirror to the reflection. */
-async function stones(st: Stage2D, cell: Cell, axis: Axis, beyond: boolean, ms: number) {
-  const [r, c] = cell, i = axis === 'vertical' ? c : r, d = mirrorDistance(cell, axis);
-  for (let k = 1; k <= d; k++) {
-    const j = beyond ? (i < 3 ? 2 + k : 3 - k) : (i < 3 ? i + k - 1 : i - k + 1);
-    const [x, y] = mid(axis === 'vertical' ? [r, j] : [j, c]);
-    if (!st.alive()) return;
-    tag(st, x + 13, y + 13, k, 20);
-    await st.wait(ms);
-  }
-}
 
 // ---------- Explore ----------
 function turnTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
@@ -212,105 +92,9 @@ function shapeButton(name: string, on: boolean, onTap: () => void) {
   return press(b, on);
 }
 
-const PAPERS: Record<string, string[]> = {
-  butterfly: ['#...#', '##.##', '#####', '.###.'], tree: ['..#..', '.###.', '#####', '..#..'],
-  plus: ['..#..', '..#..', '#####', '..#..', '..#..'], cup: ['#...#', '#...#', '.###.'],
-};
-function foldTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
-  const list = ['butterfly', 'tree', 'plus', 'cup'];
-  let i = 0, busy = false, page = 0;
-  let sheet: ReturnType<typeof paper>, pip: Hoho;
-  const draw = () => {
-    page++;
-    busy = false;
-    st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
-    meadow(st, PALE_GREEN);
-    pip = guide(st);
-    sheet = paper(st, PAPERS[list[i]]);
-    say('Fold the paper. Do the two halves match?');
-  };
-  const fold = (axis: Axis) => async () => {
-    if (busy) return;
-    busy = true;
-    const mine = page, rows = PAPERS[list[i]];
-    sheet.open();
-    const line = foldLine(st, axis, rows);
-    ctx.sfx.tick();
-    await sheet.fold(axis);
-    if (!st.alive() || mine !== page) return;
-    if (hasSymmetry(rows, axis)) { st.win(CX, CY, pip); say('Both halves match. It is a line of symmetry!'); }
-    else { sad(st, pip); say('The halves stick out. Not a line of symmetry.'); }
-    line.remove();
-    busy = false;
-  };
-  draw();
-  return column(
-    row(button('↔ Fold sideways', () => { void fold('vertical')(); }, PLAIN, 'sym-vertical'), button('↕ Fold up', () => { void fold('horizontal')(); }, PLAIN, 'sym-horizontal')),
-    row(button('Another shape', () => { i = (i + 1) % list.length; draw(); ctx.sfx.tick(); }, PLAIN, 'sym-next')));
-}
-
-function spinTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
-  let n = 4, k = 0, busy = false, page = 0;
-  let mill: ReturnType<typeof wheel>, pip: Hoho;
-  const chips = h('div', { class: 'grid grid-cols-5 gap-2' });
-  const draw = () => {
-    page++;
-    k = 0;
-    busy = false;
-    st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
-    meadow(st, BLUE_SKY);
-    pip = guide(st);
-    mill = wheel(st, n, true);
-    chips.replaceChildren(...[2, 3, 4, 5, 6].map(x => press(button(String(x), () => { n = x; draw(); ctx.sfx.tick(); }, `${PLAIN} mm-chip`, `petals-${x}`), x === n)));
-    say('Blow the pinwheel. Watch the yellow blade and count.');
-  };
-  const blow = async () => {
-    if (busy) return;
-    if (k === n) return draw();
-    busy = true;
-    const mine = page;
-    ctx.sfx.tick();
-    const done = await mill.step();
-    if (!st.alive() || mine !== page) return;
-    k = done;
-    if (k === n) { st.win(215, 128, pip); say(`A whole turn! It looked the same ${n} times.`); }
-    else say(`Same shape again. ${k}.`);
-    busy = false;
-  };
-  draw();
-  return column(row(button('💨 Blow', () => { void blow(); }, PLAIN, 'petal-next')), chips);
-}
-
-function pondTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
-  const axis: Axis = 'vertical';
-  let busy = false, page = 0;
-  const draw = (cell: Cell | null) => {
-    const mine = ++page;
-    st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
-    const pip = pond(st, axis, c => { if (!busy) { ctx.sfx.tick(); draw(c); } });
-    if (!cell) return say('Tap the water to put the frog down.');
-    busy = true;
-    const line = axis, image = reflectCell(cell, line), d = mirrorDistance(cell, line), squares = `${d} square${d === 1 ? '' : 's'}`;
-    frog(st, cell);
-    void (async () => {
-      await stones(st, cell, line, false, 350);
-      if (mine !== page) return;
-      await stones(st, cell, line, true, 350);
-      if (!st.alive() || mine !== page) return;
-      frog(st, image, true);
-      st.win(...mid(image), pip);
-      say(`${cellName(cell)} is ${squares} from the mirror. Its reflection is ${squares} on the other side: ${cellName(image)}.`);
-      busy = false;
-    })();
-  };
-  draw(null);
-  return column();
-}
-
 export function sceneExplore(stage: number, ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
   type Topic = [string, (st: Stage2D, say: Say) => HTMLElement];
   const topics: Topic[] = stage === 1 ? [['Turn it', (st, say) => turnTopic(st, ctx, say)]]
-    : stage === 2 ? [['Fold it', (st, say) => foldTopic(st, ctx, say)], ['Spin it', (st, say) => spinTopic(st, ctx, say)], ['Pond mirror', (st, say) => pondTopic(st, ctx, say)]]
     // Grade 3 plays on the picture itself, so there is nothing below the scene.
     : [['Ink blot', (st, say) => { blotTopic(st, ctx, say); return column(); }], ['Mirror stick', (st, say) => { stickTopic(st, ctx, say); return column(); }]];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
@@ -406,115 +190,14 @@ const boxGame: Maker = (st, q, ctx) => {
   };
 };
 
-const lineGame: Maker = (st, q, ctx) => {
-  const view = q.view as Extract<MirrorQuestion['view'], { type: 'sym' }>, axis = view.line!;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st);
-  const sheet = paper(st, view.rows);
-  foldLine(st, axis, view.rows);
-  const signs = picks(st, ctx, q.options, (key, i, pick) => sign(st, 140 + i * 150, 265, key, pick, 90));
-  return {
-    tools: none(), answer: signs.get, choose: signs.choose,
-    async react(ok) {
-      if (!ok) { sad(st, pip); return; }
-      await sheet.fold(axis, 700);
-      if (st.alive()) st.win(CX, CY, pip);
-    },
-  };
-};
-
-/** Which lines of symmetry: two switches on the picture, one per line. */
-const whichGame: Maker = (st, q, ctx) => {
-  const view = q.view as Extract<MirrorQuestion['view'], { type: 'sym' }>;
-  const [VERTICAL, HORIZONTAL, BOTH, NONE] = q.options;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st);
-  const sheet = paper(st, view.rows);
-  const on: Record<Axis, boolean> = { vertical: false, horizontal: false };
-  const switches = (['vertical', 'horizontal'] as Axis[]).map(axis => {
-    const v = axis === 'vertical';
-    const line = foldLine(st, axis, view.rows);
-    line.setAttribute('opacity', '.25');
-    const o = st.g(v ? CX : 350, v ? 38 : CY);
-    st.el('circle', { class: 'mi-ring', r: 31 }, o);
-    const face = st.paper(st.el('g', {}, o));
-    st.el('circle', { r: 24, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, face);
-    st.el('text', { y: 9, 'font-size': 26, fill: INK }, face, v ? '↕' : '↔');
-    tap(o, v ? 'Line up and down' : 'Line across', () => {
-      on[axis] = !on[axis];
-      o.setAttribute('aria-pressed', String(on[axis]));
-      line.setAttribute('opacity', on[axis] ? '1' : '.25');
-      ctx.sfx.tick();
-    });
-    o.setAttribute('aria-pressed', 'false');
-    o.dataset.role = `switch-${axis}`;
-    return { axis, o };
-  });
-  return {
-    tools: none(),
-    answer: () => (on.vertical && on.horizontal ? BOTH : on.vertical ? VERTICAL : on.horizontal ? HORIZONTAL : NONE),
-    choose(answer) {
-      for (const { axis, o } of switches) {
-        const want = answer === BOTH || answer === (axis === 'vertical' ? VERTICAL : HORIZONTAL);
-        if (want !== on[axis]) clickOn(o);
-      }
-    },
-    async react(ok) {
-      if (!ok) { sad(st, pip); return; }
-      for (const { axis } of switches) if (on[axis] && st.alive()) { sheet.open(); await sheet.fold(axis, 500); }
-      if (st.alive()) st.win(CX, CY, pip);
-    },
-  };
-};
-
-const spinGame: Maker = (st, q, ctx) => {
-  const view = q.view as Extract<MirrorQuestion['view'], { type: 'petals' }>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st);
-  const mill = wheel(st, view.n, false);
-  let a: number | null = null;
-  const shown = h('p', { class: 'font-display font-bold text-3xl text-center self-center', role: 'spin-count', text: '?' });
-  const set = (value: number) => { a = Math.min(6, Math.max(1, value)); shown.textContent = String(a); ctx.sfx.tick(); };
-  return {
-    tools: row(button('−', () => set((a ?? 2) - 1), PLAIN, 'spin-less'), shown, button('+', () => set((a ?? 0) + 1), PLAIN, 'spin-more')),
-    answer: () => (a === null ? null : String(a)),
-    choose: answer => set(Number(answer)),
-    async react(ok) {
-      if (!ok) { sad(st, pip); return; }
-      for (let i = 0; i < view.n && st.alive(); i++) await mill.step(160);
-      if (st.alive()) st.win(215, 128, pip);
-    },
-  };
-};
-
-const pondGame: Maker = (st, q, ctx) => {
-  const view = q.view as Extract<MirrorQuestion['view'], { type: 'mirror' }>;
-  let picked: Cell | null = null, mark: Piece | undefined;
-  const put = (cell: Cell) => { picked = cell; mark?.remove(); mark = frog(st, cell, true); ctx.sfx.tick(); };
-  const pip = pond(st, view.axis, put);
-  frog(st, view.dot);
-  return {
-    tools: none(),
-    answer: () => (picked ? cellName(picked) : null),
-    choose: answer => put(cellAt(answer)),
-    async react(ok) {
-      await stones(st, view.dot, view.axis, false, 110);
-      if (!ok) { sad(st, pip); return; }
-      await stones(st, view.dot, view.axis, true, 110);
-      if (!st.alive()) return;
-      if (mark) mark.style.opacity = '1';
-      st.win(...mid(picked!), pip);
-    },
-  };
-};
-
-const GAMES: Record<MirrorQuestion['kind'], Maker> = {
-  sameTurned: fitGame, nameTurned: boxGame, symLine: lineGame, symWhich: whichGame, turnRepeat: spinGame, reflectPoint: pondGame,
+// The grade 2 kinds play in grade2Challenge.ts.
+const GAMES: Partial<Record<MirrorQuestion['kind'], Maker>> = {
+  sameTurned: fitGame, nameTurned: boxGame,
   paintHalf: (st, q, ctx) => ({ tools: none(), ...halfGame(st, q, ctx) }), findLine: (st, q, ctx) => ({ tools: none(), ...findGame(st, q, ctx) }),
 };
 
 function build(el: HTMLElement, q: MirrorQuestion, ctx: ToyContext) {
-  const st = createStage(), game = GAMES[q.kind](st, q, ctx);
+  const st = createStage(), game = GAMES[q.kind]!(st, q, ctx);
   const root = column(st.root, game.tools);
   root.classList.add('max-w-[640px]', 'mx-auto');
   el.append(root);

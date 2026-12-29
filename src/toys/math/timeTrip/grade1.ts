@@ -1,4 +1,4 @@
-// Grade 1 in mode main: the room takes the shape of the screen. Every drawing is made again from
+// Grade 1 in mode main (grade 2 shares its frame, see grade2.ts): the room takes the shape of the screen. Every drawing is made again from
 // what the child did, so turning the device keeps it.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { TimeQuestion } from '../../../packs/math/timeTrip';
@@ -12,7 +12,7 @@ import { guide, scene } from '../patterns/grade1';
 import { SEG, actPic, card, caterpillar, dayPic, itemFace, ring, ringAt, showSpeed, tileFace, wrap } from './scenes';
 import { DAYS, DAY_EVENTS, MONTHS, sortKey } from './words';
 
-type Page = Parameters<Parameters<typeof fitted>[1]>[0];
+export type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 type Say = (text: string) => void;
 
 const WHITE = '#fffdf7', GOLD = '#ffcf3f', GREEN = '#62c24c', PICKED = '#bbf7d0';
@@ -25,11 +25,11 @@ const move = (st: Stage2D, layer: Element, cx: number, cy: number, x: number, y:
   st.el('g', { transform: `translate(${x - cx * k} ${y - cy * k}) scale(${k})` }, layer);
 /** The caterpillar (the days) and the ring (the months), as large as the room allows. */
 const weekGroup = (st: Stage2D, p: Page, layer: Element) => p.tall ? move(st, layer, 180, 219, 194, 240, 1.15) : move(st, layer, 180, 199, 300, 135, 1.2);
-const yearGroup = (st: Stage2D, p: Page, layer: Element) => p.tall ? move(st, layer, 200, 238, 194, 230, 1.2) : move(st, layer, 200, 238, 300, 135, 0.84);
+export const yearGroup = (st: Stage2D, p: Page, layer: Element) => p.tall ? move(st, layer, 200, 238, 194, 230, 1.2) : move(st, layer, 200, 238, 300, 135, 0.84);
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
-interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
+export interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
+export interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
 
 /** A part of my day, with what comes before and after. */
 const myDay: Topic<{ at: number }> = {
@@ -175,26 +175,26 @@ const howLong: Topic<{ at: number }> = {
 
 const TOPICS = [myDay, week, year, howLong] as unknown as Topic<object>[];
 
-export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
+export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<object>[] = TOPICS): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let topic = 0;
   let st: Stage2D | undefined;
   const say: Say = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
-  const tabs = TOPICS.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
+  const tabs = topics.map((t, i) => button(t.name, () => { topic = i; ctx.sfx.tick(); show(); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show() {
     st?.destroy();
     const page = st = createStage();
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-    const t = TOPICS[topic], state = t.start();
+    const t = topics[topic], state = t.start();
     out.textContent = t.hello;
     fitted(page, p => { t.draw({ st: page, p, say, ctx }, state); guide(page, p); });
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
-  tabRow.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+  tabRow.style.gridTemplateColumns = `repeat(${topics.length}, minmax(0, 1fr))`;
   const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, out, h('div', { class: 'mi-tools' }));
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' }, explore);
   el.append(root);
@@ -206,11 +206,11 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
 /** What the child did is kept outside the drawing, so turning the device keeps it. */
 interface Game { chosen: string | null; placed: number[]; selected: string | null; put: Record<string, string>; busy: boolean }
 const fresh = (): Game => ({ chosen: null, placed: [], selected: null, put: {}, busy: false });
-interface Round { st: Stage2D; p: Page; q: TimeQuestion; game: Game; ctx: ToyContext }
-type Scene = (r: Round) => void;
+export interface Round { st: Stage2D; p: Page; q: TimeQuestion; game: Game; ctx: ToyContext }
+export type Scene = (r: Round) => void;
 
 /** One thing in the picture is the answer: ring the tapped one. */
-function picker({ game, ctx }: Round) {
+export function picker({ game, ctx }: Round) {
   const all = new Map<string, Element>();
   return {
     pick: (v: string) => () => {
@@ -224,7 +224,7 @@ function picker({ game, ctx }: Round) {
 }
 
 /** Tap pictures to fill the boxes in order; tap a box to take its picture back. */
-const orderScene: Scene = ({ st, p, q, game, ctx }) => {
+export const orderScene: Scene = ({ st, p, q, game, ctx }) => {
   const layer = scene(st, p, PEACH, 250, 150);
   const tiles = q.tiles!, n = tiles.length, step = Math.min(p.tall ? 128 : 144, (p.tall ? 388 : 592) / n);
   const X = (k: number) => (p.tall ? 194 : 300) + (k - (n - 1) / 2) * step;
@@ -310,7 +310,7 @@ const longerScene: Scene = r => {
   }, layer)));
 };
 
-function sceneFor(q: TimeQuestion): Scene {
+export function sceneFor(q: TimeQuestion): Scene {
   if (q.form === 'order') return orderScene;
   if (q.form === 'sort') return sortScene;
   if (q.kind === 'beforeAfter') return beforeAfterScene;
@@ -337,11 +337,11 @@ function solved(q: TimeQuestion): Game {
 }
 
 /** One question's picture. Used by Challenge and by "Show me". */
-function room(el: HTMLElement, q: TimeQuestion, ctx: ToyContext, game: Game) {
+function room(el: HTMLElement, q: TimeQuestion, ctx: ToyContext, game: Game, draws: typeof sceneFor) {
   const st = createStage();
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
   el.append(root);
-  const draw = sceneFor(q);
+  const draw = draws(q);
   let page!: Page, hoho!: ReturnType<typeof guide>;
   fitted(st, p => { page = p; draw({ st, p, q, game, ctx }); hoho = guide(st, p); });
   return {
@@ -359,9 +359,9 @@ function room(el: HTMLElement, q: TimeQuestion, ctx: ToyContext, game: Game) {
 }
 
 // The scene never gives the answer away: a wrong try only gets a gentle shake and a puzzled Hoho.
-export function grade1Challenge(el: HTMLElement, q: TimeQuestion, ctx: ToyContext): ChallengeView<string | null> {
+export function grade1Challenge(el: HTMLElement, q: TimeQuestion, ctx: ToyContext, draws = sceneFor): ChallengeView<string | null> {
   let game = fresh();
-  let view = room(el, q, ctx, game);
+  let view = room(el, q, ctx, game, draws);
   let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then reacts to the child's answer.
@@ -373,14 +373,14 @@ export function grade1Challenge(el: HTMLElement, q: TimeQuestion, ctx: ToyContex
     hasAnswer: () => answerOf(q, game) !== null,
     // Mode main: the verdict waits until the scene has reacted.
     settle: () => acting,
-    reset: () => { view.destroy(); acting = undefined; game = fresh(); view = room(el, q, ctx, game); },
+    reset: () => { view.destroy(); acting = undefined; game = fresh(); view = room(el, q, ctx, game, draws); },
     destroy: () => view.destroy(),
   };
 }
 
 /** "Show me": the page fills in the right answer. */
-export function grade1Show(el: HTMLElement, q: TimeQuestion, ctx: ToyContext) {
-  const view = room(el, q, ctx, solved(q));
+export function grade1Show(el: HTMLElement, q: TimeQuestion, ctx: ToyContext, draws = sceneFor) {
+  const view = room(el, q, ctx, solved(q), draws);
   view.st.root.style.pointerEvents = 'none';
   void view.react(true);
   return { box: view.root, view: { destroy: view.destroy } };

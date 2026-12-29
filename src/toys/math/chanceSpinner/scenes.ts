@@ -1,14 +1,16 @@
 // Chance Spinner as pop-up book scenes (approved mockup phase2-chance-popup.html).
-// Grade 2: paint a wheel, drum or lucky bag. Grade 3: will or might, roll a die, spin and count.
+// Grade 2 plays in mode main (grade2.ts, grade2Challenge.ts); the pages here are grade 3:
+// will or might, roll a die, spin and count.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { ChanceQuestion, ChanceView } from '../../../packs/math/chanceSpinner';
 import { CHANCE_WORDS, COLOUR_HEX, SPIN_COLOURS, chanceWord, type SpinColour } from './shared';
 import { button, h } from '../../../ui/dom';
 import { chooser, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
+import { grade2Challenge, grade2Show } from './grade2Challenge';
 import { BLUE_SKY, PALE_GREEN, meadow, sad, type Hoho } from '../mirrorMove/page';
 
-const INK = '#3a2a24';
+export const INK = '#3a2a24';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 /** Every colour also carries its own shape, so colour is never the only clue. */
 const MARK: Record<SpinColour, string> = {
@@ -22,31 +24,31 @@ type ViewOf<T extends ChanceView['type']> = Extract<ChanceView, { type: T }>;
 
 const rnd = (n: number) => Math.floor(Math.random() * n);
 const guide = (st: Stage2D) => st.hohoAt(30, 298, 0.45);
-const hop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 360 });
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
+export const hop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 360 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, iterations: 2 });
 function popUp(st: Stage2D, e: Element, delay = 0) {
   st.play(e, [{ scale: '1 0', rotate: '-4deg' }, { scale: '1 1', rotate: '0deg' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 }
 
 // ---------- pieces of paper ----------
-const cut = (st: Stage2D, parent: Element = st.svg, cls = '') => st.paper(st.el('g', cls ? { class: cls } : {}, parent));
+export const cut = (st: Stage2D, parent: Element = st.svg, cls = '') => st.paper(st.el('g', cls ? { class: cls } : {}, parent));
 function paper(st: Stage2D, x: number, y: number, w: number, ht: number, parent: Element = st.svg) {
   const o = cut(st, parent);
   st.el('rect', { x, y, width: w, height: ht, rx: 12, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, o);
   return o;
 }
-function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
+export function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
   const e = st.el('text', { x, y, 'font-size': size, fill }, parent, t);
   e.style.pointerEvents = 'none';
   return e;
 }
-function mark(st: Stage2D, c: SpinColour, parent: Element, k = 1, x = 0, y = 0) {
+export function mark(st: Stage2D, c: SpinColour, parent: Element, k = 1, x = 0, y = 0) {
   const p = st.el('path', { d: MARK[c], fill: '#fffdf7', transform: `translate(${x} ${y}) scale(${k})` }, parent);
   p.style.pointerEvents = 'none';
   return p;
 }
 /** A paper ball of one colour. */
-function ball(st: Stage2D, x: number, y: number, c: SpinColour, r = 15, parent: Element = st.svg, delay?: number) {
+export function ball(st: Stage2D, x: number, y: number, c: SpinColour, r = 15, parent: Element = st.svg, delay?: number) {
   const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-pop' }, o), p = cut(st, b);
   st.el('circle', { r, fill: COLOUR_HEX[c], stroke: INK, 'stroke-width': 2.5 }, p);
   mark(st, c, p, r / 15);
@@ -62,8 +64,8 @@ function roundTap(st: Stage2D, o: Piece, r: number, label: string, fn: () => voi
 }
 
 // ---------- the spinner: a paper wheel on a stick ----------
-function wheel(st: Stage2D, cx: number, cy: number, r: number, start: SpinColour[]) {
-  const parts = [...start], n = parts.length, o = st.g(cx, cy);
+export function wheel(st: Stage2D, cx: number, cy: number, r: number, start: SpinColour[], parent: Element = st.svg, from = 0) {
+  const parts = [...start], n = parts.length, o = st.g(cx, cy, parent);
   st.el('path', { d: `M-14 ${r + 26} L-5 0 H5 L14 ${r + 26}Z`, fill: '#8a5a34', stroke: INK, 'stroke-width': 2.5 }, cut(st, o));
   st.el('circle', { r: r + 7, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, cut(st, o));
   const disc = st.g(0, 0, o);
@@ -77,9 +79,13 @@ function wheel(st: Stage2D, cx: number, cy: number, r: number, start: SpinColour
     return { p, slice, m };
   });
   st.el('path', { d: `M0 ${-r + 14} L-13 ${-r - 14} H13Z`, fill: INK, stroke: '#fffdf7', 'stroke-width': 2 }, cut(st, o));
-  let turn = 0;
+  let turn = from;
+  st.place(disc, 0, 0, turn);
   return {
     parts, els,
+    turn: () => turn,
+    /** The colour under the pointer once the wheel stops. */
+    landed: () => parts[Math.floor(((360 - turn % 360) % 360) / (360 / n))],
     paint(i: number, c: SpinColour) {
       parts[i] = c;
       els[i].slice.setAttribute('fill', COLOUR_HEX[c]);
@@ -95,8 +101,8 @@ function wheel(st: Stage2D, cx: number, cy: number, r: number, start: SpinColour
   };
 }
 /** The big round knob that spins. */
-function knob(st: Stage2D, x: number, y: number, fn: () => void) {
-  const o = st.g(x, y), b = cut(st, o, 'mi-bob');
+export function knob(st: Stage2D, x: number, y: number, fn: () => void, parent: Element = st.svg) {
+  const o = st.g(x, y, parent), b = cut(st, o, 'mi-bob');
   st.el('circle', { r: 30, fill: '#047857', stroke: INK, 'stroke-width': 2.5 }, b);
   st.el('path', { d: 'M-13 4 A13 13 0 1 1 6 12', fill: 'none', stroke: '#fffdf7', 'stroke-width': 5, 'stroke-linecap': 'round' }, b);
   st.el('path', { d: 'M11 4 L5 14 L16 17Z', fill: '#fffdf7' }, b);
@@ -104,7 +110,7 @@ function knob(st: Stage2D, x: number, y: number, fn: () => void) {
 }
 
 const jarX = (i: number) => 110 + i * 84;
-function jar(st: Stage2D, i: number, c: SpinColour, n: number, parent: Element = st.svg) {
+export function jar(st: Stage2D, i: number, c: SpinColour, n: number, parent: Element = st.svg) {
   const o = st.g(jarX(i), 268, parent), b = cut(st, o);
   st.el('path', { d: 'M-30 -64 H30 L26 14 Q0 22 -26 14Z', fill: '#eefaff', 'fill-opacity': 0.85, stroke: INK, 'stroke-width': 2.5 }, b);
   st.el('rect', { x: -34, y: -74, width: 68, height: 12, rx: 5, fill: COLOUR_HEX[c], stroke: INK, 'stroke-width': 2.5 }, b);
@@ -147,87 +153,6 @@ function die(st: Stage2D, x: number, y: number, n: number, k = 1) {
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say, tools: HTMLElement) => void];
-
-function paintTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  const pip = guide(st), w = wheel(st, 150, 128, 92, ['Red', 'Blue', 'Red', 'Blue']);
-  let busy = false;
-  const list = st.el('g');
-  const show = () => {
-    list.replaceChildren();
-    paper(st, 284, 30, 104, 210, list);
-    word(st, 336, 56, 'can land', 15, list);
-    SPIN_COLOURS.forEach((c, i) => {
-      const on = w.parts.includes(c), y = 88 + i * 40;
-      const b = ball(st, 316, y, c, 14, list);
-      if (!on) b.style.opacity = '.2';
-      word(st, 358, y + 7, on ? '✔' : '✖', 20, list, on ? '#047857' : '#94a3b8');
-    });
-  };
-  w.els.forEach((e, i) => tap(e.p, `Paint part ${i + 1}`, () => {
-    if (busy) return;
-    w.paint(i, SPIN_COLOURS[(SPIN_COLOURS.indexOf(w.parts[i]) + 1) % 4]);
-    ctx.sfx.tick();
-    show();
-    const on = SPIN_COLOURS.filter(c => w.parts.includes(c)), off = SPIN_COLOURS.filter(c => !w.parts.includes(c));
-    say(`It can land on ${on.join(' or ')}.${off.length ? ` It cannot land on ${off.join(' or ')}.` : ''}`);
-  }));
-  knob(st, 236, 262, async () => {
-    if (busy) return;
-    busy = true;
-    ctx.sfx.tick();
-    const c = await w.spin();
-    if (!st.alive()) return;
-    hop(st, pip);
-    say(`${c}! ${c} is on the wheel, so it can happen.`);
-    busy = false;
-  });
-  show();
-  say('Tap a part to paint it. Tap the green button to spin.');
-}
-
-function machineTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st);
-  paper(st, 12, 18, 376, 62);
-  let kind = '', row: SpinColour[] = [], busy = false;
-  const area = st.el('g');
-  const draw = () => {
-    area.replaceChildren();
-    row.forEach((c, i) => { ball(st, 36 + i * 40, 49, c, 16, area).dataset.role = 'row-ball'; });
-    if (kind === 'bag' && row.length < 8) word(st, 36 + row.length * 40, 57, '?', 26, area);
-  };
-  const add = async (k: 'drum' | 'bag', x: number) => {
-    if (busy) return;
-    busy = true;
-    if (kind !== k) { kind = k; row = []; }
-    if (row.length >= 8) row = [];
-    const c: SpinColour = k === 'drum' ? (row.length % 2 ? 'Blue' : 'Red') : (rnd(2) ? 'Blue' : 'Red');
-    draw();
-    await fly(st, c, [x, 170], [36 + row.length * 40, 49]);
-    if (!st.alive()) return;
-    row.push(c);
-    draw();
-    ctx.sfx.tick();
-    busy = false;
-    if (row.length >= 4) say(k === 'drum' ? 'It repeats, so it is regular. You know what comes next.' : 'No rule repeats. It is random: you cannot know what comes next.');
-  };
-  const drum = st.g(125, 200), db = cut(st, drum);
-  st.el('path', { d: 'M-46 -34 V30 Q0 52 46 30 V-34Z', fill: '#6D5BD0', stroke: INK, 'stroke-width': 2.5 }, db);
-  st.el('ellipse', { cy: -34, rx: 46, ry: 15, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, db);
-  (['Red', 'Blue', 'Red', 'Blue'] as const).forEach((c, i) => st.el('circle', { cx: -30 + i * 20, cy: 8, r: 9, fill: COLOUR_HEX[c], stroke: '#fffdf7', 'stroke-width': 2 }, db));
-  st.el('rect', { x: -52, y: -56, width: 104, height: 110, fill: 'transparent' }, drum);
-  tap(drum, 'Pattern drum', () => { hop(st, db); void add('drum', 125); });
-  const bag = st.g(290, 200), bb = cut(st, bag, 'mi-bob');
-  st.el('path', { d: 'M-22 -34 Q-60 20 -38 38 Q0 52 38 38 Q60 20 22 -34Z', fill: '#f6a24e', stroke: INK, 'stroke-width': 2.5 }, bb);
-  st.el('path', { d: 'M-24 -48 L-18 -32 H18 L24 -48 L8 -40 L0 -52 L-8 -40Z', fill: '#f6a24e', stroke: INK, 'stroke-width': 2.5 }, bb);
-  word(st, 0, 22, '?', 40, bb, '#fffdf7');
-  st.el('rect', { x: -52, y: -56, width: 104, height: 110, fill: 'transparent' }, bag);
-  tap(bag, 'Lucky bag', () => { shake(st, bb); void add('bag', 290); });
-  word(st, 125, 272, 'Drum');
-  word(st, 290, 272, 'Lucky bag');
-  say('Tap the drum, then the bag. Watch the balls.');
-}
 
 function ladderTopic(st: Stage2D, ctx: ToyContext, say: Say, tools: HTMLElement) {
   meadow(st, BLUE_SKY);
@@ -329,12 +254,11 @@ function jarsTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  2: [['Paint the wheel', paintTopic], ['Drum or bag', machineTopic]],
   3: [['Will or might', ladderTopic], ['Roll the die', dieTopic], ['Spin and count', jarsTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
+  const topics = TOPICS[ctx.stage] ?? TOPICS[3];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div'), tools = h('div');
@@ -388,98 +312,8 @@ function picks(st: Stage2D, ctx: ToyContext, pip: Hoho, keys: string[], make: (k
     },
   };
 }
-/** A thing that switches on and off; the answer is made from the ones that are on. */
-function toggle(ctx: ToyContext, e: SVGElement, label: string, on: Set<number>, i: number) {
-  e.setAttribute('aria-pressed', 'false');
-  e.dataset.role = 'game-pick';
-  tap(e, label, () => {
-    const was = on.has(i);
-    if (was) on.delete(i); else on.add(i);
-    e.setAttribute('aria-pressed', String(!was));
-    ctx.sfx.tick();
-  });
-}
-
-const rowGame: Maker = (st, q, ctx) => {
-  const { items } = q.view as ViewOf<'sequence'>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st);
-  paper(st, 8, 40, 384, 54);
-  const row = items.map((c, i) => ball(st, 200 + (i - (items.length - 1) / 2) * 41, 67, c, 17, st.svg, i * 80));
-  return picks(st, ctx, pip, q.options, (key, i, pick) => {
-    const o = st.g(122 + i * 170, 188);
-    st.el('rect', { class: 'mi-ring', x: -70, y: -60, width: 140, height: 128, rx: 18 }, o);
-    const t = cut(st, o);
-    st.el('rect', { x: -62, y: -52, width: 124, height: 112, rx: 14, fill: key === 'Regular' ? '#cdeafb' : '#ffefc2', stroke: INK, 'stroke-width': 2.5 }, t);
-    // Regular: beads in a straight alternating line. Random: beads all over.
-    const beads = key === 'Regular'
-      ? [0, 1, 2, 3, 4].map(k => [-44 + k * 22, -14, k % 2])
-      : [[-40, -24, 1], [-18, -2, 1], [4, -30, 0], [26, -8, 1], [42, -26, 0]];
-    for (const [cx, cy, dark] of beads) st.el('circle', { cx, cy, r: 9, fill: dark ? INK : '#fffdf7', stroke: INK, 'stroke-width': 2 }, t);
-    word(st, 0, 40, key, 20, t);
-    st.el('rect', { x: -70, y: -60, width: 140, height: 128, fill: 'transparent' }, o);
-    return tap(o, key, pick);
-  }, () => row.forEach((o, i) => setTimeout(() => { if (st.alive()) hop(st, o); }, i * 90)));
-};
-
-const balloonGame: Maker = (st, q, ctx) => {
-  const { sectors } = q.view as ViewOf<'spinner'>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st);
-  wheel(st, 112, 120, 78, sectors);
-  const on = new Set<number>();
-  const balloons = SPIN_COLOURS.map((c, i) => {
-    const o = st.g(252 + (i % 2) * 92, 82 + Math.floor(i / 2) * 120);
-    st.el('ellipse', { class: 'mi-ring', rx: 40, ry: 47 }, o);
-    const b = cut(st, o, 'mi-bob');
-    st.el('path', { d: 'M0 36 q-10 16 2 34', fill: 'none', stroke: INK, 'stroke-width': 2 }, b);
-    st.el('ellipse', { rx: 32, ry: 39, fill: COLOUR_HEX[c], stroke: INK, 'stroke-width': 2.5 }, b);
-    st.el('path', { d: 'M-6 45 L0 36 L6 45Z', fill: COLOUR_HEX[c], stroke: INK, 'stroke-width': 2 }, b);
-    mark(st, c, b, 1.6);
-    st.el('rect', { x: -42, y: -48, width: 84, height: 100, fill: 'transparent' }, o);
-    toggle(ctx, o, `${c} balloon`, on, i);
-    return o;
-  });
-  return {
-    answer: () => (on.size ? SPIN_COLOURS.filter((_, i) => on.has(i)).join(' or ') : null),
-    choose: a => a.split(' or ').forEach(c => clickOn(balloons[SPIN_COLOURS.indexOf(c as SpinColour)])),
-    react(ok) {
-      if (!ok) return sad(st, pip);
-      on.forEach(i => hop(st, balloons[i]));
-      st.win(200, 120, pip);
-    },
-  };
-};
-
 /** Where the i-th spin lands: spread out, and the same every time. */
 const spot = (i: number) => (i * 7) % 18;
-
-const tapBallsGame: Maker = (st, q, ctx) => {
-  const list = (q.view as ViewOf<'spins'>).results;
-  const want = SPIN_COLOURS.find(c => q.prompt.includes(c))!;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st);
-  paper(st, 36, 22, 344, 206);
-  const on = new Set<number>();
-  const balls = list.map((c, i) => {
-    const p = spot(i);
-    const o = ball(st, 78 + (p % 6) * 58 + (Math.floor(p / 6) % 2) * 14, 62 + Math.floor(p / 6) * 64, c, 19, st.svg, i * 60);
-    o.prepend(st.el('circle', { class: 'mi-ring', r: 26 }, o));
-    st.el('circle', { r: 25, fill: 'transparent' }, o);
-    toggle(ctx, o, `${c} ball ${i + 1}`, on, i);
-    return o;
-  });
-  return {
-    // Only the wanted colour counts; any other ball makes the whole answer "mixed".
-    answer: () => (!on.size ? null : [...on].every(i => list[i] === want) ? String(on.size) : 'mixed'),
-    choose: () => balls.forEach((o, i) => { if (list[i] === want) clickOn(o); }),
-    react(ok) {
-      if (!ok) return sad(st, pip);
-      on.forEach(i => hop(st, balls[i]));
-      st.win(200, 120, pip);
-    },
-  };
-};
 
 /** The spins lying on a sheet, to count. */
 function results(st: Stage2D, list: SpinColour[]) {
@@ -512,13 +346,6 @@ function numbers(st: Stage2D, ctx: ToyContext, pip: Hoho, vals: string[]): Game 
     return roundTap(st, o, 26, v, pick);
   });
 }
-
-const diffGame: Maker = (st, q, ctx) => {
-  meadow(st, PALE_GREEN);
-  const pip = guide(st);
-  results(st, (q.view as ViewOf<'spins'>).results);
-  return numbers(st, ctx, pip, q.options);
-};
 
 const totalGame: Maker = (st, q, ctx) => {
   const { counts } = q.view as ViewOf<'tally'>;
@@ -583,13 +410,12 @@ const makeGame: Maker = (st, q, ctx) => {
   };
 };
 
-const GAMES: Record<ChanceQuestion['kind'], Maker> = {
-  regular: rowGame, outcomes: balloonGame, count: tapBallsGame, most: jarGame, diff: diffGame,
+const GAMES: Partial<Record<ChanceQuestion['kind'], Maker>> = {
   chance: rungGame, die: rungGame, make: makeGame, least: jarGame, total: totalGame,
 };
 
 function build(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext) {
-  const st = createStage(), game = GAMES[q.kind](st, q, ctx);
+  const st = createStage(), game = GAMES[q.kind]!(st, q, ctx);
   const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
   el.append(root);
   return { game, destroy: () => { st.destroy(); root.remove(); } };
@@ -600,6 +426,7 @@ const isRight = (q: ChanceQuestion, a: string) =>
   (q.view.type === 'make' ? chanceWord(a.split(' ') as SpinColour[], q.view.colour) === q.view.want : a === q.target);
 
 export function gameChallenge(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
   let page = build(el, q, ctx);
   return {
     // Check calls this: the scene then shows what the child's answer does.
@@ -615,6 +442,7 @@ export function gameChallenge(el: HTMLElement, q: ChanceQuestion, ctx: ToyContex
 }
 
 export function gameShow(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext): View {
+  if (ctx.stage === 2) return grade2Show(el, q, ctx);
   const page = build(el, q, ctx);
   page.game.choose(q.target);
   page.game.react(true);

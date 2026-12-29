@@ -1,12 +1,14 @@
 // Angles & Turns as pop-up book scenes (approved mockup phase2-angles-popup.html).
-// Grade 2: a paper turtle turns in a pond. Grade 3: a paper crocodile's mouth is the angle.
+// Grade 2 (a paper turtle turns in a pond) plays in mode main: grade2.ts and grade2Challenge.ts.
+// The pages here are grade 3: a paper crocodile's mouth is the angle.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import { PLACES, isRight, type AngleQuestion, type AngleView } from '../../../packs/math/angles';
+import { isRight, type AngleQuestion, type AngleView } from '../../../packs/math/angles';
 import { MOUTH_WORDS, THINGS, mouthOf } from './shared';
 import { button, h } from '../../../ui/dom';
 import { chooser, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, PALE_GREEN, meadow, sad, type Hoho } from '../mirrorMove/page';
+import { grade2Challenge, grade2Show, isGrade2 } from './grade2Challenge';
 
 const INK = '#3a2a24';
 const L = { stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
@@ -44,69 +46,6 @@ function roundTap(st: Stage2D, o: Piece, r: number, label: string, fn: () => voi
   st.el('circle', { r: r + 6, fill: 'transparent' }, o);
   return tap(o, label, fn) as Piece;
 }
-
-// ---------- turning: degrees count clockwise from "up" ----------
-const pol = (a: number, r: number): [number, number] => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
-function wedge(from: number, d: number, r: number): string {
-  if (!d) return '';
-  if (Math.abs(d) >= 360) d = 359.9 * Math.sign(d);
-  const [a, b] = pol(from, r), [c, e] = pol(from + d, r);
-  return `M0 0 L${a} ${b} A${r} ${r} 0 ${Math.abs(d) > 180 ? 1 : 0} ${d > 0 ? 1 : 0} ${c} ${e}Z`;
-}
-/** A paper turtle seen from above, nose up. */
-const TURTLE = (() => {
-  const l = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
-  return `<g fill="#9fd57a" ${l}><ellipse cx="-27" cy="-18" rx="13" ry="9" transform="rotate(35 -27 -18)"/><ellipse cx="27" cy="-18" rx="13" ry="9" transform="rotate(-35 27 -18)"/><ellipse cx="-27" cy="22" rx="12" ry="9" transform="rotate(-35 -27 22)"/><ellipse cx="27" cy="22" rx="12" ry="9" transform="rotate(35 27 22)"/><path d="M-6 30 L0 46 L6 30Z"/><circle cy="-42" r="16"/></g><circle cx="-6" cy="-47" r="3.5" fill="${INK}"/><circle cx="6" cy="-47" r="3.5" fill="${INK}"/><ellipse cy="2" rx="28" ry="33" fill="#4f8f46" ${l}/><path d="M-12 -14 H12 L20 4 L10 22 H-10 L-20 4Z" fill="#62a653" ${l}/>`;
-})();
-function turtle(st: Stage2D, x: number, y: number, a = 0) {
-  const o = st.g(x, y), r = st.el<SVGGElement>('g', {}, o), p = cut(st, r);
-  p.innerHTML = TURTLE;
-  const t = { o, a, job: 0, face(v: number) { t.a = v; r.style.transform = `rotate(${v}deg)`; } };
-  t.face(a);
-  return t;
-}
-type Turtle = ReturnType<typeof turtle>;
-/** Turns the turtle and paints the slice it sweeps. A newer turn stops an older one. */
-function turnBy(st: Stage2D, ctx: ToyContext, t: Turtle, d: number, trail: Element | null, ms = 900): Promise<boolean> {
-  const from = t.a, job = ++t.job;
-  const paint = (part: number) => { t.face(from + part); trail?.setAttribute('d', wedge(from, part, 70)); };
-  if (still()) { paint(d); return Promise.resolve(true); }
-  const quarters = Math.abs(d) / 90;
-  for (let i = 0; i < quarters; i++) setTimeout(() => { if (st.alive()) ctx.sfx.tick(); }, i * ms / quarters);
-  return new Promise(done => {
-    const t0 = performance.now();
-    const step = (now: number) => {
-      if (!st.alive() || job !== t.job) return done(false);
-      const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-      paint(d * e);
-      if (k < 1) requestAnimationFrame(step); else done(true);
-    };
-    requestAnimationFrame(step);
-  });
-}
-function pond(st: Stage2D, x: number, y: number, r = 78) {
-  const o = st.g(x, y), b = cut(st, o);
-  st.el('circle', { r, fill: '#a9ddf5', stroke: INK, 'stroke-width': 2.5 }, b);
-  for (const a of [0, 90, 180, 270]) { const [cx, cy] = pol(a, r - 8); st.el('circle', { cx, cy, r: 4, fill: '#fffdf7' }, b); }
-  return o;
-}
-const trailIn = (st: Stage2D, o: Element, fill = '#ffd766') =>
-  st.el('path', { fill, 'fill-opacity': 0.75, stroke: INK, 'stroke-width': 1.5 }, o);
-/** Two signs with a curved arrow each: the way a clock goes, and the other way. */
-function waySigns(st: Stage2D, y: number, make: (way: string, dir: number, o: Piece) => void) {
-  for (const [way, dir, x] of [['clockwise', 1, 128], ['anticlockwise', -1, 296]] as const) {
-    const o = st.g(x, y), b = cut(st, o, 'mi-bob');
-    st.el('rect', { x: -70, y: -36, width: 140, height: 76, rx: 14, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
-    const arrow = st.el('g', { transform: `scale(${dir} 1)` }, st.g(0, -7, b));
-    const [a, c] = pol(-120, 19), [d, e] = pol(120, 19);
-    st.el('path', { d: `M${a} ${c} A19 19 0 1 1 ${d} ${e}`, fill: 'none', stroke: '#047857', 'stroke-width': 7, 'stroke-linecap': 'round' }, arrow);
-    st.el('path', { d: 'M-11 0 L8 -10 V10Z', fill: '#047857', stroke: '#047857', 'stroke-width': 3, 'stroke-linejoin': 'round', transform: `translate(${d} ${e}) rotate(-25)` }, arrow);
-    word(st, 0, 34, way, 16, b);
-    make(way, dir, o);
-  }
-}
-/** The four things around the pond, in the same order as PLACES. */
-const SPOTS = [['🍎', 200, 60], ['🚗', 336, 178], ['🐠', 200, 294], ['🍃', 64, 178]] as const;
 
 // ---------- the crocodile: its mouth is the angle ----------
 function croc(st: Stage2D, hx: number, hy: number, rot: number, deg: number, len = 125) {
@@ -190,53 +129,6 @@ function thing(st: Stage2D, k: number, i: number, fn: (o: Piece) => void) {
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
 
-function turnTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  const pip = guide(st), c = pond(st, 200, 150, 86), trails = st.el('g', {}, c);
-  for (const [ch, x, y] of SPOTS) st.thing(ch, 40, st.g(x, y));
-  const t = turtle(st, 200, 150);
-  let n = 0, busy = false;
-  roundTap(st, t.o, 56, 'Turn the turtle', async () => {
-    if (busy) return;
-    busy = true;
-    if (n === 4) { n = 0; trails.replaceChildren(); }
-    const trail = trailIn(st, trails, ['#ffd766', '#f6a24e', '#f58b84', '#c9a7ff'][n]);
-    if (!(await turnBy(st, ctx, t, 90, trail, 700))) return;
-    const [x, y] = pol(n * 90 + 45, 54);
-    word(st, x, y + 8, ++n, 24, c);
-    busy = false;
-    say(['1 quarter turn.', '2 quarter turns. That is a half turn.', '3 quarter turns.', '4 quarter turns. A whole turn. Back to the start!'][n - 1]);
-    if (n === 4) { st.burst(200, 150); hop(st, pip); }
-  });
-  say('Tap the turtle. Count the turns.');
-}
-
-function wayTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st);
-  const clock = st.g(100, 110), face = cut(st, clock);
-  st.el('circle', { r: 70, fill: '#fffdf7', stroke: INK, 'stroke-width': 4 }, face);
-  for (const v of [12, 3, 6, 9]) { const [x, y] = pol(v * 30, 52); word(st, x, y + 6, v, 17, face); }
-  const hand = st.el<SVGGElement>('g', {}, clock);
-  st.el('path', { d: 'M0 6 L0 -40', stroke: '#e8413a', 'stroke-width': 7, 'stroke-linecap': 'round' }, hand);
-  st.el('circle', { r: 6, fill: INK }, clock);
-  pond(st, 294, 110, 74);
-  const t = turtle(st, 294, 110);
-  let at = 0, busy = false;
-  waySigns(st, 240, (way, dir, o) => boxTap(st, o, 140, 76, way, async () => {
-    if (busy) return;
-    busy = true;
-    const from = at;
-    at += dir * 360;
-    hand.style.transform = `rotate(${at}deg)`;
-    st.play(hand, [{ transform: `rotate(${from}deg)` }, { transform: `rotate(${at}deg)` }], { duration: 1400, easing: 'ease-in-out' });
-    say(dir > 0 ? 'Clockwise: the same way as clock hands.' : 'Anticlockwise: the other way.');
-    if (!(await turnBy(st, ctx, t, dir * 360, null, 1400))) return;
-    busy = false;
-  }));
-  say('Tap an arrow. Watch the clock and the turtle.');
-}
-
 function mouthTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   meadow(st, BLUE_SKY);
   guide(st);
@@ -282,13 +174,10 @@ function cornerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   say('Tap a thing. Does the square corner fit?');
 }
 
-const TOPICS: Record<number, Topic[]> = {
-  2: [['Turn it', turnTopic], ['Which way', wayTopic]],
-  3: [['Open and close', mouthTopic], ['Square corners', cornerTopic]],
-};
+const TOPICS: Topic[] = [['Open and close', mouthTopic], ['Square corners', cornerTopic]];
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
+  const topics = TOPICS;
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div');
@@ -341,89 +230,6 @@ function picks(st: Stage2D, ctx: ToyContext, pip: Hoho, add: (ch: (key: string, 
     },
   };
 }
-
-/** A turtle that shows its turn, and shows it again when tapped. */
-function replay(st: Stage2D, ctx: ToyContext, start: number, delta: number) {
-  const c = pond(st, 200, 100), ghost = turtle(st, 200, 100, start), trail = trailIn(st, c);
-  ghost.o.style.opacity = '.3';
-  const t = turtle(st, 200, 100, start);
-  const play = async () => {
-    t.job++;
-    t.face(start);
-    trail.setAttribute('d', '');
-    const job = t.job;
-    await st.wait(350);
-    if (st.alive() && job === t.job) await turnBy(st, ctx, t, delta, trail, 1300);
-  };
-  roundTap(st, t.o, 56, 'Watch the turn again', () => void play());
-  void play();
-  return play;
-}
-
-const sizeGame: Maker = (st, q, ctx) => {
-  const { start, delta } = q.view as ViewOf<'turn'>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st), again = replay(st, ctx, start, delta);
-  return picks(st, ctx, pip, add => {
-    ([[90, 'quarter'], [180, 'half'], [360, 'whole']] as const).forEach(([v, name], i) => add(`${name} turn`, pick => {
-      const o = st.g(118 + i * 104, 244), b = cut(st, o);
-      st.el('rect', { x: -46, y: -48, width: 92, height: 96, rx: 14, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
-      const p = st.g(0, -10, b);
-      st.el('circle', { r: 28, fill: v === 360 ? '#ffd766' : '#e2e8f0', stroke: INK, 'stroke-width': 2 }, p);
-      if (v !== 360) st.el('path', { d: wedge(0, v, 28), fill: '#ffd766', stroke: INK, 'stroke-width': 2 }, p);
-      word(st, 0, 39, name, 17, b);
-      return boxTap(st, o, 92, 96, `${name} turn`, pick);
-    }));
-  }, () => void again());
-};
-
-const wayGame: Maker = (st, q, ctx) => {
-  const { start, delta } = q.view as ViewOf<'turn'>;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st), again = replay(st, ctx, start, delta);
-  return picks(st, ctx, pip, add => {
-    waySigns(st, 244, (way, _, o) => add(way, pick => boxTap(st, o, 140, 76, way, pick)));
-  }, () => void again());
-};
-
-const pointGame: Maker = (st, q, ctx) => {
-  const { start, delta } = q.view as ViewOf<'point'>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st), c = pond(st, 200, 152, 72), trail = trailIn(st, c), t = turtle(st, 200, 152, start);
-  return picks(st, ctx, pip, add => {
-    SPOTS.forEach(([ch, x, y], i) => add(PLACES[i], pick => {
-      const o = st.g(x, y);
-      st.el('circle', { class: 'mi-ring', r: 34, cy: -16 }, o);
-      st.thing(ch, 44, st.el('g', { class: 'mi-bob' }, o));
-      st.el('rect', { x: -32, y: -52, width: 64, height: 66, fill: 'transparent' }, o);
-      return tap(o, PLACES[i], pick);
-    }));
-  }, () => void turnBy(st, ctx, t, delta, trail, 1200));
-};
-
-const makeGame: Maker = (st, q, ctx) => {
-  meadow(st, PALE_GREEN);
-  const pip = guide(st);
-  pond(st, 200, 150, 86);
-  const t = turtle(st, 200, 150);
-  let n = 0, busy = false;
-  roundTap(st, t.o, 58, 'Make a quarter turn', async () => {
-    if (busy) return;
-    busy = true;
-    n++;
-    if (!(await turnBy(st, ctx, t, 90, null, 500))) return;
-    busy = false;
-  });
-  t.o.dataset.role = 'game-add';
-  return {
-    answer: () => (n ? String(n) : null),
-    choose: a => { n = Number(a); t.face(n * 90); },
-    react(ok) {
-      if (!ok) return sad(st, pip);
-      st.win(200, 120, pip);
-    },
-  };
-};
 
 const compareGame: Maker = (st, q, ctx) => {
   const { deg, rot } = q.view as ViewOf<'mouth'>;
@@ -496,19 +302,19 @@ const cornersGame: Maker = (st, q, ctx) => {
   };
 };
 
-const GAMES: Record<AngleQuestion['kind'], Maker> = {
-  turnSize: sizeGame, turnWay: wayGame, turnPoint: pointGame, makeTurn: makeGame,
+const GAMES: Partial<Record<AngleQuestion['kind'], Maker>> = {
   compare: compareGame, openMouth: openGame, corners: cornersGame,
 };
 
 function build(el: HTMLElement, q: AngleQuestion, ctx: ToyContext) {
-  const st = createStage(), game = GAMES[q.kind](st, q, ctx);
+  const st = createStage(), game = GAMES[q.kind]!(st, q, ctx);
   const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
   el.append(root);
   return { game, destroy: () => { st.destroy(); root.remove(); } };
 }
 
 export function gameChallenge(el: HTMLElement, q: AngleQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  if (isGrade2(q)) return grade2Challenge(el, q, ctx);
   let page = build(el, q, ctx);
   return {
     // Check calls this: the scene then shows what the child's answer does.
@@ -524,10 +330,11 @@ export function gameChallenge(el: HTMLElement, q: AngleQuestion, ctx: ToyContext
 }
 
 export function gameShow(el: HTMLElement, q: AngleQuestion, ctx: ToyContext): View {
-  const page = build(el, q, ctx);
-  page.game.choose(q.target);
-  page.game.react(true);
+  const page = isGrade2(q) ? null : build(el, q, ctx);
+  const view = page ?? grade2Show(el, q, ctx);
+  page?.game.choose(q.target);
+  page?.game.react(true);
   // Pictures in the scene are buttons, so the whole page stops listening.
   el.querySelectorAll<HTMLElement>('[data-role="scene"]').forEach(e => { e.style.pointerEvents = 'none'; });
-  return { destroy: page.destroy };
+  return { destroy: view.destroy };
 }

@@ -22,8 +22,8 @@ const towers = (p: Page) => (p.tall
 const shelf = (st: Stage2D, xs: number[], y: number, layer: Element) => paper(st, xs[0] - 50, y + 4, xs[2] - xs[0] + 100, 14, '#d9b48a', layer);
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
-interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
+export interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
+export interface Topic<S> { name: string; hello: string; start: () => S; draw: (play: Play, s: S) => void }
 
 /** One friend, one block. */
 const tower: Topic<{ n: number[] }> = {
@@ -95,20 +95,21 @@ const baskets: Topic<{ ix: number; inside: number[] }> = {
 
 const TOPICS = [tower, baskets] as unknown as Topic<object>[];
 
-export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
+/** The explore page of mode main; grade 2 uses it with its own topics. */
+export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<object>[] = TOPICS): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let st: Stage2D | undefined;
   const say: Say = text => { out.textContent = text; if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
-  const tabs = TOPICS.map((t, i) => button(t.name, () => { ctx.sfx.tick(); show(i); },
+  const tabs = topics.map((t, i) => button(t.name, () => { ctx.sfx.tick(); show(i); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show(i: number) {
     st?.destroy();
     const page = st = createStage();
     holder.replaceChildren(page.root);
     tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-    const t = TOPICS[i], state = t.start();
+    const t = topics[i], state = t.start();
     out.textContent = t.hello;
     fitted(page, p => t.draw({ st: page, p, say, ctx }, state));
   }

@@ -2,6 +2,8 @@ import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { MapQuestion } from '../../../packs/math/treasureMap';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
+import { grade2Explore } from './grade2';
+import { grade2Scene } from './grade2Challenge';
 import { gameChallenge, gameShow, sceneExplore } from './scenes';
 
 export type { MapQuestion };
@@ -9,9 +11,10 @@ export type { MapQuestion };
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-/** Grades 1-3 play on pop-up pages (scenes.ts). */
+/** Grades 1-2 play in mode main; grade 3 on pop-up pages (scenes.ts). */
 function explore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
+  if (ctx.stage === 2) return grade2Explore(el, ctx);
   const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
   el.append(root);
@@ -28,10 +31,10 @@ export const treasureMapEngine: ToyEngine<MapQuestion, string | null> = {
     },
   },
   explore,
-  renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : gameChallenge)(el, q, ctx),
+  renderChallenge: (el, q, ctx) => ctx.stage === 3 ? gameChallenge(el, q, ctx) : grade1Challenge(el, q, ctx, ctx.stage === 2 ? grade2Scene : undefined),
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),
   async demonstrate(el, q, ctx) {
-    const { box, view } = (ctx.stage === 1 ? grade1Show : gameShow)(el, q, ctx);
+    const { box, view } = ctx.stage === 3 ? gameShow(el, q, ctx) : grade1Show(el, q, ctx, ctx.stage === 2 ? grade2Scene : undefined);
     box.append(h('p', { class: 'font-display text-xl font-bold text-center text-emerald-700', role: 'demo-answer', text: q.target }));
     await sleep(400);
     if (!box.isConnected) return view; // removed mid-way: stay silent

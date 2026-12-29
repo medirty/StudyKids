@@ -1,4 +1,5 @@
-// Tick-Tock Time grades 1-3 as pop-up book scenes (approved mockup phase2-clock-popup.html).
+// Tick-Tock Time pop-up book scenes (approved mockup phase2-clock-popup.html): the shared clock and grade 3.
+// Grades 1 and 2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts).
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { ClockQuestion } from '../../../packs/math/clock';
 import { button, h } from '../../../ui/dom';
@@ -9,8 +10,9 @@ import { at, dragOn, slider } from '../count20/scenes';
 import { BLUE_SKY, PALE_GREEN, sad, type Hoho } from '../mirrorMove/page';
 import { digitalTime, hourMinute, sameTime, spokenDigital, spokenTime } from './time';
 
-const INK = '#3a2a24', CREAM = '#fdeccd', WHITE = '#fffdf7';
-const GOLD = '#ffcf3f', GREEN = '#62c24c', CORAL = '#ff8a6b', PLUM = '#9b85e0', HOUR = '#e8413a', LONG = '#2f7fd6';
+export const INK = '#3a2a24', WHITE = '#fffdf7', HOUR = '#e8413a', LONG = '#2f7fd6';
+const CREAM = '#fdeccd';
+const GOLD = '#ffcf3f', GREEN = '#62c24c';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 /** Shows a line under the picture and reads it; `voice` when digits must be said as words. */
 type Say = (text: string, voice?: string) => void;
@@ -61,7 +63,7 @@ export function thing(st: Stage2D, x: number, y: number, w: number, ht: number, 
 }
 
 // ---------- the paper clock: red short hand, blue long hand ----------
-const pt = (a: number, r: number): [number, number] => [+(r * Math.sin(a * Math.PI / 180)).toFixed(1), +(-r * Math.cos(a * Math.PI / 180)).toFixed(1)];
+export const pt = (a: number, r: number): [number, number] => [+(r * Math.sin(a * Math.PI / 180)).toFixed(1), +(-r * Math.cos(a * Math.PI / 180)).toFixed(1)];
 export function sector(from: number, to: number, r: number) {
   if (to - from <= 0) return '';
   const end = Math.min(to, from + 359);
@@ -210,56 +212,6 @@ const dayTopic = (half: boolean) => (st: Stage2D, ctx: ToyContext, say: Say) => 
   say(half ? 'Tap a picture. Watch the long hand go half way.' : 'Tap a picture. Watch the clock turn.');
 };
 
-/** Grade 2: drag the long hand, a flower opens every five minutes. */
-function flowerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, PALE_GREEN);
-  const label = note(st, 'Drag the long hand'), petals = st.el('g'), c = clock(st, 200, 216, 100);
-  let shown = 0;
-  const draw = (v: number) => {
-    const k = Math.floor((v % 60) / 5);
-    if (k === shown) return;
-    petals.replaceChildren();
-    for (let i = 1; i <= k; i++) {
-      const [a, b] = pt(i * 30, 122), flower = cut(st, st.g(200 + a, 216 + b, petals));
-      for (let j = 0; j < 5; j++) { const [dx, dy] = pt(j * 72, 11); st.el('circle', { cx: dx, cy: dy, r: 8, fill: i % 2 ? CORAL : PLUM }, flower); }
-      st.el('circle', { r: 12, fill: WHITE, stroke: INK, 'stroke-width': 1.5 }, flower);
-      word(st, 0, 5, i * 5, 13, flower);
-      if (i > shown) popUp(st, flower);
-    }
-    shown = k;
-    label.textContent = k ? `${k} ${k === 1 ? 'five' : 'fives'} = ${k * 5} minutes` : '0 minutes';
-  };
-  dragHands(st, c, 200, 216, 100, 5, ctx, draw, v => say(`${v % 60} minutes.`));
-  say('Drag the long hand round. Count in fives.');
-}
-
-/** Grade 2: the two windows of a digital clock. */
-function windowsTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, BLUE_SKY);
-  note(st, 'Two clocks, one time');
-  const c = clock(st, 200, 186, 86), ui = st.el('g');
-  let time = 3 * 60 + 10;
-  c.set(time);
-  const draw = () => {
-    ui.replaceChildren();
-    paper(st, 226, 328, 230, 86, INK, ui, 18);
-    const { hour12, minute } = hourMinute(time);
-    ([['hours', 172, String(hour12), HOUR], ['minutes', 280, String(minute).padStart(2, '0'), LONG]] as const).forEach(([kind, x, text, col]) =>
-      thing(st, x, 328, 90, 68, kind, () => {
-        time = norm(time + (kind === 'hours' ? 60 : 5));
-        ctx.sfx.tick();
-        draw();
-        void c.to(time, 700);
-        st.play(kind === 'hours' ? c.short : c.long, [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 350, iterations: 2 });
-        const now = hourMinute(time);
-        say(kind === 'hours' ? `${now.hour12}. The first number is the short hand.` : `${now.minute} minutes. The second number is the long hand.`);
-      }, o => { paper(st, 0, 0, 86, 64, WHITE, o); word(st, 0, 13, text, 38, o, col); }, ui));
-    word(st, 226, 340, ':', 38, ui, WHITE);
-  };
-  draw();
-  say('Tap a number. Watch its hand move.');
-}
-
 /** Grade 3: past on the green side, to on the purple side. */
 function pastTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   page(st, PALE_GREEN);
@@ -311,7 +263,6 @@ function quarterTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 
 const TOPICS: Record<number, Topic[]> = {
   1: [["O'clock", dayTopic(false)], ['Half past', dayTopic(true)]],
-  2: [['Fives', flowerTopic], ['Digital', windowsTopic]],
   3: [['Past and to', pastTopic], ['Quarters', quarterTopic]],
 };
 
@@ -354,37 +305,6 @@ function turnGame(st: Stage2D, ctx: ToyContext): Game {
   return { clock: c, pip, reset: () => void c.to(0, 300, undefined, true) };
 }
 
-/** Grade 2: pick a hand, then tap a number on the clock. */
-function tapGame(st: Stage2D, ctx: ToyContext): Game {
-  const { pip } = page(st, CREAM);
-  const c = clock(st, 200, 204, 112), numbers = st.el('g'), hands = st.el('g');
-  let which: 'short' | 'long' = 'long', hour = 12, minute = 0;
-  const drawHands = () => {
-    hands.replaceChildren();
-    ([['short', 172, HOUR, 30, 14], ['long', 290, LONG, 58, 9]] as const).forEach(([k, x, col, len, w]) => {
-      thing(st, x, 354, 104, 44, `${k} hand`, () => { which = k; ctx.sfx.tick(); drawHands(); }, o => {
-        paper(st, 0, 0, 100, 40, which === k ? '#bbf7d0' : WHITE, o, 20);
-        st.el('rect', { x: -len / 2, y: -w / 2, width: len, height: w, rx: w / 2, fill: col, stroke: INK, 'stroke-width': 2 }, cut(st, o));
-      }, hands).setAttribute('aria-pressed', String(which === k));
-    });
-  };
-  for (let i = 1; i <= 12; i++) {
-    const [a, b] = pt(i * 30, 78), o = st.g(200 + a, 204 + b, numbers);
-    st.el('circle', { r: 17, fill: 'transparent' }, o);
-    tap(o, String(i), () => {
-      if (which === 'long') minute = (i % 12) * 5; else hour = i;
-      ctx.sfx.tick();
-      void c.to((hour % 12) * 60 + minute, 500, undefined, true);
-      const ping = st.el('circle', { cx: 200 + a, cy: 204 + b, r: 16, fill: 'none', stroke: which === 'long' ? LONG : HOUR, 'stroke-width': 4, opacity: 0 }, numbers);
-      ping.style.pointerEvents = 'none';
-      st.play(ping, [{ opacity: 1 }, { opacity: 0 }], { duration: 500 });
-      void st.wait(550).then(() => ping.remove());
-    });
-  }
-  drawHands();
-  return { clock: c, pip, reset: () => { hour = 12; minute = 0; which = 'long'; drawHands(); void c.to(0, 300, undefined, true); } };
-}
-
 /** Grade 3: wind the clock with two cranks. */
 function crankGame(st: Stage2D, ctx: ToyContext): Game {
   const { pip } = page(st, BLUE_SKY);
@@ -407,7 +327,7 @@ function crankGame(st: Stage2D, ctx: ToyContext): Game {
 
 function build(el: HTMLElement, ctx: ToyContext) {
   const st = createStage();
-  const game = ctx.stage === 1 ? turnGame(st, ctx) : ctx.stage === 2 ? tapGame(st, ctx) : crankGame(st, ctx);
+  const game = ctx.stage === 1 ? turnGame(st, ctx) : crankGame(st, ctx);
   // The question sits above the picture, so the empty top of the page is cut off to keep Check in reach.
   st.svg.setAttribute('viewBox', '0 88 400 312');
   const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);

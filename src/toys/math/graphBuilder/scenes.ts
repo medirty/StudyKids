@@ -1,7 +1,7 @@
 // Graph Builder as pop-up book scenes (approved mockup phase2-graph-popup.html).
-// Grade 1 builds block towers, grade 2 sticks votes and fills a two-way house, grade 3 tallies, builds bars and sorts children into hoops.
+// Grade 3 tallies, builds bars and sorts children into hoops. Grades 1 and 2 play in mode main (grade1.ts, grade2.ts).
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import { BOXES, ZONES, LIKES, PETS, PET_NAMES, TWO_WAY, boxName, type Zone } from './shared';
+import { ZONES, LIKES, PETS, PET_NAMES, type Zone } from './shared';
 import type { GraphQuestion, GraphView } from '../../../packs/math/graphBuilder';
 import { button, h } from '../../../ui/dom';
 import { chooser, tap } from '../measureIt/rest';
@@ -49,7 +49,7 @@ export function friendButton(st: Stage2D, x: number, y: number, ch: string, size
   return tap(o, label, fn) as Piece;
 }
 /** A round yellow paper button inside the scene. */
-function disc(st: Stage2D, x: number, y: number, mark: string, label: string, fn: () => void, parent: Element = st.svg) {
+export function disc(st: Stage2D, x: number, y: number, mark: string, label: string, fn: () => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   st.el('circle', { class: 'mi-ring', r: 28 }, o);
   const b = st.paper(st.el('g', {}, o));
@@ -75,17 +75,7 @@ export function drop(st: Stage2D, e: Piece, delay = 0) {
 const colX = (i: number) => 105 + i * 110;
 const shelf = (st: Stage2D) => paper(st, 62, 238, 306, 14, '#d9b48a');
 
-// ---------- pictogram ----------
 const rowY = (i: number) => 52 + i * 58;
-function chart(st: Stage2D, counts: number[], parent: Element = st.svg) {
-  return counts.map((n, i) => {
-    const o = st.g(0, 0, parent);
-    paper(st, 60, rowY(i) - 26, 326, 52, '#fffdf7', o);
-    pic(st, 84, rowY(i) + 22, PETS[i], 30, o);
-    const stickers = Array.from({ length: n }, (_, j) => pic(st, 128 + j * 31, rowY(i) + 17, PETS[i], 23, o, i * 100 + j * 50));
-    return { o, stickers };
-  });
-}
 /** Friends loose in the sky, to count. */
 function party(st: Stage2D, counts: number[], y: number, ht: number, gap: number, size: number) {
   paper(st, 66, 6, 300, ht);
@@ -202,70 +192,6 @@ function basketTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   say('Tap the basket with the same colour.');
 }
 
-function stickerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st, 30, 298);
-  const n = [2, 3, 1];
-  let table = false;
-  const area = st.el('g');
-  const draw = () => {
-    area.replaceChildren();
-    if (table) n.forEach((v, i) => {
-      const o = st.g(0, 0, area);
-      paper(st, 100, rowY(i) - 26, 200, 52, '#fffdf7', o);
-      pic(st, 140, rowY(i) + 22, PETS[i], 34, o);
-      word(st, 250, rowY(i) + 10, v, 30, o).dataset.role = 'table-count';
-    });
-    else chart(st, n, area);
-    n.forEach((_, i) => friendButton(st, 105 + i * 85, 292, PETS[i], 38, `Sticker ${PET_NAMES[i]}`, () => {
-      if (n[i] >= 8) return say('That row is full.');
-      n[i]++; ctx.sfx.tick(); draw();
-      say(`${PET_NAMES[i]}: ${n[i]}. Altogether ${sum(n)}.`);
-    }, area));
-    disc(st, 362, 268, table ? '🖼️' : '🔢', table ? 'Show pictures' : 'Show table', () => {
-      table = !table; ctx.sfx.tick(); draw();
-      say(table ? 'The table writes each count as a number.' : 'The pictogram shows one picture for each vote.');
-    }, area);
-  };
-  draw();
-  say('Tap a friend to stick a vote. Tap 🔢 to flip to a table.');
-}
-
-/** The four rooms of the two-way house. */
-function house(st: Stage2D, make: (box: (typeof BOXES)[number], i: number, o: Piece) => void) {
-  word(st, 200, 96, '🍽️ fruit'); word(st, 320, 96, '🚫 not fruit'); word(st, 98, 152, '🔴 red'); word(st, 98, 236, '🟡 yellow');
-  BOXES.forEach((b, i) => {
-    const o = st.g(200 + (i % 2) * 120, 146 + Math.floor(i / 2) * 84);
-    st.el('rect', { class: 'mi-ring', x: -58, y: -40, width: 116, height: 80, rx: 16 }, o);
-    paper(st, -53, -36, 106, 72, b.colour === 'red' ? '#f8c4c0' : '#ffeaa0', o);
-    st.el('rect', { x: -58, y: -40, width: 116, height: 80, fill: 'transparent' }, o);
-    make(b, i, o);
-  });
-}
-const roomAt = (i: number): [number, number] => [200 + (i % 2) * 120, 166 + Math.floor(i / 2) * 84];
-function houseTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  const pip = guide(st, 30, 298);
-  let ix = 0, busy = false, cur: Piece | null = null;
-  const next = () => { cur = pic(st, 110, 70, TWO_WAY[ix].emoji, 48); };
-  house(st, (b, i, o) => tap(o, boxName(b), async () => {
-    if (busy || !cur) return;
-    const it = TWO_WAY[ix];
-    ctx.sfx.tick();
-    if (b.colour !== it.colour || b.fruit !== it.fruit) { shake(st, o); sad(st, pip); return say(`Ask two things. Is the ${it.name} ${b.colour}? Is it ${b.fruit ? 'a fruit' : 'not a fruit'}?`); }
-    busy = true;
-    pip.mood('happy');
-    const [x, y] = roomAt(i);
-    await st.go(cur, x + (ix % 2 ? 22 : -22), y, { s: 0.65 });
-    if (!st.alive()) return;
-    ix++; busy = false;
-    if (ix < TWO_WAY.length) { next(); say('Yes! Here is the next one.'); }
-    else { cur = null; st.win(200, 120, pip); say('Sorted by two things: colour, and fruit or not.'); }
-  }));
-  next();
-  say('Where does it go? Check the colour AND the fruit.');
-}
-
 function tallyTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   meadow(st, PALE_GREEN);
   guide(st, 30, 298);
@@ -331,12 +257,11 @@ function likesTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
 const TOPICS: Record<number, Topic[]> = {
   1: [['Block towers', towerTopic], ['Colour baskets', basketTopic]],
-  2: [['Sticker chart', stickerTopic], ['Two-way house', houseTopic]],
   3: [['Tally and city', tallyTopic], ['Who likes what', likesTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
+  const topics = TOPICS[ctx.stage] ?? TOPICS[3];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div');
@@ -450,92 +375,6 @@ const buildGame: Maker = (st, q, ctx) => {
   };
 };
 
-const moreGame: Maker = (st, q, ctx) => {
-  const { counts, a, b } = q.view as ViewOf<'rows'>;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st, 30, 298), rows = chart(st, counts), on = new Set<number>();
-  const stickers = rows[a].stickers.map((s, j) => {
-    st.el('circle', { class: 'mi-ring', cy: -13, r: 15 }, s);
-    st.el('rect', { x: -15, y: -32, width: 31, height: 42, fill: 'transparent' }, s);
-    tap(s, `${PET_NAMES[a]} sticker ${j + 1}`, () => {
-      const was = on.has(j);
-      if (was) on.delete(j); else on.add(j);
-      s.setAttribute('aria-pressed', String(!was));
-      s.style.translate = was ? '' : '0 -9px';
-      ctx.sfx.tick();
-    });
-    s.setAttribute('aria-pressed', 'false');
-    s.dataset.role = 'game-pick';
-    return s;
-  });
-  return {
-    answer: () => (on.size ? String(on.size) : null),
-    choose: d => stickers.slice(-Number(d)).forEach(clickOn),
-    react(ok) {
-      if (!ok) { sad(st, pip); shake(st, rows[a].o); return; }
-      for (let j = 0; j < counts[b]; j++) {
-        const x = 128 + j * 31;
-        st.el('line', { x1: x, y1: rowY(a), x2: x, y2: rowY(b), stroke: '#047857', 'stroke-width': 3, 'stroke-dasharray': '5 4' }).style.pointerEvents = 'none';
-      }
-      st.win(200, 120, pip);
-    },
-  };
-};
-
-const sameGame: Maker = (st, q, ctx) => {
-  const { counts } = q.view as ViewOf<'rows'>;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st, 30, 298);
-  chart(st, counts);
-  return picks(st, ctx, pip, q.options, (name, _, pick) => {
-    const i = PET_NAMES.indexOf(name), o = st.g(223, rowY(i));
-    st.el('rect', { class: 'mi-ring', x: -168, y: -29, width: 336, height: 58, rx: 14 }, o);
-    st.el('rect', { x: -163, y: -26, width: 326, height: 52, fill: 'transparent' }, o);
-    return tap(o, `${name} row`, pick);
-  });
-};
-
-const totalGame: Maker = (st, q, ctx) => {
-  const { counts } = q.view as ViewOf<'rows'>;
-  meadow(st, PALE_GREEN);
-  const pip = guide(st, 30, 298);
-  chart(st, counts);
-  return numbers(st, ctx, pip, q.options, 262);
-};
-
-const tableGame: Maker = (st, q, ctx) => {
-  const { counts, tables = [] } = q.view as ViewOf<'party'>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st, 30, 298);
-  party(st, counts, 52, 104, 48, 28);
-  return picks(st, ctx, pip, tables, (key, k, pick) => {
-    const o = st.g(120 + k * 105, 200), ns = key.split(' ');
-    st.el('rect', { class: 'mi-ring', x: -52, y: -80, width: 104, height: 160, rx: 16 }, o);
-    paper(st, -46, -74, 92, 148, '#fffdf7', o);
-    ns.forEach((v, i) => { pic(st, -18, -34 + i * 46, PETS[i], 26, o); word(st, 22, -44 + i * 46, v, 26, o); });
-    st.el('rect', { x: -50, y: -80, width: 100, height: 160, fill: 'transparent' }, o);
-    return tap(o, `Table ${ns.join(', ')}`, pick);
-  });
-};
-
-const sortGame: Maker = (st, q, ctx) => {
-  const { emoji } = q.view as ViewOf<'item'>;
-  meadow(st, BLUE_SKY);
-  const pip = guide(st, 30, 298), item = pic(st, 110, 70, emoji, 52);
-  const rooms = new Map<string, Piece>();
-  house(st, (b, _, o) => rooms.set(boxName(b), o));
-  const game = picks(st, ctx, pip, q.options, (key, _, pick) => tap(rooms.get(key)!, key, pick));
-  return {
-    ...game,
-    react(ok) {
-      if (!ok) { sad(st, pip); shake(st, item); return; }
-      const [x, y] = roomAt(BOXES.findIndex(b => boxName(b) === q.target));
-      void st.go(item, x, y, { s: 0.65 });
-      st.win(200, 120, pip);
-    },
-  };
-};
-
 const skyGame: Maker = (st, q, ctx) => {
   const { counts } = q.view as ViewOf<'sky'>;
   meadow(st, PALE_GREEN);
@@ -611,13 +450,12 @@ const tallyGame: Maker = (st, q, ctx) => {
   };
 };
 
-const GAMES: Record<GraphQuestion['kind'], Maker> = {
-  tallest: tallestGame, build: buildGame, more: moreGame, same: sameGame, total: totalGame,
-  table: tableGame, sort: sortGame, sky: skyGame, who: whoGame, tally: tallyGame,
+const GAMES: Partial<Record<GraphQuestion['kind'], Maker>> = {
+  tallest: tallestGame, build: buildGame, sky: skyGame, who: whoGame, tally: tallyGame,
 };
 
 function build(el: HTMLElement, q: GraphQuestion, ctx: ToyContext) {
-  const st = createStage(), game = GAMES[q.kind](st, q, ctx);
+  const st = createStage(), game = GAMES[q.kind]!(st, q, ctx);
   const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
   el.append(root);
   return { game, destroy: () => { st.destroy(); root.remove(); } };

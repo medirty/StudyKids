@@ -1,4 +1,5 @@
 // Treasure Map grades 1-3 as pop-up book scenes (approved mockup phase2-treasuremap-popup.html).
+// Grades 1-2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts); the pages here are grade 3.
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { MapItem, MapQuestion, MapView } from '../../../packs/math/treasureMap';
 import { button, h } from '../../../ui/dom';
@@ -16,7 +17,7 @@ type Say = (text: string) => void;
 type Cell = { r: number; c: number };
 
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const spoken = (move: string) => move.replace(', ', ', then ');
+export const spoken = (move: string) => move.replace(', ', ', then ');
 
 // ---------- our own cut-paper things, feet at 0,0 ----------
 const OWN: Record<string, string> = {
@@ -67,7 +68,7 @@ export function spot(st: Stage2D, m: Sheet, r: number, c: number, label: string,
   return tap(o, label, fn);
 }
 /** A paper dog (or boat) that goes square by square and leaves a trail. */
-function explorer(st: Stage2D, ctx: ToyContext, m: Sheet, from: Cell, boat = false) {
+export function explorer(st: Stage2D, ctx: ToyContext, m: Sheet, from: Cell, boat = false) {
   const trail = st.el('g'), [x, y] = m.xy(from.r, from.c), low = m.cell * 0.4;
   const o = st.g(x, y + low), body = st.el('g', { class: 'mi-bob' }, o);
   o.classList.add('mi-ghost');
@@ -87,7 +88,7 @@ function explorer(st: Stage2D, ctx: ToyContext, m: Sheet, from: Cell, boat = fal
     await st.wait(60);
   }
   return {
-    o, step,
+    o, step, trail,
     at: () => ({ ...at }),
     async walk(dx: number, dy: number) {
       for (let i = 0; i < Math.abs(dx); i++) { if (!st.alive()) return; await step(0, Math.sign(dx)); }
@@ -132,7 +133,7 @@ export function treasure(st: Stage2D, m: Sheet, at: Cell, parent: Element = st.s
   if (parent === st.svg) st.burst(x, y - 10, ['#ffcf3f', '#ffd766', '#f59e0b'], 14);
 }
 /** A round green key with a sign on it. */
-function key(st: Stage2D, x: number, y: number, turn: number, label: string, role: string, fn: () => void) {
+export function key(st: Stage2D, x: number, y: number, turn: number, label: string, role: string, fn: () => void) {
   const o = st.g(x, y), b = st.paper(st.el('g', {}, o));
   o.setAttribute('data-role', role);
   st.el('circle', { r: 21, fill: '#047857', stroke: INK, 'stroke-width': 2.5 }, b);
@@ -232,68 +233,6 @@ function mapTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   st.svg.append(lines);
   say('Tap one thing, then another.');
 }
-/** Grade 2: walk one square at a time and count the steps. */
-function walkTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const { pip } = page(st, PALE_GREEN);
-  const m = sheet(st, 3, 4, 84, 70), ways = waysFor(2), start = { r: 1, c: 0 };
-  const items = place([['tree', 0, 1], ['house', 0, 3], ['apple', 1, 2], ['fish', 2, 0], ['key', 2, 3]]);
-  items.forEach(t => stand(st, m, t));
-  const dog = explorer(st, ctx, m, start);
-  const hops: string[] = [], card = st.el('g');
-  const paint = () => {
-    card.replaceChildren();
-    paper(st, 200, 356, 256, 40, WHITE, card);
-    word(st, 200, 362, hops.slice(-3).join(', ') || 'Your moves', 17, card).setAttribute('data-role', 'path');
-  };
-  paint();
-  let moving = false;
-  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) spot(st, m, r, c, `square ${r + 1}, ${c + 1}`, () => {
-    const me = dog.at(), dr = r - me.r, dc = c - me.c;
-    if (moving) return;
-    if (Math.abs(dr) + Math.abs(dc) !== 1) { sad(st, pip); ctx.sfx.tryAgain(); return say('Tap a square next to the dog.'); }
-    moving = true;
-    pip.mood('calm');
-    const go = ways.find(k => k.dr === dr && k.dc === dc)!.go, last = hops[hops.length - 1];
-    if (last?.endsWith(` ${go}`)) hops[hops.length - 1] = `${parseInt(last, 10) + 1} ${go}`;
-    else hops.push(`1 ${go}`);
-    paint();
-    void dog.step(dr, dc).then(() => { moving = false; });
-    const on = items.find(t => t.r === r && t.c === c);
-    if (on) st.burst(...m.xy(r, c), undefined, 10);
-    say(`You moved 1 ${go}.${on ? ` You found the ${on.name}!` : ''}`);
-  });
-  st.svg.append(dog.o);
-  say('Tap the square next to the dog.');
-}
-/** Grade 2: build a move with arrows, then press Go. */
-function cardTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const { pip } = page(st, BLUE_SKY);
-  const m = sheet(st, 3, 4, 74, 58), ways = waysFor(2);
-  const items = place([['star', 0, 0], ['moon', 0, 3], ['drum', 1, 2], ['flower', 2, 1], ['boat', 2, 3]]);
-  items.forEach(t => stand(st, m, t));
-  const dog = explorer(st, ctx, m, { r: 1, c: 0 });
-  const pad = movePad(st, ctx, ways, 316);
-  let moving = false;
-  const go = st.g(200, 372), face = st.paper(st.el('g', { class: 'mi-bob' }, go));
-  go.setAttribute('data-role', 'plan-go');
-  st.el('rect', { x: -42, y: -19, width: 84, height: 38, rx: 18, fill: CORAL, stroke: INK, 'stroke-width': 2.5 }, face);
-  word(st, 0, 7, 'Go!', 20, face, WHITE);
-  tap(go, 'Go', () => {
-    const [dx, dy] = pad.get(), me = dog.at();
-    if (moving) return;
-    if (!dx && !dy) { sad(st, pip); return say('Make a move first.'); }
-    if (!m.inside(me.r + dy, me.c + dx)) { sad(st, pip); ctx.sfx.tryAgain(); return say('That goes off the map. Try a smaller move.'); }
-    moving = true;
-    pip.mood('calm');
-    void dog.walk(dx, dy).then(() => {
-      moving = false;
-      const at = dog.at(), on = items.find(t => t.r === at.r && t.c === at.c);
-      if (on) st.burst(...m.xy(at.r, at.c), undefined, 10);
-      say(`You followed ${spoken(fmtMove(ways, dx, dy))}.${on ? ` You landed on the ${on.name}.` : ''}`);
-    });
-  });
-  say('Make a move with the arrows. Then tap Go.');
-}
 /** Grade 3: sail with the compass and see the path grow. */
 function compassTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   const { pip } = page(st, BLUE_SKY);
@@ -345,7 +284,6 @@ function findTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 
 const TOPICS: Record<number, Topic[]> = {
   1: [['Above, below', aboveTopic], ['Between', betweenTopic], ['The map', mapTopic]],
-  2: [['Walk', walkTopic], ['Move card', cardTopic]],
   3: [['Compass', compassTopic], ['Where is it?', findTopic]],
 };
 

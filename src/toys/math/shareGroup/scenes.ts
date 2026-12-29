@@ -1,18 +1,21 @@
 // Share & Group as pop-up book scenes: grade 2 picnic, grade 3 harbour (approved mockup phase2-sharegroup-popup.html).
+// Grade 2 plays in mode main (grade2.ts, grade2Challenge.ts); the pages here are grade 3.
 // Explore makes up its own examples. Challenge draws the question from the content pack.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { ShareGroupQuestion } from '../../../packs/math/shareGroup';
 import { button, h } from '../../../ui/dom';
-import { friend, L } from '../measureIt/art';
+import { L } from '../measureIt/art';
 import { chooser, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { sad, type Hoho } from '../mirrorMove/page';
 import { box, cut, word } from '../count20/scenes';
+import { grade1Explore } from '../patterns/grade1';
+import { GRADE2_TOPICS } from './grade2';
+import { grade2Challenge } from './grade2Challenge';
 
 const INK = '#3a2a24';
 const CHOC = '#8a5a34';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
-const WHO = ['Dog', 'Cat', 'Turtle', 'Panda', 'Elephant'];
 type Say = (text: string) => void;
 type Answer = ChallengeView<number | null>;
 
@@ -46,7 +49,7 @@ export function deco(st: Stage2D, x: number, y: number, role: string, parent: El
   o.dataset.role = role;
   return o;
 }
-function cookie(st: Stage2D, x: number, y: number, r: number, parent: Element) {
+export function cookie(st: Stage2D, x: number, y: number, r: number, parent: Element) {
   const o = deco(st, x, y, 'cookie', parent), c = cut(st, o);
   st.el('circle', { r, fill: '#e8b86a', stroke: INK, 'stroke-width': 1.5 }, c);
   for (const [a, b] of [[-0.4, -0.3], [0.35, -0.1], [-0.05, 0.4]]) st.el('circle', { cx: a * r, cy: b * r, r: r * 0.17, fill: CHOC }, c);
@@ -90,107 +93,6 @@ const numberTag = (st: Stage2D, x: number, y: number, v: number, label: string, 
 // ---------- Explore ----------
 interface Page { st: Stage2D; ctx: ToyContext; say: Say }
 type Topic = [string, (p: Page) => void];
-
-/** Grade 2: one cookie for each friend, round after round. */
-function friendsTopic({ st, ctx, say }: Page) {
-  page(st, '#e3f1da');
-  const total = 12;
-  let n = 3, round = 0;
-  const area = st.el('g'), sum = word(st, 216, 72, '', 24);
-  sum.dataset.role = 'sum';
-  const draw = (fresh = false) => {
-    area.replaceChildren();
-    const w = 352 / n, each = total / n, left = total - round * n;
-    for (let i = 0; i < n; i++) {
-      const x = 24 + w * (i + 0.5);
-      thing(st, x, 126, Math.min(w - 6, 84), 84, `${WHO[i]} leaves`, 'friend', () => {
-        if (n <= 2) { say('Sharing needs two friends or more.'); return; }
-        n--;
-        round = 0;
-        ctx.sfx.tick();
-        draw();
-        say(`${n} friends. Tap the basket to share.`);
-      }, o => { cut(st, st.g(0, 38, o), 'mi-bob').innerHTML = friend(WHO[i], 'calm', 0.34); }, area);
-      paper(st, x, 206, Math.min(w - 8, 80), 58, '#fffdf7', area, 29);
-      for (let k = 0; k < round; k++) {
-        const px = x + (k % 3 - 1) * 17, py = (round > 3 ? 196 : 206) + Math.floor(k / 3) * 20, c = cookie(st, px, py, 8, area);
-        if (fresh && k === round - 1) fly(st, c, 200 - px, 300 - py, 480, i * 90);
-      }
-    }
-    if (n < 4) thing(st, 366, 262, 60, 50, 'A friend joins', 'friend-more', () => {
-      n++;
-      round = 0;
-      ctx.sfx.tick();
-      draw();
-      say(`${n} friends now. Tap the basket to share.`);
-    }, o => { paper(st, 0, 0, 52, 42, '#fffdf7', o, 21); word(st, 0, 8, '+🐾', 18, o); }, area);
-    thing(st, 206, 318, 190, 92, left ? 'Give one cookie to each friend' : 'Put the cookies back', 'basket', () => {
-      ctx.sfx.tick();
-      if (!left) { round = 0; draw(); say('Back in the basket.'); return; }
-      round++;
-      draw(true);
-      const rest = total - round * n;
-      say(rest ? `One for each. ${rest} left.` : `All shared! ${total} shared between ${n} is ${each} each.`);
-      if (!rest) st.burst(200, 210);
-    }, o => {
-      paper(st, 0, 10, 180, 60, '#c98a4b', o, 18);
-      for (let k = 0; k < left; k++) cookie(st, (k % 6 - 2.5) * 24, Math.floor(k / 6) * -18 + 8, 9, o);
-    }, area);
-    sum.textContent = left ? `${total} cookies, ${n} friends` : `${total} ÷ ${n} = ${each}`;
-  };
-  draw();
-  say('Tap the basket. One cookie for each friend!');
-}
-
-/** Grade 2: pack bags of the same size until the tray is empty. */
-function bagsTopic({ st, ctx, say }: Page) {
-  page(st);
-  const total = 20;
-  let size = 5, bags = 0;
-  const area = st.el('g'), sum = word(st, 216, 34, '', 26);
-  sum.dataset.role = 'sum';
-  const draw = (fresh = false) => {
-    area.replaceChildren();
-    const left = total - bags * size;
-    thing(st, 200, 90, 330, 78, left ? 'Fill one bag' : 'Empty the bags', 'tray', () => {
-      ctx.sfx.tick();
-      if (!left) { bags = 0; draw(); return; }
-      bags++;
-      draw(true);
-      const rest = total - bags * size;
-      say(rest ? `${bags} ${bags === 1 ? 'bag' : 'bags'} of ${size}.` : `${total} in groups of ${size} makes ${bags} groups.`);
-      if (!rest) st.burst(200, 180);
-    }, o => {
-      paper(st, 0, 0, 322, 70, '#c9d3da', o);
-      for (let k = 0; k < left; k++) cookie(st, (k % 10 - 4.5) * 30, Math.floor(k / 10) * 28 - 14, 11, o);
-    }, area);
-    for (let i = 0; i < bags; i++) packedBag(st, area, i, size, 176, 74, 62, fresh && i === bags - 1, 90);
-    sum.textContent = !bags ? `${total} cookies` : left ? Array(bags).fill(size).join(' + ') : `${total} ÷ ${size} = ${bags}`;
-  };
-  [2, 5, 10].forEach((v, i) => thing(st, 136 + i * 96, 354, 86, 60, `Bags of ${v}`, 'size', () => {
-    size = v;
-    bags = 0;
-    ctx.sfx.tick();
-    draw();
-    say(`Bags of ${v}. Tap the tray.`);
-  }, o => {
-    paper(st, 0, 0, 78, 50, '#fffdf7', o);
-    for (let k = 0; k < v; k++) cookie(st, (k % 5 - (Math.min(v, 5) - 1) / 2) * 12, -8 + Math.floor(k / 5) * 11 - (v > 5 ? 3 : -3), 5, o);
-    word(st, 0, 22, v, 13, o);
-  }));
-  draw();
-  say('Pick a bag size. Then tap the tray to fill a bag.');
-}
-/** Bag number `i` (five to a row); a fresh one is filled from the tray at `fromY`. */
-function packedBag(st: Stage2D, parent: Element, i: number, size: number, top: number, step: number, ht: number, fresh: boolean, fromY: number) {
-  const x = 52 + (i % 5) * 74, y = top + Math.floor(i / 5) * step;
-  paper(st, x, y, 68, ht, '#f6b45e', parent).dataset.role = 'bag';
-  for (let k = 0; k < size; k++) {
-    const cx = x + (k % 5 - (Math.min(size, 5) - 1) / 2) * 11.5, cy = y + (size > 5 ? Math.floor(k / 5) * 16 - 8 : 0);
-    const c = cookie(st, cx, cy, 5.5, parent);
-    if (fresh) fly(st, c, 200 - cx, fromY - cy, 420, k * 45);
-  }
-}
 
 /** Grade 3: the same 12 ducks, shared into boats or filling boats. */
 function boatsTopic({ st, ctx, say }: Page) {
@@ -340,13 +242,15 @@ function treasureTopic({ st, ctx, say }: Page) {
   say(line.textContent!);
 }
 
-const TOPICS: Record<2 | 3, Topic[]> = {
-  2: [['Share', friendsTopic], ['Bags', bagsTopic]],
-  3: [['Boats', boatsTopic], ['Family', familyTopic], ['Treasure', treasureTopic]],
-};
+const TOPICS: Topic[] = [['Boats', boatsTopic], ['Family', familyTopic], ['Treasure', treasureTopic]];
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
-  const topics = TOPICS[ctx.stage === 2 ? 2 : 3];
+  if (ctx.stage === 2) {
+    const view = grade1Explore(el, ctx, GRADE2_TOPICS);
+    el.querySelector<HTMLElement>('.mi-tabs')!.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))'; // two tabs here
+    return view;
+  }
+  const topics = TOPICS;
   let topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -405,95 +309,6 @@ export function challenge(el: HTMLElement, ctx: ToyContext, sky: string, ticket:
   const play = build({ st, say, ctx, pip, react });
   const reset = () => { play.reset(); pip.mood('calm'); };
   return { getAnswer: () => (play.has() ? play.answer() : null), hasAnswer: play.has, reset, destroy: () => { st.destroy(); root.remove(); } };
-}
-
-/** Grade 2: deal the cookies from the basket onto the plates. */
-function platesChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext): Answer {
-  const { total, parts } = q;
-  return challenge(el, ctx, '#e3f1da', `${total} cookies, ${parts} plates. Same for each!`, 17, ({ st, say, react }) => {
-    let got = Array<number>(parts).fill(0), given: number[] = [];
-    const area = st.el('g'), cols = parts === 10 ? 5 : parts, rows = parts === 10 ? 2 : 1, w = 388 / cols, ph = rows === 2 ? 94 : 170;
-    const left = () => total - got.reduce((a, b) => a + b, 0);
-    const draw = (fresh = -1) => {
-      area.replaceChildren();
-      thing(st, 206, 336, 250, 88, 'Take one back', 'basket', () => {
-        const i = given.pop();
-        if (i === undefined) return;
-        got[i]--;
-        ctx.sfx.tick();
-        draw();
-      }, o => {
-        paper(st, 0, 0, 250, 88, '#c98a4b', o, 18);
-        for (let k = 0; k < left(); k++) cookie(st, (k % 10) * 22.5 - 101, Math.floor(k / 10) * 26 - 28, 9, o);
-      }, area, 18);
-      got.forEach((n, i) => {
-        const x = 6 + w * (i % cols + 0.5), y = 90 + Math.floor(i / cols) * (ph + 6) + ph / 2, pw = Math.min(w - 6, 100);
-        thing(st, x, y, pw, ph, `Plate ${i + 1}`, 'plate', () => {
-          if (!left()) { say('The basket is empty.'); return; }
-          got[i]++;
-          given.push(i);
-          ctx.sfx.tick();
-          draw(i);
-        }, o => paper(st, 0, 0, pw - 4, ph - 4, '#fffdf7', o, 30), area, 30);
-        for (let k = 0; k < n; k++) {
-          const cx = x + (k % 3 - 1) * Math.min(17, pw / 4.4), cy = y - ph / 2 + 16 + Math.floor(k / 3) * (rows === 2 ? 17 : 30);
-          const c = cookie(st, cx, cy, Math.min(8, pw / 10), area);
-          if (i === fresh && k === n - 1) fly(st, c, 206 - cx, 320 - cy);
-        }
-      });
-    };
-    draw();
-    say('Tap a plate to give one. Tap the basket to take one back.');
-    return {
-      has: () => left() === 0,
-      // Uneven plates: the fullest one holds more than the right answer, so it is always marked wrong.
-      answer: () => {
-        const most = Math.max(...got);
-        react(got.every(n => n === most), `Fair! ${total} ÷ ${parts} = ${most}`, 'Is it fair? Every plate needs the same.');
-        return most;
-      },
-      reset: () => { got = got.map(() => 0); given = []; draw(); },
-    };
-  });
-}
-
-/** Grade 2: fill bags until the tray is empty, then tap how many bags there are. */
-function bagsChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext): Answer {
-  const { total, parts: size, answer: count } = q;
-  return challenge(el, ctx, '#fdeccd', `${total} cookies, ${size} in a bag. How many bags?`, 17, ({ st, say, react }) => {
-    const near = [count, count + 1, count > 2 ? count - 1 : count + 2].sort(() => Math.random() - 0.5);
-    const area = st.el('g');
-    let bags = 0, ch = chooser(ctx);
-    const draw = (fresh = false) => {
-      area.replaceChildren();
-      ch = chooser(ctx);
-      const left = total - bags * size;
-      if (left) {
-        thing(st, 200, 126, 330, 80, 'Fill one bag', 'tray', () => { bags++; ctx.sfx.tick(); draw(true); }, o => {
-          paper(st, 0, 0, 322, 72, '#c9d3da', o);
-          for (let k = 0; k < left; k++) cookie(st, (k % 10 - 4.5) * 30, Math.floor(k / 10) * 22 - 22, 9, o);
-        }, area);
-      } else {
-        near.forEach((v, i) => ch.add(String(v), pick => thing(st, 120 + i * 96, 126, 86, 66, `${v} bags`, 'choice', pick, o => {
-          paper(st, 0, 0, 78, 56, '#cdeafb', o);
-          word(st, 0, 10, v, 28, o);
-        }, area)));
-        if (fresh) say('All packed. Count the bags and tap the number.');
-      }
-      for (let i = 0; i < bags; i++) packedBag(st, area, i, size, 212, 70, 58, fresh && i === bags - 1, 126);
-    };
-    draw();
-    say('Tap the tray to fill the bags.');
-    return {
-      has: () => ch.get() !== null,
-      answer: () => {
-        const v = Number(ch.get());
-        react(v === count, `Yes! ${total} ÷ ${size} = ${count}`, 'Touch each bag and count again.');
-        return v;
-      },
-      reset: () => { bags = 0; draw(); say('Tap the tray to fill the bags.'); },
-    };
-  });
 }
 
 /** Grade 3: fill the first chest with a guess; Check gives every chest the same. */
@@ -644,8 +459,8 @@ function houseChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext)
 }
 
 export function sceneChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext): Answer {
+  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
   if (q.kind === 'family') return houseChallenge(el, q, ctx);
   if (q.kind === 'calc') return chestsChallenge(el, q, ctx);
-  if (q.kind === 'share') return ctx.stage === 2 ? platesChallenge(el, q, ctx) : chestsChallenge(el, q, ctx);
-  return ctx.stage === 2 ? bagsChallenge(el, q, ctx) : boatsChallenge(el, q, ctx);
+  return q.kind === 'share' ? chestsChallenge(el, q, ctx) : boatsChallenge(el, q, ctx);
 }
