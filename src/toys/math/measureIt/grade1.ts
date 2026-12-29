@@ -57,7 +57,7 @@ export function park(st: Stage2D, p: Page) {
 }
 
 /** One of the older settings: wall and floor fill the screen, its drawings stand on the floor. */
-function room(st: Stage2D, p: Page, key: string) {
+export function room(st: Stage2D, p: Page, key: string) {
   const [wall, floor, art] = SETS[key], s = Math.min(p.W / 400, p.ground / 230);
   st.el('rect', { ...p.all, fill: wall });
   st.el('rect', { x: -900, y: p.ground, width: p.W + 1800, height: p.H + 900, fill: floor });

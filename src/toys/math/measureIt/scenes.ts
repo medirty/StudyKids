@@ -3,27 +3,15 @@
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
-import { ART } from './art';
 import { CM, X0, cmx, ruler, line, seesaw, tank } from './props';
 import { compareTopicOne, fitted, group, guide, heavyTopic, holdsTopic, howFullTopic, longTopic, park, toolsTopic } from './grade1';
+import { GRADE1_GAMES } from './grade1Challenge';
 import { REST_GAMES, REST_TOPICS, item, type Game } from './rest';
 import { BLEED, createStage, type Piece, type Stage2D } from './stage';
 
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 const row = (...kids: HTMLElement[]) => h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...kids);
 const column = (...kids: HTMLElement[]) => h('div', { class: 'flex flex-col gap-2 w-full min-w-0' }, ...kids);
-
-/** A button showing one of our drawings. */
-function pictureButton(ch: string, label: string, onTap: () => void, role: string): HTMLButtonElement {
-  const b = button(ART[ch] ? '' : ch, () => {
-    // In Challenge the chosen picture stays marked.
-    if (role === 'game-pick') for (const other of b.parentElement!.children) other.setAttribute('aria-pressed', String(other === b));
-    onTap();
-  }, `${PLAIN} !text-3xl`, role);
-  if (ART[ch]) b.innerHTML = `<svg viewBox="-36 -74 72 78" class="w-full h-11" aria-hidden="true">${ART[ch]}</svg>`;
-  b.setAttribute('aria-label', label);
-  return b;
-}
 
 // ---------- shared props ----------
 const THINGS: [string, string, number][] = [['🪶', 'a feather', 1], ['🍎', 'an apple', 2], ['🐕', 'a dog', 3], ['🚗', 'a car', 4], ['🐘', 'an elephant', 5]];
@@ -235,77 +223,6 @@ function seesawGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   };
 }
 
-function trainGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
-  st.scenery('#c9ecf7', '#86c763');
-  const pip = st.hohoAt(360, 268, 0.8), other = parseInt(q.given!, 10);
-  st.el('line', { x1: 40 + other * 30 - 8, x2: 40 + other * 30 - 8, y1: 90, y2: 250, stroke: '#475569', 'stroke-width': 3, 'stroke-dasharray': '6 6' });
-  line(st, 40, 130, other, '#F59E0B', 'train');
-  let n = 2, train = line(st, 40, 215, n, '#16A34A', 'train');
-  const set = (v: number) => {
-    n = Math.max(1, Math.min(9, v));
-    train.remove();
-    train = line(st, 40, 215, n, '#16A34A', 'train');
-    ctx.sfx.tick();
-  };
-  return {
-    tools: row(button('➖', () => set(n - 1), PLAIN, 'game-less'), button('➕ 🚃', () => set(n + 1), PLAIN, 'game-more')),
-    answer: () => `${n} cars`,
-    async react(ok) {
-      await st.go(train, 40 + (ok ? 18 : 0), 215, { ms: 600, ease: 'ease-in-out' });
-      if (!st.alive()) return;
-      if (ok) st.win(240, 160, pip);
-      else { pip.mood('hmm'); void st.go(train, 40, 215); }
-    },
-    solve: () => set(parseInt(q.target, 10)),
-  };
-}
-
-function halfJugGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
-  st.scenery('#c9ecf7', '#86c763');
-  const set = tank(st, 162, 90, 160, 4), pip = st.hohoAt(322, 268, 0.9);
-  const WORDS = ['empty', 'a little water', 'half full', 'nearly full', 'full'];
-  let level = 0;
-  const pour = (v: number) => { level = Math.max(0, Math.min(4, v)); set(level); ctx.sfx.tick(); };
-  return {
-    tools: row(button('⬆️ Tip out', () => pour(level - 1), PLAIN, 'game-less'), button('🚰 Pour', () => pour(level + 1), PLAIN, 'game-more')),
-    answer: () => WORDS[level],
-    async react(ok) { if (ok) st.win(200, 110, pip); else pip.mood('hmm'); },
-    solve: () => pour(WORDS.indexOf(q.target)),
-  };
-}
-
-const TOOL_ART: Record<string, string> = { ruler: '📏', scales: '⚖️', jug: '🫗' };
-const JOB_ART: Record<string, string> = { ruler: '🐢', scales: '🐈', jug: '🧃' };
-
-function toolGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
-  st.scenery('#c9ecf7', '#86c763');
-  const pip = st.hohoAt(90, 268, 1), target = st.g(280, 230), body = st.el('g', {}, target);
-  st.thing(JOB_ART[q.target], 70, body);
-  st.loop(body, [{ scale: '1 1' }, { scale: '1.04 .95' }], 800);
-  let pick: string | null = null, tool: Piece | undefined;
-  const choose = (name: string) => {
-    pick = name;
-    tool?.remove();
-    tool = st.g(90, 230);
-    st.thing(TOOL_ART[name], 54, tool);
-    void st.go(tool, 185, 235, { ms: 500 });
-    void st.go(target, 280, 230);
-    pip.jump(); ctx.sfx.tick();
-  };
-  return {
-    tools: row(...q.options.map(o => pictureButton(TOOL_ART[o], o, () => choose(o), 'game-pick'))),
-    answer: () => pick,
-    async react(ok) {
-      if (!tool) return;
-      await st.go(tool, ok ? 270 : 250, ok ? 240 : 210, { r: ok ? 0 : 30 });
-      if (!st.alive()) return;
-      if (ok) { void st.go(target, 280, 205); st.win(280, 160, pip); }
-      else { pip.mood('hmm'); void st.go(tool, 185, 235); }
-    },
-    solve: () => { choose(q.target); void st.go(tool!, 270, 240); },
-  };
-}
-
 function bridgeGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   const want = parseInt(q.target, 10);
   st.scenery('#c9ecf7', '#86c763');
@@ -442,9 +359,16 @@ function orderGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   };
 }
 
-const GAMES: Record<MeasureQuestion['kind'], (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game> = {
-  seesaw: seesawGame, train: trainGame, halfJug: halfJugGame, toolGame, bridge: bridgeGame, pourMl: pourGame, order: orderGame,
+type Maker = (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game;
+/** Grade 1 has its own mode main scene; the same question in grade 2 or 3 keeps the older one. */
+const byGrade = (one: Maker, other: Maker): Maker => (st, q, ctx) => (ctx.stage === 1 ? one : other)(st, q, ctx);
+const { compare, chooseTool, ...ONLY_GRADE1 } = GRADE1_GAMES;
+const GAMES: Record<MeasureQuestion['kind'], Maker> = {
+  seesaw: seesawGame, bridge: bridgeGame, pourMl: pourGame, order: orderGame,
   ...REST_GAMES,
+  ...ONLY_GRADE1,
+  compare: byGrade(compare, REST_GAMES.compare),
+  chooseTool: byGrade(chooseTool, REST_GAMES.chooseTool),
 };
 
 function build(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext) {

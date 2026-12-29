@@ -214,14 +214,7 @@ const compareTopic: Topic = {
   },
 };
 
-// ---------- 2. how full is the jug ----------
-const jugLevelGame: Maker = (st, q, ctx) => {
-  backdrop(st, 'pond');
-  tank(st, 162, 90, 160, 4)((q.jug ?? 0) * 4);
-  const pip = st.hohoAt(340, 268, 0.8), c = chooser(ctx);
-  const els = topSigns(st, c, q.options);
-  return tapGame(c.get, async ok => cheer(st, ok, 200, 110, pip), () => { press(els[q.options.indexOf(q.target)]); });
-};
+// ---------- 2. how full is the jug (half of it) ----------
 /** "A jug holds 600 ml when it is full. How much is in it when it is half full?" */
 const capHalfGame: Maker = (st, q, ctx) => {
   backdrop(st, 'pond');
@@ -641,9 +634,9 @@ const chooseToolGame: Maker = (st, q, ctx) => {
 
 /** The older questions, each played in its own scene. */
 export const REST_GAMES: Record<
-  'compare' | 'jugLevel' | 'chooseTool' | 'lineRead' | 'lineEnd' | 'massStuff' | 'capHalf' | 'scaleRead' | 'sensible' | 'bestUnit' | 'convert' | 'unitCompare', Maker
+  'compare' | 'chooseTool' | 'lineRead' | 'lineEnd' | 'massStuff' | 'capHalf' | 'scaleRead' | 'sensible' | 'bestUnit' | 'convert' | 'unitCompare', Maker
 > = {
-  compare: compareGame, jugLevel: jugLevelGame, chooseTool: chooseToolGame, lineRead: rulerGame('read'), lineEnd: rulerGame('end'), massStuff: massGame,
+  compare: compareGame, chooseTool: chooseToolGame, lineRead: rulerGame('read'), lineEnd: rulerGame('end'), massStuff: massGame,
   capHalf: capHalfGame, scaleRead: scaleReadGame, sensible: sizeGame('sensible'), bestUnit: sizeGame('bestUnit'), convert: convertGame, unitCompare: ribbonGame,
 };
 export const REST_TOPICS: Record<number, Topic[]> = {
