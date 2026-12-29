@@ -18,5 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup gerak Hoho: buka `docs/superpowers/mockups/phase2-hoho-gerak.html`, coba tiap tombol, bandingkan "Gaya komik" dan "Gaya halus" di HP atau laptop. Aplikasi belum diubah.
-

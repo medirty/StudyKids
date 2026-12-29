@@ -27,6 +27,17 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.
 - Adegan ada di `scenes.ts`; pakai ulang `createStage` dari `src/toys/math/measureIt/stage.ts` serta `chooser` dan `tap` dari `measureIt/rest.ts`.
 
+## Persendian karakter (default, disetujui Bimo 2026-12-29)
+Berlaku untuk Hoho, lima teman, dan karakter baru. Contoh acuan: `docs/superpowers/mockups/phase2-hoho-gerak.html` (kodenya disalin dari sana). Bentuk dan warna tokoh dari sumbernya (`src/toys/math/measureIt/art.ts`) tidak diubah.
+- Bagian terpisah, urutan lapisan: kaki; lalu kelompok "atas" berisi badan, tangan belakang, kepala (dengan wajah di dalamnya), tangan depan. Kaki tetap menapak saat bagian atas bergoyang.
+- Titik putar: kepala di leher, tangan di bahu, goyang badan di dekat pinggul, skala seluruh tubuh di telapak.
+- Panjang tangan, sayap, atau kaki **tidak pernah dimulurkan**. Kalau tertutup kepala: geser paku sendinya keluar dan naik, miringkan kepala menjauh, lalu goyangkan badan.
+- Lambai: badan bergoyang berlawanan dengan ayunan tangan, kaki mengetuk bergantian, lompatan kecil.
+- Gaya komik: 12 pose per detik, ancang-ancang sebelum bergerak, lewat sedikit lalu diam, gepeng saat mendarat. Benda yang digeser anak tetap halus.
+- Gerak dasar: diam (napas, kedip), lambai, tunjuk, senang, bingung, angguk, geleng, jalan.
+- Sebelum Check, tokoh tidak menunjuk atau melirik pilihan mana pun. Perangkat yang mengurangi gerak: pose saja, tanpa animasi.
+- Tokoh dengan bagian khusus (telinga, ekor, belalai) diberi sendi sendiri dan dicoba di mockup dulu.
+
 ## Aturan wajib
 - Gambar adalah tombolnya (PRD §8), di Explore dan Challenge: anak mengetuk benda di adegan, tidak ada tombol kembar di bawahnya. Jawaban angka atau kata jadi label di dalam adegan, aksi dilakukan pada bendanya. Benda yang dipilih bercincin, lalu Check. Yang tetap tombol hanya tab, Check, Next, 🔊; jangan menambah tombol lain. Benda yang bisa diketuk bergoyang pelan, minimal sekitar 48 px, paling banyak sekitar 5 per adegan.
 - `meta` lengkap: id unik, subject, stages, title, icon, objective (tujuan belajar Cambridge dalam kata sendiri).
