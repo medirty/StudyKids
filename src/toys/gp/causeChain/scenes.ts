@@ -1,8 +1,8 @@
-// Cause Chain grades 2-3 as pop-up book scenes (approved mockup phase2-causechain-popup.html). The picture
-// is the button and the voice reads the words. Explore words live in the pack, drawings in art.ts. Grade 1
-// lives in grade1.ts.
+// Cause Chain grade 3 as pop-up book scenes (approved mockup phase2-causechain-popup.html). The picture
+// is the button and the voice reads the words. Explore words live in the pack, drawings in art.ts. Grades 1
+// and 2 live in grade1.ts and grade2.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ChainAnswer, ChainQuestion, Explore2, Explore3, ExploreAll } from '../../../packs/gp/causeChain';
+import type { ChainAnswer, ChainQuestion, Explore3, ExploreAll } from '../../../packs/gp/causeChain';
 import { L } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
@@ -10,11 +10,9 @@ import {
   type Art, type Page, type Play, type Scene, type Topic,
 } from '../whoseView/scenes';
 import { card } from '../questionQuest/art';
-import { stamp, tile } from '../sourceSleuth/scenes';
-import { YES } from '../sourceSleuth/art';
+import { tile } from '../sourceSleuth/scenes';
 import {
-  AIR, at, BAGS, BEEFLOWER, BIKE, BIN, BIRD, C, CLOUD, DROP, DUCK, EARTH, EFFECT_ART, FIG, FISH, FLOWER, HOUSE, ICE, line,
-  NOCARS, P, PUDDLE, ROAD, SCENE_ART, SPROUT, STEP_ART, SUN, TAPW, TREE, TURTLE, WEIGH_ART, type Pictured,
+  AIR, at, BAGS, BIKE, BIN, DROP, EARTH, FIG, FISH, HOUSE, line, NOCARS, P, SCENE_ART, STEP_ART, TAPW, TURTLE,
 } from './art';
 
 /** "🐟 Fish in the river die" → "Fish in the river die". */
@@ -30,98 +28,6 @@ export const paper = (st: Stage2D, parent: Element, markup: string, x: number, y
 };
 /** A picture button that is not a choice: it does something and never stays chosen. */
 export const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
-
-// ---------- grade 2 Explore 1: start something, then tap the newest thing to see what it makes ----------
-const STEPS: Record<string, string> = {
-  rain: CLOUD + at(-14, 22, 0.7, DROP) + at(12, 24, 0.7, DROP),
-  drink: at(0, 6, 1.2, SPROUT) + at(22, -18, 0.7, DROP),
-  flower: at(0, 2, 1.1, FLOWER),
-  bee: BEEFLOWER,
-  hot: SUN,
-  melt: at(-4, 0, 1.1, ICE),
-  puddle: PUDDLE + at(-8, -16, 0.8, DROP),
-  duck: at(0, 16, 1, PUDDLE) + at(0, -4, 0.9, DUCK),
-};
-
-function chainGrow(page: Page, set: Explore2['chain']) {
-  const { st, ctx, say, later } = page;
-  const tell = finisher(page, 200, 190);
-  const SPOT = [[108, 132], [294, 132], [294, 300], [108, 300]];
-  const ARROWS = [[201, 132, 0], [294, 216, 90], [201, 300, 180]];
-  const stage = st.g(0, 0);
-  let path = set.paths[0], n = 0, run = 0, next: Element | null = null;
-  function add() {
-    const i = n++, step = path.steps[i], [x, y] = SPOT[i], mine = run;
-    if (i) {
-      const [ax, ay, turn] = ARROWS[i - 1];
-      art(st, stage, P('M-12 -7 H2 V-15 L18 0 L2 15 V7 H-12Z', '#ffcf3f'), ax, ay).b.setAttribute('transform', `rotate(${turn})`);
-    }
-    next?.remove();
-    next = null;
-    const o: Art = action(tile(st, x, y, 150, 134, [step.name, STEPS[step.id]], step.name, 'step', () => {
-      if (i === n - 1 && n < path.steps.length) return add();
-      ctx.sfx.tick();
-      hop(st, o.b);
-      say(step.short, step.long);
-    }, '#fffdf7', 1.15, stage));
-    popUp(st, o.b);
-    if (n < path.steps.length) {
-      const ring = art(st, o.b, C(0, 0, 9, '#047857') + line('M-3 -4 L3 0 L-3 4', '#fffdf7'), 58, -50);
-      beat(st, ring);
-      next = ring;
-    }
-    ctx.sfx.tick();
-    say(step.short, step.long);
-    if (n === path.steps.length) later(2400, () => { if (mine === run) tell(set.done.short, set.done.long, true); });
-  }
-  const starts: Art[] = set.paths.map((p, i) => tile(st, i ? 294 : 108, 420, 150, 96, [p.name, p.id === 'sun' ? SUN : CLOUD], p.name, 'start', () => {
-    path = p;
-    n = 0;
-    run++;
-    next = null;
-    stage.replaceChildren();
-    only(starts, i);
-    add();
-  }, '#fffdf7', 0.95));
-  say(set.intro.short, set.intro.long);
-}
-
-// ---------- grade 2 Explore 2: what our choice does to the park ----------
-function ourPark(page: Page, set: Explore2['park']) {
-  const { st, ctx, say, pip } = page;
-  const view = st.g(0, 0);
-  let chosen = '';
-  function paint() {
-    view.replaceChildren();
-    art(st, view, card(372, 276, '#fffdf7', 24), 200, 160);
-    art(st, view, card(352, 120, chosen === 'pave' ? '#9aa4ad' : '#b7dd8f'), 200, 226);
-    if (chosen === 'pave') {
-      beat(st, paper(st, view, SUN, 328, 66, 1.5));
-      [70, 200, 330].forEach(x => art(st, view, line('M-26 0 H26', '#fffdf7', 5), x, 268));
-      paper(st, view, FIG.girl('sad'), 130, 252, 1.5, 120);
-      paper(st, view, FIG.boy('sad'), 256, 252, 1.5, 220);
-    } else if (chosen === 'trees') {
-      [78, 200, 322].forEach((x, i) => paper(st, view, TREE, x, 160, 2.1, i * 160));
-      paper(st, view, FIG.girl('happy'), 134, 268, 1.4, 400);
-      paper(st, view, FIG.boy('happy'), 266, 268, 1.4, 500);
-      [[96, 86], [290, 72]].forEach(([x, y], i) => swim(st, paper(st, view, BIRD, x, y, 1, 600 + i * 150)));
-    } else {
-      paper(st, view, SUN, 328, 66, 1.2);
-      paper(st, view, FIG.girl('calm'), 130, 252, 1.5);
-      paper(st, view, FIG.boy('calm'), 256, 252, 1.5);
-    }
-  }
-  const els: Art[] = set.choices.map((choice, i) => tile(st, i ? 294 : 108, 420, 150, 96, [choice.name, choice.id === 'trees' ? TREE : ROAD], choice.name, 'park', () => {
-    chosen = choice.id;
-    only(els, i);
-    ctx.sfx.tick();
-    paint();
-    pip.mood(choice.mood);
-    say(choice.short, choice.long);
-  }));
-  paint();
-  say(set.intro.short, set.intro.long);
-}
 
 // ---------- grade 3 Explore 1: drop a stone, the ripples reach further ----------
 const DROPS: Record<string, string> = {
@@ -219,10 +125,8 @@ function pipes(page: Page, set: Explore3['pipe']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 2
-      ? [[two.chain.tab, '#c9ecf7', '#cfe3a4', 520, p => chainGrow(p, two.chain)], [two.park.tab, '#c9ecf7', '#cfe3a4', 520, p => ourPark(p, two.park)]]
-      : [[three.ripples.tab, '#fff1d8', '#cfe3a4', 520, p => ripples(p, three.ripples)], [three.pipe.tab, '#c9ecf7', '#cfe3a4', 520, p => pipes(p, three.pipe)]];
+  const three = set[3];
+  const topics: Topic[] = [[three.ripples.tab, '#fff1d8', '#cfe3a4', 520, p => ripples(p, three.ripples)], [three.pipe.tab, '#c9ecf7', '#cfe3a4', 520, p => pipes(p, three.pipe)]];
   return scenePages(el, ctx, topics);
 }
 
@@ -234,43 +138,6 @@ type Answer = ChallengeView<ChainAnswer>;
 function listen(s: Scene, short: string, long: string) {
   s.say(short, long);
   read(s.ctx, long);
-}
-
-/** Grade 2: one picture, what happens next or the best choice with a reason. */
-function onePick(el: HTMLElement, q: Kind<'effect' | 'weigh'>, ctx: ToyContext): Answer {
-  const effect = q.kind === 'effect', pictures: Record<string, Pictured> = effect ? EFFECT_ART : WEIGH_ART;
-  return challenge<ChainAnswer>(el, a => a === q.target, ctx, '#f7efd6', '#e3c79a', 480, q.prompt, s => {
-    const { st, pip, busy } = s;
-    const scene = SCENE_ART[q.lines[0]];
-    art(st, st.svg, card(330, 214, '#fffdf7', 26), 200, 124);
-    popUp(st, art(st, st.svg, scene.thing, 200, 112, 1.5).b);
-    word(st, st.svg, 200, 216, scene.title, 18);
-    let got: number | null = null;
-    const els: Art[] = q.options.map((text, i) => tile(st, 72 + i * 128, 330, 124, 150, pictures[text], text, 'choice', () => {
-      if (busy()) return;
-      got = i;
-      s.ctx.sfx.tick();
-      only(els, i);
-      listen(s, pictures[text][0], text);
-    }));
-    s.say(effect ? 'What happens next?' : 'Which is best?', `${q.lines[0]} ${q.prompt}`);
-    const clear = () => { if (got !== null) press(els[got], false); got = null; };
-    return {
-      has: () => got !== null,
-      answer: () => q.options[got!],
-      async act(correct, tries) {
-        const chosen = els[got!];
-        if (correct) { stamp(st, chosen, YES, 42, -58); hop(st, chosen.b); st.win(200, 230, pip); return; }
-        pip.mood('hmm');
-        shake(st, chosen.b);
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<ChainAnswer>;
-  });
 }
 
 /** Grade 3: tap the pictures in order into the chain. Tap a placed one to take it back. */
@@ -328,6 +195,5 @@ function chainOrder(el: HTMLElement, q: Kind<'chain' | 'rank'>, ctx: ToyContext)
 }
 
 export function sceneChallenge(el: HTMLElement, q: ChainQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'effect' || q.kind === 'weigh') return onePick(el, q as Kind<'effect' | 'weigh'>, ctx);
   return chainOrder(el, q as Kind<'chain' | 'rank'>, ctx);
 }

@@ -21,7 +21,7 @@ type Say = (short: string, long: string) => void;
 type Box = [x: number, y: number, w: number, h: number];
 
 /** Sky and ground fill the screen; the returned layer holds `box`, as large as it fits and in the middle. */
-function backdrop(st: Stage2D, p: Page, sky: string, floor: number, [x, y, w, ht]: Box, top: number) {
+export function backdrop(st: Stage2D, p: Page, sky: string, floor: number, [x, y, w, ht]: Box, top: number) {
   const { W, H, tall } = p;
   const y1 = tall ? H - 62 : H - 6;
   const fit = (side: number) => {
@@ -39,9 +39,9 @@ function backdrop(st: Stage2D, p: Page, sky: string, floor: number, [x, y, w, ht
 }
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext; hoho: ReturnType<typeof guide>; layer: SVGElement }
+export interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext; hoho: ReturnType<typeof guide>; layer: SVGElement }
 /** `draw` paints the whole picture from the state `s`. */
-interface Topic { name: string; hello: string; sky: string; floor: number; box: (tall: boolean) => Box; draw: (play: () => Play) => void }
+export interface Topic { name: string; hello: string; intro?: string; sky: string; floor: number; box: (tall: boolean) => Box; draw: (play: () => Play) => void }
 
 const GEAR = { hat: HAT, umbrella: UMBRELLA, coat: COAT };
 
@@ -170,14 +170,18 @@ function parkJobs(set: Explore1['help']): () => Topic {
 }
 
 export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): View {
-  const topics = [weather(set.wear), parkJobs(set.help)];
+  return popPages(el, ctx, [set.wear.tab, set.help.tab], [weather(set.wear), parkJobs(set.help)]);
+}
+
+/** Two tabs, one full-screen picture each. A topic with an `intro` has it read out when it opens. */
+export function popPages(el: HTMLElement, ctx: ToyContext, names: string[], topics: (() => Topic)[]): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let open = 0;
   let st: Stage2D | undefined;
   const say: Say = (short, long) => { out.textContent = short; if (ctx.autoRead) read(ctx, long); };
-  const tabs = [set.wear.tab, set.help.tab].map((name, i) => button(name, () => { open = i; ctx.sfx.tick(); show(); },
+  const tabs = names.map((name, i) => button(name, () => { open = i; ctx.sfx.tick(); show(); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show() {
     st?.destroy();
@@ -186,6 +190,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === open)));
     const topic = topics[open]();
     out.textContent = topic.hello;
+    if (topic.intro && ctx.autoRead) read(ctx, topic.intro);
     let now: Play;
     fitted(page, p => {
       const layer = backdrop(page, p, topic.sky, topic.floor, topic.box(p.tall), p.tall ? 34 : 30);
