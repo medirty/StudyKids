@@ -2,6 +2,7 @@ import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { timeTripPack, TimeQuestion } from '../../../packs/math/timeTrip';
 import { packOf } from '../../../core/contentPack';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { gameChallenge, gameShow, sceneExplore } from './scenes';
 
 export type { TimeQuestion };
@@ -10,8 +11,9 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const ordinal = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 
-/** Grades 1-3 play on pop-up pages (scenes.ts). */
+/** Grade 1 plays in mode main (grade1.ts), grades 2-3 on pop-up pages (scenes.ts). */
 function explore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage === 1) return grade1Explore(el, ctx);
   const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
   const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
   el.append(root);
@@ -31,7 +33,7 @@ export const timeTripEngine: ToyEngine<TimeQuestion, string | null> = {
     },
   },
   explore,
-  renderChallenge: gameChallenge,
+  renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : gameChallenge)(el, q, ctx),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     switch (form(q)) {
@@ -43,7 +45,7 @@ export const timeTripEngine: ToyEngine<TimeQuestion, string | null> = {
   },
   async demonstrate(el, q, ctx) {
     const f = form(q);
-    const { box, view } = gameShow(el, q, ctx);
+    const { box, view } = (ctx.stage === 1 ? grade1Show : gameShow)(el, q, ctx);
     const line = f === 'order' ? q.target.split('|').join('  ➡️  ')
       : f === 'date' ? `The ${ordinal(Number(q.target))}`
       : f === 'cell' ? cellTime(q, q.target)

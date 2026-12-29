@@ -1,4 +1,4 @@
-// Time Trip grades 1-3 as pop-up book scenes (approved mockup phase2-timetrip-popup.html).
+// Time Trip grades 2-3 (and the pictures grade1.ts shares) as pop-up book scenes (approved mockup phase2-timetrip-popup.html).
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { TimeQuestion } from '../../../packs/math/timeTrip';
 import { button, h } from '../../../ui/dom';
@@ -48,9 +48,9 @@ function cutOut(st: Stage2D, markup: string, parent: Element, size = 1) {
   c.innerHTML = `<g transform="scale(${size})">${markup}</g>`;
   return c;
 }
-const dayPic = (st: Stage2D, say: string, parent: Element, size = 1) => cutOut(st, DAY[say] ?? '', parent, size);
+export const dayPic = (st: Stage2D, say: string, parent: Element, size = 1) => cutOut(st, DAY[say] ?? '', parent, size);
 /** Our own drawing of an activity when there is one, a big emoji otherwise. */
-function actPic(st: Stage2D, say: string, parent: Element, size = 1) {
+export function actPic(st: Stage2D, say: string, parent: Element, size = 1) {
   return PIC[say] ? cutOut(st, PIC[say], parent, size) : word(st, 0, 14 * size, EMOJI[say] ?? '⏳', 42 * size, parent);
 }
 /** A paper friend, feet on x,y. */
@@ -61,7 +61,7 @@ function pet(st: Stage2D, name: string, x: number, y: number, k: number, parent:
   return o;
 }
 /** Text on as few lines as fit, centred on x,y. */
-function wrap(st: Stage2D, x: number, y: number, text: string, width: number, size: number, parent: Element) {
+export function wrap(st: Stage2D, x: number, y: number, text: string, width: number, size: number, parent: Element) {
   const lines: string[] = [];
   for (const w of text.split(' ')) {
     const last = lines[lines.length - 1];
@@ -71,7 +71,7 @@ function wrap(st: Stage2D, x: number, y: number, text: string, width: number, si
   lines.forEach((l, i) => word(st, x, y + size / 3 + (i - (lines.length - 1) / 2) * size * 1.05, l, size, parent));
 }
 /** A paper card that is a button. */
-function card(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (o: Element) => void, parent: Element = st.svg, fill = WHITE) {
+export function card(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (o: Element) => void, parent: Element = st.svg, fill = WHITE) {
   return thing(st, x, y, w, ht, label, fn, o => { paper(st, 0, 0, w - 8, ht - 8, fill, o, 14); draw(o); }, parent);
 }
 const lit = (all: Element[], i: number) => all.forEach((e, k) => e.setAttribute('aria-pressed', String(k === i)));
@@ -87,22 +87,22 @@ function round(st: Stage2D, x: number, y: number, r: number, label: string, fn: 
 }
 
 /** The week is a caterpillar: four segments, then three. */
-const SEG = [[60, 170], [140, 170], [220, 170], [300, 170], [100, 268], [180, 268], [260, 268]];
-function caterpillar(st: Stage2D, onTap: (i: number) => void) {
+export const SEG = [[60, 170], [140, 170], [220, 170], [300, 170], [100, 268], [180, 268], [260, 268]];
+export function caterpillar(st: Stage2D, onTap: (i: number) => void, parent: Element = st.svg) {
   return SEG.map(([x, y], i) => round(st, x, y, 35, DAYS[i], () => onTap(i), b => {
     if (i === 0) b.innerHTML = `<path d="M-14 -30q-8 -16 -18 -12M10 -32q4 -18 16 -16" fill="none" ${L}/>`;
     st.el('circle', { r: 35, fill: i % 2 ? '#9fd57a' : GREEN, stroke: INK, 'stroke-width': 2.5 }, b);
     word(st, 0, 7, DAYS[i].slice(0, 3), 20, b);
-  }));
+  }, parent));
 }
 /** The months go round in a ring, coloured by season. */
-const ringAt = (i: number): [number, number] => [200 + 130 * Math.sin(i * Math.PI / 6), 238 - 130 * Math.cos(i * Math.PI / 6)];
+export const ringAt = (i: number): [number, number] => [200 + 130 * Math.sin(i * Math.PI / 6), 238 - 130 * Math.cos(i * Math.PI / 6)];
 const SEASON = ['#cdeafb', '#cdeafb', '#d9f5d0', '#d9f5d0', '#d9f5d0', '#ffe9a6', '#ffe9a6', '#ffe9a6', '#f9c9a0', '#f9c9a0', '#f9c9a0', '#cdeafb'];
-function ring(st: Stage2D, onTap: (i: number) => void) {
+export function ring(st: Stage2D, onTap: (i: number) => void, parent: Element = st.svg) {
   return MONTHS.map((m, i) => round(st, ...ringAt(i), 28, m.name, () => onTap(i), b => {
     st.el('circle', { r: 28, fill: SEASON[i], stroke: INK, 'stroke-width': 2.5 }, b);
     word(st, 0, 6, m.name.slice(0, 3), 18, b);
-  }));
+  }, parent));
 }
 /** A calendar page; a month can need six rows. */
 const cellAt = (start: number, d: number): [number, number] => { const k = start + d - 1; return [44 + (k % 7) * 52, 168 + Math.floor(k / 7) * 36]; };
@@ -139,122 +139,26 @@ function timetable(st: Stage2D, rows: string[][], onTap?: (r: number, c: number)
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
 
-/** Grade 1: a part of my day, with what comes before and after. */
-function dayTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const { sky } = page(st, PEACH);
-  const label = note(st, 'Tap my day');
-  st.el('path', { d: 'M50 190Q200 40 350 190', fill: 'none', stroke: WHITE, 'stroke-width': 6, 'stroke-dasharray': '4 14', 'stroke-linecap': 'round' });
-  const arc = DAY_EVENTS.map((_, i): [number, number] => {
-    const t = i / (DAY_EVENTS.length - 1);
-    return [50 + 300 * t, 190 - 300 * t * (1 - t)];
-  });
-  const sun = st.g(...arc[0]), body = st.paper(st.el('g', {}, sun)), show = st.el('g');
-  const SKY = [PEACH, '#fdeccd', '#cdeafb', '#cdeafb', '#e3f1da', '#f9d2b8', '#b9b4e8'];
-  const light = (i: number) => {
-    sky.setAttribute('fill', SKY[i]);
-    body.innerHTML = i === DAY_EVENTS.length - 1 ? DAY['go to bed'] : `<circle r="20" fill="#ffcf3f" ${L}/>`;
-  };
-  light(0);
-  const picks: Element[] = DAY_EVENTS.map(({ say: name }, i) => {
-    const top = i < 4, x = top ? 58 + i * 95 : 140 + (i - 4) * 95, y = top ? 296 : 360;
-    return card(st, x, y, 78, 62, name, () => {
-      ctx.sfx.tick();
-      lit(picks, i);
-      light(i);
-      void st.go(sun, ...arc[i], { ms: 700 });
-      show.replaceChildren();
-      ([[i - 1, 100], [i, 200], [i + 1, 300]] as const).forEach(([j, cx]) => {
-        if (j < 0 || j >= DAY_EVENTS.length) return;
-        const o = st.g(cx, 218, show), now = j === i;
-        const face = paper(st, 0, 0, now ? 82 : 66, now ? 70 : 58, now ? PICKED : WHITE, o);
-        dayPic(st, DAY_EVENTS[j].say, o, now ? 1 : 0.75);
-        popUp(st, face);
-      });
-      label.textContent = cap(name);
-      say([i < DAY_EVENTS.length - 1 && `We ${name} before we ${DAY_EVENTS[i + 1].say}.`, i > 0 && `We ${name} after we ${DAY_EVENTS[i - 1].say}.`].filter(Boolean).join(' '));
-    }, o => dayPic(st, name, o, 0.75));
-  });
-  say('Tap a picture of my day.');
-}
-
-/** Grade 1: today, yesterday and tomorrow on the caterpillar. */
-function weekTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, PALE_GREEN);
-  note(st, 'Tap a day: today');
-  let tags: SVGElement | undefined;
-  const segs: Element[] = caterpillar(st, i => {
-    ctx.sfx.tick();
-    lit(segs, i);
-    tags?.remove();
-    tags = st.el('g');
-    const before = (i + 6) % 7, after = (i + 1) % 7;
-    ([[before, 'yesterday', GOLD], [i, 'today', PICKED], [after, 'tomorrow', '#cdeafb']] as const).forEach(([j, text, fill], k) => {
-      const o = st.g(SEG[j][0], SEG[j][1] - 50, tags);
-      o.classList.add('mi-ghost');
-      const face = paper(st, 0, 0, 78, 24, fill, o, 10);
-      word(st, 0, 5, text, 14, o);
-      popUp(st, face);
-      if (k) st.play(segs[j], [{ translate: '0 0' }, { translate: '0 -12px' }, { translate: '0 0' }], { duration: 360, delay: k * 180 });
-    });
-    say(`Today is ${DAYS[i]}. Yesterday was ${DAYS[before]}. Tomorrow is ${DAYS[after]}.`);
-  });
-  say('Tap a day. That day is today.');
-}
-
-/** Grade 1: walk round the months. */
-function monthTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, CREAM);
-  const label = note(st, 'Tap a month');
-  const dog = pet(st, 'Dog', 200, 268, 0.34);
-  const months: Element[] = ring(st, i => {
-    ctx.sfx.tick();
-    const before = (i + 11) % 12, after = (i + 1) % 12, [x, y] = ringAt(i);
-    lit(months, i);
-    void st.go(dog, 200 + (x - 200) * 0.45, 268 + (y - 238) * 0.45, { ms: 600 });
-    [before, i, after].forEach((j, k) => void st.wait(k * 300).then(() => flash(st, months[j])));
-    label.textContent = [before, i, after].map(j => MONTHS[j].name.slice(0, 3)).join(' ➜ ');
-    say(`${MONTHS[i].name} comes after ${MONTHS[before].name} and before ${MONTHS[after].name}.`);
-  });
-  say('The months go round. Tap one.');
-}
-
-/** Grade 1: the picture in the window really moves at that speed. */
-function longTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, BLUE_SKY);
-  const label = note(st, 'How long does it take?');
-  let show: SVGElement | undefined;
-  const list = [['clap your hands', 'seconds'], ['brush your teeth', 'minutes'], ['a long film', 'hours'], ['a beach holiday', 'days'], ['the school holidays', 'weeks']];
-  const move = (rank: number, o: Element) => {
-    if (rank === 0) st.loop(actPic(st, 'clap your hands', o, 2), [{ scale: '1' }, { scale: '1.2' }], 220);
-    else if (rank < 3) {
-      const c = clock(st, 0, 0, 58, o);
-      c.set(3 * 60);
-      const step = () => { if (st.alive() && c.o.isConnected) void c.to(c.get() + (rank === 1 ? 5 : 60), 900).then(() => st.wait(200)).then(step); };
-      if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) step();
-    } else {
-      const n = rank === 3 ? 3 : 6;
-      for (let k = 0; k < n; k++) {
-        const s = st.g((k - (n - 1) / 2) * (rank === 3 ? 60 : 40), 0, o), q = st.paper(st.el('g', {}, s));
-        if (rank === 3) st.el('circle', { r: 22, fill: GOLD, stroke: INK, 'stroke-width': 2 }, q);
-        else {
-          st.el('rect', { x: -16, y: -18 - k * 3, width: 32, height: 36 + k * 6, rx: 5, fill: WHITE, stroke: INK, 'stroke-width': 2 }, q);
-          word(st, 0, 6, k + 1, 17, q);
-        }
-        st.play(q, [{ scale: '0' }, { scale: '1' }], { duration: 300, delay: k * 450, fill: 'backwards' });
+/** The picture moves at that speed: 0 seconds, 1 minutes, 2 hours, 3 days, 4 weeks. */
+export function showSpeed(st: Stage2D, rank: number, o: Element) {
+  if (rank === 0) st.loop(actPic(st, 'clap your hands', o, 2), [{ scale: '1' }, { scale: '1.2' }], 220);
+  else if (rank < 3) {
+    const c = clock(st, 0, 0, 58, o);
+    c.set(3 * 60);
+    const step = () => { if (st.alive() && c.o.isConnected) void c.to(c.get() + (rank === 1 ? 5 : 60), 900).then(() => st.wait(200)).then(step); };
+    if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) step();
+  } else {
+    const n = rank === 3 ? 3 : 6;
+    for (let k = 0; k < n; k++) {
+      const s = st.g((k - (n - 1) / 2) * (rank === 3 ? 60 : 40), 0, o), q = st.paper(st.el('g', {}, s));
+      if (rank === 3) st.el('circle', { r: 22, fill: GOLD, stroke: INK, 'stroke-width': 2 }, q);
+      else {
+        st.el('rect', { x: -16, y: -18 - k * 3, width: 32, height: 36 + k * 6, rx: 5, fill: WHITE, stroke: INK, 'stroke-width': 2 }, q);
+        word(st, 0, 6, k + 1, 17, q);
       }
+      st.play(q, [{ scale: '0' }, { scale: '1' }], { duration: 300, delay: k * 450, fill: 'backwards' });
     }
-  };
-  const picks: Element[] = list.map(([name, unit], i) => card(st, 52 + i * 74, 318, 72, 74, name, () => {
-    ctx.sfx.tick();
-    lit(picks, i);
-    show?.remove();
-    show = st.el('g');
-    paper(st, 200, 180, 280, 150, WHITE, show, 20);
-    move(i, st.g(200, 180, show));
-    label.textContent = `${cap(name)}: ${unit}`;
-    say(`${cap(name)} takes ${unit}.`);
-  }, o => actPic(st, name, o, 0.9)));
-  say('Tap a picture. Watch how long it takes.');
+  }
 }
 
 /** Grade 2: each step of the time stairs is filled with smaller ones. */
@@ -476,13 +380,12 @@ function whenTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  1: [['My day', dayTopic], ['Week', weekTopic], ['Months', monthTopic], ['How long', longTopic]],
   2: [['Units', stairsTopic], ['Calendar', calendarTopic], ['Between', betweenTopic]],
   3: [['Units', fitTopic], ['Start, end', hopTopic], ['Bus', busTopic], ['When?', whenTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[1];
+  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div');
@@ -527,17 +430,27 @@ function chooser(ctx: ToyContext, q: TimeQuestion) {
   };
 }
 
+/** The picture on an order tile. */
+export function tileFace(st: Stage2D, o: Element, tile: string, step: number) {
+  const day = DAY_EVENTS.find(e => tile === `${e.emoji} ${cap(e.say)}`);
+  if (day) { dayPic(st, day.say, st.g(0, -14, o), 0.85); wrap(st, 0, 24, cap(day.say), step - 14, 12, o); }
+  else if (MONTHS.some(m => m.name === tile)) word(st, 0, 8, tile.slice(0, 3), 24, o);
+  else word(st, 0, 6, tile, 17, o);
+}
+/** The picture on a sort card. */
+export function itemFace(st: Stage2D, o: Element, label: string, width: number) {
+  const act = ACTIVITIES.find(a => cap(a.say) === label);
+  if (!act) return wrap(st, 0, 0, label, width, 15, o);
+  actPic(st, act.say, st.g(0, -14, o), 0.55);
+  wrap(st, 0, 17, label, width, 11, o);
+}
+
 /** Tap pictures to fill the boxes in order; tap a box to take its picture back. */
 const orderGame: Build = (st, ctx, q) => {
   const tiles = q.tiles!, n = tiles.length, step = Math.min(120, 368 / n), X = (k: number) => 200 + (k - (n - 1) / 2) * step;
   let placed: number[] = [];
   let ui: SVGElement | undefined;
-  const face = (o: Element, tile: string) => {
-    const day = DAY_EVENTS.find(e => tile === `${e.emoji} ${cap(e.say)}`);
-    if (day) { dayPic(st, day.say, st.g(0, -14, o), 0.85); wrap(st, 0, 24, cap(day.say), step - 14, 12, o); }
-    else if (MONTHS.some(m => m.name === tile)) word(st, 0, 8, tile.slice(0, 3), 24, o);
-    else word(st, 0, 6, tile, 17, o);
-  };
+  const face = (o: Element, tile: string) => tileFace(st, o, tile, step);
   const paint = () => {
     ui?.remove();
     ui = st.el('g');
@@ -564,12 +477,7 @@ const sortGame: Build = (st, ctx, q) => {
   const { items, bins } = q.sort!;
   let selected: string | null = null, put: Record<string, string> = {};
   let ui: SVGElement | undefined;
-  const face = (o: Element, label: string, width: number) => {
-    const act = ACTIVITIES.find(a => cap(a.say) === label);
-    if (!act) return wrap(st, 0, 0, label, width, 15, o);
-    actPic(st, act.say, st.g(0, -14, o), 0.55);
-    wrap(st, 0, 17, label, width, 11, o);
-  };
+  const face = (o: Element, label: string, width: number) => itemFace(st, o, label, width);
   const paint = () => {
     ui?.remove();
     ui = st.el('g');
@@ -600,11 +508,6 @@ const sortGame: Build = (st, ctx, q) => {
   };
 };
 
-const weekGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q);
-  caterpillar(st, i => ch.pick(DAYS[i])()).forEach((e, i) => ch.add(DAYS[i], e));
-  return ch.game;
-};
 const monthGame: Build = (st, ctx, q) => {
   const ch = chooser(ctx, q);
   ring(st, i => ch.pick(MONTHS[i].name)()).forEach((e, i) => ch.add(MONTHS[i].name, e));
@@ -638,30 +541,6 @@ const balloonGame: Build = (st, ctx, q) => {
     st.el('ellipse', { rx: 42, ry: 48, fill: 'transparent' }, o);
     ch.add(v, tap(o, v, ch.pick(v)));
   });
-  return ch.game;
-};
-
-const beforeAfterGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q);
-  const shown = DAY_EVENTS.filter(e => q.prompt.includes(e.say)).sort((a, b) => q.prompt.indexOf(a.say) - q.prompt.indexOf(b.say));
-  shown.forEach((e, k) => {
-    const o = st.g(k ? 300 : 100, 160), b = st.el('g', { class: 'mi-bob' }, o);
-    paper(st, 0, 0, 136, 104, WHITE, b);
-    dayPic(st, e.say, b, 1.3);
-    word(st, 0, 70, e.say, 17, o);
-  });
-  word(st, 200, 168, '?', 40);
-  ([['before', '⬅ before', 115], ['after', 'after ➡', 285]] as const).forEach(([v, text, x]) =>
-    ch.add(v, card(st, x, 300, 150, 74, v, ch.pick(v), o => word(st, 0, 8, text, 22, o))));
-  return ch.game;
-};
-
-const longerGame: Build = (st, ctx, q) => {
-  const ch = chooser(ctx, q);
-  q.options.forEach((v, k) => ch.add(v, card(st, k ? 295 : 105, 230, 176, 200, v, ch.pick(v), o => {
-    actPic(st, v, st.g(0, -24, o), 1.8);
-    wrap(st, 0, 62, v, 156, 17, o);
-  })));
   return ch.game;
 };
 
@@ -761,10 +640,7 @@ function choose(q: TimeQuestion): [string, Build] {
   if (q.form === 'date') return [BLUE_SKY, dateGame];
   if (q.form === 'cell') return [BLUE_SKY, cellGame];
   switch (q.kind) {
-    case 'dayNext': case 'dayBefore': case 'relDay': return [PALE_GREEN, weekGame];
     case 'monthNext': case 'monthBefore': case 'monthBetween': return [CREAM, monthGame];
-    case 'beforeAfter': return [PEACH, beforeAfterGame];
-    case 'longer': return [BLUE_SKY, longerGame];
     case 'unitFact': return [BLUE_SKY, balloonGame];
     case 'weekdayOf': return [BLUE_SKY, weekdayGame];
     case 'countDay': return [BLUE_SKY, countDayGame];
