@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Color Lab kelas 1 menunggu dicoba. Semua mainan kelas 1 sudah dipasang.**
+**Posisi sekarang: Fase 2, T-4 mode main: semua mainan kelas 1 di-OK Bimo. Tidak ada yang menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,4 +20,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
 
-- [ ] Color Lab kelas 1: Explore dan Challenge (kalimat tanggapan Challenge sekarang di bawah gambar, sama seperti mainan lain)
+(Tidak ada yang menunggu.)
