@@ -38,6 +38,8 @@ export const ART: Record<string, string>={
  '📎':`<path d="M-24 -10 H18 q12 0 12 -9 t-12 -9 H-20 q-9 0 -9 6 t9 6 H14" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round"/>`,
  '🌡️':`<rect x="-8" y="-62" width="16" height="50" rx="8" fill="#fffdf7" ${K}/><circle cy="-10" r="12" fill="#e8413a" ${K}/><rect x="-3" y="-44" width="6" height="32" fill="#e8413a"/>`,
 };
+/* Hoho in separate pieces, so hohoRig.ts can move each joint. Filled in below. */
+export const HOHO={} as { torso(): string; arms(mood: string): string[]; head(): string; face(mood: string): string; foot(x: number): string };
 export const FRIENDS: Record<string, (mood: string) => string>=(()=>{
 const INK='#3a2a24',K=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 const el=(tag: string,at: string,fill: string,extra=K)=>`<${tag} ${at} fill="${fill}" ${extra}/>`;
@@ -61,15 +63,22 @@ const mouth=(mood: string,y: number)=>mood==='happy'?P(`M86 ${y}q14 26 28 0z`,'#
 const shadow=O(100,207,52,7,INK,'opacity=".2"');
 const feet=(c: string,s: string)=>cut(dPath(80,197,19,10),c,s)+cut(dPath(120,197,19,10),c,s);
 const body=(c: string,s: string,belly?: string)=>cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z',c,s)+(belly?O(100,176,19,17,belly,''):'');
-const arms=(c: string,s: string,mood: string)=>(mood==='happy'?['M74 160Q40 150 36 122Q58 116 82 148Z','M126 160Q160 150 164 122Q142 116 118 148Z']
+const armList=(c: string,s: string,mood: string)=>(mood==='happy'?['M74 160Q40 150 36 122Q58 116 82 148Z','M126 160Q160 150 164 122Q142 116 118 148Z']
   :mood==='hmm'?['M74 156Q50 178 68 188Q82 180 86 162Z','M128 158Q142 170 108 150Q108 138 122 142Z']
-  :['M74 154Q52 172 58 190Q76 186 84 164Z','M126 154Q148 172 142 190Q124 186 116 164Z']).map(d=>cut(d,c,s)).join('');
+  :['M74 154Q52 172 58 190Q76 186 84 164Z','M126 154Q148 172 142 190Q124 186 116 164Z']).map(d=>cut(d,c,s));
+const arms=(c: string,s: string,mood: string)=>armList(c,s,mood).join('');
+Object.assign(HOHO,{
+  torso:()=>body('#6D5BD0','#4C3FA6')+O(100,174,25,21,'#F4ECFF','')+line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0',3.5,'#B9A8F0'),
+  arms:(m: string)=>armList('#6D5BD0','#4C3FA6',m),
+  head:()=>cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z','#6D5BD0','#4C3FA6',[64,44])
+    +O(72,88,31,33,'#F4ECFF','')+O(128,88,31,33,'#F4ECFF',''),
+  face:(m: string)=>face(m,86,28)
+    +(m==='happy'||m==='wow'?P('M89 108q11 -8 22 0l-11 24z','#F59E0B')+P('M94 118h12l-6 11z','#8a2a2a',''):P('M90 108q10 -6 20 0l-10 17z','#F59E0B')),
+  foot:(x: number)=>cut(dPath(x,197,19,10),'#F59E0B','#c9780a'),
+});
 const HEAD=dPath(100,88,70,63);
 const FRIENDS: Record<string, (mood: string) => string>={
- 'Hoho the owl':(m: string)=>body('#6D5BD0','#4C3FA6')+O(100,174,25,21,'#F4ECFF','')+line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0',3.5,'#B9A8F0')+arms('#6D5BD0','#4C3FA6',m)
-   +cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z','#6D5BD0','#4C3FA6',[64,44])
-   +O(72,88,31,33,'#F4ECFF','')+O(128,88,31,33,'#F4ECFF','')+face(m,86,28)
-   +(m==='happy'||m==='wow'?P('M89 108q11 -8 22 0l-11 24z','#F59E0B')+P('M94 118h12l-6 11z','#8a2a2a',''):P('M90 108q10 -6 20 0l-10 17z','#F59E0B'))+feet('#F59E0B','#c9780a'),
+ 'Hoho the owl':(m: string)=>HOHO.torso()+HOHO.arms(m).join('')+HOHO.head()+HOHO.face(m)+HOHO.foot(80)+HOHO.foot(120),
  'Dog':(m: string)=>body('#eebd7a','#c99150','#fff1d8')+arms('#eebd7a','#c99150',m)+cut(HEAD,'#eebd7a','#c99150',[68,46])
    +cut('M50 38C12 38 10 108 30 122C54 118 62 80 70 42Z','#9a6038','#77462a')+cut('M150 38C188 38 190 108 170 122C146 118 138 80 130 42Z','#9a6038','#77462a')
    +O(100,116,31,23,'#fff1d8','')+face(m,88)+O(100,106,10,7,INK)+mouth(m,118)+feet('#eebd7a','#c99150'),

@@ -18,3 +18,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
+- [ ] Hoho bersendi sudah dipasang di aplikasi (`npm run dev`). Cek di HP: (1) Math kelas 1 Measure It dan Fractions, (2) Global Perspectives kelas 1 Team Up, (3) Art & Design kelas 1 Colour Lab. Hoho melambai saat halaman dibuka, bernapas saat diam, lompat senang, dan bingung saat jawaban belum tepat. Pastikan ia tidak menutupi benda yang diketuk.
+

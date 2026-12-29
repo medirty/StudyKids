@@ -1,6 +1,7 @@
 // The pop-up book page the Measure It scenes are drawn on: SVG helpers, movement and scenery.
 import { h } from '../../../ui/dom';
-import { L, ball, flower, friend, mushroom, pine, tufts, ART } from './art';
+import { L, ball, flower, mushroom, pine, tufts, ART } from './art';
+import { hohoRig } from './hohoRig';
 
 type Attrs = Record<string, string | number>;
 export type Piece = SVGElement & { _p: number[] };
@@ -79,16 +80,10 @@ export function createStage() {
 
   /** Hoho, the guide, with a mood and a jump. */
   function hohoAt(x: number, y: number, k = 1) {
-    const o = g(x, y), j = paper(el('g', {}, o)), b = el('g', {}, j);
-    loop(b, [{ scale: '1 1' }, { scale: '1.02 .975' }], 900);
+    const o = g(x, y), j = paper(el('g', {}, o));
     place(o, x, y, 0, k);
     o.classList.add('mi-ghost'); // the guide never blocks a tap
-    const mood = (m: string) => { b.innerHTML = friend('Hoho the owl', m, 0.42); };
-    mood('calm');
-    return Object.assign(o, {
-      mood,
-      jump() { play(j, [{ translate: '0 0' }, { translate: '0 -34px', scale: '.95 1.08' }, { translate: '0 0', scale: '1.12 .88' }, { translate: '0 0', scale: '1 1' }], { duration: 520, iterations: 2 }); },
-    });
+    return Object.assign(o, hohoRig(el('g', { transform: 'scale(0.42) translate(-100 -207)' }, j), calm, () => !gone));
   }
   type Hoho = ReturnType<typeof hohoAt>;
   function win(x: number, y: number, pip?: Hoho) { burst(x, y); pip?.mood('happy'); pip?.jump(); }
