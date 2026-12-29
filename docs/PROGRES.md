@@ -143,7 +143,8 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
     - [x] Mockup enam soal (`phase2-mode-main-challenge-rest.html`) disetujui Bimo 2026-12-28
     - [x] Dipasang di aplikasi (`measureIt/grade1Challenge.ts`), dicoba dan di-OK Bimo 2026-12-29. Kelas 2 dan 3 tidak berubah. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: tes yang mencari tombol `game-more`/`game-less`)
   - [ ] Mainan dan kelas lain satu per satu
-    - [ ] Mockup Counting Jar kelas 1 (`phase2-mode-main-count20.html`), menunggu dicoba Bimo
+    - [x] Mockup Counting Jar kelas 1 (`phase2-mode-main-count20.html`) disetujui Bimo 2026-12-29
+    - [ ] Pasang Counting Jar kelas 1 mode main di aplikasi (kelas 2 dan 3 tidak berubah)
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
   - [x] A2 Line Texture kelas 1-2 (2 kode: 1Mk.02 jenis garis, 2Mk.02 tanda untuk tekstur; Explore gambar garis di kertas dan stempel tanda; Challenge kartu gambar). Tes ditunda ke /gate. Disetujui Bimo
