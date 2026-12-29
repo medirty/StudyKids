@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Tick-Tock Time kelas 1 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: Tick-Tock Time kelas 1 di-OK. Berikutnya mainan kelas 1 lain.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Tick-Tock Time kelas 1, mode main (Math). Explore: tab O'clock dan Half past, ketuk gambar (bangun, makan siang, main, tidur), jam berputar. Coba juga "↻ Start again". Challenge: putar jarum jam, lalu Check; coba jawab salah sampai "Show me" muncul di halaman hasil. Coba tegak dan miring: layar terisi, tanpa menggulir, dan jarum tidak kembali ke awal saat HP diputar.
+- [x] Tick-Tock Time kelas 1, mode main (Math). Explore: tab O'clock dan Half past, ketuk gambar (bangun, makan siang, main, tidur), jam berputar. Coba juga "↻ Start again". Challenge: putar jarum jam, lalu Check; coba jawab salah sampai "Show me" muncul di halaman hasil. Coba tegak dan miring: layar terisi, tanpa menggulir, dan jarum tidak kembali ke awal saat HP diputar.
