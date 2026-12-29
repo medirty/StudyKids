@@ -44,3 +44,4 @@ Melanjutkan project prototype StudyKids yang sudah ada. Sistem belajarnya sudah 
 * Tampilan dipercantik sedikit, tidak ekstrim, gaya prototype dipertahankan
 * Satu materi = satu mainan (Explore dan Challenge), maksimal 4 materi per kelas per mapel. Satu mainan boleh dipakai di beberapa kelas dengan tingkat kesulitan berbeda. Kualitas mainan harus sama bagusnya dengan prototype
 * AI agent marketing pakai API berbayar (Claude dulu, bisa diganti provider lain), jalan 2-3 hari seminggu. Hari jalannya bisa diatur di admin. Selalu butuh persetujuan sebelum posting
+* ketika sudah deployed/live, semua feedback dari user akan digeneralisasi, maksudnya, mungkin bahasa feedbacknya beda, tapi pointnya sama, jika feedback dengan point yang sama banyak, maka perlu dipertimbangkan.
