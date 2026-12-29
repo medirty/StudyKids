@@ -32,7 +32,7 @@ function pal(st: Stage2D, name: string, x: number, y: number, k: number, parent:
  * The room reaches the edges of the screen; one layer of lw x lh sits on it as large as it fits.
  * The left side (wide) or the bottom (upright) is kept free for Hoho.
  */
-function scene(st: Stage2D, p: Page, wall: string, floorTall: number, floorWide: number) {
+export function scene(st: Stage2D, p: Page, wall: string, floorTall: number, floorWide: number) {
   const { W, H, tall } = p;
   const [lw, lh] = tall ? [388, 460] : [600, 270];
   const y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
@@ -51,7 +51,7 @@ function scene(st: Stage2D, p: Page, wall: string, floorTall: number, floorWide:
   box(st, -900, top, W + 1800, H + 900, '#e2b982', st.svg, 10);
   return st.el('g', { transform: `translate(${tx} ${ty}) scale(${s})` });
 }
-const guide = (st: Stage2D, p: Page) => st.hohoAt(p.tall ? 50 : 54, p.H - 8, p.tall ? 0.6 : 0.75);
+export const guide = (st: Stage2D, p: Page) => st.hohoAt(p.tall ? 50 : 54, p.H - 8, p.tall ? 0.6 : 0.75);
 
 // ---------- Explore ----------
 interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }

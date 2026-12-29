@@ -1,5 +1,5 @@
 // Fraction Pizza as pop-up book scenes for grades 1-3 (approved mockup phase2-fractions-popup.html).
-// Grade 1: halves. Grade 2: quarters. Grade 3: parts of wholes and of groups.
+// Grade 1: halves (its own page, grade1.ts). Grade 2: quarters. Grade 3: parts of wholes and of groups.
 import type { ChallengeView, Stage, ToyContext, View } from '../../../core/types';
 import type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion } from '../../../packs/math/fractions';
 import { button, h } from '../../../ui/dom';
@@ -11,6 +11,7 @@ import { sad, type Hoho } from '../mirrorMove/page';
 import { box, cut, word } from '../count20/scenes';
 import { narrator } from '../numberLine/scenes';
 import { isQuiz, spokenize } from './shared';
+import { grade1Challenge, grade1Explore, grade1Scene } from './grade1';
 import { fractionWords } from './words';
 
 const INK = '#3a2a24';
@@ -63,7 +64,7 @@ function part(e: SVGElement, off: string, on: string): Part {
 }
 const count = (els: Part[]) => els.filter(e => e.dataset.on === 'true').length;
 /** `cuts` = where each slice ends, in degrees; a number means that many equal parts. */
-function pizza(st: Stage2D, x: number, y: number, r: number, cuts: number | number[], on: (number | boolean)[] = [], parent: Element = st.svg) {
+export function pizza(st: Stage2D, x: number, y: number, r: number, cuts: number | number[], on: (number | boolean)[] = [], parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-pop' }, o), c = cut(st, b);
   st.play(b, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
   const ends = typeof cuts === 'number' ? Array.from({ length: cuts }, (_, i) => (i + 1) * 360 / cuts) : cuts;
@@ -96,12 +97,12 @@ function parts(els: Part[], name: string, fn: (i: number) => void) {
     tap(e, `${name} ${i + 1}`, () => fn(i));
   });
 }
-function halfPizza(st: Stage2D, x: number, y: number, r: number, side: number) {
+export function halfPizza(st: Stage2D, x: number, y: number, r: number, side: number) {
   const o = st.g(x, y), c = cut(st, o);
   st.el('path', { d: wedge(side ? 180 : 0, side ? 360 : 180, r), fill: CHEESE, stroke: '#e8b866', 'stroke-width': 6 }, c);
   return o;
 }
-function berry(st: Stage2D, x: number, y: number) {
+export function berry(st: Stage2D, x: number, y: number) {
   const o = st.g(x, y), c = cut(st, o);
   st.el('path', { d: 'M0 14 C-16 6 -16 -10 -6 -10 Q0 -12 6 -10 C16 -10 16 6 0 14Z', fill: '#e8413a', stroke: INK, 'stroke-width': 2 }, c);
   st.el('path', { d: 'M-8 -10 L0 -7 L8 -10 L3 -15 L-3 -15Z', fill: '#62c24c', stroke: INK, 'stroke-width': 1.5 }, c);
@@ -113,9 +114,10 @@ function marble(st: Stage2D, x: number, y: number, fill: string, r = 11) {
   st.el('circle', { cx: -r / 3, cy: -r / 3, r: r / 4, fill: '#fff' }, b);
   return Object.assign(o, { ball });
 }
-function plate(st: Stage2D, x: number, y: number, rx = 56) {
+export function plate(st: Stage2D, x: number, y: number, rx = 56) {
   const o = st.g(x, y);
   st.el('ellipse', { rx, ry: 22, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, cut(st, o));
+  return o;
 }
 export function pet(st: Stage2D, name: string, x: number, y: number, k = 0.3, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = st.el('g', { class: 'mi-bob' }, o);
@@ -140,74 +142,6 @@ interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho }
 type Topic = [string, (p: Page) => void];
 const cheer = (p: Page) => { p.pip.mood('happy'); p.pip.jump(); };
 
-function cutTopic({ st, say, pip, ctx }: Page) {
-  table(st);
-  const pets = [pet(st, 'Dog', 62, 216), pet(st, 'Cat', 338, 216)];
-  const area = st.el('g');
-  const draw = (fair?: boolean) => {
-    area.replaceChildren();
-    if (fair === undefined) { pizza(st, 200, 128, 70, 1, [], area); return; }
-    const p = pizza(st, 200, 128, 70, [fair ? 180 : 270, 360], [], area);
-    p.els.forEach((e, i) => st.play(e, [{ translate: '0 0' }, { translate: `${i ? -9 : 9}px 0` }], { duration: 400, fill: 'forwards' }));
-  };
-  ([['middle', 132, true], ['side', 268, false]] as const).forEach(([name, x, fair]) => {
-    const o = st.g(x, 262);
-    o.classList.add('fp-card');
-    st.el('rect', { class: 'mi-ring', x: -59, y: -33, width: 118, height: 66, rx: 18 }, o);
-    const b = cut(st, o, 'mi-bob');
-    st.el('rect', { x: -54, y: -28, width: 108, height: 56, rx: 14, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
-    word(st, 0, 7, `Cut ${name}`, 19, b);
-    tap(o, `Cut ${name}`, () => {
-      draw(fair);
-      ctx.sfx.tick();
-      if (fair) { pets.forEach(e => hop(st, e.firstElementChild!)); pip.mood('happy'); say('Two parts the same size. Each one is a half.'); }
-      else { pets.forEach(e => shake(st, e.firstElementChild!)); pip.mood('hmm'); say('One part is bigger. These are not halves.'); }
-    });
-  });
-  draw();
-  say('Share the pizza. Where will you cut?');
-}
-function shareTopic(p: Page) {
-  const { st, say, ctx } = p;
-  table(st, '#e3f1da');
-  const n = 2 * (2 + rnd(3));
-  let k = 0, moving = false;
-  pet(st, 'Dog', 56, 196); pet(st, 'Cat', 344, 196); plate(st, 112, 224); plate(st, 288, 224);
-  const pile = Array.from({ length: n }, (_, i) => berry(st, 152 + (i % 4) * 32, 76 + Math.floor(i / 4) * 34));
-  hitBox(st, 200, 93, 140, 72, 'Share one', async () => {
-    if (moving || k >= n) return;
-    moving = true;
-    const i = k++, side = i % 2;
-    ctx.sfx.tick();
-    await st.go(pile[i], (side ? 258 : 82) + Math.floor(i / 2) * 20, 218, { ms: 450 });
-    if (!st.alive()) return;
-    moving = false;
-    say(k < n ? (side ? 'One for the cat.' : 'One for the dog.') : `Half of ${n} is ${n / 2}. Both get the same.`);
-    if (k === n) cheer(p);
-  });
-  say(`Tap the strawberries. Share ${n} fairly.`);
-}
-function joinTopic({ st, say, ctx }: Page) {
-  table(st);
-  let done = 0;
-  const caption = word(st, 200, 268, '', 20);
-  [110, 290].forEach((x, k) => {
-    const a = halfPizza(st, x - 34, 130, 52, 1), b = halfPizza(st, x + 34, 130, 52, 0);
-    let joined = false;
-    hitBox(st, x, 130, 160, 120, `Put together ${k + 1}`, async () => {
-      if (joined) return;
-      joined = true;
-      ctx.sfx.tick();
-      await Promise.all([st.go(a, x, 130), st.go(b, x, 130)]);
-      if (!st.alive()) return;
-      done++;
-      st.burst(x, 130);
-      caption.textContent = done === 1 ? '2 halves = 1 whole' : '4 halves = 2 wholes';
-      say(done === 1 ? 'Two halves make one whole.' : 'Four halves make two wholes.');
-    });
-  });
-  say('Tap the pieces to put them together.');
-}
 function foldTopic({ st, say, ctx }: Page) {
   table(st, '#e3f1da');
   let n = 0;
@@ -359,14 +293,14 @@ function friendsTopic({ st, say, ctx }: Page) {
   say('Add friends with plus. Watch each part.');
 }
 
-type Grade = 1 | 2 | 3;
+type Grade = 2 | 3;
 const TOPICS: Record<Grade, Topic[]> = {
-  1: [['Cut it', cutTopic], ['Share', shareTopic], ['Join', joinTopic]],
   2: [['Fold it', foldTopic], ['Bowls', bowlsTopic], ['Same', sameTopic]],
   3: [['Big, small', sizeTopic], ['Group', groupTopic], ['Add', addTopic], ['Share', friendsTopic]],
 };
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage === 1) return grade1Explore(el, ctx);
   const topics = TOPICS[Math.min(ctx.stage, 3) as Extract<Stage, Grade>];
   let topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
@@ -452,7 +386,7 @@ function cardGame(st: Stage2D, ch: ReturnType<typeof chooser>, target: string): 
   };
 }
 
-const CUTS: Record<string, number[]> = {
+export const CUTS: Record<string, number[]> = {
   'Two parts the same size': [180, 360],
   'Two parts, one bigger than the other': [250, 360],
   'Three parts the same size': [120, 240, 360],
@@ -705,6 +639,7 @@ function buildGame(el: HTMLElement, q: FractionQuestion, ctx: ToyContext, note?:
 }
 
 export function gameChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): ChallengeView<FractionResponse> {
+  if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
   let page = buildGame(el, q, ctx);
   const nothing = () => { const a = page.game.answer(); return a === null || a === 0; };
   return {
@@ -736,7 +671,7 @@ export function gameChallenge(el: HTMLElement, q: FractionQuestion, ctx: ToyCont
 export async function gameDemonstrate(el: HTMLElement, q: FractionQuestion, ctx: ToyContext): Promise<View> {
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text: isQuiz(q) ? q.note : `${q.num}/${q.den} means ${q.num} of ${q.den} equal parts.` });
   note.style.visibility = 'hidden';
-  const page = buildGame(el, q, ctx, note);
+  const page = ctx.stage === 1 ? grade1Scene(el, q, ctx, note) : buildGame(el, q, ctx, note);
   page.st.root.style.pointerEvents = 'none'; // pictures are buttons, so the page stops listening
   const view: View = { destroy: page.destroy };
   const nar = narrator(ctx, () => page.root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
@@ -744,7 +679,7 @@ export async function gameDemonstrate(el: HTMLElement, q: FractionQuestion, ctx:
     nar.speak(spokenize(q.tip));
     if (!await nar.beat()) return view;
     page.game.solve();
-    page.game.reveal?.();
+    (page.game as Game).reveal?.(); // grade 1 has no extra picture
     ctx.sfx.tick();
     nar.speak(spokenize(`The answer is ${q.target}.`));
   } else {
