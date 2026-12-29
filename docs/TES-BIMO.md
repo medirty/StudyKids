@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: enam soal Challenge Measure It kelas 1 sudah dipasang di aplikasi, menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: Measure It kelas 1 selesai dan di-OK Bimo; mainan atau kelas berikutnya belum dipilih.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Measure It kelas 1, Challenge (tampilan penuh): enam soal baru terpasang (banding, isi teko, pilih alat, kereta, teko ikan, beri alat). Coba sampai muncul keenamnya, jawab benar dan salah, putar HP/iPad di tengah soal (jawaban tidak boleh hilang), lalu buka "Show me" di halaman hasil.
 
