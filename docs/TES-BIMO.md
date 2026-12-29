@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Treasure Map kelas 1 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: Treasure Map kelas 1 di-OK. Berikutnya mainan GP dan Art & Design kelas 1.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,5 +17,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-- [ ] Treasure Map kelas 1 mode main: tiga tab Explore (Above, below; Between; The map) dan Challenge. Coba HP tegak dan miring, juga "Show me" di halaman hasil.
