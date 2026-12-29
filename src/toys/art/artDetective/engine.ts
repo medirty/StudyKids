@@ -3,6 +3,7 @@ import type { artDetectivePack, ArtAnswer, ArtQuestion, Spot } from '../../../pa
 import { packOf } from '../../../core/contentPack';
 import { createDragSort } from '../../../ui/kit/dragSort';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { ArtQuestion, ArtAnswer };
@@ -99,7 +100,8 @@ function ticker(box: HTMLElement, options: string[], tick: () => void) {
 }
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set);
 }
 
 function frame(el: HTMLElement, q: ArtQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -124,7 +126,8 @@ export const artDetectiveEngine: ToyEngine<ArtQuestion, ArtAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-artdetective-popup.html
-  renderChallenge: sceneChallenge,
+  // Only grade 1 questions have options.
+  renderChallenge: (el, q, ctx) => ('options' in q ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (Array.isArray(answer)) return answer.length ? answer.join(', ') : 'nothing yet';

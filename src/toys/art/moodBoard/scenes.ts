@@ -1,7 +1,7 @@
 // Mood Board as pop-up book scenes (approved mockup phase2-moodboard-popup.html). Explore uses the pack's
 // explore set, Challenge the question. Drawings are keyed by the words in the question, so no pack is bundled.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore1, Explore2, Explore3, ExploreAll, MoodBoardAnswer, MoodBoardQuestion } from '../../../packs/art/moodBoard';
+import type { Explore2, Explore3, ExploreAll, MoodBoardAnswer, MoodBoardQuestion } from '../../../packs/art/moodBoard';
 import { button, h } from '../../../ui/dom';
 import { L, friend } from '../../math/measureIt/art';
 import { tap } from '../../math/measureIt/rest';
@@ -26,22 +26,22 @@ function room(st: Stage2D, sky: string, floor = '#cfe3a4') {
 }
 const guide = (st: Stage2D) => st.hohoAt(36, 294, 0.55);
 /** A cut-paper drawing around 0,0. `b` is the part that moves. */
-function art(st: Stage2D, parent: Element, markup: string, x = 0, y = 0, k = 1) {
+export function art(st: Stage2D, parent: Element, markup: string, x = 0, y = 0, k = 1) {
   const o = st.g(x, y, parent);
   st.place(o, x, y, 0, k);
   const b = st.paper(st.el('g', { class: 'mi-pop' }, o));
   b.innerHTML = markup;
   return Object.assign(o, { b });
 }
-function popUp(st: Stage2D, e: Element, delay = 0) {
+export function popUp(st: Stage2D, e: Element, delay = 0) {
   st.play(e, [{ scale: '1 0', rotate: '-4deg' }, { scale: '1 1', rotate: '0deg' }], { duration: 620, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 }
-function card(st: Stage2D, parent: Element, w: number, ht: number, fill = '#fffdf7') {
+export function card(st: Stage2D, parent: Element, w: number, ht: number, fill = '#fffdf7') {
   return st.paper(st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, rx: 12, fill, stroke: INK, 'stroke-width': 2.5 }, parent));
 }
-const label = (st: Stage2D, parent: Element, y: number, text: string, size = 13) => st.el('text', { y, 'font-size': size, fill: INK }, parent, text);
+export const label = (st: Stage2D, parent: Element, y: number, text: string, size = 13) => st.el('text', { y, 'font-size': size, fill: INK }, parent, text);
 /** The picture is the button. The chosen one glows in its own shape. */
-function pic(st: Stage2D, x: number, y: number, w: number, ht: number, name: string, role: string, fn: (ev: Event) => void, draw: (b: SVGElement) => void, parent: Element = st.svg) {
+export function pic(st: Stage2D, x: number, y: number, w: number, ht: number, name: string, role: string, fn: (ev: Event) => void, draw: (b: SVGElement) => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   draw(st.el('g', {}, o));
   st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, fill: 'transparent' }, o);
@@ -50,14 +50,14 @@ function pic(st: Stage2D, x: number, y: number, w: number, ht: number, name: str
   o.setAttribute('aria-pressed', 'false');
   return tap(o, name, fn) as Piece;
 }
-const press = (e: Element, on: boolean) => e.setAttribute('aria-pressed', String(on));
-const only = (all: Element[], one: number) => all.forEach((e, i) => press(e, i === one));
+export const press = (e: Element, on: boolean) => e.setAttribute('aria-pressed', String(on));
+export const only = (all: Element[], one: number) => all.forEach((e, i) => press(e, i === one));
 
-// ---------- grade 1 drawings ----------
+// ---------- grade 1 drawings (used by grade1.ts) ----------
 const eye = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.8" fill="${INK}"/><circle cx="${x + 1.2}" cy="${y - 1.8}" r="1.5" fill="#fff"/>`;
 /** A colour slot: grey paper in Explore until a feeling is chosen, its own colour in Challenge. */
 const c = (slot: string, own: string) => `style="fill:var(--${slot},${own});transition:fill .8s"`;
-const THING: Record<string, string> = {
+export const THING: Record<string, string> = {
   fish: `<path d="M14 0 L30 -14 V14Z" ${c('c', '#ffcf3f')} ${L}/><ellipse rx="22" ry="15" ${c('b', '#ff8a3c')} ${L}/>${eye(-10, -3)}<path d="M-16 6 q5 4 10 1" fill="none" ${L}/>`,
   shell: `<path d="M0 16 C-30 6 -26 -20 0 -18 C26 -20 30 6 0 16Z" ${c('c', '#ffb3c1')} ${L}/><path d="M0 16 V-18 M0 16 L-16 -12 M0 16 L16 -12" fill="none" ${L}/>`,
   octopus: `<path d="M-18 4 q-12 14 -2 18 M-7 8 q-8 16 2 18 M7 8 q8 16 -2 18 M18 4 q12 14 2 18" fill="none" stroke="#c46bb5" stroke-width="7" stroke-linecap="round"/><ellipse cy="-6" rx="22" ry="19" fill="#d987cb" ${L}/>${eye(-8, -8)}${eye(8, -8)}<path d="M-5 3 q5 5 10 0" fill="none" ${L}/>`,
@@ -78,33 +78,33 @@ const THING: Record<string, string> = {
   deer: `<path d="M-10 -16 L-20 -32 M-15 -24 L-26 -24 M10 -16 L20 -32 M15 -24 L26 -24" fill="none" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M-14 -10 L-28 -16 L-16 0Z M14 -10 L28 -16 L16 0Z" fill="#c99150" ${L}/><path d="M0 24 C-12 20 -18 -4 -16 -14 Q0 -22 16 -14 C18 -4 12 20 0 24Z" fill="#d9a25f" ${L}/>${eye(-7, -6)}${eye(7, -6)}<ellipse cy="15" rx="6" ry="4" fill="${INK}"/>`,
   squirrel: `<path d="M6 18 C36 20 34 -28 8 -26 C24 -18 20 2 4 6Z" fill="#c9702f" ${L}/><ellipse cx="-4" cy="8" rx="13" ry="15" fill="#e0883c" ${L}/><path d="M-20 -18 L-20 -30 L-11 -22Z" fill="#e0883c" ${L}/><circle cx="-11" cy="-11" r="13" fill="#e89a52" ${L}/>${eye(-15, -13)}<circle cx="-23" cy="-8" r="3" fill="${INK}"/><ellipse cx="-13" cy="12" rx="6" ry="8" fill="#8a5a34" ${L}/>`,
 };
-const THING_OF: Record<string, string> = {
+export const THING_OF: Record<string, string> = {
   '🐠': 'fish', '🐚': 'shell', '🐙': 'octopus', '⛵': 'boat', '🐄': 'cow', '🐔': 'chicken', '🚜': 'tractor', '🌽': 'corn',
   '🚀': 'rocket', '🪐': 'planet', '👩‍🚀': 'astronaut', '🛰️': 'satellite', '🍄': 'mushroom', '🦉': 'owl', '🦌': 'deer', '🐿️': 'squirrel',
 };
-const COLOUR: Record<string, string> = { '🔴': '#e8413a', '🟠': '#ff9a3c', '🟡': '#ffd23f', '🔵': '#3b82c4', '🟢': '#4fae7a', '🟣': '#8b6fd0' };
-const BLOB = (fill: string) => `<path d="M-2 -23 C10 -30 14 -16 22 -12 C32 -4 20 4 22 14 C18 28 6 18 -4 23 C-18 28 -16 12 -23 6 C-32 -8 -16 -10 -16 -18 C-14 -26 -8 -20 -2 -23Z" fill="${fill}" ${L}/><ellipse cx="-8" cy="-10" rx="6" ry="4" fill="#fff" opacity=".6"/>`;
+export const COLOUR: Record<string, string> = { '🔴': '#e8413a', '🟠': '#ff9a3c', '🟡': '#ffd23f', '🔵': '#3b82c4', '🟢': '#4fae7a', '🟣': '#8b6fd0' };
+export const BLOB = (fill: string) => `<path d="M-2 -23 C10 -30 14 -16 22 -12 C32 -4 20 4 22 14 C18 28 6 18 -4 23 C-18 28 -16 12 -23 6 C-32 -8 -16 -10 -16 -18 C-14 -26 -8 -20 -2 -23Z" fill="${fill}" ${L}/><ellipse cx="-8" cy="-10" rx="6" ry="4" fill="#fff" opacity=".6"/>`;
 /** [thing, x, y, scale] inside a 248 x 168 picture. */
-const SCENES: Record<string, [sky: string, things: [string, number, number, number][]]> = {
+export const SCENES: Record<string, [sky: string, things: [string, number, number, number][]]> = {
   sea: ['#dff3fb', [['boat', 52, -30, 1.1], ['fish', -40, 22, 1.2], ['fish', 34, 48, 0.9], ['shell', -92, 58, 0.9]]],
   farm: ['#eef6d4', [['barn', -52, -4, 1.5], ['cow', 46, 32, 1.1], ['corn', 102, 30, 1], ['corn', -102, 44, 0.9]]],
   space: ['#e4e0f4', [['rocket', -16, 4, 1.5], ['planet', 72, -34, 1.1], ['star', -82, -42, 0.9], ['star', 62, 46, 0.7], ['star', -76, 42, 0.6]]],
   forest: ['#e4f1dd', [['tree', -78, 8, 1.6], ['tree', 76, 0, 1.4], ['owl', 2, -22, 1.1], ['mushroom', -20, 48, 1], ['mushroom', 30, 52, 0.7]]],
 };
-const BACK: Record<string, string> = {
+export const BACK: Record<string, string> = {
   sea: `<path d="M-72 0 q18 -12 36 0 t36 0 t36 0 t36 0 V52 H-72Z" fill="#8fd0ee" ${L}/>`,
   farm: `<path d="M-72 14 Q-20 -10 72 8 V52 H-72Z" fill="#b9dc7a" ${L}/><path d="M-66 8 H66 M-54 -2 V24 M-18 -2 V24 M18 -2 V24 M54 -2 V24" fill="none" stroke="#8a5a34" stroke-width="4"/>`,
   space: `<rect x="-72" y="-54" width="144" height="106" rx="8" fill="#3d3a6b"/><g fill="#fff"><circle cx="-48" cy="-30" r="2"/><circle cx="30" cy="-40" r="2"/><circle cx="54" cy="6" r="2"/><circle cx="-20" cy="20" r="2"/></g>`,
   forest: `<path d="M-72 20 Q0 -4 72 20 V52 H-72Z" fill="#7cae62" ${L}/><path d="M-56 16 V-36 M52 16 V-36" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>`,
 };
-const FEEL: Record<string, { a: string; b: string; c: string; bg: string }> = {
+export const FEEL: Record<string, { a: string; b: string; c: string; bg: string }> = {
   happy: { a: '#e8413a', b: '#ff9a3c', c: '#ffd23f', bg: '#ffe3ae' },
   calm: { a: '#3b82c4', b: '#4fae7a', c: '#8b6fd0', bg: '#c9e4ff' },
 };
-const SUN = `<g class="rays">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M-4 -26 L0 -38 L4 -26Z" fill="#ffd23f" transform="rotate(${a})"/>`).join('')}</g><circle r="23" fill="#ffd23f" ${L}/><path d="M-12 -4 q4 -7 8 0 M4 -4 q4 -7 8 0 M-9 6 q9 10 18 0" fill="none" ${L}/>`;
-const MOON = `<circle r="24" fill="#e8ecff" ${L}/><path d="M-13 -3 q4 6 9 0 M4 -3 q4 6 9 0 M-5 10 q5 4 10 0" fill="none" ${L}/>`;
+export const SUN = `<g class="rays">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M-4 -26 L0 -38 L4 -26Z" fill="#ffd23f" transform="rotate(${a})"/>`).join('')}</g><circle r="23" fill="#ffd23f" ${L}/><path d="M-12 -4 q4 -7 8 0 M4 -4 q4 -7 8 0 M-9 6 q9 10 18 0" fill="none" ${L}/>`;
+export const MOON = `<circle r="24" fill="#e8ecff" ${L}/><path d="M-13 -3 q4 6 9 0 M4 -3 q4 6 9 0 M-5 10 q5 4 10 0" fill="none" ${L}/>`;
 /** The sun turns, the moon rocks. */
-function alive(st: Stage2D, orb: SVGElement & { b: SVGElement }) {
+export function alive(st: Stage2D, orb: SVGElement & { b: SVGElement }) {
   const rays = orb.querySelector('.rays');
   if (rays) st.loop(rays, [{ rotate: '0deg' }, { rotate: '45deg' }], 1500);
   else st.loop(orb.b, [{ rotate: '-8deg' }, { rotate: '8deg' }], 2400);
@@ -249,67 +249,6 @@ function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
     if (complete && !finished) { finished = true; st.win(x, y, pip); ctx.sfx.success(); ctx.celebrate(); }
     say(line);
   };
-}
-
-/** Grade 1: pick a picture, then pour in a feeling. */
-function paintExplore(page: Page, set: Explore1) {
-  const { st, ctx, say } = page;
-  const tell = finisher(page, 200, 100);
-  art(st, st.svg, `<path d="M-96 96 L-60 -40 M96 96 L60 -40" fill="none" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/>`, 200, 128);
-  const frame = st.g(200, 108);
-  card(st, frame, 264, 184, '#c99150');
-  const paper = st.el('rect', { x: -124, y: -84, width: 248, height: 168, rx: 6, fill: '#fffdf7' }, frame);
-  paper.style.transition = 'fill .8s';
-  const scene = st.g(0, 0, frame), sky = st.g(0, 0, frame);
-  let subject: string | null = null, feel: string | null = null;
-  let things: (SVGElement & { b: SVGElement })[] = [];
-  const subjects = new Set<string>(), feelings = new Set<string>();
-  const done = () => subjects.size >= 2 && feelings.size === set.feelings.length;
-  const dress = () => {
-    const p = feel ? FEEL[feel] : null;
-    for (const k of ['a', 'b', 'c'] as const) scene.style.setProperty(`--${k}`, p ? p[k] : '#f4efe2');
-    paper.style.fill = p ? p.bg : '#fffdf7';
-    sky.replaceChildren();
-    things.forEach(t => t.b.getAnimations?.().forEach(a => a.cancel()));
-    if (!p) return;
-    const orb = art(st, sky, feel === 'happy' ? SUN : MOON, 88, -48, 0.9);
-    popUp(st, orb.b);
-    alive(st, orb);
-    things.forEach((t, i) => feel === 'happy'
-      ? st.play(t.b, [{ translate: '0 0' }, { translate: '0 -11px', scale: '1.05 .96' }], { duration: 330, delay: i * 90, iterations: Infinity, direction: 'alternate' })
-      : st.play(t.b, [{ rotate: '-4deg', translate: '-4px 0' }, { rotate: '4deg', translate: '4px 0' }], { duration: 2200, delay: i * 300, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
-  };
-  const tiles = set.subjects.map((s, i) => pic(st, 112 + i * 74, 258, 64, 60, s.name, 'line', () => {
-    ctx.sfx.tick();
-    subject = s.id;
-    subjects.add(s.id);
-    only(tiles, i);
-    scene.replaceChildren();
-    things = SCENES[s.id][1].map(([t, x, y, k], j) => { const o = art(st, scene, THING[t], x, y, k); popUp(st, o.b, j * 110); return o; });
-    dress();
-    tell(done() ? `${s.name}. ${set.done}` : `${s.name}. ${set.pour}`, done());
-  }, b => { card(st, b, 60, 56, SCENES[s.id][0]); art(st, b, THING[SCENES[s.id][1][0][0]], 0, 2, 0.75); }));
-  const pots = set.feelings.map((f, i) => pic(st, i ? 368 : 32, 108, 56, 88, f.pot, 'tick', () => {
-    if (!subject) return say(set.first);
-    ctx.sfx.tick();
-    feel = f.id;
-    feelings.add(f.id);
-    only(pots, i);
-    const p = FEEL[f.id];
-    for (let n = 0; n < 7; n++) {
-      const d = st.g(i ? 368 : 32, 70);
-      st.el('circle', { r: 7, fill: [p.a, p.b, p.c][n % 3] }, d);
-      void st.go(d, 110 + rnd(180), 50 + rnd(110), { ms: 550, delay: n * 50, ease: 'ease-in' })
-        .then(() => st.go(d, d._p[0], d._p[1], { s: 4, ms: 200 })).then(() => d.remove());
-    }
-    void st.wait(450).then(() => { if (st.alive()) dress(); });
-    tell(done() ? `${f.fact} ${set.done}` : f.fact, done());
-  }, b => {
-    const p = FEEL[f.id];
-    art(st, b, `<path d="M-22 -8 H22 L16 36 H-16Z" fill="#fffdf7" ${L}/><ellipse cy="-8" rx="22" ry="7" fill="${p.a}" ${L}/><circle cx="-8" cy="8" r="6" fill="${p.b}"/><circle cx="8" cy="18" r="6" fill="${p.c}"/>`);
-    art(st, b, f.id === 'happy' ? SUN : MOON, 0, -30, 0.5);
-  }));
-  say(set.intro);
 }
 
 /** Grade 2: tap the four tools in order to plan a fish picture. */
@@ -500,8 +439,7 @@ function designExplore(page: Page, set: Explore3) {
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
   type Topic = [name: string, sky: string, floor: string, build: (page: Page) => void];
-  const topics: Topic[] = ctx.stage === 1 ? [['Paint', '#f7efd6', '#e3c79a', page => paintExplore(page, set[1])]]
-    : ctx.stage === 2 ? [['Plan', '#c9ecf7', '#e3c79a', page => planExplore(page, set[2])], ['New ways', '#f7e4f0', '#e3c79a', page => waysExplore(page, set[2])]]
+  const topics: Topic[] = ctx.stage === 2 ? [['Plan', '#c9ecf7', '#e3c79a', page => planExplore(page, set[2])], ['New ways', '#f7e4f0', '#e3c79a', page => waysExplore(page, set[2])]]
       : [['Design lab', '#f7efd6', '#e3c79a', page => designExplore(page, set[3])]];
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
@@ -575,98 +513,9 @@ function challenge(el: HTMLElement, ctx: ToyContext, sky: string, right: (a: Moo
 const sameSet = (a: string[], b: string[]) => a.length === b.length && b.every(x => a.includes(x));
 
 /** Where on the page a finger is, when the browser can tell. */
-function at(st: Stage2D, ev: MouseEvent) {
+export function at(st: Stage2D, ev: MouseEvent) {
   const m = st.svg.getScreenCTM?.();
   return m && ev.clientX ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()) : null;
-}
-
-/** Grade 1: drag a card, or tap the card then the place. */
-function sortCards(el: HTMLElement, q: Kind<'feel' | 'subject'>, ctx: ToyContext): Answer {
-  const feel = q.kind === 'feel';
-  const right = (a: MoodBoardAnswer) => q.cards.every(x => (a as Record<string, string>)[x.id] === x.bin);
-  return challenge(el, ctx, feel ? '#dff3d8' : '#f7efd6', right, ({ st, say, pip, busy }) => {
-    const cx = [136, 304];
-    const where: (number | null)[] = q.cards.map(() => null);
-    let held: number | null = null;
-    const home = (i: number): [number, number] => [80 + i * 86, 52];
-    q.bins.forEach((bin, k) => {
-      const s = pic(st, cx[k], 180, 150, 120, bin.label, 'bin', () => { if (held !== null && !busy()) put(held, k); }, b => {
-        if (feel) {
-          card(st, b, 150, 120);
-          alive(st, art(st, b, bin.id === 'happy' ? SUN : MOON, 0, -22));
-          label(st, b, 50, bin.label, 20);
-        } else {
-          card(st, b, 150, 120, SCENES[bin.id][0]);
-          art(st, b, BACK[bin.id], 0, 4);
-          const tag = st.g(0, -44, b);
-          card(st, tag, 70, 24);
-          label(st, tag, 6, bin.label, 16);
-        }
-      });
-      s.removeAttribute('aria-pressed');
-    });
-    const cards = q.cards.map((x, i) => {
-      const o = st.g(...home(i));
-      card(st, o, 68, 68);
-      art(st, o, feel ? BLOB(COLOUR[x.emoji]) : THING[THING_OF[x.emoji]]);
-      st.el('rect', { x: -36, y: -36, width: 72, height: 72, fill: 'transparent' }, o);
-      o.classList.add('tm-pick');
-      o.dataset.role = 'choice';
-      let from: DOMPoint | null = null, dragged = false;
-      tap(o, `Card ${i + 1}`, () => {
-        if (dragged) { dragged = false; return; } // the click that ends a drag
-        if (busy()) return;
-        if (where[i] !== null) return back(i);
-        held = i;
-        ctx.sfx.tick();
-        paint();
-      });
-      o.style.touchAction = 'none';
-      press(o, false);
-      o.addEventListener('pointerdown', ev => { if (busy()) return; dragged = false; from = at(st, ev); o.setPointerCapture?.(ev.pointerId); });
-      o.addEventListener('pointermove', ev => {
-        const p = from && at(st, ev);
-        if (!from || !p) return;
-        if (Math.hypot(p.x - from.x, p.y - from.y) > 8) dragged = true;
-        if (dragged) st.place(o, p.x, p.y, -4);
-      });
-      const release = (ev: PointerEvent) => {
-        if (!from) return;
-        from = null;
-        if (!dragged) return;
-        const p = at(st, ev);
-        const k = p && p.y > 100 ? cx.findIndex(v => Math.abs(p.x - v) < 84) : -1;
-        if (k >= 0) put(i, k); else back(i);
-      };
-      o.addEventListener('pointerup', release);
-      o.addEventListener('pointercancel', release);
-      return o;
-    });
-    const paint = () => cards.forEach((card_, i) => press(card_, i === held));
-    const lay = () => cx.forEach((x, k) => where.flatMap((w, i) => (w === k ? [i] : []))
-      .forEach((i, n) => { st.svg.append(cards[i]); void st.go(cards[i], x - 36 + (n % 2) * 72, 196 + (n > 1 ? 30 : 0), { s: 0.8, ms: 350 }); }));
-    function put(i: number, k: number) { where[i] = k; held = null; paint(); ctx.sfx.tick(); lay(); }
-    function back(i: number) { where[i] = null; held = null; paint(); void st.go(cards[i], ...home(i), { ms: 350 }); lay(); }
-    return {
-      has: () => where.every(w => w !== null),
-      answer: () => Object.fromEntries(q.cards.map((x, i) => [x.id, q.bins[where[i]!].id])),
-      async act(correct, tries) {
-        if (correct) {
-          cards.forEach((card_, i) => st.play(card_, [{ translate: '0 0' }, { translate: '0 -16px' }, { translate: '0 0' }], { duration: 450, delay: i * 90 }));
-          st.win(220, 110, pip);
-          say(feel ? `Yes! ${q.note}` : `Yes! ${q.bins.map(b => b.label).join(' and ')}. Everything is in its place!`);
-          return;
-        }
-        sad(st, pip);
-        say(q.tip);
-        if (tries >= 2) return;
-        await st.wait(1400);
-        q.cards.forEach((x, i) => { if (where[i] !== null && q.bins[where[i]!].id !== x.bin) back(i); });
-        pip.mood('calm');
-      },
-      reset: () => cards.forEach((_, i) => back(i)),
-    };
-  });
 }
 
 /** Grade 2: put the four planning steps on the line. */
@@ -853,8 +702,8 @@ function improve(el: HTMLElement, q: Kind<'improve'>, ctx: ToyContext): Answer {
   });
 }
 
-export function sceneChallenge(el: HTMLElement, q: MoodBoardQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'feel' || q.kind === 'subject') return sortCards(el, q as Kind<'feel' | 'subject'>, ctx);
+/** Grades 2 and 3; the sorting games of grade 1 are in grade1.ts. */
+export function sceneChallenge(el: HTMLElement, q: Exclude<MoodBoardQuestion, { kind: 'feel' | 'subject' }>, ctx: ToyContext): Answer {
   if (q.kind === 'plan') return planLine(el, q as Kind<'plan'>, ctx);
   if (q.kind === 'ways') return pickWays(el, q as Kind<'ways'>, ctx);
   if (q.kind === 'combine') return combine(el, q as Kind<'combine'>, ctx);

@@ -4,6 +4,7 @@ import { TEXTURES, lineSvg, textureSvg } from '../../../packs/art/lineDraw';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, type Question as Grade1Question } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { LineQuestion, LineAnswer };
@@ -16,7 +17,8 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 const drawing = (markup: string, cls: string, role?: string) => { const d = h('div', { class: cls, role }); d.innerHTML = markup; return d; };
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set[2]);
 }
 
 const picMarkup = (q: LineQuestion, p: Pic) => (q.kind === 'marks' || q.kind === 'feel' ? textureSvg(p.id, p.variant) : lineSvg(p.id, p.variant));
@@ -53,7 +55,8 @@ export const lineTextureEngine: ToyEngine<LineQuestion, LineAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-linetexture-popup.html
-  renderChallenge: sceneChallenge,
+  // find and name are the grade 1 kinds
+  renderChallenge: (el, q, ctx) => (q.kind === 'find' || q.kind === 'name' ? grade1Challenge(el, q as Grade1Question, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if ('options' in q) return q.options.find(o => o.id === answer)?.label ?? answer;

@@ -1,24 +1,24 @@
-// Art Detective as pop-up book scenes (approved mockup phase2-artdetective-popup.html). The picture is
-// the button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
+// Art Detective as pop-up book scenes (approved mockup phase2-artdetective-popup.html), grades 2 and 3; grade 1
+// is in grade1.ts. The picture is the button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ArtAnswer, ArtQuestion, Explore1, Explore2, Explore3, ExploreAll, Spot } from '../../../packs/art/artDetective';
+import type { ArtAnswer, ArtQuestion, Explore2, Explore3, ExploreAll, Spot } from '../../../packs/art/artDetective';
 import { h } from '../../../ui/dom';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
-  art, bubble, challenge, finisher, forever, hop, popUp, press, only, pic, scenePages, shake, sorting, word,
-  type Art, type Page, type Play, type Topic,
+  art, challenge, finisher, forever, hop, popUp, press, only, pic, scenePages, shake, sorting, word, type Art,
+  type Page, type Play, type Topic,
 } from '../../gp/whoseView/scenes';
 import { stamp, tile } from '../../gp/sourceSleuth/scenes';
 import { YES } from '../../gp/sourceSleuth/art';
 import { NO } from '../../gp/myPlanet/art';
 import {
-  at, BISON, BOOK, BUFFALO, BULB, C, card, CLOUD, COMPARE_ART, CRAYON, CROWN, CUSHION, FACE, FIG, FLOWER, framed, HAMMER,
-  HANDS, HEART, HOUSE, L, LENS, line, MOON, P, PAINTED, PAINTPOT, PBRUSH, PENCIL, PLANET, RAINBOW, ROCK, ROCKET, shape,
-  SKIN, SORT_ART, STAMPED, STAR, STATUE, STORY_ART, SUN, TABLET, THING, ticked, TREE, txt, WEAVE,
+  at, BISON, BUFFALO, BULB, C, card, CLOUD, COMPARE_ART, CRAYON, CROWN, FIG, framed, HAMMER, HANDS, HEART, HOUSE,
+  LENS, line, MOON, P, PAINTED, PBRUSH, PENCIL, PLANET, RAINBOW, ROCKET, shape, SORT_ART, STAMPED, STAR, STATUE,
+  STORY_ART, SUN, TABLET, THING, TREE, txt,
 } from './art';
 
-const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim()).catch(() => {}); };
-const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
+export const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim()).catch(() => {}); };
+export const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
   const a = art(st, parent, markup, x, y, k);
   popUp(st, a.b, delay);
   return a;
@@ -34,97 +34,6 @@ function trace(st: Stage2D, a: Art, ms: number, delay = 0) {
     p.style.strokeDasharray = String(n);
     st.play(p, [{ strokeDashoffset: n }, { strokeDashoffset: 0 }], { duration: ms, delay, fill: 'backwards' });
   });
-}
-
-// ---------- grade 1 Explore 1: the magnifying glass finds art in a room ----------
-function artWalk(page: Page, set: Explore1['walk']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 200, 440);
-  const top = st.g(0, 0);
-  const seen = new Set<string>();
-  art(st, st.svg, line('M20 306 H380', '#8a5a34', 8));
-  const glass = art(st, st.svg, LENS, 200, 218, 1.3);
-  glass.classList.add('mi-ghost');
-  let shown: Element = top;
-  const THINGS: Record<Explore1['walk']['things'][number]['id'], { draw: string; x: number; y: number; k: number; play: () => void }> = {
-    painting: { draw: framed(86, 62) + RAINBOW, x: 96, y: 140, k: 1.15, play: () => { const r = paper(st, shown, RAINBOW, 200, 392, 3.4); forever(st, r.b, [{ scale: '.9' }, { scale: '1.08' }], 700, { direction: 'alternate' }); } },
-    card: { draw: card(56, 66) + at(0, 4, 1.2, HEART), x: 300, y: 130, k: 1.35, play: () => {
-      const c = paper(st, shown, card(70, 82) + at(0, 4, 1.6, HEART), 130, 392);
-      paper(st, shown, FIG.teacher('happy'), 280, 440, 1.4, 200);
-      later(500, () => { void st.go(c, 230, 392, { ms: 900 }); });
-      later(1400, () => paper(st, shown, HEART, 300, 320, 1.4));
-    } },
-    comic: { draw: BOOK, x: 112, y: 268, k: 1.7, play: () => [THING['💧'], THING['🐌'], THING['🦋']].forEach((m, i) => later(i * 550, () => {
-      paper(st, shown, card(88, 84), 100 + i * 100, 384);
-      paper(st, shown, m, 100 + i * 100, 388, 1, 80);
-      ctx.sfx.tick();
-    })) },
-    cushion: { draw: CUSHION, x: 292, y: 268, k: 1.7, play: () => {
-      const c = paper(st, shown, CUSHION, 160, 400, 2.1);
-      paper(st, shown, FIG.girl('happy'), 280, 440, 1.4, 150);
-      later(600, () => forever(st, c.b, [{ rotate: '-9deg' }, { rotate: '9deg' }], 500, { direction: 'alternate' }));
-    } },
-  };
-  const els: Art[] = set.things.map((thing, i) => {
-    const { draw, x, y, k, play } = THINGS[thing.id];
-    return pic(st, x, y, 100, 92, thing.name, 'thing', () => {
-      only(els, i);
-      st.svg.append(glass);
-      void st.go(glass, x + 40, y + 28, { s: 1, ms: 600 });
-      ctx.sfx.tick();
-      hop(st, els[i].b, 500);
-      top.replaceChildren();
-      shown = st.g(0, 0, top);
-      const mine = shown;
-      const first = !seen.has(thing.id);
-      seen.add(thing.id);
-      later(600, () => { if (mine === shown) play(); });
-      pip.mood('happy');
-      say(thing.short, thing.long);
-      if (seen.size === set.things.length && first) later(4200, () => tell(set.done.short, set.done.long, true));
-    }, b => art(st, b, draw, 0, 0, k));
-  });
-  st.svg.append(glass);
-  say(set.intro.short, set.intro.long);
-}
-
-// ---------- grade 1 Explore 2: two hands turn a plain thing into art ----------
-function makeIt(page: Page, set: Explore1['hands']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 200, 200);
-  const top = st.g(0, 0);
-  art(st, st.svg, `<ellipse rx="150" ry="34" fill="#c98b52" ${L}/>`, 200, 282);
-  const work = st.g(0, 0, top);
-  const made = new Set<string>();
-  const MAKE: Record<Explore1['hands']['things'][number]['id'], { raw: string; done: string }> = {
-    rock: { raw: ROCK, done: ROCK + at(0, 2, 0.6, FACE('happy')) + at(-16, -18, 0.45, FLOWER) },
-    clay: { raw: P('M-26 16 Q-30 -14 0 -16 Q30 -14 26 16Z', '#c96b42'), done: PAINTPOT },
-    wool: { raw: C(0, 0, 22, '#e8413a') + line('M-18 -10 Q0 8 20 -4 M-20 6 Q0 -16 16 14 M14 16 q14 10 18 0', '#fffdf7', 3), done: WEAVE },
-  };
-  let run = 0;
-  const els: Art[] = set.things.map((thing, i) => tile(st, 96 + i * 104, 430, 96, 108, [thing.name, MAKE[thing.id].raw], thing.name, 'material', () => {
-    const mine = ++run;
-    only(els, i);
-    work.replaceChildren();
-    ctx.sfx.tick();
-    const raw = paper(st, work, MAKE[thing.id].raw, 200, 236, 2.4);
-    const hands = paper(st, work, SKIN, 200, 110, 2);
-    later(300, () => { void st.go(hands, 200, 208, { ms: 500 }); });
-    later(900, () => forever(st, hands.b, [{ rotate: '-14deg' }, { rotate: '14deg' }], 180, { direction: 'alternate' }));
-    later(2000, () => {
-      if (mine !== run) return;
-      raw.remove();
-      paper(st, work, MAKE[thing.id].done, 200, 222, 2.8);
-      void st.go(hands, 200, 60, { ms: 500 }).then(() => hands.remove());
-      st.burst(200, 210);
-      pip.mood('happy');
-      made.add(thing.id);
-      const all = made.size === set.things.length;
-      tell(thing.short, all ? `${thing.long} ${set.done.long}` : thing.long, all);
-    });
-    say(set.watch.short, set.watch.long);
-  }, '#fffdf7', 0.9));
-  say(set.intro.short, set.intro.long);
 }
 
 // ---------- grade 2 Explore 1: three magic glasses over one painting, then change one thing ----------
@@ -347,10 +256,8 @@ function kindWords(page: Page, set: Explore3['words']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const one = set[1], two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 1
-    ? [[one.walk.tab, '#fde9d2', '#e3c79a', 560, p => artWalk(p, one.walk)], [one.hands.tab, '#d9f0fb', '#cfe3a4', 540, p => makeIt(p, one.hands)]]
-    : ctx.stage === 2
+  const two = set[2], three = set[3];
+  const topics: Topic[] = ctx.stage === 2
       ? [[two.glasses.tab, '#fff1d8', '#e3c79a', 590, p => glasses(p, two.glasses)], [two.tools.tab, '#f7e4f0', '#cfe3a4', 540, p => artTools(p, two.tools)]]
       : [[three.time.tab, '#d9b48a', '#e3c79a', 420, p => timeMachine(p, three.time)], [three.words.tab, '#c9ecf7', '#cfe3a4', 590, p => kindWords(p, three.words)]];
   return scenePages(el, ctx, topics);
@@ -360,66 +267,11 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll):
 type Kind<K> = Extract<ArtQuestion, K>;
 type Answer = ChallengeView<ArtAnswer>;
 
-const TITLE: Record<string, string> = { why: 'Why make art?', around: 'Art by hand', name: 'Shape painting', form: 'The gallery', compare: 'Two paintings', kind: 'Words for a friend', time: 'Old and new', story: 'Picture story' };
+export const TITLE: Record<string, string> = { why: 'Why make art?', around: 'Art by hand', name: 'Shape painting', form: 'The gallery', compare: 'Two paintings', kind: 'Words for a friend', time: 'Old and new', story: 'Picture story' };
 const CHANGE: Record<string, [title: string, sky: string]> = {
   nightsky: ['A night picture', '#27345c'], undersea: ['Under the sea', '#bfe3ff'], snowday: ['A snowy day', '#dbeefa'],
   jungle: ['In the jungle', '#dff3d8'], space: ['Out in space', '#27345c'],
 };
-
-/** Grade 1: tap 2 of 4 pictures. */
-function tapTwo(el: HTMLElement, q: Kind<{ options: string[] }>, ctx: ToyContext): Answer {
-  const right = (a: ArtAnswer) => Array.isArray(a) && a.length === q.right.length && q.right.every(r => a.includes(r));
-  return challenge<ArtAnswer>(el, right, ctx, '#f7efd6', '#cfe3a4', 590, q.prompt, s => {
-    const { st, pip, busy, say } = s;
-    if (q.kind === 'like') {
-      art(st, st.svg, framed(280, 166, q.topic === 'night' ? '#27345c' : '#bfe3ff'), 200, 128);
-      q.art.split(' ').forEach((e, i) => paper(st, st.svg, THING[e], 120 + i * 80, i === 1 ? 156 : 112, 1.4, i * 150));
-    } else if (q.kind === 'why') {
-      paper(st, st.svg, FIG.girl('happy'), 130, 200, 1.9);
-      paper(st, st.svg, framed(110, 86), 266, 126, 1, 150);
-      paper(st, st.svg, HEART, 266, 126, 1.8, 250);
-      paper(st, st.svg, PBRUSH, 226, 188, 1, 300);
-    } else {
-      paper(st, st.svg, SKIN, 200, 130, 3);
-      paper(st, st.svg, FIG.kid('happy'), 66, 212, 1.4, 150);
-      paper(st, st.svg, PBRUSH, 310, 170, 1.4, 250);
-    }
-    word(st, st.svg, 200, 236, TITLE[q.kind] ?? `The ${q.topic} painting`, 19);
-    const got: number[] = [];
-    const paint = () => els.forEach((e, i) => press(e, got.includes(i)));
-    const els: Art[] = q.options.map((option, i) => {
-      const label = option.slice(option.indexOf(' ') + 1);
-      return tile(st, 108 + (i % 2) * 184, 372 + (i >> 1) * 116, 168, 108, [label, ticked(option)], label, 'tick', () => {
-        if (busy()) return;
-        const n = got.indexOf(i);
-        if (n >= 0) got.splice(n, 1);
-        else { got.push(i); if (got.length > 2) got.shift(); }
-        ctx.sfx.tick();
-        paint();
-        say(label);
-        read(ctx, label);
-      });
-    });
-    say('Tap 2.', q.prompt);
-    const clear = () => { got.length = 0; paint(); };
-    return {
-      has: () => got.length === 2,
-      answer: () => got.map(i => q.options[i]),
-      async act(correct, tries) {
-        if (correct) { got.forEach(i => { stamp(st, els[i], YES, 66, -38); hop(st, els[i].b); }); st.win(200, 240, pip); return; }
-        pip.mood('hmm');
-        const wrong = got.filter(i => !q.right.includes(q.options[i]));
-        wrong.forEach(i => shake(st, els[i].b));
-        if (tries >= 2) return;
-        await st.wait(1600);
-        wrong.forEach(i => got.splice(got.indexOf(i), 1));
-        paint();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<ArtAnswer>;
-  });
-}
 
 const PLACE: [number, number][] = [[112, 146], [286, 136], [118, 304], [290, 294]];
 const spotArt = (s: Spot) => (s.colour ? shape(s.draw, s.colour) : THING[s.draw]);
@@ -501,8 +353,7 @@ function sortClues(el: HTMLElement, q: Kind<{ cards: unknown }>, ctx: ToyContext
   });
 }
 
-export function sceneChallenge(el: HTMLElement, q: ArtQuestion, ctx: ToyContext): Answer {
-  if ('options' in q) return tapTwo(el, q, ctx);
+export function sceneChallenge(el: HTMLElement, q: Exclude<ArtQuestion, { options: string[] }>, ctx: ToyContext): Answer {
   if ('spots' in q) return tapInside(el, q, ctx);
   return sortClues(el, q, ctx);
 }

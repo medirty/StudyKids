@@ -1,4 +1,5 @@
 // Color Lab as pop-up book scenes: grade 1 paint pots, grade 2 fish tones (approved mockup phase2-colorlab-popup.html).
+// Grade 1 is laid out on the screen by grade1.ts.
 // Explore uses the pack's explore examples. Challenge draws the question from the content pack.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { ColorAnswer, ColorQuestion, Explore1, Explore2 } from '../../../packs/art/colorLab';
@@ -15,7 +16,7 @@ const MIXES: Record<string, string> = { 'red+yellow': 'orange', 'blue+yellow': '
 const WHITE = '#ffffff', BLACK = '#1f1a17';
 const name = (id: string) => id[0].toUpperCase() + id.slice(1);
 const mixOf = (ids: string[]) => MIXES[[...ids].sort().join('+')];
-type Say = (text: string) => void;
+export type Say = (text: string) => void;
 type Answer = ChallengeView<ColorAnswer>;
 
 // ---------- paper pieces ----------
@@ -108,7 +109,7 @@ const squash = (st: Stage2D, e: Element) => st.play(e, [{ scale: '1 1' }, { scal
 interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho }
 
 /** Grade 1: tap two paint pots and stir. */
-function potsExplore({ st, ctx, say, pip }: Page, set: Explore1) {
+export function potsExplore({ st, ctx, say, pip }: Page, set: Explore1) {
   const b = bowl(st, 196, 252), found = new Set<string>(), pets = still(st.el('g'));
   let first: string | null = null, fly: Element | undefined, busy = false;
   set.pots.forEach((paint, i) => {
@@ -208,7 +209,8 @@ function tonesExplore({ st, ctx, say }: Page, set: Explore2) {
   say(set.intro);
 }
 
-export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: { 1: Explore1; 2: Explore2 }): View {
+/** Grade 2. */
+export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: Explore2): View {
   const st = createStage();
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
@@ -220,10 +222,9 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: { 1: Explore
     out.textContent = text;
     if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
   };
-  room(st, ctx.stage === 1 ? '#dff3d8' : '#c9ecf7');
+  room(st, '#c9ecf7');
   const pip = guide(st);
-  if (ctx.stage === 1) potsExplore({ st, ctx, say, pip }, set[1]);
-  else tonesExplore({ st, ctx, say, pip }, set[2]);
+  tonesExplore({ st, ctx, say, pip }, set);
   ready = true;
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, h('div', { class: 'flex items-center gap-2' }, out, hear));
   el.append(root);
@@ -244,6 +245,11 @@ function challenge(el: HTMLElement, ctx: ToyContext, sky: string, target: string
   el.append(root);
   room(st, sky);
   const pip = guide(st);
+  return { ...answering({ st, ctx, say, pip }, target, build), destroy: () => { st.destroy(); root.remove(); } };
+}
+
+/** Two tries, one picture: what every Color Lab challenge does with Check. */
+export function answering({ st, ctx, say, pip }: Page, target: string, build: (s: Scene) => Play): Omit<Answer, 'destroy'> {
   let busy = false, tries = 0, acting = Promise.resolve();
   const play = build({ st, ctx, say, pip, busy: () => busy });
   return {
@@ -261,7 +267,6 @@ function challenge(el: HTMLElement, ctx: ToyContext, sky: string, target: string
     hasAnswer: play.has,
     settle: () => acting,
     reset: () => { play.reset(); say(''); pip.mood('calm'); busy = false; },
-    destroy: () => { st.destroy(); root.remove(); },
   };
 }
 
@@ -269,8 +274,8 @@ type Mix = Extract<ColorQuestion, { kind: 'mix' | 'recipe' }>;
 type Tone = Extract<ColorQuestion, { swatches: unknown }>;
 
 /** Grade 1: two pots are shown, tap the splash of the colour they make. */
-function whatColour(el: HTMLElement, q: Mix, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#dff3d8', q.target, ({ st, say, pip, busy }) => {
+export function whatColour(q: Mix, ctx: ToyContext) {
+  return ({ st, say, pip, busy }: Scene): Play => {
     q.given.forEach((id, i) => {
       const o = still(st.g(110 + i * 172, 128));
       potArt(st, PAINT[id], o);
@@ -312,12 +317,12 @@ function whatColour(el: HTMLElement, q: Mix, ctx: ToyContext): Answer {
       },
       reset: draw,
     };
-  });
+  };
 }
 
 /** Grade 1: a colour to make, tap the pot (or two pots) that go in the bowl. */
-function makeColour(el: HTMLElement, q: Mix, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#f7e4f0', q.target, ({ st, say, pip, busy }) => {
+export function makeColour(q: Mix, ctx: ToyContext) {
+  return ({ st, say, pip, busy }: Scene): Play => {
     const known = q.given, want = 2 - known.length;
     const tag = still(st.g(56, 112));
     st.el('rect', { x: -40, y: -42, width: 80, height: 92, rx: 12, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, st.paper(st.el('g', {}, tag)));
@@ -366,7 +371,7 @@ function makeColour(el: HTMLElement, q: Mix, ctx: ToyContext): Answer {
       },
       reset,
     };
-  });
+  };
 }
 
 /** Grade 2: tap four fish into the line, darkest or lightest first. */
@@ -457,7 +462,7 @@ function oneDrop(el: HTMLElement, q: Tone, ctx: ToyContext): Answer {
   });
 }
 
-export function sceneChallenge(el: HTMLElement, q: ColorQuestion, ctx: ToyContext): Answer {
-  if ('swatches' in q) return q.kind === 'darkest' || q.kind === 'lightest' ? lineUp(el, q, ctx) : oneDrop(el, q, ctx);
-  return q.kind === 'mix' && q.given.length === 2 ? whatColour(el, q, ctx) : makeColour(el, q, ctx);
+/** Grade 2. */
+export function sceneChallenge(el: HTMLElement, q: Tone, ctx: ToyContext): Answer {
+  return q.kind === 'darkest' || q.kind === 'lightest' ? lineUp(el, q, ctx) : oneDrop(el, q, ctx);
 }

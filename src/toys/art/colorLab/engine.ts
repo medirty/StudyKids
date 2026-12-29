@@ -3,6 +3,7 @@ import type { colorLabPack, ColorAnswer, ColorQuestion } from '../../../packs/ar
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { ColorQuestion, ColorAnswer };
@@ -14,7 +15,8 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 const blob = (hex: string, size: string) => h('div', { class: `${size} rounded-full border-4 border-white shadow-md`, role: 'blob', style: { backgroundColor: hex }, attrs: { 'data-hex': hex } });
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set[2]);
 }
 
 /** "Show me" swatches. The answer is ringed; a line-up is laid out in the right order. */
@@ -49,7 +51,8 @@ export const colorLabEngine: ToyEngine<ColorQuestion, ColorAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-colorlab-popup.html
-  renderChallenge: sceneChallenge,
+  // 'options' is a grade 1 paint question, 'swatches' a grade 2 tone question.
+  renderChallenge: (el, q, ctx) => ('options' in q ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if ('options' in q) return answer === 'none' ? 'a muddy colour' : cap(answer);

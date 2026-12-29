@@ -1,9 +1,9 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { moodBoardPack, MoodBoardAnswer, MoodBoardQuestion } from '../../../packs/art/moodBoard';
 import { packOf } from '../../../core/contentPack';
-import { createDragSort } from '../../../ui/kit/dragSort';
 import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { MoodBoardQuestion, MoodBoardAnswer };
@@ -16,7 +16,7 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 const CHIP = 'toy-btn font-display font-bold rounded-2xl min-h-14 w-full px-2 py-2 bg-white border-4 border-sand text-lg cursor-pointer';
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  return (ctx.stage === 1 ? grade1Explore : sceneExplore)(el, ctx, packOf<Pack>(ctx).explore);
 }
 
 function frame(el: HTMLElement, q: MoodBoardQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -24,18 +24,6 @@ function frame(el: HTMLElement, q: MoodBoardQuestion): { root: HTMLElement; box:
   const root = h('div', { class: `${WRAP} gap-4` }, h('div', { class: 'text-6xl', text: q.emoji, attrs: { 'aria-hidden': 'true' } }), box);
   el.append(root);
   return { root, box };
-}
-
-/** Picture-only cards. Nothing on a card names its bin. */
-function sorter(box: HTMLElement, q: MoodBoardQuestion & { kind: 'feel' | 'subject' }, tick: () => void) {
-  const sort = createDragSort(box, {
-    items: q.cards.map(c => ({ id: c.id, label: c.emoji })),
-    bins: q.bins,
-    onDrop: () => {},
-    tick,
-  });
-  box.querySelectorAll<HTMLElement>('[data-role="sort-item"] span').forEach(s => s.classList.add('text-4xl'));
-  return sort;
 }
 
 /** "Show me" chips with the right two ringed. */
@@ -54,7 +42,7 @@ export const moodBoardEngine: ToyEngine<MoodBoardQuestion, MoodBoardAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-moodboard-popup.html
-  renderChallenge: sceneChallenge,
+  renderChallenge: (el, q, ctx) => (q.kind === 'feel' || q.kind === 'subject' ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (Array.isArray(answer)) return answer.length ? answer.join(', ') : 'nothing yet';
@@ -63,18 +51,18 @@ export const moodBoardEngine: ToyEngine<MoodBoardQuestion, MoodBoardAnswer> = {
     return placed.length ? placed.join(', ') : 'nothing yet';
   },
   async demonstrate(el, q, ctx) {
+    if (q.kind === 'feel' || q.kind === 'subject') {
+      await sleep(400);
+      const view = grade1Show(el, q, ctx);
+      if (ctx.autoRead) say(ctx, q.note);
+      ctx.sfx.tick();
+      return view;
+    }
     const { root, box } = frame(el, q);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
     if (!root.isConnected) return view;
-    if (q.kind === 'feel' || q.kind === 'subject') {
-      const sort = sorter(box, q, () => {});
-      for (const c of q.cards) {
-        box.querySelector<HTMLElement>(`[data-role="sort-item"][data-id="${c.id}"]`)!.click();
-        box.querySelector<HTMLElement>(`[data-role="sort-bin"][data-id="${c.bin}"]`)!.click();
-      }
-      sort.setLocked(true);
-    } else if (q.kind === 'plan' || q.kind === 'ways') {
+    if (q.kind === 'plan' || q.kind === 'ways') {
       const tiles = createTiles(box, { tiles: q.tiles, slots: q.order.length });
       tiles.fill(q.order);
       tiles.setLocked(true);

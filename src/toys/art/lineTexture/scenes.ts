@@ -1,7 +1,7 @@
-// Line Texture as pop-up book scenes: grade 1 ladybird lines, grade 2 stamped skins (approved mockup phase2-linetexture-popup.html).
-// Explore uses the pack's explore examples. Challenge draws the question from the content pack.
+// Line Texture as pop-up book scenes: grade 2 stamped skins, and the paper pieces shared with grade1.ts (approved mockup
+// phase2-linetexture-popup.html). Explore uses the pack's explore examples. Challenge draws the question from the content pack.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore1, Explore2, LineAnswer, LineQuestion } from '../../../packs/art/lineTexture';
+import type { Explore2, LineAnswer, LineQuestion } from '../../../packs/art/lineTexture';
 import { tex } from '../../../packs/art/lineDraw';
 import { button, h } from '../../../ui/dom';
 import { L } from '../../math/measureIt/art';
@@ -9,10 +9,10 @@ import { chooser, tap } from '../../math/measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../../math/measureIt/stage';
 import { sad, type Hoho } from '../../math/mirrorMove/page';
 
-const INK = '#3a2a24';
-type Say = (text: string) => void;
+export const INK = '#3a2a24';
+export type Say = (text: string) => void;
 type Answer = ChallengeView<LineAnswer>;
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 // ---------- paper pieces ----------
 function room(st: Stage2D, sky: string) {
@@ -21,15 +21,15 @@ function room(st: Stage2D, sky: string) {
   st.el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.4 });
 }
 const guide = (st: Stage2D) => st.hohoAt(44, 294, 0.55);
-const still = <T extends SVGElement>(e: T) => { e.style.pointerEvents = 'none'; return e; };
+export const still = <T extends SVGElement>(e: T) => { e.style.pointerEvents = 'none'; return e; };
 /** Makes a picture the button. The chosen one glows in its own shape. */
-function pickable(st: Stage2D, o: Piece, w: number, ht: number, dy: number, text: string, role: string, fn: (ev: Event) => void) {
+export function pickable(st: Stage2D, o: Piece, w: number, ht: number, dy: number, text: string, role: string, fn: (ev: Event) => void) {
   st.el('rect', { x: -w / 2, y: dy - ht + 12, width: w, height: ht, fill: 'transparent' }, o);
   o.classList.add('tm-pick');
   o.dataset.role = role;
   return tap(o, text, fn) as Piece;
 }
-function sheet(st: Stage2D, x: number, y: number, w: number, ht: number, parent: Element = st.svg) {
+export function sheet(st: Stage2D, x: number, y: number, w: number, ht: number, parent: Element = st.svg) {
   const o = st.g(x, y, parent), b = st.paper(st.el('g', {}, o));
   st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, rx: 12, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
   return o;
@@ -44,20 +44,20 @@ const PATHS: Record<string, [d: string, dash?: string]> = {
   dotted: ['M-110 0 H110', '1 17'],
   dashed: ['M-110 0 H110', '22 14'],
 };
-function trail(st: Stage2D, id: string, parent: Element, colour: string) {
+export function trail(st: Stage2D, id: string, parent: Element, colour: string) {
   const [d, dash] = PATHS[id];
   const at: Record<string, string | number> = { d, fill: 'none', stroke: colour, 'stroke-width': dash === '1 17' ? 10 : 7, 'stroke-linecap': dash === '22 14' ? 'butt' : 'round', 'stroke-linejoin': 'round' };
   if (dash) at['stroke-dasharray'] = dash;
   return st.el<SVGPathElement>('path', at, parent);
 }
-function ladybird(st: Stage2D, parent: Element) {
+export function ladybird(st: Stage2D, parent: Element) {
   const o = still(st.g(0, 0, parent)), b = st.paper(st.el('g', {}, o));
   b.innerHTML = `<circle cx="12" r="7" fill="${INK}"/><ellipse rx="13" ry="11" fill="#e8413a" ${L}/><path d="M-13 0 H12" fill="none" ${L}/><circle cx="-4" cy="-5" r="2.6" fill="${INK}"/><circle cx="3" cy="5" r="2.6" fill="${INK}"/>`;
   return o;
 }
 let clips = 0;
 /** The ladybird walks and the line appears behind it. A newer walk in the same holder takes over. */
-function walk(st: Stage2D, ctx: ToyContext, holder: Element, id: string, colour = '#2563eb') {
+export function walk(st: Stage2D, ctx: ToyContext, holder: Element, id: string, colour = '#2563eb') {
   const clipId = `lt-walk-${++clips}`;
   holder.replaceChildren();
   const rect = st.el('rect', { x: -120, y: -60, width: 0, height: 120 }, st.el('clipPath', { id: clipId }, holder));
@@ -86,7 +86,7 @@ function walk(st: Stage2D, ctx: ToyContext, holder: Element, id: string, colour 
 }
 
 /** Things in the world that have that line. */
-const THING: Record<string, [name: string, art: string]> = {
+export const THING: Record<string, [name: string, art: string]> = {
   straight: ['ruler', `<rect x="-30" y="-24" width="60" height="16" rx="3" fill="#ffd766" ${L}/><path d="M-20 -24 v7 M-10 -24 v5 M0 -24 v7 M10 -24 v5 M20 -24 v7" fill="none" ${L}/>`],
   curved: ['rainbow', '<path d="M-30 -4 A30 30 0 0 1 30 -4" fill="none" stroke="#e8413a" stroke-width="7"/><path d="M-23 -4 A23 23 0 0 1 23 -4" fill="none" stroke="#ffcf3f" stroke-width="7"/><path d="M-16 -4 A16 16 0 0 1 16 -4" fill="none" stroke="#4fb3ea" stroke-width="7"/>'],
   wavy: ['sea', `<path d="M-30 -22 q8 -12 15 0 t15 0 t15 0 t15 0 V-2 H-30Z" fill="#4fb3ea" ${L}/>`],
@@ -179,36 +179,6 @@ function stamper(st: Stage2D, ctx: ToyContext, o: Creature, x: number, y: number
 // ---------- Explore ----------
 interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho }
 
-/** Grade 1: tap a thing, the ladybird walks its line on the paper. */
-function linesExplore({ st, ctx, say, pip }: Page, set: Explore1) {
-  sheet(st, 200, 158, 286, 94);
-  const art = st.g(200, 158), seen = new Set<string>();
-  let busy = false, finished = false;
-  Object.keys(THING).forEach((id, i) => {
-    const [thing, markup] = THING[id];
-    const o = st.g(i < 3 ? 80 + i * 120 : 134 + (i - 3) * 104, i < 3 ? 90 : 284);
-    st.paper(st.el('g', {}, st.el('g', { class: 'mi-bob' }, o))).innerHTML = markup;
-    pickable(st, o, 76, 62, 0, thing, 'line', () => {
-      if (busy) return;
-      busy = true;
-      say(`${cap(id)}.`);
-      void walk(st, ctx, art, id).then(() => {
-        busy = false;
-        if (!st.alive()) return;
-        seen.add(id);
-        if (!finished && seen.size === Object.keys(THING).length) {
-          finished = true;
-          st.win(200, 158, pip);
-          ctx.sfx.success();
-          ctx.celebrate();
-          say(set.done);
-        } else say(`${cap(id)} line, like the ${thing}.`);
-      });
-    });
-  });
-  say(set.intro);
-}
-
 /** Grade 2: pick a stamp, then tap the shape to give it that skin. */
 function stampExplore({ st, ctx, say, pip }: Page, set: Explore2) {
   const holder = st.g(0, 0), done = new Set<string>();
@@ -242,7 +212,7 @@ function stampExplore({ st, ctx, say, pip }: Page, set: Explore2) {
   say(set.intro);
 }
 
-export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: { 1: Explore1; 2: Explore2 }): View {
+export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: Explore2): View {
   const st = createStage();
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
@@ -254,10 +224,9 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: { 1: Explore
     out.textContent = text;
     if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
   };
-  room(st, ctx.stage === 1 ? '#c9ecf7' : '#f7efd6');
+  room(st, '#f7efd6');
   const pip = guide(st);
-  if (ctx.stage === 1) linesExplore({ st, ctx, say, pip }, set[1]);
-  else stampExplore({ st, ctx, say, pip }, set[2]);
+  stampExplore({ st, ctx, say, pip }, set);
   ready = true;
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, h('div', { class: 'flex items-center gap-2' }, out, hear));
   el.append(root);
@@ -301,70 +270,6 @@ function challenge(el: HTMLElement, ctx: ToyContext, sky: string, target: string
 
 type Find = Extract<LineQuestion, { pics: unknown }>;
 type Name = Extract<LineQuestion, { options: unknown }>;
-
-/** Grade 1: tap the named path; Check sends the ladybird along the chosen one. */
-function findPath(el: HTMLElement, q: Find, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#dff3d8', q.target, ({ st, say, pip, busy }) => {
-    let ch = chooser(ctx);
-    const area = st.el('g'), art = new Map<string, Piece>();
-    const draw = () => {
-      area.replaceChildren();
-      ch = chooser(ctx);
-      q.pics.forEach((pic, i) => ch.add(pic.id, pick => {
-        const o = st.g(222, 54 + i * 82, area);
-        sheet(st, 0, 0, 264, 66, o);
-        const line = still(st.g(0, 0, o));
-        trail(st, pic.id, line, '#2563eb');
-        art.set(pic.id, line);
-        return pickable(st, o, 264, 70, 23, `Path ${i + 1}`, 'choice', () => { if (!busy()) pick(); });
-      }));
-    };
-    draw();
-    return {
-      has: () => ch.get() !== null,
-      answer: () => ch.get()!,
-      async act(correct) {
-        const picked = ch.get()!;
-        await walk(st, ctx, art.get(picked)!, picked);
-        if (correct) { st.win(222, 54 + q.pics.findIndex(p => p.id === picked) * 82, pip); say(`Yes! That line is ${picked}.`); }
-        else { sad(st, pip); say(`That one is ${picked}. Look for the ${q.target} line.`); }
-      },
-      reset: draw,
-    };
-  });
-}
-
-/** Grade 1: the ladybird walks a line, tap the word for it. */
-function nameLine(el: HTMLElement, q: Name, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#f7e4f0', q.target, ({ st, say, pip, busy }) => {
-    sheet(st, 200, 96, 286, 120);
-    const art = st.g(200, 96);
-    void walk(st, ctx, art, q.show.id, '#7c3aed');
-    let ch = chooser(ctx);
-    const area = st.el('g');
-    const draw = () => {
-      area.replaceChildren();
-      ch = chooser(ctx);
-      q.options.forEach((opt, i) => ch.add(opt.id, pick => {
-        const o = st.g(142 + i * 102, 244, area), b = st.paper(st.el('g', { class: 'mi-bob' }, o));
-        st.el('rect', { x: -44, y: -28, width: 88, height: 56, rx: 14, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
-        st.el('text', { y: 7, 'font-size': 19, fill: INK, 'text-anchor': 'middle' }, b, opt.label);
-        return pickable(st, o, 92, 60, 18, opt.label, 'choice', () => { if (!busy()) pick(); });
-      }));
-    };
-    draw();
-    return {
-      has: () => ch.get() !== null,
-      answer: () => ch.get()!,
-      async act(correct) {
-        await walk(st, ctx, art, q.show.id, '#7c3aed');
-        if (correct) { st.win(200, 96, pip); say(`Yes! It is a ${q.target} line.`); }
-        else { sad(st, pip); say('Watch the ladybird again. How does it move?'); }
-      },
-      reset: draw,
-    };
-  });
-}
 
 /** Grade 2: choose a stamp and give the shape its skin. */
 function giveSkin(el: HTMLElement, q: Find, ctx: ToyContext): Answer {
@@ -471,6 +376,5 @@ function whoFeels(el: HTMLElement, q: Name, ctx: ToyContext): Answer {
 }
 
 export function sceneChallenge(el: HTMLElement, q: LineQuestion, ctx: ToyContext): Answer {
-  if ('pics' in q) return q.kind === 'find' ? findPath(el, q, ctx) : giveSkin(el, q, ctx);
-  return q.kind === 'name' ? nameLine(el, q, ctx) : whoFeels(el, q, ctx);
+  return 'pics' in q ? giveSkin(el, q, ctx) : whoFeels(el, q, ctx);
 }
