@@ -156,6 +156,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
     - [x] Mockup Money Shop kelas 1 mode main (`phase2-mode-main-money.html`) disetujui Bimo 2026-12-29. Pemasangan di aplikasi ada di baris di bawah
     - [x] Money Shop kelas 1 mode main dipasang di aplikasi (`moneyShop/grade1.ts`). Kelas 2 dan 3 tidak berubah. Di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih; di /gate: cek tes yang mencari `[data-role="say"]` di kelas 1, masukkan koin, dan "Show me")
     - [x] Mockup Patterns & Sequences kelas 1 mode main (`phase2-mode-main-patterns.html`) disetujui Bimo 2026-12-29, pemasangan di aplikasi belum
+    - [x] Patterns & Sequences kelas 1 mode main dipasang di aplikasi (`patterns/grade1.ts`). Kelas 2 dan 3 tidak berubah. Menunggu dicoba. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: sesuaikan tes Patterns yang mengetuk "One more" atau membaca `[data-role="say"]` di kelas 1)
   - [x] Perbaikan suara di HP dan tablet (suara dibuka pada ketukan pertama, `speech.ts` dan `sfx.ts`), dicoba dan di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih; di /gate: jalankan tes baru di `tests/core/speech.test.ts`)
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo
