@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Math kelas 2 gelombang 1: 5 mainan sudah OK, Place Value Blocks (jarak batang diperbaiki) menunggu dicoba Bimo. Sesudah OK: gelombang 2 Math kelas 2.**
+**Posisi sekarang: Fase 2, T-4 mode main: Math kelas 2 gelombang 1 (6 mainan) sudah OK. Berikutnya: gelombang 2 Math kelas 2.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Place Value Blocks kelas 2, mode main. Batang puluhan sekarang dua baris (maksimal 5 per baris) dan lebih renggang. Coba di Explore tab pertama dan Challenge, di HP tegak dan mendatar: ketuk batang, ikat sepuluh satuan sampai ada baris kedua, pastikan tidak ada yang tertimpa.
+- [x] Place Value Blocks kelas 2, mode main. Batang puluhan sekarang dua baris (maksimal 5 per baris) dan lebih renggang. Coba di Explore tab pertama dan Challenge, di HP tegak dan mendatar: ketuk batang, ikat sepuluh satuan sampai ada baris kedua, pastikan tidak ada yang tertimpa.
