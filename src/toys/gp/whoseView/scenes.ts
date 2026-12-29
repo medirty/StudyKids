@@ -73,7 +73,15 @@ export function bubble(st: Stage2D, x: number, y: number, w: number, ht: number,
   return o;
 }
 // ---------- Explore ----------
-export interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; later: (ms: number, fn: () => void) => void }
+export interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; later: (ms: number, fn: () => void) => void; again?: () => void }
+/** Only for a game that can run out of things to tap: shown once it has. */
+export function againSign({ st, ctx }: Page, x: number, y: number, fn: () => void, parent?: Element) {
+  const b = pic(st, x, y, 116, 48, 'Again', 'again', () => { ctx.sfx.tick(); fn(); }, o => {
+    art(st, o, `<rect x="-54" y="-20" width="108" height="40" rx="14" fill="#fffdf7" ${L}/>`);
+    word(st, o, 0, 7, '↻ Again', 20);
+  }, parent);
+  b.removeAttribute('aria-pressed');
+}
 /** Cheers once everything was tried, otherwise just tells the line. */
 export function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
   let finished = false;
@@ -289,12 +297,7 @@ export function scenePages(el: HTMLElement, ctx: ToyContext, topics: Topic[]): V
     tabs.forEach((b, i) => press(b, i === topic));
     const [, sky, floor, height, build] = topics[topic];
     const pip = room(page, sky, floor, height);
-    build({ st: page, ctx, say, pip, later });
-    const again = pic(page, 56, 22, 100, 34, 'Start again', 'start-again', () => { ctx.sfx.tick(); show(topic); }, b => {
-      art(page, b, `<rect x="-48" y="-15" width="96" height="30" rx="12" fill="#fffdf7" ${L}/>`);
-      word(page, b, 0, 5, '↻ Start again', 13);
-    });
-    again.removeAttribute('aria-pressed');
+    build({ st: page, ctx, say, pip, later, again: () => show(topic) });
     ready = true;
   }
   const root = h('div', { class: COLUMN },

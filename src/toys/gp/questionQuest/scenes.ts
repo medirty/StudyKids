@@ -7,8 +7,7 @@ import { L, friend, ART } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
   art, bubble, challenge, finisher, forever, hop, HOP, pic, popUp, press, only, scenePages, shake, word,
-  type Art, type Page, type Play, type Scene,
-} from '../whoseView/scenes';
+  type Art, type Page, type Play, type Scene, againSign } from '../whoseView/scenes';
 import { C, CLOUD, DOOR, DROP, FISH, HEART, INK, line, POOL, SPROUT, SUN } from '../whoseView/art';
 import { BASKET, BEE, BREAD, card, COW, DUCK, MILK, MOON, SNOW, TICK, TOPIC_ART, TREE } from './art';
 
@@ -153,6 +152,7 @@ function balloons(page: Page, set: Explore2) {
         popUp(st, art(st, st.svg, HEART, x, 180, 0.9).b);
       });
       tell(set.yes, found === set.items.length ? `${item.text} ${set.done.long}` : item.text, found === set.items.length);
+      if (found === set.items.length) againSign(page, 70, 30, page.again!);
     }, b => {
       art(st, b, line('M0 30 q-8 8 0 14', '#8a5a34', 2) + card(166, 66, fill[i], 33));
       BALLOONS[item.id](st, art(st, b, '').b);

@@ -404,11 +404,6 @@ export function challenge(el: HTMLElement, ctx: ToyContext, sky: string, ticket:
   };
   const play = build({ st, say, ctx, pip, react });
   const reset = () => { play.reset(); pip.mood('calm'); };
-  // Plates, boats and chests only fill up, so the child needs a way to start over.
-  thing(st, 56, 22, 104, 36, 'Start again', 'start-again', () => { ctx.sfx.tick(); reset(); }, o => {
-    paper(st, 0, 0, 92, 28, '#fffdf7', o, 10);
-    word(st, 0, 5, '↻ Start again', 13, o);
-  }, st.svg, 12);
   return { getAnswer: () => (play.has() ? play.answer() : null), hasAnswer: play.has, reset, destroy: () => { st.destroy(); root.remove(); } };
 }
 
@@ -416,18 +411,27 @@ export function challenge(el: HTMLElement, ctx: ToyContext, sky: string, ticket:
 function platesChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext): Answer {
   const { total, parts } = q;
   return challenge(el, ctx, '#e3f1da', `${total} cookies, ${parts} plates. Same for each!`, 17, ({ st, say, react }) => {
-    let got = Array<number>(parts).fill(0);
+    let got = Array<number>(parts).fill(0), given: number[] = [];
     const area = st.el('g'), cols = parts === 10 ? 5 : parts, rows = parts === 10 ? 2 : 1, w = 388 / cols, ph = rows === 2 ? 94 : 170;
     const left = () => total - got.reduce((a, b) => a + b, 0);
     const draw = (fresh = -1) => {
       area.replaceChildren();
-      paper(st, 206, 336, 250, 88, '#c98a4b', area, 18);
-      for (let k = 0; k < left(); k++) cookie(st, 105 + (k % 10) * 22.5, 308 + Math.floor(k / 10) * 26, 9, area);
+      thing(st, 206, 336, 250, 88, 'Take one back', 'basket', () => {
+        const i = given.pop();
+        if (i === undefined) return;
+        got[i]--;
+        ctx.sfx.tick();
+        draw();
+      }, o => {
+        paper(st, 0, 0, 250, 88, '#c98a4b', o, 18);
+        for (let k = 0; k < left(); k++) cookie(st, (k % 10) * 22.5 - 101, Math.floor(k / 10) * 26 - 28, 9, o);
+      }, area, 18);
       got.forEach((n, i) => {
         const x = 6 + w * (i % cols + 0.5), y = 90 + Math.floor(i / cols) * (ph + 6) + ph / 2, pw = Math.min(w - 6, 100);
         thing(st, x, y, pw, ph, `Plate ${i + 1}`, 'plate', () => {
           if (!left()) { say('The basket is empty.'); return; }
           got[i]++;
+          given.push(i);
           ctx.sfx.tick();
           draw(i);
         }, o => paper(st, 0, 0, pw - 4, ph - 4, '#fffdf7', o, 30), area, 30);
@@ -439,7 +443,7 @@ function platesChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext
       });
     };
     draw();
-    say('Tap a plate to give it one. Empty the basket.');
+    say('Tap a plate to give one. Tap the basket to take one back.');
     return {
       has: () => left() === 0,
       // Uneven plates: the fullest one holds more than the right answer, so it is always marked wrong.
@@ -448,7 +452,7 @@ function platesChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext
         react(got.every(n => n === most), `Fair! ${total} ÷ ${parts} = ${most}`, 'Is it fair? Every plate needs the same.');
         return most;
       },
-      reset: () => { got = got.map(() => 0); draw(); },
+      reset: () => { got = got.map(() => 0); given = []; draw(); },
     };
   });
 }
@@ -510,6 +514,18 @@ function chestsChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext
         for (let s = 0; s < tens; s++) arrive(rod(st, x + (s % 5 - (Math.min(tens, 5) - 1) / 2) * 9, y - 22 + Math.floor(s / 5) * 9, area), s);
         for (let s = 0; s < ones; s++) arrive(one(st, x + (s % 5 - (Math.min(ones, 5) - 1) / 2) * 11, y + 14 + Math.floor(s / 5) * 11, area), s + tens);
       }
+      // Added last, so the first chest takes the tap: what is in it can be taken out again.
+      const fx = 6 + w * 0.5, fw = Math.min(w - 6, 110);
+      const take = (ten: boolean) => {
+        if (!(ten ? tens : ones)) return;
+        if (ten) tens--; else ones--;
+        ctx.sfx.tick();
+        draw();
+      };
+      if (total > 19) {
+        thing(st, fx, 120, fw, 48, 'Take ten back', 'take-ten', () => take(true), undefined, area);
+        thing(st, fx, 168, fw, 48, 'Take one back', 'take-one', () => take(false), undefined, area);
+      } else thing(st, fx, 144, fw, 96, 'Take one back', 'take-one', () => take(false), undefined, area);
     };
     const big = total > 19;
     const add = (ten: boolean) => {
@@ -529,7 +545,7 @@ function chestsChallenge(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyContext
       word(st, 14, 8, '+1', 20, o);
     });
     draw();
-    say('Fill the first chest. Check gives every chest the same.');
+    say('Fill the first chest. Tap it to take one back.');
     return {
       has: () => value() > 0,
       answer: () => {

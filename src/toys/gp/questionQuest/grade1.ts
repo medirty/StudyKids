@@ -5,7 +5,7 @@ import type { Explore1, QuestAnswer, QuestQuestion } from '../../../packs/gp/que
 import { button, h } from '../../../ui/dom';
 import { fitted } from '../../math/measureIt/grade1';
 import { createStage, type Stage2D } from '../../math/measureIt/stage';
-import { art, bubble, finisher, hop, pic, popUp, press, shake, word, type Art, type Say } from '../whoseView/scenes';
+import { againSign, art, bubble, finisher, hop, pic, popUp, press, shake, word, type Art, type Say } from '../whoseView/scenes';
 import { INK } from '../whoseView/art';
 import { card, TOPIC_ART } from './art';
 import { bare, buddy, BUDDIES, heard, MARKS, read, wrap } from './scenes';
@@ -16,7 +16,7 @@ type Box = [x: number, y: number, w: number, ht: number];
 
 /** Sky and floor reach the screen edges; the box sits in the middle, as large as the screen allows. */
 function room(st: Stage2D, p: Fit, sky: string, floor: string, [x, y, w, ht]: Box, ground: number, below: number) {
-  const top = 30, bottom = p.H - below; // room for "Start again" above and Hoho below
+  const top = 30, bottom = p.H - below; // a margin above and room for Hoho below
   const s = Math.min((p.W - 8) / w, (bottom - top) / ht);
   const tx = (p.W - w * s) / 2 - x * s, ty = top + (bottom - top - ht * s) / 2 - y * s;
   const f = ty + ground * s;
@@ -52,7 +52,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
 
   const talk: Talk = { n: 0, answered: false };
   let drawing = 0; // a turned device draws the page again; what was still running then stops
-  fitted(st, p => {
+  const redraw: () => void = fitted(st, p => {
     const mine = ++drawing, stale = () => !st.alive() || mine !== drawing;
     // A turn during the film: the line counts, go on to the next one.
     if (talk.answered) { talk.answered = false; talk.n++; }
@@ -89,6 +89,13 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
       say(set.short, `${item.text} ${set.long}`);
     };
 
+    // Every line is used up: the two choices make way for one that starts over.
+    const replay = () => {
+      els.forEach(e => { e.style.display = 'none'; });
+      const [x, y] = p.tall ? [230, 338] : [486, 175];
+      againSign(page, x, y, () => { talk.n = 0; redraw(); }, layer);
+    };
+
     async function answer(i: number) {
       if (locked) return;
       const item = set.items[talk.n], el = els[i];
@@ -117,7 +124,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
       popUp(st, keep(item.ask, talk.n).b);
       talk.answered = false;
       if (++talk.n < set.items.length) { pip.mood('calm'); show(); }
-      else tell(set.done.short, set.done.long, true);
+      else { tell(set.done.short, set.done.long, true); replay(); }
     }
 
     const els: Art[] = [set.ask, set.tell].map((name, i) => {
@@ -137,6 +144,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
       press(els[last.ask ? 0 : 1], true);
       locked = true;
       say(set.done.short, set.done.long);
+      replay();
     }
     ready = true;
   });

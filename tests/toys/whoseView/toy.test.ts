@@ -143,7 +143,7 @@ describe('Explore differs by grade', () => {
     expect(all(el, 'line')).toHaveLength(3);
     all(el, 'line').forEach(tap);
     expect(verdict(el)).toMatch(/three views/);
-    expect(el.querySelector('[data-role="start-again"]')).not.toBeNull();
+    expect(el.querySelector('[data-role="start-again"]')).toBeNull(); // Bimo 2026-12-29: the tab restarts
     v.destroy();
   });
   it('grade 2: a wrong judge answer is soft, the right one says why', async () => {

@@ -154,15 +154,6 @@ span.body-hot { pointer-events: none; cursor: default; }
 [data-subject]:not([data-subject='math']) .stage-box { border-color: color-mix(in srgb, var(--subject-color) 30%, white); }
 
 
-/* Explore: the reset button sits inside the game, top left */
-.explore-frame:not(.has-scene) { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid #FDE68A; border-radius: 22px; background: #fff; }
-/* A small paper tag, as in the Number Line Hops mockup; the unseen area around it stays finger sized */
-.explore-reset { position: relative; align-self: flex-start; min-height: 28px; min-width: 0; padding: 0 10px; border: 2px solid #3a2a24; border-radius: 10px; background: #fffdf7; color: #3a2a24; font-size: 13px; box-shadow: 0 0 0 3px #f9e3c4, 2px 5px 6px 2px rgba(58, 42, 36, 0.35); }
-.explore-reset::after { content: ""; position: absolute; inset: -9px -6px; }
-.mi-book > .explore-reset { position: absolute; top: 15px; left: 15px; }
-
-.explore-reset:hover, .explore-reset:active { box-shadow: 0 0 0 3px #f9e3c4, 2px 5px 6px 2px rgba(58, 42, 36, 0.35); }
-
 /* Measure It: a pop-up paper book page */
 .mi-book { position: relative; background: #1f5566; border-radius: 18px; padding: 8px 8px 12px; box-shadow: inset 0 0 0 2px #e0b456; }
 .mi-scene { display: block; width: 100%; height: auto; border-radius: 10px; background: #f5eedc; touch-action: manipulation; }
@@ -221,12 +212,10 @@ main > section.play-mode { animation: none; }
 .play-mode .mi-scene { overflow: visible; background: none; border-radius: 0; }
 .play-mode .mi-book.mi-fit { width: 100cqw; height: 100cqh; }
 .play-mode .mi-fit .mi-scene { height: 100%; }
-.play-mode .mi-book.mi-fit > .explore-reset { top: 0; left: 0; }
 .play-mode .mi-tabs, .play-mode [data-role="scene-say"], .play-mode .mi-tools, .play-mode [data-role="prompt"], .play-mode .challenge-bar, .play-mode .mi-game > :not(.mi-page) { position: relative; z-index: 2; }
 
 /* Explore */
 .play-mode .explore-frame, .play-mode .explore-frame > div, .play-mode .mi-root { height: 100%; min-height: 0; }
-.play-mode .explore-frame { padding: 0; border: 0; background: none; }
 .play-mode .mi-root { max-width: none; gap: 0; }
 .play-mode .mi-explore { height: 100%; min-height: 0; box-sizing: border-box; display: grid; grid-template: "tabs" auto "page" minmax(0, 1fr) "say" auto "tools" auto / minmax(0, 1fr); gap: 6px; padding-bottom: 8px; }
 .play-mode .mi-tabs { grid-area: tabs; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }

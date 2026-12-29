@@ -114,11 +114,6 @@ function room(el: HTMLElement, ctx: ToyContext, state: { t: number }) {
     face = clock(st, cx, cy, r, layer);
     face.set(state.t);
     dragHands(st, face, ...onPage(layer, cx, cy, r), 30, ctx, v => { state.t = v; });
-    thing(st, p.tall ? 70 : 64, p.tall ? 26 : 22, 124, 40, 'Start again', () => {
-      ctx.sfx.tick();
-      state.t = 0;
-      void face.to(0, 300, undefined, true);
-    }, o => { box(st, -62, -20, 124, 40, '#fffdf7', o); word(st, 0, 6, '↻ Start again', 16, o); }, layer);
     hoho = guide(st, p);
   });
   return {

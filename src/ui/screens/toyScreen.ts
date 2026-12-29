@@ -185,38 +185,16 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   }
 
   if (props.mode === 'explore') {
+    const holder = h('div', { class: 'w-full' });
+    body.append(h('div', { class: 'explore-frame' }, holder));
     // Grade 1 cannot read much yet: Hoho points the way with very few words (T-2).
     if (props.stage === 1 && !play) {
       wrap.insertBefore(h('div', { class: 'flex items-center justify-center gap-3', role: 'guide' },
         hoho('hint', 56), h('span', { class: 'bg-white rounded-2xl border-2 border-slate-200 px-4 py-2 font-display font-bold text-xl', text: '👆 Try it!' })), body);
     }
-    showExplore();
+    track(toy.explore(holder, ctx));
   } else {
     startRound(toy.generateQuestions(props.stage, ROUND_SIZE, props.rng));
-  }
-
-  // Every Explore gets a small reset button inside the game (top left): it rebuilds the game on the same tab.
-  // Paper scenes hold it in the picture itself; other games get a frame that holds it.
-  function showExplore() {
-    const tabs = () => [...body.querySelectorAll<HTMLElement>('[data-role="scene-topic"], [data-role="tab"]')];
-    const open = tabs().findIndex(t => t.getAttribute('aria-pressed') === 'true');
-    ctx.speech.stop();
-    clearBody();
-    const reset = button('↻ Start again', showExplore, 'explore-reset', 'explore-reset');
-    const holder = h('div', { class: 'w-full' });
-    const frame = h('div', { class: 'explore-frame' }, reset, holder);
-    body.append(frame);
-    track(toy.explore(holder, ctx));
-    // A tab draws a new picture, so the button moves into it (the tab's own click runs first).
-    const place = () => {
-      const scene = holder.querySelector('.mi-book');
-      frame.classList.toggle('has-scene', !!scene);
-      if (scene) scene.append(reset);
-      else if (!frame.contains(reset)) frame.prepend(reset);
-    };
-    holder.addEventListener('click', place);
-    place();
-    if (open > 0) tabs()[open]?.click();
   }
 
   return {

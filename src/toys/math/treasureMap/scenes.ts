@@ -576,10 +576,6 @@ function build(el: HTMLElement, q: MapQuestion, ctx: ToyContext) {
   const game = make({ st, ctx, q, pip });
   // The empty top of the page is cut off to keep Check in reach.
   st.svg.setAttribute('viewBox', '0 60 400 340');
-  thing(st, 56, 76, 96, 30, 'Start again', () => { ctx.sfx.tick(); game.reset(); }, o => {
-    paper(st, 0, 0, 92, 28, WHITE, o, 10);
-    word(st, 0, 5, '↻ Start again', 13, o);
-  });
   const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
   el.append(root);
   return { st, pip: pip as Hoho & Piece, game, root, destroy: () => { st.destroy(); root.remove(); } };

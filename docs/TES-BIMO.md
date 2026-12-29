@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: semua mainan kelas 1 di-OK Bimo. Tidak ada yang menunggu dicoba.**
+**Posisi sekarang: Fase 2, T-4 mode main: semua mainan kelas 1 di-OK Bimo. Menunggu dicoba: penghapusan "Start again".**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,4 +20,8 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
 
-(Tidak ada yang menunggu.)
+- [ ] Tombol "Start again" dihapus. Coba kelas 1-3:
+  - Buka Explore mainan apa saja: tombolnya tidak ada lagi. Ketuk tab yang sedang terbuka: adegannya mulai dari awal.
+  - Question Quest kelas 1 dan 2: mainkan sampai habis, lalu muncul "↻ Again"; ketuk, permainan mulai lagi.
+  - Share & Group, Challenge: kelas 2, ketuk keranjang untuk mengambil kembali satu kue dari piring. Kelas 3, ketuk peti pertama untuk mengambil kembali isinya (bagian atas: sepuluh, bagian bawah: satu).
+  - Clock, Time Trip, Treasure Map, Challenge: tombolnya tidak ada, jawaban masih bisa diubah sebelum Check.

@@ -188,7 +188,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
   function show(topic: number) {
     st?.destroy();
     const [, sky, floor, build] = topics[topic];
-    const page = sheet(sky, floor, 36); // the top stays free for "Start again"
+    const page = sheet(sky, floor, 36); // a margin stays free at the top
     const mine = st = page.st;
     let ready = false; // the first line is shown, not spoken
     const say: Say = (short, long = short) => {

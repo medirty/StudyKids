@@ -462,10 +462,6 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll):
     const [, sky, floor, build] = topics[topic];
     room(page, sky, floor);
     build({ st: page, ctx, say, pip: guide(page) });
-    pic(page, 56, 22, 100, 34, 'Start again', 'start-again', () => { ctx.sfx.tick(); show(topic); }, b => {
-      card(page, b, 96, 30);
-      label(page, b, 5, '↻ Start again');
-    });
     ready = true;
   }
   const root = h('div', { class: COLUMN },
