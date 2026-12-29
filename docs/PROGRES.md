@@ -142,7 +142,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] Soal Challenge Measure It kelas 1 lainnya disusun ulang
     - [x] Mockup enam soal (`phase2-mode-main-challenge-rest.html`) disetujui Bimo 2026-12-28
     - [x] Dipasang di aplikasi (`measureIt/grade1Challenge.ts`), dicoba dan di-OK Bimo 2026-12-29. Kelas 2 dan 3 tidak berubah. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: tes yang mencari tombol `game-more`/`game-less`)
-  - [x] Bug: di laptop, klik tab topik membuat Chrome layar penuh. Diperbaiki (`toyScreen.ts`): layar penuh hanya dari ketukan jari. Menunggu dicoba Bimo. Tes `tests/ui/toy-fullscreen.test.ts` ditulis, belum dijalankan (ditunda ke /gate)
+  - [x] Bug: di laptop, klik tab topik membuat Chrome layar penuh. Diperbaiki (`toyScreen.ts`): layar penuh hanya dari ketukan jari, di-OK Bimo 2026-12-29. Tes `tests/ui/toy-fullscreen.test.ts` ditulis, belum dijalankan (ditunda ke /gate)
   - [ ] Mainan dan kelas lain satu per satu
     - [x] Mockup Counting Jar kelas 1 (`phase2-mode-main-count20.html`) disetujui Bimo 2026-12-29
     - [x] Counting Jar kelas 1 mode main dipasang di aplikasi (`count20/grade1.ts`), dicoba dan di-OK Bimo 2026-12-29. Kelas 2 dan 3 tidak berubah. Tes ditunda ke /gate (cek tipe bersih; di /gate: sesuaikan tes yang mencari tampilan lama Counting Jar kelas 1 atau tombol 🏠)
@@ -160,6 +160,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
     - [x] Patterns & Sequences kelas 1 mode main dipasang di aplikasi (`patterns/grade1.ts`), dicoba dan di-OK Bimo 2026-12-29. Kelas 2 dan 3 tidak berubah. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: sesuaikan tes Patterns yang mengetuk "One more" atau membaca `[data-role="say"]` di kelas 1)
     - [x] Perbaikan mode main: isi adegan di tengah layar (Patterns, Money Shop, Number Line kelas 1), dari catatan Bimo (iPad). Di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser)
     - [x] Fraction Pizza kelas 1 mode main dipasang di aplikasi (`fractions/grade1.ts`), tanpa mockup. Kelas 2-6 tidak berubah. Dicoba dan di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: cek tes Fraction Pizza kelas 1 dan "Show me")
+    - [x] Shape Spotter kelas 1 mode main dipasang di aplikasi (`shapes/grade1.ts`), tanpa mockup. Kelas 2-6 tidak berubah. Menunggu dicoba Bimo. Tes ditunda ke /gate (cek tipe kode bersih, belum dicoba di browser; di /gate: perbaiki error `tsc` di `tests/ui/toy-fullscreen.test.ts:39`, cek tes dan "Show me" Shape Spotter kelas 1)
   - [x] Perbaikan suara di HP dan tablet (suara dibuka pada ketukan pertama, `speech.ts` dan `sfx.ts`), dicoba dan di-OK Bimo 2026-12-29. Tes ditunda ke /gate (cek tipe bersih; di /gate: jalankan tes baru di `tests/core/speech.test.ts`)
 - [x] T4 Art & Design kelas 1-3 (5 mainan, satu gelombang per sesi; peta `docs/curriculum/art-design.md`)
   - [x] A1 Color Lab kelas 1-2 (2 kode: 1Mk.01 campur warna, 2Mk.01 nada terang dan gelap; Explore pot cat dan tambah putih/hitam; Challenge kartu emoji dan petak warna). Tes ditunda ke /gate. Disetujui Bimo

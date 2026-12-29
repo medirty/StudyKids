@@ -1,12 +1,14 @@
 // Shape Spotter grades 1-3 as pop-up book scenes (approved mockup phase2-shapes-popup.html).
+// Grade 1 has its own page (grade1.ts).
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
+import type { QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { FACE_PRINTS, SHAPES, THREE_D, cornersOf, type ShapeId } from './data';
 import { button, h } from '../../../ui/dom';
 import { L, friend } from '../measureIt/art';
 import { chooser, tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { BLUE_SKY, PALE_GREEN, sad, type Hoho } from '../mirrorMove/page';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 
 const INK = '#3a2a24';
 const CREAM = '#fdeccd';
@@ -28,12 +30,12 @@ function page(st: Stage2D, sky: string) {
 const guide = (st: Stage2D) => st.hohoAt(34, 396, 0.4);
 const cut = (st: Stage2D, parent: Element = st.svg, cls = '') => st.paper(st.el('g', cls ? { class: cls } : {}, parent));
 /** A paper card, centred on x,y. */
-function paper(st: Stage2D, x: number, y: number, w: number, ht: number, fill = WHITE, parent: Element = st.svg, rx = 12) {
+export function paper(st: Stage2D, x: number, y: number, w: number, ht: number, fill = WHITE, parent: Element = st.svg, rx = 12) {
   const o = cut(st, parent);
   st.el('rect', { x: x - w / 2, y: y - ht / 2, width: w, height: ht, rx, fill, stroke: INK, 'stroke-width': 2.5 }, o);
   return o;
 }
-function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
+export function word(st: Stage2D, x: number, y: number, t: string | number, size = 17, parent: Element = st.svg, fill = INK) {
   const e = st.el('text', { x, y, 'font-size': size, fill }, parent, t);
   e.style.pointerEvents = 'none';
   return e;
@@ -53,12 +55,12 @@ const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { t
 const clickOn = (e: Element) => e.dispatchEvent(new Event('click'));
 
 // ---------- flat shapes ----------
-type Flat = 'circle' | 'triangle' | 'square' | 'rectangle' | 'pentagon' | 'hexagon' | 'octagon';
+export type Flat = 'circle' | 'triangle' | 'square' | 'rectangle' | 'pentagon' | 'hexagon' | 'octagon';
 const around = (n: number, r: number, turn = 0): Pt[] => Array.from({ length: n }, (_, i) => {
   const a = -Math.PI / 2 + turn + i * 2 * Math.PI / n;
   return [+(r * Math.cos(a)).toFixed(1), +(r * Math.sin(a)).toFixed(1)];
 });
-const FLAT: Record<Flat, { c: string; p?: (r: number) => Pt[] }> = {
+export const FLAT: Record<Flat, { c: string; p?: (r: number) => Pt[] }> = {
   circle: { c: CORAL },
   triangle: { c: GOLD, p: r => [[0, -r], [r, r * 0.75], [-r, r * 0.75]] },
   square: { c: BLUE, p: r => { const a = r * 0.82; return [[-a, -a], [a, -a], [a, a], [-a, a]]; } },
@@ -72,7 +74,7 @@ const flatD = (id: Flat, r: number) => {
   const f = FLAT[id].p;
   return f ? dOf(f(r)) : `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 };
-function flatCut(st: Stage2D, id: Flat, r: number, parent: Element, fill = FLAT[id].c) {
+export function flatCut(st: Stage2D, id: Flat, r: number, parent: Element, fill = FLAT[id].c) {
   const c = cut(st, parent);
   st.el('path', { d: flatD(id, r), fill, stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, c);
   return c;
@@ -88,7 +90,7 @@ const SOLID: Record<string, { c: string; hull: string; f: [string, string][] }> 
   cone: { c: GOLD, hull: 'M0 -42L34 26A34 13 0 0 1 -34 26Z', f: [['M0 -42L34 26A34 13 0 0 1 -34 26Z', ''], ['M0 -42L34 26L10 36Z', 'd']] },
   pyramid: { c: CORAL, hull: 'M0 -42L42 20L2 42L-42 24Z', f: [['M0 -42L-42 24L2 42Z', ''], ['M0 -42L2 42L42 20Z', 'd']] },
 };
-function solidCut(st: Stage2D, id: ShapeId, k: number, parent: Element) {
+export function solidCut(st: Stage2D, id: ShapeId, k: number, parent: Element) {
   const c = cut(st, parent), g = st.el('g', { transform: `scale(${k})` }, c);
   for (const [d, shade] of SOLID[id].f) {
     st.el('path', { d, fill: SOLID[id].c, stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
@@ -107,12 +109,12 @@ const THING: Record<string, string> = {
   cuboid: `<path d="M-36 -6L-20 -20H36V14L20 28H-36Z" fill="#f6b45e" ${K}/><path d="M-36 -6H20V28M20 -6L36 -20" fill="none" ${K}/><path d="M-22 4H6" stroke="${WHITE}" stroke-width="6"/>`,
   pyramid: `<path d="M0 -34L-36 22L2 34Z" fill="#f4c979" ${K}/><path d="M0 -34L2 34L36 18Z" fill="#d9a25f" ${K}/><path d="M-8 26L-2 4L6 29Z" fill="#8a5a34" ${K}/>`,
 };
-function thingCut(st: Stage2D, id: ShapeId, parent: Element, k = 1) {
+export function thingCut(st: Stage2D, id: ShapeId, parent: Element, k = 1) {
   const c = cut(st, parent);
   c.innerHTML = `<g transform="scale(${k})">${THING[id]}</g>`;
   return c;
 }
-function turtle(st: Stage2D, x: number, y: number, k: number) {
+export function turtle(st: Stage2D, x: number, y: number, k: number) {
   const o = st.g(x, y);
   o.classList.add('mi-ghost');
   cut(st, st.el('g', { class: 'mi-bob' }, o)).innerHTML = friend('Turtle', 'calm', k);
@@ -128,12 +130,12 @@ function shaped(st: Stage2D, x: number, y: number, d: string, label: string, fn:
   st.el('rect', { x: -hit / 2, y: -hit / 2, width: hit, height: hit, fill: 'transparent' }, o);
   return tap(o, label, fn) as Piece;
 }
-const flatBtn = (st: Stage2D, x: number, y: number, id: Flat, r: number, label: string, fn: () => void, parent: Element = st.svg) =>
+export const flatBtn = (st: Stage2D, x: number, y: number, id: Flat, r: number, label: string, fn: () => void, parent: Element = st.svg) =>
   shaped(st, x, y, flatD(id, r), label, fn, b => flatCut(st, id, r, b), parent, Math.max(56, r * 2.3));
-const solidBtn = (st: Stage2D, x: number, y: number, id: ShapeId, k: number, label: string, fn: () => void, parent: Element = st.svg, hit = 100 * k) =>
+export const solidBtn = (st: Stage2D, x: number, y: number, id: ShapeId, k: number, label: string, fn: () => void, parent: Element = st.svg, hit = 100 * k) =>
   shaped(st, x, y, SOLID[id].hull, label, fn, b => solidCut(st, id, k, b), parent, hit, 1.22 * k);
 /** A square paper button with words or a drawing on it. */
-function boxBtn(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (parent: Element) => void, parent: Element = st.svg) {
+export function boxBtn(st: Stage2D, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (parent: Element) => void, parent: Element = st.svg) {
   const o = st.g(x, y, parent);
   o.classList.add('sh-pick');
   st.el('rect', { class: 'mi-ring', x: -w / 2 - 4, y: -ht / 2 - 4, width: w + 8, height: ht + 8, rx: 16 }, o);
@@ -159,102 +161,6 @@ const shapeWith = (st: Stage2D, parent: Element, n: number, pull: number, fill: 
 
 // ---------- Explore ----------
 type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say, tools: HTMLElement) => void];
-
-/** Grade 1: a turtle walks round the edge and counts the corners. */
-function walkTopic(st: Stage2D, _ctx: ToyContext, say: Say) {
-  page(st, PALE_GREEN);
-  guide(st);
-  const area = st.el('g'), row = st.el('g');
-  let job = 0;
-  const show = async (id: Flat) => {
-    const me = ++job;
-    area.replaceChildren();
-    paper(st, 200, 62, 384, 40, WHITE, area);
-    word(st, 200, 68, id, 26, area);
-    popUp(st, flatCut(st, id, 92, st.g(200, 200, area)), 0);
-    const p = FLAT[id].p?.(92);
-    const bug = turtle(st, 200, 108, 0.22);
-    area.append(bug);
-    if (!p) {
-      say('Circle. It is round. No corners!');
-      st.play(bug, Array.from({ length: 25 }, (_, i) => {
-        const a = i / 24 * 6.283;
-        return { transform: `translate(${200 + 92 * Math.sin(a)}px,${200 - 92 * Math.cos(a)}px)` };
-      }), { duration: 2600 });
-      return;
-    }
-    st.place(bug, 200 + p[0][0], 200 + p[0][1]);
-    say(`${id}. Count the corners!`);
-    await st.wait(900);
-    for (let i = 0; i < p.length; i++) {
-      if (me !== job || !st.alive()) return;
-      const q = p[(i + 1) % p.length];
-      await st.go(bug, 200 + q[0], 200 + q[1], { ms: 600, ease: 'ease-in-out' });
-      if (me !== job || !st.alive()) return;
-      st.el('line', { x1: 200 + p[i][0], y1: 200 + p[i][1], x2: 200 + q[0], y2: 200 + q[1], stroke: RED, 'stroke-width': 9, 'stroke-linecap': 'round' }, area);
-      const n = st.g(200 + q[0], 200 + q[1], area);
-      st.el('circle', { r: 17, fill: WHITE, stroke: INK, 'stroke-width': 2.5 }, n);
-      word(st, 0, 7, i + 1, 20, n);
-      say(String(i + 1));
-    }
-  };
-  (['circle', 'triangle', 'square', 'rectangle'] as const).forEach((id, i) =>
-    flatBtn(st, 128 + i * 76, 338, id, 26, id, () => void show(id), row).setAttribute('data-shape', id));
-  void show('triangle');
-}
-
-/** Grade 1: things at home turn into solids. */
-function thingsTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, BLUE_SKY);
-  guide(st);
-  note(st, 'Tap a thing!');
-  paper(st, 200, 318, 388, 10, '#8a5a34');
-  paper(st, 200, 204, 388, 10, '#8a5a34');
-  const area = st.el('g');
-  const WHAT: Record<string, string> = { sphere: 'A ball is a sphere.', cube: 'A dice is a cube.', cylinder: 'A tin is a cylinder.', cone: 'A party hat is a cone.' };
-  (['sphere', 'cube', 'cylinder', 'cone'] as const).forEach((id, i) => {
-    boxBtn(st, 68 + i * 88, 164, 80, 80, `Thing ${i + 1}`, () => {
-      area.replaceChildren();
-      ctx.sfx.tick();
-      const c = st.g(200, 272, area), was = st.el('g', {}, c), now = st.el('g', {}, c);
-      thingCut(st, id, was, 1.2);
-      solidCut(st, id, 1, now);
-      st.play(was, [{ opacity: 1, scale: '1 1' }, { opacity: 0, scale: '.1 1' }], { duration: 500, fill: 'forwards' });
-      st.play(now, [{ opacity: 0, scale: '.1 1' }, { opacity: 0, scale: '.1 1', offset: 0.5 }, { opacity: 1, scale: '1 1' }], { duration: 1000, fill: 'backwards' });
-      if (still()) was.remove();
-      paper(st, 200, 356, 200, 36, '#ffd766', area);
-      word(st, 200, 363, SHAPES[id].name, 22, area);
-      say(WHAT[id]);
-    }, o => thingCut(st, id, st.el('g', { class: 'mi-bob' }, o)));
-  });
-  say('Tap a thing. See its shape!');
-}
-
-/** Grade 1: roll or slide down the hill. */
-function rollTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, CREAM);
-  guide(st);
-  note(st, 'Does it roll?');
-  st.piece(`<path d="M10 150L390 292V310H10Z" fill="#9fd57a" ${L}/>`, 0);
-  const area = st.el('g');
-  (['sphere', 'cube', 'cylinder', 'cuboid'] as const).forEach((id, i) =>
-    solidBtn(st, 128 + i * 76, 350, id, 0.55, SHAPES[id].name, () => {
-      area.replaceChildren();
-      const o = st.g(56, 128, area), t = st.el('g', {}, o);
-      solidCut(st, id, 0.6, t);
-      const rolls = id === 'sphere' || id === 'cylinder';
-      ctx.sfx.tick();
-      if (rolls) {
-        void st.go(o, 344, 236, { ms: 1500, ease: 'ease-in' });
-        st.play(t, [{ rotate: '0deg' }, { rotate: '900deg' }], { duration: 1500 });
-      } else {
-        void st.go(o, 190, 178, { ms: 1400, ease: 'cubic-bezier(.2,.8,.3,1)' });
-        t.style.rotate = '20deg';
-      }
-      say(`${SHAPES[id].name}. It ${rolls ? 'rolls!' : 'slides.'}`);
-    }, st.svg, 70).setAttribute('data-shape', id));
-  say('Tap a shape. Roll or slide?');
-}
 
 /** Grade 2: pop a number on every corner. */
 function cornerTopic(st: Stage2D, ctx: ToyContext, say: Say) {
@@ -424,13 +330,13 @@ function printTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 const TOPICS: Record<number, Topic[]> = {
-  1: [['Corners', walkTopic], ['Things', thingsTopic], ['Roll', rollTopic]],
   2: [['Corners', cornerTopic], ['Circle', pondTopic], ['Cube', cubeTopic]],
   3: [['Regular', pullTopic], ['Faces', printTopic]],
 };
 
 export function sceneExplore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[1];
+  if (ctx.stage === 1) return grade1Explore(ctx, speak);
+  const topics = TOPICS[ctx.stage] ?? TOPICS[2];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div'), tools = h('div');
@@ -482,32 +388,6 @@ function picks(st: Stage2D, ctx: ToyContext, pip: Hoho, add: (ch: (key: string, 
       onRight?.();
     },
   };
-}
-
-/** Grade 1: the named flat shape is a part of the robot; a solid sits on the toy shelf. */
-function findGame(st: Stage2D, q: FindQuestion, ctx: ToyContext): Game {
-  if (SHAPES[q.target].dim === 2) {
-    page(st, BLUE_SKY);
-    const pip = guide(st);
-    paper(st, 62, 148, 84, 84);
-    flatCut(st, q.target as Flat, 26, st.g(62, 148));
-    const AT: Record<string, [number, number, number]> = { square: [176, 303, 62], circle: [176, 210, 42], triangle: [176, 138, 40], rectangle: [312, 300, 40] };
-    return picks(st, ctx, pip, add => {
-      for (const id of ['square', 'circle', 'triangle', 'rectangle'] as const) {
-        const [x, y, r] = AT[id];
-        add(id, pick => { const e = flatBtn(st, x, y, id, r, `Part ${id}`, pick); e.dataset.shape = id; return e; });
-      }
-    });
-  }
-  page(st, PALE_GREEN);
-  const pip = guide(st);
-  paper(st, 200, 200, 388, 12, '#8a5a34');
-  paper(st, 200, 332, 388, 12, '#8a5a34');
-  return picks(st, ctx, pip, add => q.options.forEach((id, i) => add(id, pick => {
-    const e = solidBtn(st, 110 + (i % 2) * 180, 144 + Math.floor(i / 2) * 132, id, 1, `Solid ${i + 1}`, pick);
-    e.dataset.shape = id;
-    return e;
-  })));
 }
 
 function cornersGame(st: Stage2D, q: QuizQuestion, ctx: ToyContext, id: Flat): Game {
@@ -592,8 +472,7 @@ function mendGame(st: Stage2D, ctx: ToyContext, n: number, start: number, tools:
   };
 }
 
-function gameFor(st: Stage2D, q: ShapeQuestion, ctx: ToyContext, tools: HTMLElement): Game {
-  if (q.kind !== 'quiz') return findGame(st, q, ctx);
+function gameFor(st: Stage2D, q: QuizQuestion, ctx: ToyContext, tools: HTMLElement): Game {
   const v = q.view!;
   switch (v.type) {
     case 'corners': return cornersGame(st, q, ctx, v.id as Flat);
@@ -605,7 +484,7 @@ function gameFor(st: Stage2D, q: ShapeQuestion, ctx: ToyContext, tools: HTMLElem
   }
 }
 
-function build(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext) {
+function build(el: HTMLElement, q: QuizQuestion, ctx: ToyContext) {
   const st = createStage(), tools = h('div'), game = gameFor(st, q, ctx, tools);
   // The question sits above the picture, so the empty top of the page is cut off to keep Check in reach.
   // A slider needs room under the picture, so that page is cut shorter at the bottom too.
@@ -616,6 +495,8 @@ function build(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext) {
 }
 
 export function gameChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): ChallengeView<string | null> {
+  // Only grade 1 asks "find" questions.
+  if (q.kind !== 'quiz') return grade1Challenge(el, q, ctx);
   let made = build(el, q, ctx);
   return {
     // Check calls this: the scene then shows what the child's answer does.
@@ -631,6 +512,7 @@ export function gameChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext
 }
 
 export function gameShow(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): View {
+  if (q.kind !== 'quiz') return grade1Show(el, q, ctx);
   const made = build(el, q, ctx);
   made.game.choose(q.target);
   made.game.react(true);

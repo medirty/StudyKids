@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: perbaikan layar penuh di laptop menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: Shape Spotter kelas 1 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Layar penuh (Math kelas 1, misalnya Fraction Pizza): di laptop, klik tab topik pakai mouse/touchpad, Chrome tidak boleh jadi layar penuh. Di HP/iPad, ketuk dengan jari, bilah alamat tetap tersembunyi.
+- [ ] Shape Spotter kelas 1, mode main (Math). Explore: tab Corners (kura-kura keliling bangun), Things (ketuk benda jadi bangun ruang), Roll (gelinding atau meluncur). Challenge: ketuk bagian robot atau benda di rak, lalu Check; coba juga "Show me" di halaman hasil. Coba tegak dan miring: layar terisi, tanpa menggulir.
