@@ -18,4 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Mockup Number Line Hops kelas 1 mode main (Explore dan Challenge): jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-numberline.html, coba tiap ukuran layar (HP, HP miring, iPad).
+- [ ] Mockup Number Line Hops kelas 1 mode main (Explore dan Challenge): jalankan `npm run dev`, buka http://localhost:5173/docs/superpowers/mockups/phase2-mode-main-numberline.html, coba tiap ukuran layar (HP, HP miring, iPad). Perbaikan layar tegak (HP dan iPad): daun teratai dan barisnya tidak lagi berdesakan; di iPad tegak empat kartu trik jadi satu baris.
