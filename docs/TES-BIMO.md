@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Fraction Pizza kelas 1 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: perbaikan layar penuh di laptop menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,8 +15,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- Bug: kenapa ketika menekan pilihan topik, mapel apa aja, di laptop, membuat chrome jadi full screen?
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Fraction Pizza kelas 1 (mode main): coba ketiga tab Explore (Cut it, Share, Join) dan beberapa soal Challenge serta "Show me", di HP tegak dan miring. Tidak boleh perlu menggulir.
+- [ ] Layar penuh (Math kelas 1, misalnya Fraction Pizza): di laptop, klik tab topik pakai mouse/touchpad, Chrome tidak boleh jadi layar penuh. Di HP/iPad, ketuk dengan jari, bilah alamat tetap tersembunyi.
