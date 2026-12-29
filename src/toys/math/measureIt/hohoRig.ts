@@ -1,5 +1,5 @@
 // Hoho as a jointed paper puppet. Poses from docs/superpowers/mockups/phase2-hoho-gerak.html:
-// comic timing (12 drawings a second) and no limb is ever stretched, the joint slides instead.
+// comic poses drawn smoothly (every screen frame), and no limb is ever stretched, the joint slides instead.
 import { HOHO } from './art';
 
 /** Angles in degrees. A positive aL / negative aR swings the wing out; oL / oR slide a shoulder outward. */
@@ -54,8 +54,6 @@ function poseAt(keys: Pose[], times: number[], t: number): Pose {
   return p;
 }
 
-const STEP = 1000 / 12;
-
 /** Builds the puppet inside `root`. With `calm` (reduced motion) it only changes pose. */
 export function hohoRig(root: SVGElement, calm: boolean, alive: () => boolean) {
   root.innerHTML = `<g data-j="all"><g data-j="footL">${HOHO.foot(80)}</g><g data-j="footR">${HOHO.foot(120)}</g><g data-j="upper">${HOHO.torso()}`
@@ -66,7 +64,9 @@ export function hohoRig(root: SVGElement, calm: boolean, alive: () => boolean) {
   const drawn = new Map<Element, string>();
   const fill = (e: Element, key: string, markup: () => string) => { if (drawn.get(e) !== key) { e.innerHTML = markup(); drawn.set(e, key); } };
 
+  let shown: Pose;
   function draw(p: Pose) {
+    shown = p;
     all.setAttribute('transform', `translate(100 ${207 + p.y}) scale(${p.sx} ${p.sy}) translate(-100 -207)`);
     upper.setAttribute('transform', `rotate(${p.sway} 100 200)`);
     head.setAttribute('transform', `translate(${p.hx} ${p.hy}) rotate(${p.head} 100 146)`);
@@ -87,39 +87,40 @@ export function hohoRig(root: SVGElement, calm: boolean, alive: () => boolean) {
     }
   }
 
-  let mood = 'calm', action: { keys: Pose[]; times: number[]; start: number } | null = null;
+  let mood = 'calm', action: { keys: Pose[]; times: number[]; start: number } | null = null, idleFrom = performance.now();
   const base = (): Pose => ({ ...REST, ...BASE[mood] });
+  // Every movement starts from the pose on screen, so nothing ever snaps.
   const act = (keys: Key[]) => {
-    if (calm) return;
-    const from = base();
-    action = { keys: keys.map(({ t: _, ...k }) => ({ ...from, ...k })), times: keys.map(k => k.t), start: performance.now() };
+    const to = base();
+    action = { keys: keys.map(({ t: _, ...k }, i) => i ? { ...to, ...k } : shown), times: keys.map(k => k.t), start: performance.now() };
   };
 
   draw(base());
   if (!calm) {
     act(WAVE); // he waves when the page opens
-    const timer = setInterval(() => {
-      if (!alive()) return clearInterval(timer);
+    const frame = () => {
+      if (!alive()) return;
       const now = performance.now();
       if (action) {
         const t = (now - action.start) / 1000;
         draw(poseAt(action.keys, action.times, t));
-        if (t > action.times[action.times.length - 1]) action = null;
-      } else { // breathing
-        const p = base(), b = Math.sin(now / 1000 * 3.2);
+        if (t > action.times[action.times.length - 1]) { action = null; idleFrom = now; }
+      } else { // breathing, starting from the resting pose
+        const p = base(), b = Math.sin((now - idleFrom) / 1000 * 3.2);
         draw({ ...p, sy: 1 + b * .018, sx: 1 - b * .012, hy: p.hy + b * -1.4, aL: p.aL + b * 3, aR: p.aR - b * 3 });
       }
-    }, STEP);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   return {
     mood(m: string) {
       const changed = m !== mood;
       mood = m;
-      action = null;
-      draw(base());
-      if (changed && m === 'hmm') act(PUZZLED);
+      if (calm) draw(base());
+      else act(changed && m === 'hmm' ? PUZZLED : [{ t: 0 }, { t: .25 }]);
     },
-    jump() { act(CHEER); },
+    jump() { if (!calm) act(CHEER); },
   };
 }

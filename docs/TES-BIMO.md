@@ -17,3 +17,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Measure It kelas 1: gerak Hoho sekarang halus (lambai saat halaman dibuka, lompat saat benar, bingung saat salah), tidak patah-patah dan tidak melompat saat ganti pose.
