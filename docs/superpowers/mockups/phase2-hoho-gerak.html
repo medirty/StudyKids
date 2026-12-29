@@ -90,24 +90,28 @@ function face(mood) {
 const whole = document.getElementById('whole');
 whole.innerHTML = `<g id="puppet">
   <g id="footL">${foot(80)}</g><g id="footR">${foot(120)}</g>
-  <g id="torso">${cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z', '#6D5BD0', '#4C3FA6')}${O(100, 174, 25, 21, '#F4ECFF', '')}${line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0', 3.5, '#B9A8F0')}</g>
+  <g id="upper"><g id="torso">${cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z', '#6D5BD0', '#4C3FA6')}${O(100, 174, 25, 21, '#F4ECFF', '')}${line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0', 3.5, '#B9A8F0')}</g>
   <g id="backL"></g><g id="backR"></g>
   <g id="head">${cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z', '#6D5BD0', '#4C3FA6', [64, 44])}
     <g id="eyes">${O(72, 88, 31, 33, '#F4ECFF', '')}${O(128, 88, 31, 33, '#F4ECFF', '')}</g><g id="face"></g></g>
-  <g id="frontL"></g><g id="frontR"></g>
+  <g id="frontL"></g><g id="frontR"></g></g>
 </g>`;
 const $ = id => document.getElementById(id);
 
 /* Satu pose. Sudut dalam derajat; sayap kiri positif = naik ke samping, kanan negatif = naik ke samping. */
-const REST = { x: 0, y: 0, sx: 1, sy: 1, head: 0, hx: 0, hy: 0, look: 0, aL: 0, aR: 0, fL: 0, fR: 0, oL: 0, oR: 0, arms: 'calm', armsR: '', front: '', mood: 'calm' };
+const REST = { x: 0, y: 0, sx: 1, sy: 1, head: 0, hx: 0, hy: 0, look: 0, aL: 0, aR: 0, fL: 0, fR: 0, oL: 0, oR: 0, sway: 0, arms: 'calm', armsR: '', front: '', mood: 'calm' };
 const k = (t, p) => ({ t, ...REST, ...p });
 
 const ACTIONS = {
   Lambai: [
-    k(0), k(.16, { head: 5, aL: -18, sy: .96, sx: 1.03 }),
-    ...[[.34, 14], [.52, -20], [.70, 14], [.88, -20], [1.08, 10]].map(([t, a]) =>
-      k(t, { head: a > 0 ? 13 : 9, hx: 6, hy: -4, arms: 'up', armsR: 'calm', aL: a, oL: 8, front: 'L', mood: 'happy', y: t === .34 ? -6 : 0 })),
-    k(1.34, { aL: -6, head: 3 }), k(1.55),
+    k(0), k(.16, { head: 5, sway: -7, aL: -18, sy: .96, sx: 1.03 }),
+    /* sayap naik: badan condong menjauh; sayap turun: badan condong mendekat. Kaki mengetuk bergantian. */
+    ...[[.36, -6], [.58, -34], [.80, -6], [1.02, -34], [1.24, -8]].map(([t, a]) => {
+      const up = a > -15;
+      return k(t, { sway: up ? 12 : -5, head: up ? 8 : -3, hx: up ? 6 : 1, hy: up ? -4 : 2, sy: up ? 1.04 : .96, sx: up ? .98 : 1.03,
+        y: up ? -7 : 0, fL: up ? -9 : 0, fR: up ? 0 : -5, arms: 'up', armsR: 'calm', aL: a, aR: up ? -14 : 4, oL: up ? 14 : 8, front: 'L', mood: 'happy' });
+    }),
+    k(1.46, { sway: -4, aL: -6, head: -3 }), k(1.62, { sway: 2 }), k(1.78),
   ],
   Tunjuk: [
     k(0), k(.18, { x: -10, head: -8, aR: 22, sy: .96, look: -3 }),
@@ -149,7 +153,7 @@ const ACTIONS = {
   }), k(2)],
   'Cara sekarang': [k(0), k(.17, { y: -34, sx: .95, sy: 1.08 }), k(.35, { sx: 1.12, sy: .88 }), k(.52), k(.69, { y: -34, sx: .95, sy: 1.08 }), k(.87, { sx: 1.12, sy: .88 }), k(1.04)],
 };
-const NUM = ['x', 'y', 'sx', 'sy', 'head', 'hx', 'hy', 'look', 'aL', 'aR', 'fL', 'fR', 'oL', 'oR'];
+const NUM = ['x', 'y', 'sx', 'sy', 'head', 'hx', 'hy', 'look', 'aL', 'aR', 'fL', 'fR', 'oL', 'oR', 'sway'];
 
 const last = {};
 function set(id, html) { if (last[id] !== html) { $(id).innerHTML = html; last[id] = html; } }
@@ -159,6 +163,7 @@ function draw(p) {
   whole.setAttribute('transform', `translate(${200 + p.x} ${265 + p.y}) scale(${p.sx} ${p.sy}) translate(-100 -207)`);
   $('head').setAttribute('transform', `translate(${p.hx} ${p.hy}) rotate(${p.head} 100 146)`);
   $('face').setAttribute('transform', `translate(${p.look} 0)`);
+  $('upper').setAttribute('transform', `rotate(${p.sway} 100 200)`);
   $('footL').setAttribute('transform', `translate(0 ${p.fL})`);
   $('footR').setAttribute('transform', `translate(0 ${p.fR})`);
   const frontL = p.front.includes('L'), frontR = p.front.includes('R');
