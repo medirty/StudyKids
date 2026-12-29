@@ -1,7 +1,7 @@
 // Source Sleuth as pop-up book scenes (approved mockup phase2-sourcesleuth-popup.html). The picture is
 // the button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore1, Explore2, Explore3, ExploreAll, SleuthAnswer, SleuthQuestion } from '../../../packs/gp/sourceSleuth';
+import type { Explore2, Explore3, ExploreAll, SleuthAnswer, SleuthQuestion } from '../../../packs/gp/sourceSleuth';
 import { friend } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
@@ -12,8 +12,8 @@ import { C, CLOUD, DROP, HEART, LEAFY, line, P, POT } from '../whoseView/art';
 import { card } from '../questionQuest/art';
 import { wrap } from '../questionQuest/scenes';
 import {
-  BAKER, BOOK, BREAD, BULB, CHECKED, DOC, EXPERT, FACT_ART, FISH_ART, FRIEND, GARDENER, HELPER, KID_ME, PLANET,
-  PROOF_ART, QUESTION_ART, RAINBOW, SHELF, SNOW, SOURCE_ART, SUBJECT_ART, SWIM, TAG, TOPIC_PICTURE, UNKNOWN,
+  BAKER, BREAD, BULB, CHECKED, DOC, EXPERT, FACT_ART, FISH_ART, FRIEND, GARDENER, PLANET,
+  PROOF_ART, RAINBOW, SNOW, SOURCE_ART, SUBJECT_ART, SWIM, TAG, TOPIC_PICTURE, UNKNOWN,
   VOLCANO, WARM_EGG, YES, type Pictured,
 } from './art';
 
@@ -38,8 +38,8 @@ const fall = (st: Stage2D, e: Art, delay = 0) => forever(st, e.b, [{ translate: 
 const beat = (st: Stage2D, e: Art) => forever(st, e.b, [{ scale: '.8' }, { scale: '1.15' }], 600, { direction: 'alternate' });
 const rock = (st: Stage2D, e: Art, d: number, ms: number) => forever(st, e.b, [{ rotate: `${-d}deg` }, { rotate: `${d}deg` }], ms, { direction: 'alternate' });
 
-// ---------- grade 1 Explore: open the book, or watch a person work ----------
-const PAGES: Record<string, (st: Stage2D, c: Element) => void> = {
+// ---------- grade 1 Explore drawings: a page of the book, or a person at work (grade1.ts) ----------
+export const PAGES: Record<string, (st: Stage2D, c: Element) => void> = {
   volcano(st, c) {
     art(st, c, VOLCANO, 0, 8, 1.2);
     [-16, 0, 16].forEach((x, i) => rise(st, art(st, c, DROP.replace('#4fb3ea', '#ff8a3c'), x, -42), 800 + i * 200));
@@ -53,7 +53,7 @@ const PAGES: Record<string, (st: Stage2D, c: Element) => void> = {
     [[-80, -30], [76, 24], [60, -40]].forEach(([x, y], i) => beat(st, art(st, c, C(0, 0, 4 + i, '#ffe27a'), x, y)));
   },
 };
-const PEOPLE: Record<string, { figure: string; work: (st: Stage2D, c: Element) => void }> = {
+export const PEOPLE: Record<string, { figure: string; work: (st: Stage2D, c: Element) => void }> = {
   doctor: { figure: DOC, work(st, c) { art(st, c, DOC, -50, 44, 1.7); beat(st, art(st, c, HEART, 40, -4, 2.4)); } },
   baker: {
     figure: BAKER,
@@ -73,44 +73,6 @@ const PEOPLE: Record<string, { figure: string; work: (st: Stage2D, c: Element) =
     },
   },
 };
-
-function helpers(page: Page, set: Explore1) {
-  const { st, ctx, say, later } = page;
-  const tell = finisher(page, 200, 200);
-  const seen = new Set<string>(), stage = st.g(0, 0);
-  let n = 0;
-  const found = (key: string) => {
-    seen.add(key);
-    if (seen.size === set.people.length + 1) later(2600, () => tell(set.done.short, set.done.long, true));
-  };
-  const show = (draw: (c: Element) => void, fill: string) => {
-    stage.replaceChildren();
-    popUp(st, art(st, stage, card(330, 224, fill, 26), 200, 152).b);
-    draw(art(st, stage, '', 200, 150).b);
-  };
-  const book: Art = pic(st, 62, 346, 104, 120, set.open, 'book', () => {
-    const p = set.pages[n++ % set.pages.length];
-    ctx.sfx.tick();
-    st.play(book.b, [{ rotate: '-8deg' }, { rotate: '8deg' }, { rotate: '0deg' }], { duration: 350 });
-    show(c => PAGES[p.id](st, c), '#d8efff');
-    say(p.short, p.long);
-    found('book');
-  }, b => { art(st, b, BOOK, 0, -6, 1.6); word(st, b, 0, 54, set.book, 16); });
-  book.removeAttribute('aria-pressed');
-  set.people.forEach((person, i) => {
-    const { figure, work } = PEOPLE[person.id];
-    const o: Art = pic(st, 154 + i * 92, 346, 86, 120, person.name, 'line', () => {
-      ctx.sfx.tick();
-      st.play(o.b, HOP, { duration: 400 });
-      show(c => work(st, c), '#fff1d8');
-      say(person.name, person.long);
-      found(person.id);
-    }, b => { art(st, b, figure, 0, 34, 1.15); word(st, b, 0, 54, person.name, 16); });
-    o.removeAttribute('aria-pressed');
-  });
-  popUp(st, art(st, stage, KID_ME, 200, 230, 1.8).b);
-  say(set.intro.short, set.intro.long);
-}
 
 // ---------- grade 2 Explore: a funny message, fixed by switching the three clues on ----------
 const WING = P('M0 0 C-20 -40 -66 -38 -62 -8 C-52 -2 -44 6 -38 -2 C-30 8 -20 4 -16 -4 C-10 6 -4 4 0 0Z', '#fffdf7');
@@ -335,8 +297,7 @@ function proofDays(page: Page, set: Explore3['proof']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const topics: Topic[] = ctx.stage === 1 ? [['', '#c9ecf7', '#cfe3a4', 500, p => helpers(p, set[1])]]
-    : ctx.stage === 2 ? [['', '#c9ecf7', '#cfe3a4', 520, p => fixMessage(p, set[2])]]
+  const topics: Topic[] = ctx.stage === 2 ? [['', '#c9ecf7', '#cfe3a4', 520, p => fixMessage(p, set[2])]]
       : [[set[3].sources.tab, '#c9ecf7', '#cfe3a4', 500, p => twoPages(p, set[3].sources)], [set[3].proof.tab, '#c9ecf7', '#cfe3a4', 500, p => proofDays(p, set[3].proof)]];
   return scenePages(el, ctx, topics);
 }
@@ -349,69 +310,6 @@ type Answer = ChallengeView<SleuthAnswer>;
 function listen(s: Scene, short: string, long: string) {
   s.say(short, long);
   read(s.ctx, long);
-}
-
-/** Grade 1: each question goes to the shelf (look it up) or to a person (ask). */
-function sortWhere(el: HTMLElement, q: Kind<'where'>, ctx: ToyContext): Answer {
-  const right = (a: SleuthAnswer) => q.items.every(i => (a as Record<string, string>)[i.id] === q.correct[i.id]);
-  return challenge<SleuthAnswer>(el, right, ctx, '#f7e4f0', '#cfe3a4', 580, q.prompt, s => {
-    const { st, pip, busy } = s;
-    const placed: Record<string, string> = {};
-    let picked: number | null = null;
-    const binX = [120, 292];
-    q.bins.forEach((bin, k) => {
-      const o = pic(st, binX[k], 375, 160, 184, bin.label, 'bin', () => {
-        if (busy()) return;
-        if (picked === null) return s.say('Tap a picture first.');
-        placed[q.items[picked].id] = bin.id;
-        picked = null;
-        s.ctx.sfx.tick();
-        lay();
-        s.say(Object.keys(placed).length === q.items.length ? 'Now check!' : bin.label);
-      }, b => {
-        art(st, b, card(156, 180, k ? '#fff1d8' : '#e5f6ea'));
-        art(st, b, k ? `<g transform="translate(0 50) scale(1.9)">${HELPER}</g>` : SHELF, 0, -8);
-        word(st, b, 0, 80, bin.label, 18);
-      });
-      o.removeAttribute('aria-pressed');
-    });
-    const home = (i: number): [number, number] => [108 + (i % 2) * 186, 70 + (i >> 1) * 128];
-    const els: Art[] = q.items.map((item, i) => tile(st, ...home(i), 166, 114, QUESTION_ART[item.label], item.label, 'card', () => {
-      if (busy()) return;
-      s.ctx.sfx.tick();
-      if (placed[item.id]) { delete placed[item.id]; picked = null; lay(); } else picked = picked === i ? null : i;
-      els.forEach((e, j) => press(e, picked === j));
-      listen(s, QUESTION_ART[item.label][0], item.label);
-    }));
-    function lay() {
-      const inBin: Record<string, number> = {};
-      els.forEach((e, i) => {
-        press(e, picked === i);
-        const bin = placed[q.items[i].id];
-        if (!bin) return void st.go(e, ...home(i), { ms: 400 });
-        const k = q.bins.findIndex(b => b.id === bin), n = inBin[bin] = (inBin[bin] ?? -1) + 1;
-        void st.go(e, binX[k] - 36 + (n % 2) * 72, 498 + (n >> 1) * 46, { s: 0.42, ms: 500 });
-      });
-    }
-    s.say('Where is the answer?', 'Tap a picture, then tap the shelf to look it up, or the person to ask someone.');
-    const clear = () => { q.items.forEach(i => delete placed[i.id]); picked = null; lay(); };
-    return {
-      has: () => Object.keys(placed).length === q.items.length,
-      answer: () => ({ ...placed }),
-      async act(correct, tries) {
-        if (correct) { els.forEach((e, i) => hop(st, e.b, i * 110)); st.win(200, 230, pip); return; }
-        pip.mood('hmm');
-        const wrong = q.items.map((item, i) => i).filter(i => placed[q.items[i].id] !== q.correct[q.items[i].id]);
-        wrong.forEach(i => shake(st, els[i].b));
-        if (tries >= 2) return;
-        await st.wait(1700);
-        wrong.forEach(i => delete placed[q.items[i].id]);
-        lay();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<SleuthAnswer>;
-  });
 }
 
 /** Grade 2: tap the 2 sources you can trust. */
@@ -503,8 +401,8 @@ function proofPick(el: HTMLElement, q: Kind<'twoSources' | 'proof'>, ctx: ToyCon
   });
 }
 
+/** Grades 2 and 3 (grade 1 is in grade1.ts). */
 export function sceneChallenge(el: HTMLElement, q: SleuthQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'where') return sortWhere(el, q as Kind<'where'>, ctx);
   if (q.kind === 'trust') return trustPick(el, q as Kind<'trust'>, ctx);
   return proofPick(el, q as Kind<'twoSources' | 'proof'>, ctx);
 }

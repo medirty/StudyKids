@@ -4,6 +4,7 @@ import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { ViewQuestion, ViewAnswer };
@@ -14,7 +15,7 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  return (ctx.stage === 1 ? grade1Explore : sceneExplore)(el, ctx, packOf<Pack>(ctx).explore);
 }
 
 function body(el: HTMLElement, q: ViewQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -36,7 +37,7 @@ export const whoseViewEngine: ToyEngine<ViewQuestion, ViewAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-whoseview-popup.html
-  renderChallenge: sceneChallenge,
+  renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : sceneChallenge)(el, q, ctx),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;

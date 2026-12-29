@@ -3,6 +3,7 @@ import type { sourceSleuthPack, SleuthAnswer, SleuthQuestion } from '../../../pa
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { SleuthQuestion, SleuthAnswer };
@@ -13,7 +14,8 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set);
 }
 
 function frame(el: HTMLElement, q: SleuthQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -58,7 +60,7 @@ export const sourceSleuthEngine: ToyEngine<SleuthQuestion, SleuthAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-sourcesleuth-popup.html
-  renderChallenge: sceneChallenge,
+  renderChallenge: (el, q, ctx) => (ctx.stage === 1 && q.kind === 'where' ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;

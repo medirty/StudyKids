@@ -3,8 +3,8 @@ import type { causeChainPack, ChainAnswer, ChainQuestion } from '../../../packs/
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { createTiles } from '../../../ui/kit/tiles';
-import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { ChainQuestion, ChainAnswer };
@@ -15,7 +15,8 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
 const strip = (t: string) => t.replace(/^\S+\s/, '');
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set);
 }
 
 function body(el: HTMLElement, q: ChainQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -37,13 +38,23 @@ export const causeChainEngine: ToyEngine<ChainQuestion, ChainAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-causechain-popup.html
-  renderChallenge: sceneChallenge,
+  renderChallenge: (el, q, ctx) => (q.kind === 'reason' ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;
     return answer.length ? answer.map(strip).join(', ') : 'nothing yet';
   },
   async demonstrate(el, q, ctx) {
+    if (q.kind === 'reason') {
+      const { box, view } = grade1Show(el, q, ctx);
+      box.append(h('p', { class: 'font-display text-xl font-bold text-center text-emerald-700', role: 'demo-answer', text: q.targets.join(' ') }));
+      await sleep(400);
+      if (!box.isConnected) return view; // removed mid-way: stay silent
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, `These two: ${q.targets.join(' and ')}`);
+      await sleep(800);
+      return view;
+    }
     const { root, box } = body(el, q);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
@@ -54,13 +65,6 @@ export const causeChainEngine: ToyEngine<ChainQuestion, ChainAnswer> = {
       tiles.setLocked(true);
       ctx.sfx.tick();
       if (ctx.autoRead) say(ctx, q.note);
-    } else if ('targets' in q) {
-      const ticks = tickCards(box, q.options, () => {});
-      for (const b of ticks.btns) b.disabled = true;
-      for (const t of q.targets) ticks.on.add(t);
-      ticks.paint();
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, `These two: ${q.targets.join(' and ')}`);
     } else {
       const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
       cards.setLocked(true);

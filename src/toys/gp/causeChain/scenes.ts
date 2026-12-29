@@ -1,7 +1,8 @@
-// Cause Chain as pop-up book scenes (approved mockup phase2-causechain-popup.html). The picture is the
-// button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
+// Cause Chain grades 2-3 as pop-up book scenes (approved mockup phase2-causechain-popup.html). The picture
+// is the button and the voice reads the words. Explore words live in the pack, drawings in art.ts. Grade 1
+// lives in grade1.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ChainAnswer, ChainQuestion, Explore1, Explore2, Explore3, ExploreAll } from '../../../packs/gp/causeChain';
+import type { ChainAnswer, ChainQuestion, Explore2, Explore3, ExploreAll } from '../../../packs/gp/causeChain';
 import { L } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
@@ -12,116 +13,23 @@ import { card } from '../questionQuest/art';
 import { stamp, tile } from '../sourceSleuth/scenes';
 import { YES } from '../sourceSleuth/art';
 import {
-  AIR, at, BAGS, BEE, BEEFLOWER, BIKE, BIN, BIRD, BUCKET, C, CLOUD, COAT, DROOPY, DROP, DUCK, EARTH, EFFECT_ART,
-  FIG, FISH, FLOWER, HAT, HOUSE, ICE, line, LITTER, NOCARS, P, POT, PUDDLE, REASON_ART, ROAD, SCENE_ART, SPARK,
-  SPROUT, STEP_ART, SUN, TAPW, TREE, TURTLE, UMBRELLA, WEIGH_ART, type Pictured,
+  AIR, at, BAGS, BEEFLOWER, BIKE, BIN, BIRD, C, CLOUD, DROP, DUCK, EARTH, EFFECT_ART, FIG, FISH, FLOWER, HOUSE, ICE, line,
+  NOCARS, P, PUDDLE, ROAD, SCENE_ART, SPROUT, STEP_ART, SUN, TAPW, TREE, TURTLE, WEIGH_ART, type Pictured,
 } from './art';
 
 /** "🐟 Fish in the river die" → "Fish in the river die". */
 const words = (text: string) => text.slice(text.indexOf(' ') + 1);
-const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
-const beat = (st: Stage2D, e: Art) => forever(st, e.b, [{ scale: '.8' }, { scale: '1.15' }], 600, { direction: 'alternate' });
-const fall = (st: Stage2D, e: Art, ms: number, delay = 0) => forever(st, e.b, [{ translate: '0 -10px', opacity: 0 }, { opacity: 1 }, { translate: '0 14px', opacity: 0 }], ms, { delay });
-const swim = (st: Stage2D, e: Art) => forever(st, e.b, [{ translate: '-8px 0' }, { translate: '8px -3px' }], 900, { direction: 'alternate' });
-const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
+export const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+export const beat = (st: Stage2D, e: Art) => forever(st, e.b, [{ scale: '.8' }, { scale: '1.15' }], 600, { direction: 'alternate' });
+export const fall = (st: Stage2D, e: Art, ms: number, delay = 0) => forever(st, e.b, [{ translate: '0 -10px', opacity: 0 }, { opacity: 1 }, { translate: '0 14px', opacity: 0 }], ms, { delay });
+export const swim = (st: Stage2D, e: Art) => forever(st, e.b, [{ translate: '-8px 0' }, { translate: '8px -3px' }], 900, { direction: 'alternate' });
+export const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
   const a = art(st, parent, markup, x, y, k);
   popUp(st, a.b, delay);
   return a;
 };
 /** A picture button that is not a choice: it does something and never stays chosen. */
-const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
-
-// ---------- grade 1 Explore 1: change the sky, give Kai something ----------
-function weather(page: Page, set: Explore1['wear']) {
-  const { st, ctx, say, pip } = page;
-  let sky = 0, worn: keyof typeof GEAR | null = null;
-  const air = st.g(0, 0), kid = st.g(0, 0), gear = st.g(0, 0);
-  const GEAR = { hat: HAT, umbrella: UMBRELLA, coat: COAT };
-  function paint() {
-    air.replaceChildren(); kid.replaceChildren(); gear.replaceChildren();
-    const now = set.skies[sky].id;
-    if (now === 'sun') beat(st, paper(st, air, SUN, 206, 74, 1.8));
-    else {
-      [110, 228].forEach(x => paper(st, air, CLOUD, x, 70, 1.2));
-      for (let i = 0; i < 8; i++) {
-        const flake = line('M-6 0 H6 M0 -6 V6 M-4 -4 L4 4 M-4 4 L4 -4', '#4fb3ea', 2);
-        fall(st, art(st, air, now === 'rain' ? DROP : flake, 70 + i * 38, 112 + (now === 'rain' ? 0 : (i % 3) * 24), now === 'rain' ? 0.6 : 1), now === 'rain' ? 900 : 1300, i * 137 % 900);
-      }
-    }
-    const result = worn ? set.results[`${now} ${worn}`] : null;
-    const me = paper(st, kid, FIG.boy(result?.mood ?? 'calm'), 200, 330, 2.5);
-    if (worn === 'hat') paper(st, gear, HAT, 200, 148, 1.45);
-    if (worn === 'coat') paper(st, gear, COAT, 200, 286, 1.55);
-    if (worn === 'umbrella') paper(st, gear, UMBRELLA, 262, 152, 2.4);
-    if (!result) return;
-    if (result.mood === 'happy') { hop(st, me.b); pip.mood('happy'); st.burst(200, 150); }
-    else { shake(st, me.b); pip.mood('hmm'); }
-    say(result.short, result.long);
-  }
-  action(pic(st, 334, 78, 110, 92, set.sky, 'sky', () => {
-    sky = (sky + 1) % set.skies.length;
-    ctx.sfx.tick();
-    paint();
-    if (!worn) { pip.mood('calm'); say(set.skies[sky].short, set.skies[sky].long); }
-  }, b => {
-    art(st, b, card(100, 84, '#fffdf7', 20));
-    art(st, b, SUN, -18, -6, 0.6);
-    art(st, b, CLOUD, 14, -2, 0.55);
-    word(st, b, 0, 34, set.sky, 15);
-  }));
-  set.items.forEach((item, i) => action(tile(st, 108 + i * 112, 420, 104, 112, [item.name, GEAR[item.id]], item.name, 'wear', () => {
-    worn = worn === item.id ? null : item.id;
-    ctx.sfx.tick();
-    if (!worn) { pip.mood('calm'); say(set.off.short, set.off.long); }
-    paint();
-  })));
-  paint();
-  say(set.intro.short, set.intro.long);
-}
-
-// ---------- grade 1 Explore 2: three small jobs in the park ----------
-function parkJobs(page: Page, set: Explore1['help']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 200, 200);
-  const done = set.jobs.map(() => false);
-  const areas = set.jobs.map(() => st.g(0, 0));
-  const scenes: Record<string, { icon: string; paint: (a: Element, on: boolean) => void }> = {
-    rubbish: { icon: LITTER, paint: (a, on) => {
-      paper(st, a, BIN, 92, 262, 1.3);
-      if (!on) return void paper(st, a, LITTER, 48, 296, 1.1);
-      hop(st, paper(st, a, DUCK, 52, 292, 0.9).b);
-      paper(st, a, SPARK, 66, 204, 0.7);
-    } },
-    plant: { icon: SPROUT, paint: (a, on) => {
-      paper(st, a, POT, 200, 286, 2);
-      if (!on) return void paper(st, a, DROOPY, 200, 286, 2);
-      paper(st, a, FLOWER, 200, 246, 2);
-      swim(st, paper(st, a, BEE, 236, 178, 0.7));
-      for (let k = 0; k < 3; k++) fall(st, art(st, a, DROP, 176 + k * 22, 180, 0.6), 800, k * 200);
-    } },
-    tap: { icon: TAPW, paint: (a, on) => {
-      paper(st, a, TAPW, 330, 210, 1.6);
-      paper(st, a, BUCKET, 338, 292, 1.3);
-      if (on) return void paper(st, a, SPARK, 372, 190, 0.6);
-      for (let k = 0; k < 5; k++) fall(st, art(st, a, DROP, 346, 238 + k * 6, 0.7), 600, k * 120);
-    } },
-  };
-  const paint = (i: number) => { areas[i].replaceChildren(); scenes[set.jobs[i].id].paint(areas[i], done[i]); };
-  let cheered = false;
-  set.jobs.forEach((job, i) => {
-    paint(i);
-    action(tile(st, 70 + i * 130, 420, 118, 104, [job.name, scenes[job.id].icon], job.name, 'job', () => {
-      done[i] = !done[i];
-      paint(i);
-      ctx.sfx.tick();
-      pip.mood(done[i] ? 'happy' : 'hmm');
-      const told = done[i] ? job : job.undo;
-      say(told.short, told.long);
-      if (!cheered && done.every(Boolean)) { cheered = true; later(3200, () => tell(set.done.short, set.done.long, true)); }
-    }));
-  });
-  say(set.intro.short, set.intro.long);
-}
+export const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
 
 // ---------- grade 2 Explore 1: start something, then tap the newest thing to see what it makes ----------
 const STEPS: Record<string, string> = {
@@ -311,10 +219,8 @@ function pipes(page: Page, set: Explore3['pipe']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const one = set[1], two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 1
-    ? [[one.wear.tab, '#bfe6f7', '#cfe3a4', 520, p => weather(p, one.wear)], [one.help.tab, '#d9f0fb', '#cfe3a4', 520, p => parkJobs(p, one.help)]]
-    : ctx.stage === 2
+  const two = set[2], three = set[3];
+  const topics: Topic[] = ctx.stage === 2
       ? [[two.chain.tab, '#c9ecf7', '#cfe3a4', 520, p => chainGrow(p, two.chain)], [two.park.tab, '#c9ecf7', '#cfe3a4', 520, p => ourPark(p, two.park)]]
       : [[three.ripples.tab, '#fff1d8', '#cfe3a4', 520, p => ripples(p, three.ripples)], [three.pipe.tab, '#c9ecf7', '#cfe3a4', 520, p => pipes(p, three.pipe)]];
   return scenePages(el, ctx, topics);
@@ -328,45 +234,6 @@ type Answer = ChallengeView<ChainAnswer>;
 function listen(s: Scene, short: string, long: string) {
   s.say(short, long);
   read(s.ctx, long);
-}
-
-/** Grade 1: tap the 2 good reasons. */
-function reasons(el: HTMLElement, q: Kind<'reason'>, ctx: ToyContext): Answer {
-  const right = (a: ChainAnswer) => Array.isArray(a) && a.length === q.targets.length && q.targets.every(t => a.includes(t));
-  return challenge<ChainAnswer>(el, right, ctx, '#f7e4f0', '#cfe3a4', 540, q.prompt, s => {
-    const { st, pip, busy } = s;
-    const scene = SCENE_ART[q.lines[0]];
-    art(st, st.svg, card(250, 164, '#fffdf7', 30), 200, 96);
-    popUp(st, art(st, st.svg, FIG[scene.who!]('happy'), 164, 138, 1.5).b);
-    popUp(st, art(st, st.svg, scene.thing, 244, 92, 1.1).b, 200);
-    word(st, st.svg, 200, 166, scene.title, 18);
-    const got: number[] = [];
-    const els: Art[] = q.options.map((text, i) => tile(st, 108 + (i % 2) * 186, 256 + (i >> 1) * 144, 172, 134, REASON_ART[text], text, 'choice', () => {
-      if (busy()) return;
-      const n = got.indexOf(i);
-      if (n >= 0) got.splice(n, 1);
-      else { got.push(i); if (got.length > 2) got.shift(); }
-      s.ctx.sfx.tick();
-      els.forEach((e, j) => press(e, got.includes(j)));
-      listen(s, 'Tap 2 reasons.', text);
-    }));
-    s.say('Why? Tap 2.', `${q.lines[0]} ${q.prompt}`);
-    const clear = () => { got.length = 0; els.forEach(e => press(e, false)); };
-    return {
-      has: () => got.length === 2,
-      answer: () => got.map(i => q.options[i]),
-      async act(correct, tries) {
-        if (correct) { got.forEach(i => { stamp(st, els[i], YES, 62, -48); hop(st, els[i].b); }); st.win(200, 200, pip); return; }
-        pip.mood('hmm');
-        got.filter(i => !q.targets.includes(q.options[i])).forEach(i => shake(st, els[i].b));
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<ChainAnswer>;
-  });
 }
 
 /** Grade 2: one picture, what happens next or the best choice with a reason. */
@@ -461,7 +328,6 @@ function chainOrder(el: HTMLElement, q: Kind<'chain' | 'rank'>, ctx: ToyContext)
 }
 
 export function sceneChallenge(el: HTMLElement, q: ChainQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'reason') return reasons(el, q as Kind<'reason'>, ctx);
   if (q.kind === 'effect' || q.kind === 'weigh') return onePick(el, q as Kind<'effect' | 'weigh'>, ctx);
   return chainOrder(el, q as Kind<'chain' | 'rank'>, ctx);
 }

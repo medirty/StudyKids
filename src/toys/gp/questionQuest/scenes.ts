@@ -1,7 +1,8 @@
 // Question Quest as pop-up book scenes (approved mockup phase2-questionquest-popup.html). The picture is
 // the button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
+// Grades 2 and 3 are played here; grade 1 (grade1.ts) shares these drawings.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore1, Explore2, Explore3, ExploreAll, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
+import type { Explore2, Explore3, ExploreAll, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
 import { L, friend, ART } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
@@ -12,7 +13,7 @@ import { C, CLOUD, DOOR, DROP, FISH, HEART, INK, line, POOL, SPROUT, SUN } from 
 import { BASKET, BEE, BREAD, card, COW, DUCK, MILK, MOON, SNOW, TICK, TOPIC_ART, TREE } from './art';
 
 /** Sentences lose their mark on the cards and balloons, so reading them never gives the answer away. */
-const bare = (text: string) => text.replace(/[?.]$/, '');
+export const bare = (text: string) => text.replace(/[?.]$/, '');
 /** Short lines of text on a paper card. */
 export function wrap(st: Stage2D, parent: Element, x: number, y: number, text: string, size = 17, max = 16) {
   const rows = [''];
@@ -23,11 +24,11 @@ export function wrap(st: Stage2D, parent: Element, x: number, y: number, text: s
   }
   rows.forEach((r, i) => word(st, parent, x, y + (i - (rows.length - 1) / 2) * (size + 3), r, size));
 }
-const BUDDIES = ['Cat', 'Turtle', 'Elephant', 'Panda'];
-const buddy = (name: string, mood = 'calm', k = 0.32) => friend(name, mood, k);
-const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+export const BUDDIES = ['Cat', 'Turtle', 'Elephant', 'Panda'];
+export const buddy = (name: string, mood = 'calm', k = 0.32) => friend(name, mood, k);
+export const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 /** When the line is read aloud, wait long enough (by its length) for the voice to finish it. */
-const heard = (st: Stage2D, ctx: ToyContext, text: string) =>
+export const heard = (st: Stage2D, ctx: ToyContext, text: string) =>
   ctx.autoRead ? new Promise<void>(r => setTimeout(r, 1500 + text.length * 85)) : st.wait(1500);
 
 // ---------- small moving pictures ----------
@@ -43,7 +44,7 @@ const elephant = (st: Stage2D, c: Element, x: number, y: number, k: number) => a
 
 // ---------- grade 1 Explore: the cat talks in pictures, the voice says the line ----------
 interface Mark { say(st: Stage2D, c: Element): void; after(p: Page, c: Element, me: Art): void }
-const MARKS: Record<string, Mark> = {
+export const MARKS: Record<string, Mark> = {
   eat: {
     say(st, c) {
       cat(st, c, -70, 26);
@@ -95,61 +96,6 @@ const MARKS: Record<string, Mark> = {
     },
   },
 };
-
-function askTell(page: Page, set: Explore1) {
-  const { st, ctx, say, pip } = page;
-  const tell = finisher(page, 200, 160);
-  const scene = st.g(0, 0), strip = st.g(0, 0);
-  let n = 0, locked = false, me: Art;
-  const show = () => {
-    const item = set.items[n];
-    scene.replaceChildren();
-    locked = false;
-    me = art(st, scene, buddy('Cat', 'calm', 0.5), 112, 256);
-    popUp(st, me.b);
-    bubble(st, 214, 96, 290, 84, c => MARKS[item.id].say(st, c), 120, scene);
-    els.forEach(e => press(e, false));
-    say(set.short, `${item.text} ${set.long}`);
-  };
-  async function answer(i: number) {
-    if (locked) return;
-    const item = set.items[n], el = els[i];
-    ctx.sfx.tick();
-    press(el, true);
-    locked = true;
-    if ((i === 0) !== item.ask) {
-      pip.mood('hmm');
-      say(set.miss.short, set.miss.long);
-      shake(st, el.b);
-      await st.wait(900);
-      if (!st.alive()) return;
-      press(el, false);
-      locked = false;
-      return;
-    }
-    const mark = item.ask ? '?' : '.', reply = item.ask ? set.asked : set.told;
-    pip.mood('happy');
-    const stamp = art(st, scene, card(52, 52, '#ffcf3f', 26) + `<text y="${item.ask ? 12 : 4}" font-size="${item.ask ? 36 : 60}" fill="${INK}">${mark}</text>`, 368, 100);
-    st.play(stamp.b, [{ scale: '3', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.3,1.8,.5,1)', fill: 'backwards' });
-    if (item.ask) {
-      const friendArt = art(st, scene, buddy('Panda', 'happy', 0.4), 336, 256);
-      popUp(st, friendArt.b);
-      hop(st, friendArt.b, 600);
-    }
-    MARKS[item.id].after(page, scene, me);
-    say(reply.short, reply.long);
-    await heard(st, ctx, reply.long);
-    if (!st.alive()) return;
-    popUp(st, art(st, strip, card(38, 38, '#e5f6ea', 19) + `<text y="${item.ask ? 9 : 2}" font-size="${item.ask ? 26 : 40}" fill="${INK}">${mark}</text>`, 120 + n * 46, 268, 0.8).b);
-    if (++n < set.items.length) { pip.mood('calm'); show(); }
-    else tell(set.done.short, set.done.long, true);
-  }
-  const els: Art[] = [set.ask, set.tell].map((name, i) => pic(st, i ? 300 : 160, 338, 116, 100, name, 'guess', () => { void answer(i); }, b => {
-    art(st, b, card(108, 92, i ? '#fff1d8' : '#e5f6ea'));
-    word(st, b, 0, i ? 10 : 20, i ? '.' : '?', i ? 90 : 60);
-  }));
-  show();
-}
 
 // ---------- grade 2 Explore: each balloon is a picture question, spoken when tapped ----------
 const HEROES: Record<string, string> = { snow: SNOW, ducks: DUCK, cows: COW };
@@ -301,7 +247,6 @@ function starters(page: Page, set: Explore3) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  if (ctx.stage === 1) return scenePages(el, ctx, [['', '#c9ecf7', '#cfe3a4', 400, p => askTell(p, set[1])]]);
   if (ctx.stage === 2) return scenePages(el, ctx, [['', '#c9ecf7', '#cfe3a4', 500, p => balloons(p, set[2])]]);
   return scenePages(el, ctx, [['', '#c9ecf7', '#cfe3a4', 530, p => starters(p, set[3])]]);
 }
@@ -314,46 +259,6 @@ type Answer = ChallengeView<QuestAnswer>;
 function listen(s: Scene, short: string, long: string) {
   s.say(short, long);
   read(s.ctx, long);
-}
-
-/** Grade 1: four friends talk, tap the 2 who ask. */
-function whoAsks(el: HTMLElement, q: Kind<'question'>, ctx: ToyContext): Answer {
-  const right = (a: QuestAnswer) => Array.isArray(a) && a.length === q.targets.length && q.targets.every(t => a.includes(t));
-  return challenge<QuestAnswer>(el, right, ctx, '#f7e4f0', '#cfe3a4', 440, q.prompt, s => {
-    const { st, pip, busy } = s;
-    const got: number[] = [];
-    const els: Art[] = q.options.map((text, i) => pic(st, 104 + (i % 2) * 192, 82 + (i >> 1) * 156, 182, 144, bare(text), 'choice', () => {
-      if (busy()) return;
-      const n = got.indexOf(i);
-      if (n >= 0) got.splice(n, 1);
-      else { got.push(i); if (got.length > 2) got.shift(); }
-      s.ctx.sfx.tick();
-      els.forEach((e, j) => press(e, got.includes(j)));
-      listen(s, 'Tap the 2 questions.', text);
-    }, b => {
-      art(st, b, card(176, 136));
-      art(st, b, buddy(BUDDIES[i % BUDDIES.length], 'calm', 0.3), 0, 8);
-      wrap(st, b, 0, 36, bare(text), 17, 17);
-    }));
-    popUp(st, art(st, st.svg, TOPIC_ART[q.topic], 230, 396, 1.1).b);
-    word(st, st.svg, 310, 402, q.topic, 20);
-    s.say('Tap a friend to listen.', q.prompt);
-    const clear = () => { got.length = 0; els.forEach(e => press(e, false)); };
-    return {
-      has: () => got.length === 2,
-      answer: () => got.map(i => q.options[i]),
-      async act(correct, tries) {
-        if (correct) { got.forEach(i => hop(st, els[i].b)); st.win(200, 220, pip); return; }
-        pip.mood('hmm');
-        got.filter(i => !q.targets.includes(q.options[i])).forEach(i => shake(st, els[i].b));
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<QuestAnswer>;
-  });
 }
 
 /** Grade 2: one big picture, three friends each ask something. */
@@ -448,8 +353,7 @@ function buildQuestion(el: HTMLElement, q: Kind<'open'>, ctx: ToyContext): Answe
   });
 }
 
-export function sceneChallenge(el: HTMLElement, q: QuestQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'question') return whoAsks(el, q as Kind<'question'>, ctx);
+export function sceneChallenge(el: HTMLElement, q: Exclude<QuestQuestion, { kind: 'question' }>, ctx: ToyContext): Answer {
   if (q.kind === 'fits') return whichFits(el, q as Kind<'fits'>, ctx);
   return buildQuestion(el, q as Kind<'open'>, ctx);
 }

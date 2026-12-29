@@ -1,94 +1,28 @@
-// Team Up as pop-up book scenes (approved mockup phase2-teamup-popup.html). The picture is the button
-// and the voice reads the words. Explore words live in the pack, drawings in art.ts.
+// Team Up, grades 2 and 3, as pop-up book scenes (approved mockup phase2-teamup-popup.html). The picture is
+// the button and the voice reads the words. Grade 1 is in grade1.ts. Explore words live in the pack, drawings in art.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore1, Explore2, Explore3, ExploreAll, TeamAnswer, TeamQuestion } from '../../../packs/gp/teamUp';
+import type { Explore2, Explore3, ExploreAll, TeamAnswer, TeamQuestion } from '../../../packs/gp/teamUp';
 import { L } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
-  art, bubble, challenge, finisher, forever, hop, popUp, press, only, scenePages, shake, sorting, word,
+  art, bubble, challenge, finisher, forever, popUp, press, only, scenePages, shake, sorting, word,
+  hop,
   type Art, type Page, type Play, type Topic,
 } from '../whoseView/scenes';
 import { card } from '../questionQuest/art';
-import { stamp, tile } from '../sourceSleuth/scenes';
+import { tile } from '../sourceSleuth/scenes';
 import {
-  APPLE, at, BIN_ART, BIRD, block, BUS, C, DROP, DUCK, EAR, FACE, FIG, FLOWER, FROG, HEART, JUMP, line, P, PICK_ART, PIN_ART,
-  SCENES, SCRIBBLE, SORT_ART, SPARK, SPEECH, SPROUT, STAR, SUN, TREE, txt, CRAYON, YES,
+  APPLE, at, BIN_ART, BIRD, block, BUS, C, DROP, DUCK, EAR, FACE, FIG, HEART, line, P, PIN_ART,
+  SCENES, SCRIBBLE, SORT_ART, SPARK, SPEECH, SPROUT, TREE, txt, YES,
 } from './art';
 
-const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
-const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
+export const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
+export const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
   const a = art(st, parent, markup, x, y, k);
   popUp(st, a.b, delay);
   return a;
 };
-/** A picture button that is not a choice: it does something and never stays chosen. */
-const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
-const board = (w: number, ht: number) => card(w, ht, '#fffdf7', 20) + C(-w / 2 + 14, -ht / 2 + 12, 5, '#e8413a') + C(w / 2 - 14, -ht / 2 + 12, 5, '#4fb3ea');
-
-// ---------- grade 1 Explore 1: give the star to a friend; that friend adds a part to the poster ----------
-function passStar(page: Page, set: Explore1['turns']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 200, 150);
-  art(st, st.svg, board(300, 190), 200, 162);
-  const poster = st.g(0, 0);
-  const star = art(st, st.svg, STAR, 200, 276);
-  const times = set.friends.map(() => 0);
-  const PARTS = [SUN, TREE, FLOWER];
-  const SPOTS = [[[110, 100], [152, 86], [194, 100]], [[260, 188], [302, 192], [218, 194]], [[120, 190], [160, 196], [190, 170]]];
-  const kids: Art[] = set.friends.map((friend, i) => action(tile(st, 80 + i * 120, 354, 100, 128, [friend.name, at(0, 34, 1.05, FIG[friend.id]('happy'))], friend.name, 'friend', () => {
-    const turn = times[i]++;
-    void st.go(star, 80 + i * 120, 276, { ms: 550, s: 1.2 });
-    hop(st, kids[i].b);
-    ctx.sfx.tick();
-    later(600, () => paper(st, poster, PARTS[i], SPOTS[i][turn % 3][0], SPOTS[i][turn % 3][1], 1.1));
-    const n = times.filter(Boolean).length;
-    pip.mood(n === 3 ? 'happy' : 'calm');
-    say(friend.short, n < 3 && turn ? `${friend.long} ${set.waiting}` : friend.long);
-    if (n === 3 && turn === 0) later(2600, () => tell(set.done.short, set.done.long, true));
-  })));
-  say(set.intro.short, set.intro.long);
-}
-
-// ---------- grade 1 Explore 2: three ways to share the same frog ----------
-function shareIt(page: Page, set: Explore1['share']) {
-  const { st, ctx, say, pip, later } = page;
-  const top = st.g(0, 0);
-  const DRAW = { draw: CRAYON, talk: SPEECH(SCRIBBLE('#62a653')), poster: card(48, 56) + at(0, 14, 0.6, FROG) };
-  const SHOWN: Record<Explore1['share']['ways'][number]['id'], () => void> = {
-    draw() {
-      art(st, top, board(180, 150), 252, 176);
-      paper(st, top, FROG, 252, 224, 2.4, 200);
-    },
-    talk() {
-      const b = bubble(st, 250, 150, 180, 120, c => { paper(st, c, JUMP, 0, 0, 1.6); }, 0, top);
-      forever(st, b.firstElementChild!, [{ rotate: '-2deg' }, { rotate: '2deg' }], 900, { direction: 'alternate' });
-    },
-    poster() {
-      art(st, top, card(210, 190, '#f6e3bd'), 244, 170);
-      paper(st, top, FROG, 244, 150, 1.4, 150);
-      word(st, top, 244, 196, 'Frogs can jump', 17);
-      paper(st, top, P('M-20 -6 H20 V6 H-20Z', '#8fd0ee') + C(-10, 0, 4, '#d8efff') + C(0, 0, 4, '#d8efff') + C(10, 0, 4, '#d8efff'), 244, 232, 1.4, 400);
-    },
-  };
-  let run = 0;
-  const els: Art[] = set.ways.map((way, i) => tile(st, 112 + i * 104, 420, 96, 108, [way.name, DRAW[way.id]], way.name, 'way', () => {
-    const mine = ++run;
-    only(els, i);
-    top.replaceChildren();
-    paper(st, top, FIG.kid('happy'), 76, 300, 1.8);
-    SHOWN[way.id]();
-    (['girl', 'boy', 'baby'] as const).forEach((who, k) => {
-      const friend = paper(st, top, FIG[who]('happy'), 180 + k * 70, 318, 1.05, k * 100);
-      later(700 + k * 150, () => { if (mine === run) hop(st, friend.b); });
-    });
-    ctx.sfx.tick();
-    pip.mood('happy');
-    say(way.short, way.long);
-  }, '#fffdf7', 0.85));
-  paper(st, top, FIG.kid('happy'), 76, 300, 1.8);
-  paper(st, top, FROG, 240, 286, 1.8);
-  say(set.intro.short, set.intro.long);
-}
+export const board = (w: number, ht: number) => card(w, ht, '#fffdf7', 20) + C(-w / 2 + 14, -ht / 2 + 12, 5, '#e8413a') + C(w / 2 - 14, -ht / 2 + 12, 5, '#4fb3ea');
 
 // ---------- grade 2 Explore 1: pick who listens, then pick a voice and watch the face ----------
 function whoListens(page: Page, set: Explore2['listen']) {
@@ -258,57 +192,16 @@ function askGarden(page: Page, set: Explore3['garden']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const one = set[1], two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 1
-    ? [[one.turns.tab, '#d9f0fb', '#cfe3a4', 540, p => passStar(p, one.turns)], [one.share.tab, '#fff1d8', '#cfe3a4', 540, p => shareIt(p, one.share)]]
-    : ctx.stage === 2
-      ? [[two.listen.tab, '#f7e4f0', '#e3c79a', 590, p => whoListens(p, two.listen)], [two.bridge.tab, '#c9ecf7', '#cfe3a4', 540, p => bridge(p, two.bridge)]]
-      : [[three.plan.tab, '#fff1d8', '#e3c79a', 540, p => planBoard(p, three.plan)], [three.garden.tab, '#c9ecf7', '#cfe3a4', 590, p => askGarden(p, three.garden)]];
+  const two = set[2], three = set[3];
+  const topics: Topic[] = ctx.stage === 2
+    ? [[two.listen.tab, '#f7e4f0', '#e3c79a', 590, p => whoListens(p, two.listen)], [two.bridge.tab, '#c9ecf7', '#cfe3a4', 540, p => bridge(p, two.bridge)]]
+    : [[three.plan.tab, '#fff1d8', '#e3c79a', 540, p => planBoard(p, three.plan)], [three.garden.tab, '#c9ecf7', '#cfe3a4', 590, p => askGarden(p, three.garden)]];
   return scenePages(el, ctx, topics);
 }
 
 // ---------- Challenge ----------
 type Kind<K> = TeamQuestion & { kind: K };
 type Answer = ChallengeView<TeamAnswer>;
-
-/** Grade 1: one picture out of three. */
-function onePick(el: HTMLElement, q: Kind<'turns' | 'jobs' | 'words' | 'way'>, ctx: ToyContext): Answer {
-  const story = `${q.lines[0]} ${q.prompt}`;
-  return challenge<TeamAnswer>(el, a => a === q.target, ctx, '#f7efd6', '#cfe3a4', 500, story, s => {
-    const { st, pip, busy, say } = s;
-    const [title, markup] = SCENES[q.lines[0]];
-    art(st, st.svg, card(330, 224, '#fffdf7', 26), 200, 128);
-    popUp(st, art(st, st.svg, FIG.kid('calm'), 110, 188, 1.6).b);
-    popUp(st, art(st, st.svg, markup, 252, 116, 1.9).b, 200);
-    word(st, st.svg, 200, 230, title, 18);
-    let got: number | null = null;
-    const els: Art[] = q.options.map((text, i) => tile(st, 72 + i * 128, 346, 124, 150, PICK_ART[text], text, 'choice', () => {
-      if (busy()) return;
-      got = i;
-      s.ctx.sfx.tick();
-      only(els, i);
-      say(PICK_ART[text][0], text);
-      read(s.ctx, text); // the voice reads what a young child cannot yet
-    }));
-    say('What is best?', story);
-    const clear = () => { if (got !== null) press(els[got], false); got = null; };
-    return {
-      has: () => got !== null,
-      answer: () => q.options[got!],
-      async act(correct, tries) {
-        const chosen = els[got!];
-        if (correct) { stamp(st, chosen, YES, 42, -58); hop(st, chosen.b); st.win(200, 230, pip); return; }
-        pip.mood('hmm');
-        shake(st, chosen.b);
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<TeamAnswer>;
-  });
-}
 
 /** Grade 2: drag (or tap, then tap) each picture into one of two boxes. */
 function twoBoxes(el: HTMLElement, q: Kind<'whyListen' | 'kindFix' | 'order' | 'match'>, ctx: ToyContext): Answer {
@@ -396,6 +289,5 @@ function pinTwo(el: HTMLElement, q: Kind<'plan' | 'polite' | 'facts' | 'summary'
 
 export function sceneChallenge(el: HTMLElement, q: TeamQuestion, ctx: ToyContext): Answer {
   if ('items' in q) return twoBoxes(el, q as Kind<'whyListen' | 'kindFix' | 'order' | 'match'>, ctx);
-  if ('targets' in q) return pinTwo(el, q as Kind<'plan' | 'polite' | 'facts' | 'summary'>, ctx);
-  return onePick(el, q as Kind<'turns' | 'jobs' | 'words' | 'way'>, ctx);
+  return pinTwo(el, q as Kind<'plan' | 'polite' | 'facts' | 'summary'>, ctx);
 }

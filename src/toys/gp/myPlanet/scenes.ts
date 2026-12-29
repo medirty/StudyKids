@@ -1,19 +1,19 @@
 // My Planet as pop-up book scenes (approved mockup phase2-myplanet-popup.html). The picture is the button
-// and the voice reads the words. Explore words live in the pack, drawings in art.ts.
+// and the voice reads the words. Explore words live in the pack, drawings in art.ts. Grade 1 is in grade1.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore1, Explore2, Explore3, ExploreAll, PlanetAnswer, PlanetQuestion } from '../../../packs/gp/myPlanet';
+import type { Explore2, Explore3, ExploreAll, PlanetAnswer, PlanetQuestion } from '../../../packs/gp/myPlanet';
 import { L } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
-  art, challenge, finisher, forever, hop, pic, popUp, press, only, scenePages, shake, sorting, word,
+  art, challenge, finisher, forever, hop, popUp, press, only, scenePages, shake, word,
   type Art, type Page, type Play, type Topic,
 } from '../whoseView/scenes';
 import { card } from '../questionQuest/art';
 import { stamp, tile } from '../sourceSleuth/scenes';
 import {
-  APPLE, at, BAG, BALL, BIKE, BIN, BIRD, block, BOOK_OPEN, BREAD, BULB, C, CLOUD, CROWN, DROP, FACE, FIG, FISH, HEART, HELLO,
-  LENS, line, LITTER, NET, NO, NOTE, P, PACK_ART, PICK_ART, RABBIT, SCENES, SORT_ART, SPARK, SPIDER, SPROUT, SUN, THOUGHT,
-  TREE, TURTLE, YES,
+  APPLE, at, BAG, BIKE, BIN, BIRD, BOOK_OPEN, BREAD, C, CLOUD, DROP, FIG, FISH, HEART, HELLO,
+  LENS, line, LITTER, NET, NOTE, P, PACK_ART, PICK_ART, SCENES, SPARK, SPIDER, SPROUT, SUN, THOUGHT,
+  TREE, YES,
 } from './art';
 
 const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
@@ -27,74 +27,6 @@ const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: numbe
 };
 /** A picture button that is not a choice: it does something and never stays chosen. */
 const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
-
-// ---------- grade 1 Explore 1: pick what Kai does; a light bulb and a heart grow in Kai's book ----------
-function myDay(page: Page, set: Explore1['day']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 274, 100);
-  const stage = st.g(0, 0), book = st.g(0, 0);
-  art(st, book, card(184, 94, '#fffdf7', 20), 274, 88);
-  word(st, book, 232, 126, set.learned, 14);
-  word(st, book, 318, 126, set.felt, 14);
-  const slot = st.g(0, 0, book);
-  const DRAW = { bike: BIKE, bake: CAKE_ART, lost: BALL };
-  const done = new Set<number>();
-  let run = 0;
-  function play(i: number) {
-    const act = set.acts[i], mine = ++run;
-    stage.replaceChildren();
-    slot.replaceChildren();
-    const me = paper(st, stage, FIG.boy(act.mood), 168, 318, 2.3);
-    if (act.mood === 'happy') hop(st, me.b); else shake(st, me.b);
-    rock(st, paper(st, stage, DRAW[act.id], 284, 262, 1.7, 150), 8, 500);
-    later(700, () => { if (mine === run) { paper(st, slot, BULB, 232, 82, 1.3); ctx.sfx.tick(); } });
-    later(1300, () => { if (mine === run) paper(st, slot, FACE(act.mood), 318, 82, 1.05); });
-    done.add(i);
-    pip.mood(act.mood === 'happy' ? 'happy' : 'hmm');
-    say(act.short, act.long);
-    if (done.size === set.acts.length) later(4200, () => { if (mine === run) tell(set.done.short, set.done.long, true); });
-  }
-  set.acts.forEach((act, i) => action(tile(st, 108 + i * 112, 420, 104, 112, [act.name, DRAW[act.id]], act.name, 'act', () => play(i))));
-  paper(st, stage, FIG.boy('calm'), 200, 318, 2.3);
-  say(set.intro.short, set.intro.long);
-}
-const CAKE_ART = P('M-18 4 H18 V22 H-18Z', '#f6e3bd') + P('M-20 4 Q-20 -16 0 -16 Q20 -16 20 4Z', '#ffb3c1') + C(0, -19, 5, '#e8413a');
-
-// ---------- grade 1 Explore 2: build the tower fast or slowly ----------
-function tower(page: Page, set: Explore1['tower']) {
-  const { st, ctx, say, pip, later } = page;
-  const view = st.g(0, 0);
-  const COLOURS = ['#e8413a', '#4fb3ea', '#ffcf3f', '#62c24c', '#8b6fd0'];
-  const FALL = [-70, 60, -20, 90, 30], TILT = [-60, 45, 15, 80, -30];
-  let run = 0;
-  function build(slow: boolean) {
-    const mine = ++run, way = set.ways[slow ? 1 : 0], blocks: Art[] = [];
-    view.replaceChildren();
-    const kid = paper(st, view, FIG.girl(slow ? 'calm' : 'happy'), 82, 306, 1.9);
-    COLOURS.forEach((c, i) => later(i * (slow ? 420 : 120), () => {
-      if (mine !== run) return;
-      blocks[i] = paper(st, view, block(c), 250 + (slow ? 0 : i % 2 ? 14 : -14), 296 - i * 37, 1.3);
-      ctx.sfx.tick();
-    }));
-    later(slow ? 2400 : 900, () => {
-      if (mine !== run) return;
-      if (slow) {
-        paper(st, view, CROWN, 250, 88, 1.6);
-        hop(st, kid.b);
-        pip.mood('happy');
-      } else {
-        blocks.forEach((b, i) => void st.go(b, 250 + FALL[i], 300 - (i === 2 ? 26 : 0), { r: TILT[i], s: 1.3, ms: 600, ease: 'ease-in', delay: (4 - i) * 60 }));
-        pip.mood('hmm');
-      }
-      say(way.short, way.long);
-    });
-  }
-  set.ways.forEach((way, i) => action(tile(st, i ? 292 : 132, 420, 140, 104, [way.name, way.id === 'fast' ? RABBIT : TURTLE], way.name, 'way', () => build(way.id === 'slow'), '#fffdf7', 0.9)));
-  paper(st, view, FIG.girl('calm'), 82, 306, 1.9);
-  COLOURS.forEach((c, i) => paper(st, view, block(c), 208 + (i % 3) * 52, 296 - (i > 2 ? 37 : 0), 1.1, i * 80));
-  say(set.intro.short, set.intro.long);
-}
-
 // ---------- grade 2 Explore 1: a friend teaches, Kai packs it, then uses it somewhere ----------
 const MATES = {
   mei: { who: 'girl', thing: HELLO },
@@ -266,46 +198,16 @@ function ourPlanet(page: Page, set: Explore3['planet']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const one = set[1], two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 1
-    ? [[one.day.tab, '#c9ecf7', '#cfe3a4', 520, p => myDay(p, one.day)], [one.tower.tab, '#fff1d8', '#e3c79a', 520, p => tower(p, one.tower)]]
-    : ctx.stage === 2
-      ? [[two.friends.tab, '#d9f0fb', '#cfe3a4', 540, p => friendsBag(p, two.friends)], [two.tree.tab, '#c9ecf7', '#cfe3a4', 540, p => learnTree(p, two.tree)]]
-      : [[three.view.tab, '#d9f0fb', '#cfe3a4', 540, p => newView(p, three.view)], [three.planet.tab, '#2f3f6b', '#cfe3a4', 520, p => ourPlanet(p, three.planet)]];
+  const two = set[2], three = set[3];
+  const topics: Topic[] = ctx.stage === 2
+    ? [[two.friends.tab, '#d9f0fb', '#cfe3a4', 540, p => friendsBag(p, two.friends)], [two.tree.tab, '#c9ecf7', '#cfe3a4', 540, p => learnTree(p, two.tree)]]
+    : [[three.view.tab, '#d9f0fb', '#cfe3a4', 540, p => newView(p, three.view)], [three.planet.tab, '#2f3f6b', '#cfe3a4', 520, p => ourPlanet(p, three.planet)]];
   return scenePages(el, ctx, topics);
 }
 
 // ---------- Challenge ----------
 type Kind<K> = PlanetQuestion & { kind: K };
 type Answer = ChallengeView<PlanetAnswer>;
-
-/** Grade 1: drag (or tap, then tap) each picture into one of two jars. */
-function jars(el: HTMLElement, q: Kind<'learnFeel' | 'again'>, ctx: ToyContext): Answer {
-  const right = (a: PlanetAnswer) => a !== null && typeof a === 'object' && !Array.isArray(a) && q.items.every(i => a[i.id] === q.correct[i.id]);
-  const icons: Record<string, string> = { learned: BULB, felt: HEART, well: YES, differ: at(0, 0, 1, NO) };
-  return challenge<PlanetAnswer>(el, right, ctx, '#f7e4f0', '#cfe3a4', 520, `${q.lines[0]} ${q.prompt}`, s => {
-    const { st, say } = s;
-    const [title, markup] = SCENES[q.lines[0]];
-    art(st, st.svg, card(260, 66, '#fffdf7', 22), 200, 42);
-    popUp(st, art(st, st.svg, markup, 100, 44, 0.8).b);
-    word(st, st.svg, 224, 48, title, 17);
-    say('Sort the pictures.', `${q.lines[0]} ${q.prompt}`);
-    return sorting(s,
-      q.items.map(item => {
-        const [short, draw] = SORT_ART[item.label];
-        return {
-          id: item.id, name: item.label, say: item.label,
-          draw: b => {
-            art(st, b, card(88, 104, '#fffdf7', 14));
-            art(st, b, draw, 0, -12, 0.8);
-            word(st, b, 0, 42, short, 13);
-          },
-        };
-      }),
-      q.bins.map(b => ({ id: b.id, label: b.label, icon: icons[b.id] })),
-      i => [55 + i * 97, 144], 94, 108, 366, q.correct) as Play<PlanetAnswer>;
-  });
-}
 
 /** Grade 2: pack 2 pictures into the backpack. */
 function backpack(el: HTMLElement, q: Kind<'from' | 'life'>, ctx: ToyContext): Answer {
@@ -396,7 +298,6 @@ function onePick(el: HTMLElement, q: Kind<'changed' | 'action'>, ctx: ToyContext
 }
 
 export function sceneChallenge(el: HTMLElement, q: PlanetQuestion, ctx: ToyContext): Answer {
-  if ('items' in q) return jars(el, q as Kind<'learnFeel' | 'again'>, ctx);
   if ('targets' in q) return backpack(el, q as Kind<'from' | 'life'>, ctx);
   return onePick(el, q as Kind<'changed' | 'action'>, ctx);
 }

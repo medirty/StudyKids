@@ -1,9 +1,9 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { teamUpPack, TeamAnswer, TeamQuestion } from '../../../packs/gp/teamUp';
 import { packOf } from '../../../core/contentPack';
-import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { TeamQuestion, TeamAnswer };
@@ -14,7 +14,8 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set);
 }
 
 function body(el: HTMLElement, q: TeamQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -36,7 +37,8 @@ export const teamUpEngine: ToyEngine<TeamQuestion, TeamAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-teamup-popup.html
-  renderChallenge: sceneChallenge,
+  // Only grade 1 questions have one `target` card.
+  renderChallenge: (el, q, ctx) => ('target' in q ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;
@@ -45,6 +47,16 @@ export const teamUpEngine: ToyEngine<TeamQuestion, TeamAnswer> = {
     return n ? `${n} of ${'items' in q ? q.items.length : 0} cards sorted` : 'nothing yet';
   },
   async demonstrate(el, q, ctx) {
+    if ('target' in q) {
+      const { box, view } = grade1Show(el, q, ctx);
+      box.append(h('p', { class: 'font-display text-xl font-bold text-center text-emerald-700', role: 'demo-answer', text: q.target }));
+      await sleep(400);
+      if (!box.isConnected) return view; // removed mid-way: stay silent
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, `This one: ${q.target}`);
+      await sleep(800);
+      return view;
+    }
     const { root, box } = body(el, q);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
@@ -56,19 +68,13 @@ export const teamUpEngine: ToyEngine<TeamQuestion, TeamAnswer> = {
           ...q.items.filter(i => q.correct[i.id] === b.id).map(i => h('div', { class: 'bg-white rounded-xl p-2 text-center font-display font-bold text-base', text: i.label }))))));
       ctx.sfx.tick();
       if (ctx.autoRead) say(ctx, q.note);
-    } else if ('targets' in q) {
+    } else {
       const ticks = tickCards(box, q.options, () => {});
       for (const b of ticks.btns) b.disabled = true;
       for (const t of q.targets) ticks.on.add(t);
       ticks.paint();
       ctx.sfx.tick();
       if (ctx.autoRead) say(ctx, `These two: ${q.targets.join(' and ')}`);
-    } else {
-      const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
-      cards.setLocked(true);
-      cards.highlight(q.target, 'correct');
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, `This one: ${q.target}`);
     }
     await sleep(800);
     return view;

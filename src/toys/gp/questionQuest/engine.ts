@@ -2,8 +2,8 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { questionQuestPack, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
-import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { QuestQuestion, QuestAnswer };
@@ -14,7 +14,8 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set);
 }
 
 function frame(el: HTMLElement, q: QuestQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -34,7 +35,7 @@ export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-questionquest-popup.html
-  renderChallenge: sceneChallenge,
+  renderChallenge: (el, q, ctx) => (q.kind === 'question' ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;
@@ -42,6 +43,15 @@ export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
     return q.kind === 'open' ? `${answer.join(' ')}?` : answer.join(' and ');
   },
   async demonstrate(el, q, ctx) {
+    if (q.kind === 'question') {
+      const { box, view } = grade1Show(el, q, ctx);
+      await sleep(400);
+      if (!box.isConnected) return view;
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, q.note);
+      await sleep(800);
+      return view;
+    }
     const { root, box } = frame(el, q);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
@@ -49,13 +59,6 @@ export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
     if (q.kind === 'open') {
       box.append(h('p', { class: 'text-center font-display font-bold text-2xl bg-emerald-50 border-4 border-mint rounded-2xl p-4', role: 'demo-answer', text: q.target }));
       if (ctx.autoRead) say(ctx, q.target);
-    } else if (q.kind === 'question') {
-      const ticks = tickCards(box, q.options, () => {});
-      for (const b of ticks.btns) b.disabled = true;
-      for (const t of q.targets) ticks.on.add(t);
-      ticks.paint();
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, q.note);
     } else {
       const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
       cards.setLocked(true);

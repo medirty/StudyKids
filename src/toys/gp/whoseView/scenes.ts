@@ -1,17 +1,17 @@
-// Whose View? as pop-up book scenes (approved mockup phase2-whoseview-popup.html). Explore uses the pack's
-// explore set, Challenge the question. Words live in the pack; drawings live in art.ts.
+// Whose View? as pop-up book scenes (approved mockup phase2-whoseview-popup.html), grades 2 and 3; grade 1 is in
+// grade1.ts. Explore uses the pack's explore set, Challenge the question. Words live in the pack; drawings live in art.ts.
 // The exported paper helpers are shared with the other GP pop-up toys.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ExploreAll, Explore1, Explore2, Explore3, ViewAnswer, ViewQuestion } from '../../../packs/gp/whoseView';
+import type { ExploreAll, Explore2, Explore3, ViewAnswer, ViewQuestion } from '../../../packs/gp/whoseView';
 import { button, h } from '../../../ui/dom';
 import { L } from '../../math/measureIt/art';
 import { tap } from '../../math/measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../../math/measureIt/stage';
 import type { Hoho } from '../../math/mirrorMove/page';
 import {
-  at, BELL, BIKE, BOAT, BROC, C, CHAIR, CLOUD, CRY, DOOR, DROP, FAIR, FAIR_THING, FIG, HEART, HUTS, INK, JAG, KITE,
-  LEAFY, LENS, line, P, PLACE, POOL, POT, PUDDLE, RING, SAID, SPIDER, SPROUT, STILT_HOME, STORY, SUN,
-  SWING, TAPW, THING, THOUGHT, WHO,
+  BIKE, BOAT, BROC, C, CHAIR, DOOR, DROP, FIG, HEART, HUTS, INK, JAG,
+  LEAFY, LENS, line, P, PLACE, POOL, POT, RING, SPIDER, STILT_HOME, STORY, SUN,
+  TAPW, THING, THOUGHT, WHO,
 } from './art';
 
 const COLUMN = 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto';
@@ -21,7 +21,7 @@ type Kind<K> = ViewQuestion & { kind: K };
 export type Art = Piece & { b: SVGElement };
 
 /** "🧑‍🌾 A farmer" → "A farmer". */
-const words = (text: string) => text.slice(text.indexOf(' ') + 1);
+export const words = (text: string) => text.slice(text.indexOf(' ') + 1);
 
 // ---------- paper helpers ----------
 export const HOP: Keyframe[] = [{ translate: '0 0' }, { translate: '0 -20px' }, { translate: '0 0' }];
@@ -72,15 +72,6 @@ export function bubble(st: Stage2D, x: number, y: number, w: number, ht: number,
   o.classList.add('mi-ghost');
   return o;
 }
-/** Drops that keep falling. */
-function rain(st: Stage2D, x: number, y: number, w: number, fall: number, n = 7) {
-  for (let i = 0; i < n; i++) {
-    const d = art(st, st.svg, DROP, x - w / 2 + i * w / (n - 1), y, 0.55);
-    d.classList.add('mi-ghost');
-    forever(st, d.b, [{ translate: '0 0', opacity: 1 }, { translate: `0 ${fall * 1.8}px`, opacity: 0 }], 900, { delay: i * 137 % 900, easing: 'ease-in' });
-  }
-}
-
 // ---------- Explore ----------
 export interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; later: (ms: number, fn: () => void) => void }
 /** Cheers once everything was tried, otherwise just tells the line. */
@@ -90,114 +81,6 @@ export function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
     if (complete && !finished) { finished = true; st.win(x, y, pip); ctx.sfx.success(); ctx.celebrate(); }
     say(short, long);
   };
-}
-
-// grade 1: one event, three views
-const fallingKite = (st: Stage2D, c: Element) => {
-  const k = art(st, c, KITE, 0, -4, 0.9);
-  st.play(k.b, [{ translate: '0 -26px', rotate: '0deg' }, { translate: '6px 22px', rotate: '70deg' }], { duration: 1400, fill: 'forwards', easing: 'ease-in' });
-  art(st, c, CLOUD, -28, -30, 0.4);
-};
-const growing = (st: Stage2D, c: Element) => {
-  st.play(art(st, c, SPROUT, 0, 10, 1.4).b, [{ scale: '.2' }, { scale: '1' }], { duration: 1300, fill: 'backwards' });
-  forever(st, art(st, c, DROP, 0, -28, 0.7).b, [{ translate: '0 -6px', opacity: 1 }, { translate: '0 30px', opacity: 0 }], 900);
-};
-const splash = (st: Stage2D, c: Element) => {
-  art(st, c, PUDDLE, 0, 24);
-  forever(st, art(st, c, FIG.frog('happy'), 0, 22, 0.7).b, [{ translate: '0 0' }, { translate: '0 -52px' }, { translate: '0 0' }], 1000);
-  [-30, 30].forEach((x, i) => forever(st, art(st, c, DROP, x, 12, 0.6).b, [{ translate: '0 0', opacity: 1 }, { translate: `${x / 2}px -28px`, opacity: 0 }], 1000, { delay: i * 200 }));
-};
-const tooLoud = (st: Stage2D, c: Element) => forever(st, art(st, c, JAG, -4, 0, 1.1).b, [{ scale: '.8' }, { scale: '1.15' }], 260, { direction: 'alternate' });
-const classTime = (st: Stage2D, c: Element) => {
-  art(st, c, DOOR, 22, 4, 1.1);
-  forever(st, art(st, c, FIG.boy('happy'), -30, 28, 0.55).b, [{ translate: '0 0' }, { translate: '80px 0' }], 1600);
-};
-const woken = (st: Stage2D, c: Element) => forever(st, art(st, c, CRY, 0, 2, 1.3).b, [{ rotate: '-9deg' }, { rotate: '9deg' }], 300, { direction: 'alternate' });
-type Seen = [mood: string, story: (st: Stage2D, c: Element) => void];
-const SEEN: Record<string, Seen> = {
-  farmer: ['happy', growing], kid: ['sad', fallingKite], frog: ['happy', splash],
-  dog: ['sad', tooLoud], teacher: ['happy', classTime], baby: ['sad', woken],
-};
-const OPENING: Record<string, (p: Page) => void> = {
-  rain({ st }) {
-    forever(st, art(st, st.svg, CLOUD, 200, 44, 1.7).b, [{ translate: '-8px 0' }, { translate: '8px 0' }], 2200, { direction: 'alternate' });
-    rain(st, 200, 72, 110, 50);
-  },
-  bell({ st }) {
-    forever(st, art(st, st.svg, BELL, 200, 56, 1.4).b, [{ rotate: '-22deg' }, { rotate: '22deg' }], 420, { direction: 'alternate' });
-    [-1, 1].forEach(d => {
-      const w = art(st, st.svg, line('M0 -18 Q14 0 0 18 M12 -28 Q34 0 12 28', '#e8a013', 4), 200 + d * 56, 56);
-      if (d < 0) st.place(w, 144, 56, 180);
-      forever(st, w.b, [{ opacity: 0 }, { opacity: 1 }], 420, { direction: 'alternate' });
-    });
-  },
-};
-
-function views(page: Page, set: Explore1['views'][number]) {
-  const { st, ctx, say } = page;
-  const tell = finisher(page, 200, 110);
-  OPENING[set.id](page);
-  const seen = new Set<number>();
-  set.who.forEach((who, i) => {
-    const x = 78 + i * 122, key = who.id as keyof typeof FIG, [mood, story] = SEEN[who.id];
-    let fig: Art, done = false;
-    pic(st, x, 268, 100, 110, who.name, 'line', () => {
-      ctx.sfx.tick();
-      if (done) { hop(st, fig.b); return say(who.short, who.long); }
-      done = true;
-      fig.b.innerHTML = FIG[key](mood);
-      popUp(st, fig.b);
-      if (mood === 'sad') shake(st, fig.b); else hop(st, fig.b);
-      bubble(st, x, 142, 112, 96, c => story(st, c));
-      seen.add(i);
-      const all = seen.size === set.who.length;
-      tell(all ? set.same : who.short, all ? `${who.long} ${set.same}` : who.long, all);
-    }, b => { fig = art(st, b, FIG[key]('calm'), 0, 30, 0.95); word(st, b, 0, 48, who.name, 13); });
-  });
-  say(set.short, set.long);
-}
-
-const WEDGE = (share: number, fill: string) => (share >= 1 ? C(0, 0, 30, fill)
-  : P(`M0 0 L30 0 A30 30 0 ${share > 0.5 ? 1 : 0} 1 ${30 * Math.cos(share * 6.283)} ${30 * Math.sin(share * 6.283)}Z`, fill));
-const CUTS: [number[], string[]][] = [[[1 / 3, 1 / 3, 1 / 3], ['happy', 'happy', 'happy']], [[0.8, 0.1, 0.1], ['happy', 'sad', 'sad']], [[1, 0, 0], ['happy', 'sad', 'sad']]];
-
-function cake(page: Page, set: Explore1['cake']) {
-  const { st, ctx, say, later } = page;
-  const tell = finisher(page, 200, 90);
-  const seen = new Set<number>(), names = ['girl', 'boy', 'washer'] as const;
-  const kids = names.map((k, i) => {
-    const x = 92 + i * 108, o = art(st, st.svg, FIG[k]('calm'), x, 128, 0.95);
-    art(st, st.svg, `<ellipse rx="34" ry="9" fill="#fffdf7" ${L}/>`, x, 142);
-    return o;
-  });
-  const slices = st.g(0, 0);
-  let turn = 0;
-  const all = set.ways.map((way, i) => pic(st, 92 + i * 108, 272, 92, 92, way.name, 'line', () => {
-    const mine = ++turn, [cut, moods] = CUTS[i];
-    ctx.sfx.tick();
-    only(all, i);
-    slices.replaceChildren();
-    kids.forEach((k, j) => { k.b.innerHTML = FIG[names[j]]('calm'); });
-    cut.forEach((share, j) => {
-      if (share) void st.go(art(st, slices, WEDGE(share, '#f6b45e'), 92 + i * 108, 272), 92 + j * 108, 142, { s: 0.8, ms: 650, delay: j * 220 });
-    });
-    later(1100, () => {
-      if (mine !== turn) return;
-      kids.forEach((k, j) => { k.b.innerHTML = FIG[names[j]](moods[j]); if (moods[j] === 'sad') shake(st, k.b); else hop(st, k.b); });
-      seen.add(i);
-      const every = seen.size === set.ways.length;
-      tell(way.short, every ? `${way.long} ${set.done}` : way.long, every);
-    });
-  }, b => {
-    art(st, b, `<circle r="42" fill="#fffdf7" ${L}/>`);
-    let start = 0;
-    CUTS[i][0].forEach((share, j) => {
-      if (!share) return;
-      art(st, b, WEDGE(share, ['#f9c27a', '#ffb3c1', '#c9ecf7'][j])).b.setAttribute('transform', `rotate(${start * 360})`);
-      start += share;
-    });
-  }));
-  say(set.short, set.long);
 }
 
 // grade 2
@@ -373,10 +256,8 @@ function compare(page: Page, set: Explore3) {
 
 export type Topic = [name: string, sky: string, floor: string, height: number, build: (page: Page) => void];
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const one = set[1], two = set[2];
-  const topics: Topic[] = ctx.stage === 1
-    ? [...one.views.map((v, i): Topic => [v.tab, i ? '#f7efd6' : '#c9d9e8', '#cfe3a4', 350, p => views(p, v)]), [one.cake.tab, '#f7e4f0', '#e3c79a', 350, p => cake(p, one.cake)]]
-    : ctx.stage === 2
+  const two = set[2];
+  const topics: Topic[] = ctx.stage === 2
       ? [[two.judge.tab, '#f7efd6', '#e3c79a', 380, p => judge(p, two.judge)], [two.meeting.tab, '#c9ecf7', '#cfe3a4', 350, p => meeting(p, two.meeting)]]
       : [[set[3].tab, '#c9ecf7', '#cfe3a4', 380, p => compare(p, set[3])]];
   return scenePages(el, ctx, topics);
@@ -464,94 +345,6 @@ export function challenge<A>(el: HTMLElement, right: (answer: A) => boolean, ctx
     reset: () => { play.reset(); say(''); pip.mood('calm'); busy = false; },
     destroy: () => { st.destroy(); root.remove(); },
   };
-}
-
-/** One picture to tap. `after` acts out what that choice would mean. */
-interface Choice { value: string; name: string; draw: (b: SVGElement) => void; after: (b: SVGElement) => void; calm: () => void }
-function chooseOne(s: Scene, choices: Choice[], right: string, y: number): Play {
-  const { st, ctx, pip, busy } = s;
-  let got: number | null = null;
-  const els: Art[] = choices.map((c, i) => pic(st, 82 + i * 118, y, 108, 124, c.name, 'choice', () => {
-    if (busy()) return;
-    got = i;
-    ctx.sfx.tick();
-    only(els, i);
-  }, c.draw));
-  const clear = () => { if (got !== null) { press(els[got], false); choices[got].calm(); } got = null; };
-  return {
-    has: () => got !== null,
-    answer: () => choices[got!].value,
-    async act(correct, tries) {
-      const c = choices[got!];
-      c.after(els[got!].b);
-      if (correct) { hop(st, els[got!].b); st.win(200, 150, pip); return; }
-      shake(st, els[got!].b);
-      pip.mood('hmm');
-      if (tries >= 2) return;
-      await st.wait(1800);
-      clear();
-      pip.mood('calm');
-    },
-    reset: clear,
-  };
-}
-
-// Grade 1 cannot read a long story yet: it is heard, and only written out when there is no voice.
-const listen = (ctx: ToyContext, story: string) => (ctx.speech.available ? 'Tap 🔊 to listen.' : story);
-
-/** Grade 1: who would say this? */
-function whoSaid(el: HTMLElement, q: Kind<'view'>, ctx: ToyContext): Answer {
-  const quote = q.lines[0];
-  return challenge(el, a => isRight(q, a), ctx, '#c9ecf7', '#cfe3a4', 360, quote, s => {
-    const { st, say } = s;
-    const shade = art(st, st.svg, P('M-19 -6 Q-19 -34 0 -34 Q19 -34 19 -6Z', '#8b8178') + C(0, -50, 19, '#8b8178') + '<text y="-42" font-size="24" fill="#fffdf7">?</text>', 110, 196, 1.15);
-    popUp(st, shade.b);
-    bubble(st, 252, 82, 176, 100, b => {
-      (SAID[q.topic] ?? [DROP, HEART]).forEach((icon, i) => forever(st, art(st, b, icon, i ? 40 : -40, 0, 1.2).b, [{ translate: '0 -4px' }, { translate: '0 5px' }], 800 + i * 300, { direction: 'alternate' }));
-    }, 400);
-    say(listen(ctx, quote), quote);
-    return chooseOne(s, q.options.map(o => {
-      const [name, fig] = WHO[words(o)];
-      let body: Art;
-      return {
-        value: o, name: words(o),
-        draw: b => { body = art(st, b, fig('calm'), 0, 36); word(st, b, 0, 56, name, 13); },
-        after: () => { const happy = o === q.target; body.b.innerHTML = fig(happy ? 'happy' : 'sad'); if (happy) { shade.b.innerHTML = fig('happy'); popUp(st, shade.b); } },
-        calm: () => { body.b.innerHTML = fig('calm'); },
-      };
-    }), q.target, 280);
-  });
-}
-
-/** Grade 1: what is fair? */
-function whatFair(el: HTMLElement, q: Kind<'fair'>, ctx: ToyContext): Answer {
-  const story = q.lines[0];
-  return challenge(el, a => isRight(q, a), ctx, '#dff3d8', '#cfe3a4', 360, story, s => {
-    const { st, say } = s;
-    const thing = art(st, st.svg, FAIR_THING[q.emoji] ?? SWING, 200, 90, 1.5);
-    popUp(st, thing.b);
-    forever(st, thing.b, [{ rotate: '-4deg' }, { rotate: '4deg' }], 1200, { direction: 'alternate' });
-    ([['girl', 74], ['boy', 326]] as const).forEach(([k, x], i) => {
-      st.play(art(st, st.svg, FIG[k]('calm'), x, 144).b, [{ translate: `${i ? 70 : -70}px 0` }, { translate: '0 0' }], { duration: 900, fill: 'backwards' });
-    });
-    say(listen(ctx, story), story);
-    return chooseOne(s, q.options.map(o => {
-      const plan = FAIR[o];
-      let figs: Art[] = [];
-      const draw = (mood: (after: string) => string) => figs.forEach((f, i) => { const [who, , , after] = plan.people[i]; f.b.innerHTML = FIG[who](mood(after)); });
-      return {
-        value: o, name: o,
-        draw: b => {
-          art(st, b, `<rect x="-54" y="-58" width="108" height="118" rx="14" fill="#fffdf7" ${L}/>`);
-          (plan.things ?? []).forEach(([m, x, y, k, slide], i) => forever(st, art(st, b, m, x, y, k).b,
-            slide ? [{ translate: `${-slide}px 0` }, { translate: `${slide}px 0` }] : [{ translate: '0 -2px' }, { translate: '0 3px' }], 900 + i * 150, { direction: 'alternate' }));
-          figs = plan.people.map(([who, x, y]) => art(st, b, FIG[who]('calm'), x, y, 0.52));
-        },
-        after: () => draw(after => after),
-        calm: () => draw(() => 'calm'),
-      };
-    }), q.target, 264);
-  });
 }
 
 /** Grade 2: drag a picture, or tap it then tap the place. */
@@ -734,8 +527,6 @@ function twoPlaces(el: HTMLElement, q: Kind<'same' | 'differ'>, ctx: ToyContext)
 }
 
 export function sceneChallenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'view') return whoSaid(el, q as Kind<'view'>, ctx);
-  if (q.kind === 'fair') return whatFair(el, q as Kind<'fair'>, ctx);
   if (q.kind === 'factOpinion') return factSort(el, q as Kind<'factOpinion'>, ctx);
   if (q.kind === 'missing') return whoMissing(el, q as Kind<'missing'>, ctx);
   return twoPlaces(el, q as Kind<'same' | 'differ'>, ctx);
