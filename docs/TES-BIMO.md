@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: gelombang 1 GP, 4 mainan di-OK; tombol audio bawah dihapus, menunggu dicoba. Berikutnya Art & Design kelas 1.**
+**Posisi sekarang: Fase 2, T-4 mode main: 6 mainan GP kelas 1 di-OK. Sedang dikerjakan: 5 mainan Art & Design kelas 1.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -17,8 +17,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
-Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
-- [ ] Source Sleuth kelas 1: Explore dan Challenge, tombol audio di bawah adegan sudah dihapus (tombol 🔊 di kotak soal tetap ada)
-- [ ] Team Up kelas 1: Explore (tombol audio di bawah sudah dihapus), Challenge, "Show me"
-- [ ] Question Quest (Explore, Challenge) dan Whose View? (Explore) kelas 1: tombol audio di bawah sudah dihapus
