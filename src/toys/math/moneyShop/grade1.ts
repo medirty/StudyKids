@@ -33,9 +33,15 @@ function sign(st: Stage2D, x: number, y: number, w: number, ht: number, text: st
  */
 function scene(st: Stage2D, p: Page, lw: number, lh: number, counterAt: number) {
   const { W, H, tall } = p;
-  const x0 = tall ? 6 : 104, x1 = tall ? 6 : 14, y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
-  const s = Math.min((W - x0 - x1) / lw, (y1 - y0) / lh);
-  const tx = x0 + (W - x0 - x1 - lw * s) / 2, ty = y0 + (y1 - y0 - lh * s) / 2;
+  const y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
+  // Centred on the screen; a bit above the middle of the page, as the header pushes the page down.
+  const fit = (side: number) => {
+    const s = Math.min((W - 2 * side) / lw, (y1 - y0) / lh);
+    return { s, tx: (W - lw * s) / 2, ty: y0 + (y1 - y0 - lh * s) * 0.35 };
+  };
+  let { s, tx, ty } = fit(tall ? 6 : 14);
+  // A wide layer that reaches down to Hoho leaves the same room on both sides.
+  if (!tall && ty + lh * s > H - 92) ({ s, tx, ty } = fit(104));
   const top = ty + counterAt * s;
   st.el('rect', { ...p.all, fill: '#dff0f7' });
   st.piece(`<path d="M-400 ${H + 400} V${top - 70} ` + Array.from({ length: Math.ceil((W + 800) / 200) }, (_, i) => `q100 ${i % 2 ? -46 : -16} 200 0`).join(' ') + `V${H + 400}Z" fill="#cfe8b8" ${L}/>`, 60);

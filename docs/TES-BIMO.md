@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Patterns & Sequences kelas 1 di-OK Bimo, task berikutnya mainan kelas 1 selanjutnya.**
+**Posisi sekarang: Fase 2, T-4 mode main: perbaikan isi di tengah layar (kelas 1) menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -15,7 +15,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
-- pastikan semua ada ditengah screen
 
 ## Perbaikan Claude, menunggu dicoba Bimo
-
+- [ ] Isi di tengah layar, mode main kelas 1, di iPad tegak dan miring: Patterns & Sequences (Pairs, Every other, Repeat, satu ronde Challenge), Money Shop (Explore dan Challenge), Number Line Hops (kolam dan kartu trik). Cek juga kartu trik tidak tertimpa "Start again".

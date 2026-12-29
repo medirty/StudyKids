@@ -35,9 +35,15 @@ function pal(st: Stage2D, name: string, x: number, y: number, k: number, parent:
 function scene(st: Stage2D, p: Page, wall: string, floorTall: number, floorWide: number) {
   const { W, H, tall } = p;
   const [lw, lh] = tall ? [388, 460] : [600, 270];
-  const x0 = tall ? 6 : 104, x1 = tall ? 6 : 14, y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
-  const s = Math.min((W - x0 - x1) / lw, (y1 - y0) / lh);
-  const tx = x0 + (W - x0 - x1 - lw * s) / 2, ty = y0 + (y1 - y0 - lh * s) / 2;
+  const y0 = tall ? 34 : 30, y1 = tall ? H - 62 : H - 6;
+  // Centred on the screen; a bit above the middle of the page, as the header pushes the page down.
+  const fit = (side: number) => {
+    const s = Math.min((W - 2 * side) / lw, (y1 - y0) / lh);
+    return { s, tx: (W - lw * s) / 2, ty: y0 + (y1 - y0 - lh * s) * 0.35 };
+  };
+  let { s, tx, ty } = fit(tall ? 6 : 14);
+  // A wide layer that reaches down to Hoho leaves the same room on both sides.
+  if (!tall && ty + lh * s > H - 92) ({ s, tx, ty } = fit(104));
   const top = ty + (tall ? floorTall : floorWide) * s;
   st.el('rect', { ...p.all, fill: wall });
   st.piece(`<path d="M-400 -900 H${W + 400} V14 ` + Array.from({ length: Math.ceil((W + 800) / 90) }, () => 'q-45 34 -90 0').join(' ') + `Z" fill="#f0a08a" ${L}/>`, 60);

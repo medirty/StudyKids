@@ -35,10 +35,10 @@ function layout(p: Page, top: number) {
     });
     return { spots, k, hit: dx - 4, water: [4, top - 30 * k, W - 8, rowH * 3 + 66 * k] as const };
   }
-  const x0 = Math.max(112, W * 0.07 + 84), dx = (W - x0 - 30) / 10, k = Math.min(1.7, Math.max(1, dx / 36));
+  const x0 = Math.min(Math.max(112, W * 0.07 + 84), (W - 360) / 2), dx = (W - 2 * x0) / 10, k = Math.min(1.7, Math.max(1, dx / 36));
   const y1 = Math.max(top + 24, H * 0.47), y2 = Math.min(H - 74, y1 + Math.max(62, H * 0.27));
   const spots = Array.from({ length: 21 }, (_, n): [number, number] => [x0 + (n <= 10 ? n : n - 10) * dx, n <= 10 ? y1 : y2]);
-  return { spots, k, hit: 40 * k, water: [x0 - 30, y1 - 30 * k, W - x0 + 24, y2 - y1 + 66 * k] as const };
+  return { spots, k, hit: 40 * k, water: [x0 - 30, y1 - 30 * k, W - 2 * x0 + 60, y2 - y1 + 66 * k] as const };
 }
 
 function pond(st: Stage2D, p: Page, top: number, start: number) {
@@ -167,10 +167,10 @@ function trickCards(st: Stage2D, ctx: ToyContext, say: Say, list: Card[], ask: s
     guide(st, p);
     // u: on an upright screen the cards grow with the canvas, so their words do not shrink.
     const cols = p.tall && p.W < 560 ? Math.min(2, list.length) : list.length, u = p.tall ? 1.15 : 1;
-    const x0 = p.tall ? 8 : 108, w = (p.W - x0 - 8) / cols;
+    const w = (p.W - 16) / cols;
     pd = pond(st, p, p.tall ? (list.length > cols ? 262 : 180) : 118, pos);
     cards = list.map((c, i) => {
-      const o = st.g(x0 + w * (i % cols) + w / 2, (p.tall ? 90 : 44) + Math.floor(i / cols) * 70 * u), k = cut(st, o, 'mi-bob'), cw = w / u - 10;
+      const o = st.g(8 + w * (i % cols) + w / 2, (p.tall ? 90 : 56) + Math.floor(i / cols) * 70 * u), k = cut(st, o, 'mi-bob'), cw = w / u - 10;
       o.style.transform += ` scale(${u})`;
       o.dataset.role = 'trick';
       o.dataset.trick = c[0];
