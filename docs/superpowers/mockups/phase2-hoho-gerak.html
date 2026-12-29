@@ -69,7 +69,7 @@ function cut(d, base, shade, gloss) {
   return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(-13 -9)"/></g>`
     + P(d, 'none') + (gloss ? O(gloss[0], gloss[1], 9, 6, '#fff', `opacity=".55" transform="rotate(-35 ${gloss[0]} ${gloss[1]})"`) : '');
 }
-const wing = d => cut(d, '#6D5BD0', '#4C3FA6').replace(/stroke-linecap=/g, 'vector-effect="non-scaling-stroke" stroke-linecap=');
+const wing = d => cut(d, '#6D5BD0', '#4C3FA6');
 const ARMS = {
   calm: [wing('M74 154Q52 172 58 190Q76 186 84 164Z'), wing('M126 154Q148 172 142 190Q124 186 116 164Z')],
   up:   [wing('M74 160Q40 150 36 122Q58 116 82 148Z'), wing('M126 160Q160 150 164 122Q142 116 118 148Z')],
@@ -99,29 +99,29 @@ whole.innerHTML = `<g id="puppet">
 const $ = id => document.getElementById(id);
 
 /* Satu pose. Sudut dalam derajat; sayap kiri positif = naik ke samping, kanan negatif = naik ke samping. */
-const REST = { x: 0, y: 0, sx: 1, sy: 1, head: 0, hx: 0, hy: 0, look: 0, aL: 0, aR: 0, fL: 0, fR: 0, sL: 1, sR: 1, arms: 'calm', armsR: '', front: '', mood: 'calm' };
+const REST = { x: 0, y: 0, sx: 1, sy: 1, head: 0, hx: 0, hy: 0, look: 0, aL: 0, aR: 0, fL: 0, fR: 0, oL: 0, oR: 0, arms: 'calm', armsR: '', front: '', mood: 'calm' };
 const k = (t, p) => ({ t, ...REST, ...p });
 
 const ACTIONS = {
   Lambai: [
     k(0), k(.16, { head: 5, aL: -18, sy: .96, sx: 1.03 }),
     ...[[.34, 14], [.52, -20], [.70, 14], [.88, -20], [1.08, 10]].map(([t, a]) =>
-      k(t, { head: a > 0 ? 12 : 8, hx: 6, arms: 'up', armsR: 'calm', aL: a, sL: 1.85, mood: 'happy', y: t === .34 ? -6 : 0 })),
+      k(t, { head: a > 0 ? 13 : 9, hx: 6, hy: -4, arms: 'up', armsR: 'calm', aL: a, oL: 8, front: 'L', mood: 'happy', y: t === .34 ? -6 : 0 })),
     k(1.34, { aL: -6, head: 3 }), k(1.55),
   ],
   Tunjuk: [
     k(0), k(.18, { x: -10, head: -8, aR: 22, sy: .96, look: -3 }),
-    k(.36, { x: 12, head: 12, aR: -92, sR: 2.3, front: 'R', look: 9, mood: 'wow', fR: -10 }),
-    k(.52, { x: 7, head: 8, aR: -70, sR: 2, front: 'R', look: 7, fR: -6 }),
-    k(1.5, { x: 8, head: 9, aR: -75, sR: 2.1, front: 'R', look: 7, mood: 'happy', fR: -6 }),
+    k(.36, { x: 12, head: 12, aR: -92, oR: 24, hx: -10, front: 'R', look: 9, mood: 'wow', fR: -10 }),
+    k(.52, { x: 7, head: 8, aR: -70, oR: 18, hx: -7, front: 'R', look: 7, fR: -6 }),
+    k(1.5, { x: 8, head: 9, aR: -75, oR: 20, hx: -8, front: 'R', look: 7, mood: 'happy', fR: -6 }),
     k(1.8),
   ],
   Senang: [
     k(0), k(.2, { sy: .82, sx: 1.14, hy: 8, aL: -10, aR: 10 }),
-    k(.38, { y: -54, sy: 1.1, sx: .93, aL: -30, aR: 30, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, fL: -9, fR: -9, hy: -5 }),
-    k(.55, { y: -60, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, aL: -16, aR: 16, head: -6, fL: -12, fR: -4 }),
-    k(.74, { sy: .84, sx: 1.14, hy: 9, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, aL: -40, aR: 40 }),
-    k(.92, { y: -24, sy: 1.05, arms: 'up', mood: 'happy', sL: 1.85, sR: 1.85, aL: -18, aR: 18, head: 6 }),
+    k(.38, { y: -54, sy: 1.1, sx: .93, aL: -30, aR: 30, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', fL: -9, fR: -9, hy: -5 }),
+    k(.55, { y: -60, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', aL: -16, aR: 16, head: -6, fL: -12, fR: -4 }),
+    k(.74, { sy: .84, sx: 1.14, hy: 9, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', aL: -40, aR: 40 }),
+    k(.92, { y: -24, sy: 1.05, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', aL: -18, aR: 18, head: 6 }),
     k(1.1, { sy: .91, sx: 1.07, mood: 'happy' }),
     k(1.3, { mood: 'happy', head: -3 }), k(1.5),
   ],
@@ -149,7 +149,7 @@ const ACTIONS = {
   }), k(2)],
   'Cara sekarang': [k(0), k(.17, { y: -34, sx: .95, sy: 1.08 }), k(.35, { sx: 1.12, sy: .88 }), k(.52), k(.69, { y: -34, sx: .95, sy: 1.08 }), k(.87, { sx: 1.12, sy: .88 }), k(1.04)],
 };
-const NUM = ['x', 'y', 'sx', 'sy', 'head', 'hx', 'hy', 'look', 'aL', 'aR', 'fL', 'fR', 'sL', 'sR'];
+const NUM = ['x', 'y', 'sx', 'sy', 'head', 'hx', 'hy', 'look', 'aL', 'aR', 'fL', 'fR', 'oL', 'oR'];
 
 const last = {};
 function set(id, html) { if (last[id] !== html) { $(id).innerHTML = html; last[id] = html; } }
@@ -165,9 +165,8 @@ function draw(p) {
   const L = ARMS[p.arms][0], R = ARMS[p.armsR || p.arms][1];
   set('backL', frontL ? '' : L); set('backR', frontR ? '' : R);
   set('frontL', frontL ? L : ''); set('frontR', frontR ? R : '');
-  /* Sayap memanjang sedikit saat bergerak (trik kartun), supaya tidak tertutup kepala. */
-  const stretch = (x, a, n) => `translate(${x} 156) rotate(${a}) scale(${n}) translate(${-x} -156)`;
-  const rl = stretch(78, p.aL, p.sL), rr = stretch(122, p.aR, p.sR);
+  /* Ukuran sayap tetap. Seperti boneka kertas, paku sendinya digeser keluar dan naik (o = jarak geser). */
+  const rl = `translate(${-p.oL} ${-p.oL * .45}) rotate(${p.aL} 78 156)`, rr = `translate(${p.oR} ${-p.oR * .45}) rotate(${p.aR} 122 156)`;
   $('backL').setAttribute('transform', rl); $('frontL').setAttribute('transform', rl);
   $('backR').setAttribute('transform', rr); $('frontR').setAttribute('transform', rr);
   set('face', face(p.mood));
