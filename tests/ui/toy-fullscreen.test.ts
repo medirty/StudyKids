@@ -3,8 +3,8 @@ import { renderToyScreen } from '../../src/ui/screens/toyScreen';
 import { fakeToy } from '../fixtures/fakeToy';
 import type { ToyContext } from '../../src/core/types';
 
-// Mode main hides the address bar on a finger tap only, never on a mouse or touchpad click,
-// even when the browser says the laptop has a coarse pointer.
+// Mode main never takes the browser full screen (Bimo 2026-12-29): not on a finger tap, not on a click,
+// even on a touch device (coarse pointer).
 
 const html = document.documentElement as HTMLElement & { requestFullscreen?: () => Promise<void> };
 
@@ -40,8 +40,8 @@ afterEach(() => {
 });
 
 describe('mode main full screen', () => {
-  it('a finger tap goes full screen', () => {
-    expect(tapWith('touch')).toHaveBeenCalled();
+  it('a finger tap does not go full screen', () => {
+    expect(tapWith('touch')).not.toHaveBeenCalled();
   });
 
   it('a mouse or touchpad click does not', () => {

@@ -78,17 +78,6 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   el.append(wrap);
   if (play) {
     wrap.classList.add('play-mode');
-    // Phones and tablets: the first touch also hides the browser's address bar (browsers only allow it then).
-    if (globalThis.matchMedia?.('(pointer: coarse)').matches) {
-      // Some laptops also report a coarse pointer, so only a real finger tap counts, not a mouse or touchpad.
-      let finger = false;
-      wrap.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; }, true);
-      wrap.addEventListener('click', e => {
-        const d = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
-        if (!finger || document.fullscreenElement || (e.target as Element).closest('[data-role="back"]')) return;
-        void (d.requestFullscreen ?? d.webkitRequestFullscreen)?.call(d)?.catch?.(() => {});
-      }, true);
-    }
   }
 
   // ---- challenge loop ----
@@ -205,8 +194,6 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
       timers.clear();
       bodyViews.splice(0).forEach(v => v.destroy());
       wrap.remove();
-      // Leaving the game brings the address bar back; switching Explore/Challenge keeps it hidden.
-      queueMicrotask(() => { if (document.fullscreenElement && !document.querySelector('.play-mode')) void document.exitFullscreen(); });
     },
   };
 }

@@ -143,6 +143,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
     - [x] Mockup enam soal (`phase2-mode-main-challenge-rest.html`) disetujui Bimo 2026-12-28
     - [x] Dipasang di aplikasi (`measureIt/grade1Challenge.ts`), dicoba dan di-OK Bimo 2026-12-29. Kelas 2 dan 3 tidak berubah. Tes ditunda ke /gate (cek tipe bersih, belum dicoba di browser; di /gate: tes yang mencari tombol `game-more`/`game-less`)
   - [x] Bug: di laptop, klik tab topik membuat Chrome layar penuh. Diperbaiki (`toyScreen.ts`): layar penuh hanya dari ketukan jari, di-OK Bimo 2026-12-29. Tes `tests/ui/toy-fullscreen.test.ts` ditulis, belum dijalankan (ditunda ke /gate)
+  - [x] Layar penuh otomatis dimatikan di HP dan tablet (`toyScreen.ts`, permintaan Bimo 2026-12-29), menggantikan baris di atas. Tes diperbarui, belum dijalankan (/gate). Menunggu dicoba Bimo
   - [ ] Mainan dan kelas lain satu per satu
     - [x] Mockup Counting Jar kelas 1 (`phase2-mode-main-count20.html`) disetujui Bimo 2026-12-29
     - [x] Counting Jar kelas 1 mode main dipasang di aplikasi (`count20/grade1.ts`), dicoba dan di-OK Bimo 2026-12-29. Kelas 2 dan 3 tidak berubah. Tes ditunda ke /gate (cek tipe bersih; di /gate: sesuaikan tes yang mencari tampilan lama Counting Jar kelas 1 atau tombol 🏠)
