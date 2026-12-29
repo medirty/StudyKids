@@ -1,5 +1,5 @@
 // Money Shop as pop-up book scenes for grades 1-3 (approved mockup phase2-money-popup.html).
-// Grade 1: the piggy bank. Grade 2: the toy shop and two purses. Grade 3: two toys and the change.
+// Grade 1: the piggy bank (mode main, grade1.ts). Grade 2: the toy shop and two purses. Grade 3: two toys and the change.
 import type { ChallengeView, Stage, ToyContext, View } from '../../../core/types';
 import type { MoneyQuestion } from '../../../packs/math/moneyShop';
 import { button, h } from '../../../ui/dom';
@@ -13,6 +13,7 @@ import { narrator, sleep } from '../numberLine/scenes';
 import {
   CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
 } from './money';
+import { grade1Challenge, grade1Explore } from './grade1';
 
 const INK = '#3a2a24';
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
@@ -21,7 +22,7 @@ type Say = (text: string) => void | Promise<void>; // the promise ends when the 
 type Grade = 1 | 2 | 3;
 
 /** Coins and notes offered in the wallet, by grade. */
-const WALLET: Record<CurrencyId, Record<Grade, number[]>> = {
+export const WALLET: Record<CurrencyId, Record<Grade, number[]>> = {
   rupiah: { 1: [100, 200, 500, 1000, 2000, 5000, 10000], 2: [500, 1000, 2000, 5000], 3: [500, 1000, 2000, 5000, 10000, 20000] },
   dollar: { 1: [5, 10, 25, 50, 100, 500, 1000], 2: [5, 10, 25, 50, 100], 3: [5, 10, 25, 50, 100, 500] },
 };
@@ -31,7 +32,7 @@ const rnd = (n: number) => Math.floor(Math.random() * n);
 const between = (a: number, b: number) => a + rnd(b - a + 1);
 const oneOf = <T,>(a: T[]) => a[rnd(a.length)];
 const gradeOf = (stage: Stage): Grade => (stage >= 3 ? 3 : stage as Grade);
-const noun = (cur: CurrencyId, v: number) => `${spokenMoney(cur, v)} ${kindOf(cur, v)}`;
+export const noun = (cur: CurrencyId, v: number) => `${spokenMoney(cur, v)} ${kindOf(cur, v)}`;
 
 // ---------- paper pieces ----------
 const hop = (st: Stage2D, e: Element, height = 16) => st.play(e, [{ translate: '0 0' }, { translate: `0 -${height}px` }, { translate: '0 0' }], { duration: 340 });
@@ -42,7 +43,7 @@ const inner = (o: Element) => o.lastElementChild!;
 const fit = (t: string, w: number, max: number) => Math.min(max, Math.floor(w / (t.length * 0.6)));
 
 /** One coin (round) or note (long), centred on x,y. Its drawing is the last child, so it can hop. */
-function coin(st: Stage2D, cur: CurrencyId, v: number, x: number, y: number, role: string, parent: Element = st.svg, k = 1): Piece {
+export function coin(st: Stage2D, cur: CurrencyId, v: number, x: number, y: number, role: string, parent: Element = st.svg, k = 1): Piece {
   const o = st.g(x, y, parent), b = cut(st, o);
   st.place(o, x, y, 0, k);
   o.dataset.role = role;
@@ -63,7 +64,7 @@ function coin(st: Stage2D, cur: CurrencyId, v: number, x: number, y: number, rol
   return o;
 }
 /** The coin itself is the button; a finger-sized see-through area sits over it. */
-function coinButton(st: Stage2D, o: Piece, label: string, fn: () => void) {
+export function coinButton(st: Stage2D, o: Piece, label: string, fn: () => void) {
   o.classList.add('ms-coin');
   o.prepend(st.el('rect', { x: -31, y: -30, width: 62, height: 60, fill: 'transparent' }, o));
   tap(o, label, fn);
@@ -208,33 +209,6 @@ type Topic = [string, (p: Page) => void];
 const price2 = (cur: CurrencyId) => (cur === 'rupiah' ? 500 * between(2, 16) : 5 * between(3, 30));
 const guide = (st: Stage2D, x = 30, y = 298) => st.hohoAt(x, y, 0.36);
 
-/** Grade 1: tap money, it drops into the piggy bank and is named. */
-function piggyTopic({ st, ctx, cur, say, fmt }: Page) {
-  stall(st);
-  const pig = st.g(200, 104), b = cut(st, pig);
-  b.innerHTML = `<path d="M-46 30 V46 H-30 V34Z M30 34 V46 H46 V30Z" fill="#ef8f9c" ${L}/><ellipse rx="62" ry="44" fill="#ffb3c1" ${L}/><path d="M-48 -28 L-52 -54 L-28 -40Z" fill="#ffb3c1" ${L}/><ellipse cx="-46" cy="6" rx="19" ry="15" fill="#ef8f9c" ${L}/><circle cx="-52" cy="6" r="3.5" fill="${INK}"/><circle cx="-40" cy="6" r="3.5" fill="${INK}"/><ellipse cx="-32" cy="-18" rx="3.6" ry="4.8" fill="${INK}"/><rect x="-2" y="-45" width="34" height="7" rx="3" fill="${INK}"/><path d="M62 -4 q16 -6 8 -16 q-8 -4 -6 6" fill="none" ${L}/>`;
-  const last = tag(st, 200, 182, '?', 'tray-total', 24, 180);
-  guide(st);
-  let busy = false;
-  wallet(st, cur, WALLET[cur][1], async (v, c) => {
-    if (busy) return;
-    busy = true;
-    const fly = coin(st, cur, v, c._p[0], c._p[1], 'flying');
-    await st.go(fly, 214, 30, { ms: 520, s: 1.5 });
-    if (!st.alive()) return;
-    last.set(fmt(v));
-    say(`${noun(cur, v)}.`);
-    await st.wait(700);
-    if (!st.alive()) return;
-    await st.go(fly, 214, 62, { ms: 300, s: 0.4, ease: 'ease-in' });
-    fly.remove();
-    hop(st, b, 12);
-    ctx.sfx.tick();
-    busy = false;
-  });
-  say('Tap money. Feed the piggy!');
-}
-
 /** Grade 2: pay at the toy shop and get the change. */
 function shopTopic({ st, ctx, cur, say, fmt, again }: Page) {
   stall(st);
@@ -368,14 +342,15 @@ function changeTopic({ st, ctx, cur, say, fmt }: Page) {
   say('Tap the dog. Count the change.');
 }
 
-const TOPICS: Record<Grade, Topic[]> = {
-  1: [['Piggy bank', piggyTopic]],
+// Grade 1 has its own page (grade1.ts).
+const TOPICS: Record<Exclude<Grade, 1>, Topic[]> = {
   2: [['Shop', shopTopic], ['Purses', pursesTopic]],
   3: [['Two things', twoTopic], ['Change', changeTopic]],
 };
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
-  const grade = gradeOf(ctx.stage), topics = TOPICS[grade];
+  if (ctx.stage === 1) return grade1Explore(el, ctx);
+  const topics = TOPICS[gradeOf(ctx.stage) as Exclude<Grade, 1>];
   let cur = getCurrency(), topic = 0;
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -502,30 +477,6 @@ function findGame({ st, ctx, q, cur, say, pip }: Play): Game {
       shake(st, inner(c));
       sad(st, pip());
       say('Look at the number on each one. Try again.');
-      turn.again();
-    },
-  };
-}
-
-function readGame(p: Play): Game {
-  const { st, q, cur, say, pip } = p;
-  stall(st);
-  const big = coin(st, cur, q.items[0], 200, 104, 'shown-item', st.svg, 2.6);
-  st.loop(inner(big), [{ rotate: '-5deg' }, { rotate: '5deg' }], 1400);
-  const turn = turns(st);
-  const chosen = cards(p, turn.busy);
-  return {
-    answer: chosen,
-    react(ok) {
-      turn.start();
-      hop(st, inner(big), ok ? 26 : 10);
-      if (ok) {
-        st.win(200, 110, pip());
-        turn.end();
-        return say(`Yes! ${spokenMoney(cur, q.answer)}.`);
-      }
-      sad(st, pip());
-      say('Read the number on it. Try again.');
       turn.again();
     },
   };
@@ -717,8 +668,10 @@ function notationGame(p: Play): Game {
   };
 }
 
-const GAMES: Record<MoneyQuestion['kind'], (p: Play) => Game> = {
-  find: findGame, read: readGame, count: countGame, compare: compareGame,
+// 'read' is asked in grade 1 only.
+type Kind = Exclude<MoneyQuestion['kind'], 'read'>;
+const GAMES: Record<Kind, (p: Play) => Game> = {
+  find: findGame, count: countGame, compare: compareGame,
   pay: payGame, total: totalGame, change: changeGame, notation: notationGame,
 };
 
@@ -728,15 +681,16 @@ function buildGame(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) {
   out.setAttribute('aria-live', 'polite');
   const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
   let hoho: Hoho;
-  const game = GAMES[q.kind]({ st, ctx, q, cur: q.currency, say, fmt: n => money(q.currency, n, q.decimal), pip: () => hoho });
+  const game = GAMES[q.kind as Kind]({ st, ctx, q, cur: q.currency, say, fmt: n => money(q.currency, n, q.decimal), pip: () => hoho });
   // Hoho stands in front of the scenery, higher up where number cards fill the bottom.
-  hoho = guide(st, 30, ['read', 'count', 'change'].includes(q.kind) ? 206 : q.kind === 'total' || q.kind === 'notation' ? 226 : 298);
+  hoho = guide(st, 30, ['count', 'change'].includes(q.kind) ? 206 : q.kind === 'total' || q.kind === 'notation' ? 226 : 298);
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, out);
   el.append(root);
   return { game, destroy: () => { st.destroy(); root.remove(); } };
 }
 
 export function gameChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): ChallengeView<number | null> {
+  if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
   let page = buildGame(el, q, ctx);
   let seen: Promise<void> | void;
   return {
@@ -762,6 +716,11 @@ export async function gameDemonstrate(el: HTMLElement, q: MoneyQuestion, ctx: To
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result' });
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, note);
   el.append(root);
+  if (ctx.stage === 1) { // mode main sizes the picture through .mi-page
+    const holder = h('div', { class: 'mi-page' });
+    st.root.replaceWith(holder);
+    holder.append(st.root);
+  }
   const view: View = { destroy: () => { st.destroy(); root.remove(); } };
   const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
 
