@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Graph Builder kelas 1 menunggu dicoba.**
+**Posisi sekarang: Fase 2, T-4 mode main: Graph Builder kelas 1 di-OK. Berikutnya mainan kelas 1 lain.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,4 +18,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Graph Builder kelas 1, mode main (Math). Explore: tab Block towers (ketuk hewan, menara naik) dan Colour baskets (ketuk keranjang yang warnanya sama). Coba juga "↻ Start again". Challenge: pilih menara tertinggi atau terendah, dan bangun menara dari hewan yang dihitung; coba jawab salah sampai "Show me" muncul di halaman hasil. Coba tegak dan miring: layar terisi, tanpa menggulir, dan pilihan tidak hilang saat HP diputar.
