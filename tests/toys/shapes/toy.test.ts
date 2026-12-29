@@ -392,4 +392,22 @@ describe('grade 1 explore in mode main', () => {
     v.destroy();
     expect(el.childElementCount).toBe(0);
   });
+  it('the turtle starts counting only after the voice has finished', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true);
+    let finish = () => {};
+    ctx.speech.speak = (line: string) => { ctx.spoken.push(line); return new Promise<void>(r => { finish = r; }); };
+    const v = shapesToy.explore(el, ctx);
+    el.querySelector('[data-shape="triangle"]')!.dispatchEvent(new Event('click'));
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(ctx.spoken).toEqual(['triangle. Count the corners!']);
+    finish();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(ctx.spoken).toEqual(['triangle. Count the corners!', '1']);
+    v.destroy();
+    el.remove();
+    vi.useRealTimers();
+  });
 });

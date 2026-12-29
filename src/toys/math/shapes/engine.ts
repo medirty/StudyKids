@@ -33,8 +33,8 @@ const spokenFor = (id: ShapeId, grade: number) => `${cap(SHAPES[id].name)}. ${fa
 const countText = (n: number, total: number) =>
   Array.from({ length: n }, (_, i) => i + 1).join(', ') + (n === total ? ' sides' : '');
 
-function say(ctx: ToyContext, text: string): void {
-  void ctx.speech.speak(text).catch(() => {});
+function say(ctx: ToyContext, text: string): Promise<void> {
+  return ctx.speech.speak(text).catch(() => {});
 }
 
 /** Sleep helper whose pending timers can all be cancelled (promises then resolve early). */
@@ -102,7 +102,7 @@ async function traceSides(
 /** Grades 1-3 play on pop-up pages (scenes.ts); grades 4-6 keep the tiles below. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage <= 3) {
-    const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
+    const scene = sceneExplore(ctx, t => (ctx.autoRead ? say(ctx, t) : undefined));
     // Grade 1 (mode main) takes its height from the screen, so no wrapper may sit in between.
     if (ctx.stage === 1) {
       el.append(scene.el);

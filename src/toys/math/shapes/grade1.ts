@@ -11,7 +11,7 @@ import { SHAPES, type ShapeId } from './data';
 import { FLAT, boxBtn, flatBtn, flatCut, paper, solidBtn, solidCut, thingCut, turtle, word, type Flat } from './scenes';
 
 type Page = Parameters<Parameters<typeof fitted>[1]>[0];
-type Say = (text: string) => void;
+type Say = (text: string) => void | Promise<void>; // the promise ends when the voice does
 
 const INK = '#3a2a24', WHITE = '#fffdf7', RED = '#d8423a', WOOD = '#8a5a34';
 const still = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || typeof Element.prototype.animate !== 'function';
@@ -25,6 +25,9 @@ const popUp = (st: Stage2D, e: Element) => {
 // ---------- Explore ----------
 interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
 interface Topic<S> { name: string; start: () => S; hello: (s: S) => string; draw: (play: Play, s: S) => void }
+
+/** Waits for the voice, so the next line does not cut this one off. Never hangs on a silent engine. */
+const heard = (said: void | Promise<void>) => Promise.race([said, new Promise<void>(r => setTimeout(r, 4000))]);
 
 /** A turtle walks round the edge and counts the corners. */
 const walk: Topic<{ id: Flat; job: number }> = {
@@ -52,8 +55,7 @@ const walk: Topic<{ id: Flat; job: number }> = {
         return;
       }
       st.place(bug, cx + pts[0][0], cy + pts[0][1]);
-      say(`${id}. Count the corners!`);
-      await st.wait(900);
+      await Promise.all([heard(say(`${id}. Count the corners!`)), st.wait(900)]);
       for (let i = 0; i < pts.length; i++) {
         if (me !== s.job || !st.alive()) return;
         const a = pts[i], q = pts[(i + 1) % pts.length];
@@ -63,7 +65,7 @@ const walk: Topic<{ id: Flat; job: number }> = {
         const n = st.g(cx + q[0], cy + q[1], area);
         st.el('circle', { r: 18, fill: WHITE, stroke: INK, 'stroke-width': 2.5 }, n);
         word(st, 0, 7, i + 1, 21, n);
-        say(String(i + 1));
+        await heard(say(String(i + 1)));
       }
     };
     (['circle', 'triangle', 'square', 'rectangle'] as const).forEach((id, i) => {
@@ -159,7 +161,7 @@ export function grade1Explore(ctx: ToyContext, speak: Say): { el: HTMLElement; d
     st?.destroy();
     const made = st = createStage();
     let ready = false; // the first line is shown, not spoken
-    const say: Say = text => { if (!made.alive()) return; out.textContent = text; if (ready) speak(text); };
+    const say: Say = text => { if (!made.alive()) return; out.textContent = text; if (ready) return speak(text); };
     holder.replaceChildren(made.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = TOPICS[topic], state = t.start();
