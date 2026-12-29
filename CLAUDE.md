@@ -77,7 +77,8 @@ Ragu: pakai Sonnet.
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.
 - Di luar permainan (halaman depan, menu): poles, bukan desain ulang.
 - Explore dan Challenge: gambar adalah tombolnya, tanpa tombol kembar di bawah adegan. Tombol hanya tab, Check, Next, 🔊, reset. Jangan membuat tombol yang tidak perlu (rincian PRD §8).
-- Default: setiap Explore punya tombol kecil "↻ Start again" di dalam permainan, pojok kiri atas; di Explore dan Challenge tanda pilihan (kalau ada) mengikuti bentuk benda, bukan kotak atau lingkaran; tanpa garis gelap tebal.
+- Tanpa tombol "Start again" di Explore maupun Challenge: di Explore, mengetuk tab yang sama mengulang adegannya. Pengecualian: permainan yang bisa tamat boleh menampilkan "↻ Again" kecil, baru muncul setelah tamat (PRD §8).
+- Default: di Explore dan Challenge tanda pilihan (kalau ada) mengikuti bentuk benda, bukan kotak atau lingkaran; tanpa garis gelap tebal.
 - Tanggapan lembut untuk jawaban salah. Tidak ada kata "Salah!" yang keras.
 - Semua teks aplikasi dalam Bahasa Inggris, dipisah dari logika.
 - Halaman baru butuh mockup yang disetujui Bimo.
