@@ -3,9 +3,11 @@
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
-import { CM, X0, cmx, ruler, line, seesaw, tank } from './props';
+import { seesaw } from './props';
 import { compareTopicOne, fitted, group, guide, heavyTopic, holdsTopic, howFullTopic, longTopic, park, toolsTopic } from './grade1';
 import { GRADE1_GAMES } from './grade1Challenge';
+import { grade2Topics } from './grade2';
+import { GRADE2_GAMES } from './grade2Challenge';
 import { REST_GAMES, REST_TOPICS, item, type Game } from './rest';
 import { BLEED, createStage, type Piece, type Stage2D } from './stage';
 
@@ -29,39 +31,6 @@ function kitchen(st: Stage2D) {
 // ---------- Explore ----------
 type Say = (text: string) => void;
 const BIG: [string, number, number, string, string][] = [['1 kg', 1000, 100, 'g', '🍚'], ['1 l', 1000, 100, 'ml', '🧃'], ['1 m', 100, 10, 'cm', '🎀'], ['1 km', 1000, 100, 'm', '👣']];
-
-function workshopTopic(st: Stage2D, ctx: ToyContext, say: Say): HTMLElement {
-  st.scenery('#f5eedc', '#c9a88a');
-  const nums = ruler(st, 214), pip = st.hohoAt(cmx(0), 208, 0.6);
-  let thing: Piece | undefined, busy = false;
-  say('Tap a thing. Hoho will walk along it.');
-  const things: [string, string, number, string][] = [['🖍️', 'crayon', 7, '#EF4444'], ['🐛', 'worm', 4, '#EC4899'], ['🖌️', 'brush', 11, '#8B5CF6']];
-  const picks = things.map(([ch, name, len, color], i) => item(st, 100 + i * 100, 78, ch, 44, name, async () => {
-    if (busy) return;
-    busy = true;
-    picks.forEach((p, j) => p.setAttribute('aria-pressed', String(j === i)));
-    thing?.remove();
-    nums.forEach(t => t.setAttribute('fill', '#78350F'));
-    const bar = thing = st.g(X0, -40);
-    st.paper(st.el('rect', { width: len * CM, height: 26, rx: 13, fill: color }, bar));
-    void st.go(pip, cmx(0), 130, { s: 0.6, ms: 300 });
-    await st.go(bar, X0, 176, { ms: 500, ease: 'cubic-bezier(.3,1.4,.5,1)' });
-    if (!st.alive()) return;
-    say('Start at zero.');
-    st.svg.append(pip);
-    for (let i = 1; i <= len; i++) {
-      await st.go(pip, cmx(i), 170, { s: 0.6, ms: 380 });
-      if (!st.alive()) return;
-      ctx.sfx.tick();
-      nums[i].setAttribute('fill', '#DC2626');
-      st.el('text', { x: (i - 0.5) * CM, y: 19, 'font-size': 15, fill: '#fff' }, bar, i);
-    }
-    st.win(cmx(len), 130, pip);
-    say(`The ${name} is ${len} centimetres long.`);
-    busy = false;
-  }));
-  return h('div');
-}
 
 function kitchenTopic(st: Stage2D, topic: number, ctx: ToyContext, say: Say): HTMLElement {
   kitchen(st);
@@ -116,7 +85,7 @@ function grade1(ctx: ToyContext, again: () => void): [string, (st: Stage2D, say:
 export function sceneExplore(stage: number, ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
   const first: [string, (st: Stage2D, say: Say) => HTMLElement][] =
     stage === 1 ? grade1(ctx, () => show(current))
-    : stage === 2 ? [['📏 Ruler', (st, say) => workshopTopic(st, ctx, say)]]
+    : stage === 2 ? grade2Topics(ctx, () => show(current))
     : BIG.map((b, i) => [`${b[4]} ${b[0]}`, (st, say) => kitchenTopic(st, i, ctx, say)]);
   const topics: typeof first = [...first, ...(REST_TOPICS[stage] ?? []).map(t => [t.name, (st: Stage2D, say: Say) => t.build({ st, say, ctx, stage, again: () => show(current) })] as typeof first[number])];
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
@@ -223,90 +192,6 @@ function seesawGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   };
 }
 
-function bridgeGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
-  const want = parseInt(q.target, 10);
-  st.scenery('#c9ecf7', '#86c763');
-  st.el('rect', { x: cmx(0), y: 190, width: 400, height: 110, fill: '#38BDF8' });
-  st.el('rect', { x: 0, y: 178, width: X0, height: 122, fill: '#A16207' });
-  // The far bank starts at the edge and only slides into place after the cut, so the gap does not give the answer.
-  const bank = st.g(cmx(12), 0);
-  st.el('rect', { x: 0, y: 178, width: 400, height: 122, fill: '#A16207' }, bank);
-  st.thing('🐢', 34, st.g(18, 172, bank));
-  ruler(st, 236);
-  const pip = st.hohoAt(20, 178, 0.6);
-  const plank = st.g(X0, 60), wood = st.el('rect', { width: 12 * CM, height: 18, rx: 5, fill: '#d9a25f', stroke: '#3a2a24', 'stroke-width': 2 }, plank);
-  const saw = st.g(cmx(12), 62);
-  st.thing('🪚', 34, saw);
-  const slider = h('input', { class: 'w-full h-14 accent-emerald-700', role: 'game-saw' }) as HTMLInputElement;
-  slider.type = 'range'; slider.min = '1'; slider.max = '12'; slider.value = '12';
-  slider.setAttribute('aria-label', 'Move the saw');
-  let run = 0, cut = false;
-  const reset = () => {
-    run++; // stops an animation that is still playing
-    cut = false;
-    wood.setAttribute('width', String(12 * CM));
-    void st.go(plank, X0, 60); void st.go(bank, cmx(12), 0); void st.go(saw, cmx(Number(slider.value)), 62);
-    void st.go(pip, 20, 178, { s: 0.6 });
-    pip.mood('calm');
-    slider.disabled = false;
-  };
-  slider.oninput = () => {
-    if (cut) reset();
-    void st.go(saw, cmx(Number(slider.value)), 62, { ms: 150, ease: 'ease-out' });
-  };
-  return {
-    tools: slider,
-    answer: () => `${slider.value} cm`,
-    async react(ok) {
-      if (cut) reset();
-      const v = Number(slider.value), mine = ++run, on = () => st.alive() && mine === run;
-      cut = true;
-      slider.disabled = true;
-      for (let i = 0; i < (ok ? 2 : 4); i++) await st.go(saw, cmx(v) + (i % 2 ? 6 : -6), 62 + i * 3, { ms: ok ? 60 : 90 });
-      if (!on()) return;
-      wood.setAttribute('width', String(v * CM));
-      void st.go(saw, 430, 40, { r: 40 });
-      await st.go(bank, cmx(ok ? v : want), 0, { ms: ok ? 200 : 500, ease: 'ease-in-out' });
-      await st.go(plank, X0, 172, { ms: ok ? 200 : 500, ease: 'cubic-bezier(.4,0,.6,1)' });
-      if (!on()) return;
-      if (ok) {
-        for (let i = 1; i <= 4; i++) await st.go(pip, X0 - 20 + i * (v * CM + 10) / 4, i % 2 ? 158 : 168, { s: 0.6, ms: 100 });
-        if (on()) st.win(cmx(v), 130, pip);
-        return;
-      }
-      pip.mood('hmm');
-      if (v < want) {
-        await st.go(pip, cmx(v), 172, { s: 0.6, ms: 500 });
-        void st.go(plank, X0 + 10, 262, { r: 18, ms: 500, ease: 'ease-in' });
-        await st.go(pip, cmx(v) + 14, 276, { s: 0.6, r: 60, ms: 500, ease: 'ease-in' });
-        if (!on()) return;
-        st.burst(cmx(v), 200, ['#9ad8f5', '#4fb3ea'], 14);
-      }
-      // The result stays on the page; moving the saw puts the plank back.
-      slider.disabled = false;
-    },
-    solve: () => { slider.value = String(want); wood.setAttribute('width', String(want * CM)); st.place(bank, cmx(want), 0); st.place(plank, X0, 172); saw.remove(); },
-  };
-}
-
-function pourGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
-  st.scenery('#c9ecf7', '#86c763');
-  const set = tank(st, 150, 70, 180, 100), pip = st.hohoAt(322, 268, 0.9);
-  for (const n of [0, 20, 40, 60, 80, 100]) {
-    const y = 247 - 174 * n / 100;
-    st.el('line', { x1: 228, x2: 240, y1: y, y2: y, stroke: '#3a2a24', 'stroke-width': 3 });
-    st.el('text', { x: 260, y: y + 5, 'font-size': 14 }, st.svg, n);
-  }
-  let ml = 0;
-  const pour = (v: number) => { ml = Math.max(0, Math.min(100, v)); set(ml); ctx.sfx.tick(); };
-  return {
-    tools: row(button('⬆️ Tip out', () => pour(ml - 10), PLAIN, 'game-less'), button('🚰 Pour', () => pour(ml + 10), PLAIN, 'game-more')),
-    answer: () => `${ml} ml`,
-    async react(ok) { if (ok) st.win(188, 90, pip); else pip.mood('hmm'); },
-    solve: () => pour(parseInt(q.target, 10)),
-  };
-}
-
 function orderGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
   const { parts, unit, big, ch } = q.order!;
   kitchen(st);
@@ -360,15 +245,18 @@ function orderGame(st: Stage2D, q: MeasureQuestion, ctx: ToyContext): Game {
 }
 
 type Maker = (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game;
-/** Grade 1 has its own mode main scene; the same question in grade 2 or 3 keeps the older one. */
+/** Some questions are asked in two grades, each with its own scene. */
 const byGrade = (one: Maker, other: Maker): Maker => (st, q, ctx) => (ctx.stage === 1 ? one : other)(st, q, ctx);
-const { compare, chooseTool, ...ONLY_GRADE1 } = GRADE1_GAMES;
+const { chooseTool, ...ONLY_GRADE1 } = GRADE1_GAMES;
 const GAMES: Record<MeasureQuestion['kind'], Maker> = {
-  seesaw: seesawGame, bridge: bridgeGame, pourMl: pourGame, order: orderGame,
+  seesaw: seesawGame, order: orderGame,
   ...REST_GAMES,
+  ...GRADE2_GAMES,
   ...ONLY_GRADE1,
-  compare: byGrade(compare, REST_GAMES.compare),
   chooseTool: byGrade(chooseTool, REST_GAMES.chooseTool),
+  // Grade 3 asks these two as well, and keeps its older scenes.
+  scaleRead: (st, q, ctx) => (ctx.stage === 2 ? GRADE2_GAMES : REST_GAMES).scaleRead(st, q, ctx),
+  sensible: (st, q, ctx) => (ctx.stage === 2 ? GRADE2_GAMES : REST_GAMES).sensible(st, q, ctx),
 };
 
 function build(el: HTMLElement, q: MeasureQuestion, ctx: ToyContext) {

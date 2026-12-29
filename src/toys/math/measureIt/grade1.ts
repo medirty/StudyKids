@@ -8,7 +8,7 @@ import type { Piece, Stage2D } from './stage';
 import type { Family } from './words';
 
 type Say = (text: string) => void;
-interface Page { W: number; H: number; tall: boolean; ground: number; all: { x: number; y: number; width: number; height: number } }
+export interface Page { W: number; H: number; tall: boolean; ground: number; all: { x: number; y: number; width: number; height: number } }
 
 /** Draws now, and again only when the shape of the screen really changes (not when the address bar hides). */
 export function fitted(st: Stage2D, draw: (p: Page) => void): () => void {

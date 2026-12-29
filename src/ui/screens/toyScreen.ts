@@ -38,8 +38,9 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   };
   const track = <T extends View>(v: T): T => { bodyViews.push(v); return v; };
 
-  // Mode main (T-4): the game fills the screen. Grade 1 toys move over one by one.
-  const play = ['measureIt', 'count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'shapes', 'clock', 'graphBuilder', 'mirrorMove', 'timeTrip', 'treasureMap', 'causeChain', 'myPlanet', 'questionQuest', 'sourceSleuth', 'teamUp', 'whoseView', 'colorLab', 'lineTexture', 'moodBoard', 'artDetective'].includes(toy.meta.id) && props.stage === 1;
+  // Mode main (T-4): the game fills the screen. Toys move over one by one, grade 1 first.
+  const play = ['measureIt', 'count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'shapes', 'clock', 'graphBuilder', 'mirrorMove', 'timeTrip', 'treasureMap', 'causeChain', 'myPlanet', 'questionQuest', 'sourceSleuth', 'teamUp', 'whoseView', 'colorLab', 'lineTexture', 'moodBoard', 'artDetective'].includes(toy.meta.id) && props.stage === 1
+    || toy.meta.id === 'measureIt' && props.stage === 2;
 
   const modePill = h('div', { class: 'inline-flex rounded-full bg-sand p-1 border-2 border-amber-200' });
   for (const [m, label] of [['explore', '🧭 Explore'], ['challenge', '⭐ Challenge']] as const) {

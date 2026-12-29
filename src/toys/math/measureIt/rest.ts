@@ -4,7 +4,7 @@ import type { ToyContext } from '../../../core/types';
 import type { MeasureQuestion } from '../../../packs/math/measureIt';
 import { button, h } from '../../../ui/dom';
 import { L } from './art';
-import { X0, cmx, ruler, seesaw, tank, type Thing } from './props';
+import { seesaw, type Thing } from './props';
 import type { Piece, Stage2D } from './stage';
 import { BLEED } from './stage';
 import { CONVERT, EMOJI, THINGS, UNIT_NAME, type Family } from './words';
@@ -130,11 +130,6 @@ export const FAM: Record<Family, { ask: string; bg: string; set: Ranked[] }> = {
   mass: { ask: 'heavier', bg: 'playground', set: [['🍎', 'apple', 2], ['🐕', 'dog', 3], ['🐘', 'elephant', 5]] },
   capacity: { ask: 'holds more', bg: 'pond', set: [['☕', 'cup', 2], ['🪣', 'bucket', 4], ['🛁', 'bath', 5]] },
 };
-const COMPARE_PIC: Record<string, [Family, number]> = {
-  'an ant': ['length', 1], 'a pencil': ['length', 2], 'a book': ['length', 3], 'a bed': ['length', 4], 'a bus': ['length', 5], 'a football pitch': ['length', 6],
-  'a feather': ['mass', 1], 'an apple': ['mass', 2], 'a dog': ['mass', 4], 'a car': ['mass', 5], 'an elephant': ['mass', 6],
-  'a spoon': ['capacity', 1], 'a cup': ['capacity', 2], 'a bottle': ['capacity', 3], 'a bucket': ['capacity', 4], 'a bath': ['capacity', 5], 'a swimming pool': ['capacity', 6],
-};
 /** Show the difference with things a child can count or watch. */
 export function measureTwo(st: Stage2D, fam: Family, two: Ranked[]) {
   const pip = fam === 'mass' ? st.hohoAt(380, 268, 0.5) : st.hohoAt(362, 268, 0.7);
@@ -163,118 +158,10 @@ export function measureTwo(st: Stage2D, fam: Family, two: Ranked[]) {
   });
   return pip;
 }
-const compareGame: Maker = (st, q, ctx) => {
-  // Keep the two things in the order the question names them.
-  const two: Ranked[] = q.options.map(o => [EMOJI[o], o, COMPARE_PIC[o][1]]);
-  const fam = COMPARE_PIC[q.options[0]][0];
-  backdrop(st, FAM[fam].bg);
-  const layer = st.g(), pip = st.hohoAt(200, 268, 0.7), c = chooser(ctx, () => pip.mood('calm'));
-  const els = two.map((t, i) => c.add(t[1], fn => item(st, 95 + i * 210, 264, t[0], 80, t[1].replace(/^(a|an) /, ''), fn, layer)));
-  const reveal = () => { layer.remove(); pip.remove(); return measureTwo(st, fam, two); };
-  return tapGame(c.get, async ok => {
-    // The comparison shows the answer, so a wrong pick only shakes and both things stay to choose again.
-    if (!ok) {
-      pip.mood('hmm');
-      st.play(els[two.findIndex(t => t[1] === c.get())], [{ translate: '0 0' }, { translate: '-10px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 450 });
-      await st.wait(500);
-      return;
-    }
-    const p = reveal();
-    await st.wait(1500);
-    if (st.alive()) cheer(st, ok, 200, 120, p);
-  }, () => { press(els.find((_, i) => two[i][1] === q.target)); reveal(); });
-};
-const compareTopic: Topic = {
-  name: '🐘 Compare',
-  build({ st, say, ctx, again }) {
-    let page: HTMLElement | undefined;
-    const fams: [Family, string][] = [['length', '📏 Length'], ['mass', '⚖️ Mass'], ['capacity', '🫗 Holds']];
-    const open = (fam: Family) => {
-      const f = FAM[fam], two: Ranked[] = [];
-      st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
-      backdrop(st, f.bg);
-      say('Tap two things to compare.');
-      const els = f.set.map((t, i) => item(st, 80 + i * 120, 268, t[0], 62 + i * 10, t[1], () => {
-        if (two.includes(t) || two.length > 1) return;
-        two.push(t);
-        els[i].setAttribute('aria-pressed', 'true');
-        ctx.sfx.tick();
-        if (two.length < 2) { say('Now tap another one.'); return; }
-        els.forEach(e => e.remove());
-        measureTwo(st, fam, two);
-        sign(st, 200, 40, '↻ Again', again, 110);
-        const big = two[0][2] > two[1][2] ? two[0] : two[1];
-        say(`The ${big[1]} ${fam === 'capacity' ? 'holds more.' : `is ${f.ask}.`}`);
-      }));
-      page?.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(fams[i][0] === fam)));
-    };
-    page = h('div', { class: 'grid grid-cols-3 gap-2' }, ...fams.map(([f, name]) => button(name, () => open(f), PLAIN, 'scene-sub')));
-    open('length');
-    return page;
-  },
-};
-
-// ---------- 2. how full is the jug (half of it) ----------
-/** "A jug holds 600 ml when it is full. How much is in it when it is half full?" */
-const capHalfGame: Maker = (st, q, ctx) => {
-  backdrop(st, 'pond');
-  const set = tank(st, 162, 90, 160, 4), pip = st.hohoAt(340, 268, 0.8), c = chooser(ctx);
-  set(2);
-  tag(st, 100, 93, `${q.prompt.match(/holds (\d+ ml)/)![1]} →`, '#ffd766', 108);
-  const els = topSigns(st, c, q.options);
-  return tapGame(c.get, async ok => cheer(st, ok, 200, 110, pip), () => { press(els[q.options.indexOf(q.target)]); });
-};
-
-// ---------- 3. mass: how much stuff (grade 2) ----------
-/** Two things held up by blocks. drop() lets the heavier side go down. */
-function held(st: Stage2D, pair: Thing[]) {
-  const see = seesaw(st);
-  see.put(see.left, pair[0]);
-  see.put(see.right, pair[1]);
-  const blocks = [52, 324].map(x => st.paper(st.el('rect', { x, y: 196, width: 24, height: 58, rx: 6, fill: '#b96a30' })));
-  return { see, drop() { blocks.forEach(b => b.remove()); see.tilt(Math.sign(pair[1][2] - pair[0][2])); } };
-}
-function side(st: Stage2D, e: SVGElement, label: string, fn: () => void) {
-  e.prepend(st.el('ellipse', { class: 'mi-ring', cy: 2, rx: 38, ry: 11 }));
-  st.el('rect', { x: -38, y: -60, width: 76, height: 72, fill: 'transparent' }, e);
-  return tap(e, label, fn);
-}
-const massTopic: Topic = {
-  name: '⚖️ Mass',
-  build({ st, say, ctx, again }) {
-    backdrop(st, 'shop');
-    const scales = held(st, [['🎈', 'balloon', 1], ['🪨', 'stone', 3]]), pip = st.hohoAt(200, 292, 0.5);
-    let done = false;
-    say('Big does not always mean heavy. Tap a block to pull it!');
-    const pull = () => {
-      if (done) return;
-      done = true;
-      scales.drop(); pip.jump(); ctx.sfx.tick();
-      say('The small stone has more stuff inside. More mass!');
-      sign(st, 200, 40, '↻ Again', again, 110);
-    };
-    for (const x of [64, 336]) {
-      const o = st.g(x, 254);
-      st.el('rect', { x: -32, y: -64, width: 64, height: 72, fill: 'transparent' }, o);
-      tap(o, 'Pull the block', pull);
-    }
-    return h('div');
-  },
-};
-const massGame: Maker = (st, q, ctx) => {
-  backdrop(st, 'shop');
-  // The second thing in MASS_PAIRS is the one with more mass.
-  const heavy = q.prompt.includes('more mass') ? q.target : q.options.find(o => o !== q.target)!;
-  const pair: Thing[] = q.options.map(o => [EMOJI[o], o, o === heavy ? 3 : 1]);
-  const scales = held(st, pair), pip = st.hohoAt(200, 292, 0.5), c = chooser(ctx);
-  const els = [scales.see.left, scales.see.right].map((e, i) => c.add(pair[i][1], fn => side(st, e, pair[i][1].replace(/^(a|an) /, ''), fn)));
-  return tapGame(c.get, async ok => { scales.drop(); cheer(st, ok, 200, 120, pip); }, () => { scales.drop(); press(els[q.options.indexOf(q.target)]); });
-};
-
 // ---------- 4. read a scale ----------
 interface Dial { max: number; step: number; labelEvery: number; u: string; ch: string; c: string }
 /** One tall paper gauge for every unit, so a child learns one way of reading. */
-function gauge(st: Stage2D, d: Dial) {
+export function gauge(st: Stage2D, d: Dial) {
   const top = 40, ht = 210, x = 150, steps = d.max / d.step, y = (v: number) => top + ht - ht * v / d.max;
   st.paper(st.el('rect', { x: x - 6, y: top - 14, width: 56, height: ht + 28, rx: 26, fill: '#fffdf7' }));
   const fill = st.el('rect', { class: 'mi-water', x: x + 6, width: 32, rx: 8, fill: d.c, y: y(0), height: 0 });
@@ -288,16 +175,16 @@ function gauge(st: Stage2D, d: Dial) {
   return { y, x: x + 50, set(v: number) { fill.setAttribute('y', String(y(v))); fill.setAttribute('height', String(ht * v / d.max)); } };
 }
 /** Hoho hops up the small steps and counts along. */
-async function countUp(st: Stage2D, sc: ReturnType<typeof gauge>, d: Dial, v: number, pip: Hoho, ctx: ToyContext, mark: { at?: Element }) {
+export async function countUp(st: Stage2D, sc: ReturnType<typeof gauge>, d: Dial, v: number, pip: Hoho, ctx: ToyContext, mark: { at?: Element; on?: Element }) {
   for (let i = 1; i <= v / d.step; i++) {
     await st.go(pip, 300, sc.y(i * d.step) + 20, { s: 0.45, ms: 220 });
     if (!st.alive()) return;
     ctx.sfx.tick();
     mark.at?.remove();
-    mark.at = tag(st, sc.x + 86, sc.y(i * d.step), String(i * d.step), '#ffd766', 52);
+    mark.at = tag(st, sc.x + 86, sc.y(i * d.step), String(i * d.step), '#ffd766', 52, mark.on);
   }
 }
-const DIALS: Record<string, Dial> = {
+export const DIALS: Record<string, Dial> = {
   t: { max: 40, step: 2, labelEvery: 5, u: '°C', ch: '🌡️', c: '#e8413a' },
   g: { max: 1000, step: 100, labelEvery: 2, u: 'g', ch: '⚖️', c: '#f9a23c' },
   ml3: { max: 500, step: 50, labelEvery: 2, u: 'ml', ch: '🫗', c: '#38BDF8' },
@@ -354,34 +241,9 @@ const scaleReadGame: Maker = (st, q, ctx) => {
   }, () => { press(els[q.options.indexOf(q.target)]); });
 };
 
-// ---------- the ruler: read a line, or find where it stops ----------
-function rulerGame(mode: 'read' | 'end'): Maker {
-  return (st, q, ctx) => {
-    st.scenery('#f5eedc', '#c9a88a');
-    const nums = ruler(st, 214), pip = st.hohoAt(cmx(0), 176, 0.6), c = chooser(ctx);
-    const bar = (len: number) => st.paper(st.el('rect', { x: X0, y: 180, width: len * (cmx(1) - X0), height: 26, rx: 13, fill: '#8B5CF6' }));
-    if (mode === 'read') bar(q.scale!.value!);
-    const els = topSigns(st, c, q.options, mode === 'read' ? o => o : o => `${o} cm`);
-    const walk = async (len: number) => {
-      for (let i = 1; i <= len; i++) {
-        await st.go(pip, cmx(i), 176, { s: 0.6, ms: 260 });
-        if (!st.alive()) return;
-        ctx.sfx.tick();
-        nums[i].setAttribute('fill', '#DC2626');
-      }
-    };
-    const want = mode === 'read' ? q.scale!.value! : Number(q.target);
-    return tapGame(c.get, async ok => {
-      if (mode === 'end') bar(want);
-      await walk(want);
-      if (st.alive()) cheer(st, ok, cmx(want), 130, pip);
-    }, () => { if (mode === 'end') bar(want); press(els[q.options.indexOf(q.target)]); });
-  };
-}
-
 // ---------- 5. how big is it: number and unit ----------
-const GROW: Record<string, number> = { cm: 0.35, m: 1, km: 2.6, g: 0.5, kg: 1.4, ml: 0.5, l: 1.4 };
-const DRAW: Record<string, number> = { cm: 0.8, m: 1.6, km: 1.9, g: 0.8, kg: 1.3, ml: 0.8, l: 1.3 };
+export const GROW: Record<string, number> = { cm: 0.35, m: 1, km: 2.6, g: 0.5, kg: 1.4, ml: 0.5, l: 1.4 };
+export const DRAW: Record<string, number> = { cm: 0.8, m: 1.6, km: 1.9, g: 0.8, kg: 1.3, ml: 0.8, l: 1.3 };
 /** The thing really becomes the size that was picked, so a silly answer looks silly. */
 function sizeGame(kind: 'sensible' | 'bestUnit'): Maker {
   return (st, q, ctx) => {
@@ -398,7 +260,7 @@ function sizeGame(kind: 'sensible' | 'bestUnit'): Maker {
     }, () => { press(els[q.options.indexOf(q.target)]); });
   };
 }
-const SIZES = [{ ch: '📎', name: 'paper clip', v: 3, u: 'cm', k: 0.5 }, { ch: '✏️', name: 'pencil', v: 15, u: 'cm', k: 0.8 }, { ch: '🚪', name: 'door', v: 2, u: 'm', k: 1.6 }, { ch: '🚌', name: 'bus', v: 10, u: 'm', k: 1.9 }];
+export const SIZES = [{ ch: '📎', name: 'paper clip', v: 3, u: 'cm', k: 0.5 }, { ch: '✏️', name: 'pencil', v: 15, u: 'cm', k: 0.8 }, { ch: '🚪', name: 'door', v: 2, u: 'm', k: 1.6 }, { ch: '🚌', name: 'bus', v: 10, u: 'm', k: 1.9 }];
 const sizeTopic: Topic = {
   name: '🚪 How big',
   build({ st, say, ctx }) {
@@ -634,12 +496,10 @@ const chooseToolGame: Maker = (st, q, ctx) => {
 
 /** The older questions, each played in its own scene. */
 export const REST_GAMES: Record<
-  'compare' | 'chooseTool' | 'lineRead' | 'lineEnd' | 'massStuff' | 'capHalf' | 'scaleRead' | 'sensible' | 'bestUnit' | 'convert' | 'unitCompare', Maker
+  'chooseTool' | 'scaleRead' | 'sensible' | 'bestUnit' | 'convert' | 'unitCompare', Maker
 > = {
-  compare: compareGame, chooseTool: chooseToolGame, lineRead: rulerGame('read'), lineEnd: rulerGame('end'), massStuff: massGame,
-  capHalf: capHalfGame, scaleRead: scaleReadGame, sensible: sizeGame('sensible'), bestUnit: sizeGame('bestUnit'), convert: convertGame, unitCompare: ribbonGame,
+  chooseTool: chooseToolGame, scaleRead: scaleReadGame, sensible: sizeGame('sensible'), bestUnit: sizeGame('bestUnit'), convert: convertGame, unitCompare: ribbonGame,
 };
 export const REST_TOPICS: Record<number, Topic[]> = {
-  2: [compareTopic, massTopic, scaleTopic, sizeTopic, stairTopic],
   3: [scaleTopic, toolTopic, sizeTopic, stairTopic, ribbonTopic],
 };

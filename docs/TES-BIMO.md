@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: semua mainan kelas 1 di-OK Bimo, layar penuh otomatis dimatikan (di-OK). Berikutnya: mainan dan kelas lain.**
+**Posisi sekarang: Fase 2, T-4 mode main: Measure It kelas 2 (contoh) menunggu dicoba Bimo. Sesudah OK: sisa Math kelas 2 dengan agent paralel.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,5 +18,4 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
-
+- [ ] Measure It kelas 2, mode main, di HP dan iPad, tegak dan mendatar. Coba 6 tab Explore dan satu ronde Challenge: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa. Di soal jembatan, gergaji digeser dengan jari; di soal air, ketuk keran atau ember.
