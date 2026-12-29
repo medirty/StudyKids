@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: semua mainan kelas 1 di-OK Bimo. Menunggu dicoba: layar penuh otomatis dimatikan.**
+**Posisi sekarang: Fase 2, T-4 mode main: semua mainan kelas 1 di-OK Bimo, layar penuh otomatis dimatikan (di-OK). Berikutnya: mainan dan kelas lain.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -20,4 +20,3 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 Coba kelas 1 saja, di HP atau iPad, tegak dan mendatar: semuanya muat satu layar tanpa digulir, tidak ada gambar yang tertimpa.
 
-- [x] Layar penuh otomatis dimatikan. Di iPad atau HP, buka mainan kelas 1, ketuk-ketuk di Explore dan Challenge: layar tidak berubah jadi penuh sendiri, bilah alamat tetap ada, permainan tetap muat tanpa digulir.
