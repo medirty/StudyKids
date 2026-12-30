@@ -5,7 +5,7 @@ import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore } from './grade1';
 import { grade2Challenge, grade2Explore } from './grade2';
-import { sceneChallenge, sceneExplore } from './scenes';
+import { grade3Challenge, grade3Explore } from './grade3';
 
 export type { SleuthQuestion, SleuthAnswer };
 
@@ -17,7 +17,7 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
   if (ctx.stage === 1) return grade1Explore(el, ctx, set[1]);
-  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : grade3Explore(el, ctx, set[3]);
 }
 
 function frame(el: HTMLElement, q: SleuthQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -64,7 +64,8 @@ export const sourceSleuthEngine: ToyEngine<SleuthQuestion, SleuthAnswer> = {
   explore, // pop-up scenes, approved mockup phase2-sourcesleuth-popup.html
   renderChallenge: (el, q, ctx) => {
     if (ctx.stage === 1 && q.kind === 'where') return grade1Challenge(el, q, ctx);
-    return q.kind === 'trust' ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx);
+    if (q.kind === 'trust') return grade2Challenge(el, q, ctx);
+    return grade3Challenge(el, q as SleuthQuestion & { kind: 'twoSources' | 'proof' }, ctx);
   },
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';

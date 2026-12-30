@@ -23,12 +23,12 @@ interface Frame { x: number; y: number; w: number; h: number; floor: number }
 function space(p: Page) {
   return p.tall ? { x0: 6, x1: p.W - 6, y0: 40, y1: p.H - 62 } : { x0: 84, x1: p.W - 8, y0: 30, y1: p.H - 6 };
 }
-const scaleOf = (p: Page, f: Frame) => {
+export const scaleOf = (p: Page, f: Frame) => {
   const a = space(p);
   return Math.min((a.x1 - a.x0) / f.w, (a.y1 - a.y0) / f.h);
 };
 /** Sky and floor fill the screen; the frame sits on them as large as it fits. */
-function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame): SVGElement {
+export function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame): SVGElement {
   const a = space(p), s = scaleOf(p, f);
   const tx = Math.min(Math.max(a.x0, (p.W - f.w * s) / 2), a.x1 - f.w * s);
   const ty = a.y0 + (a.y1 - a.y0 - f.h * s) * 0.4, top = ty + (f.floor - f.y) * s;

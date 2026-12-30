@@ -2,11 +2,10 @@ import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { causeChainPack, ChainAnswer, ChainQuestion } from '../../../packs/gp/causeChain';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
-import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { grade2Challenge, grade2Explore } from './grade2';
-import { sceneChallenge, sceneExplore } from './scenes';
+import { grade3Challenge, grade3Explore, grade3Show } from './grade3';
 
 export type { ChainQuestion, ChainAnswer };
 
@@ -18,7 +17,7 @@ const strip = (t: string) => t.replace(/^\S+\s/, '');
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
   if (ctx.stage === 1) return grade1Explore(el, ctx, set[1]);
-  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : grade3Explore(el, ctx, set[3]);
 }
 
 function body(el: HTMLElement, q: ChainQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -42,7 +41,7 @@ export const causeChainEngine: ToyEngine<ChainQuestion, ChainAnswer> = {
   explore, // pop-up scenes, approved mockup phase2-causechain-popup.html
   renderChallenge: (el, q, ctx) => {
     if (q.kind === 'reason') return grade1Challenge(el, q, ctx);
-    return q.kind === 'effect' || q.kind === 'weigh' ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx);
+    return 'order' in q ? grade3Challenge(el, q, ctx) : grade2Challenge(el, q, ctx);
   },
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
@@ -60,23 +59,24 @@ export const causeChainEngine: ToyEngine<ChainQuestion, ChainAnswer> = {
       await sleep(800);
       return view;
     }
+    if ('order' in q) {
+      const { box, view } = grade3Show(el, q, ctx);
+      await sleep(400);
+      if (!box.isConnected) return view; // removed mid-way: stay silent
+      ctx.sfx.tick();
+      if (ctx.autoRead) say(ctx, q.note);
+      await sleep(800);
+      return view;
+    }
     const { root, box } = body(el, q);
     const view: View = { destroy: () => root.remove() };
     await sleep(400);
     if (!root.isConnected) return view;
-    if ('tiles' in q) {
-      const tiles = createTiles(box, { tiles: q.tiles, slots: q.tiles.length });
-      tiles.fill(q.order);
-      tiles.setLocked(true);
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, q.note);
-    } else {
-      const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
-      cards.setLocked(true);
-      cards.highlight(q.target, 'correct');
-      ctx.sfx.tick();
-      if (ctx.autoRead) say(ctx, `This one: ${q.target}`);
-    }
+    const cards = createChoiceCards(box, { options: q.options.map(o => ({ id: o, label: o })) });
+    cards.setLocked(true);
+    cards.highlight(q.target, 'correct');
+    ctx.sfx.tick();
+    if (ctx.autoRead) say(ctx, `This one: ${q.target}`);
     await sleep(800);
     return view;
   },

@@ -5,7 +5,7 @@ import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { grade2Challenge, grade2Explore } from './grade2';
-import { sceneChallenge, sceneExplore } from './scenes';
+import { grade3Challenge, grade3Explore } from './grade3';
 
 export type { TeamQuestion, TeamAnswer };
 
@@ -17,7 +17,7 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
   if (ctx.stage === 1) return grade1Explore(el, ctx, set[1]);
-  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : grade3Explore(el, ctx, set[3]);
 }
 
 function body(el: HTMLElement, q: TeamQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -41,7 +41,7 @@ export const teamUpEngine: ToyEngine<TeamQuestion, TeamAnswer> = {
   explore, // pop-up scenes, approved mockup phase2-teamup-popup.html
   // Grade 1 questions have one `target` card, grade 2 questions sort `items`.
   renderChallenge: (el, q, ctx) => ('target' in q ? grade1Challenge(el, q, ctx)
-    : 'items' in q ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
+    : 'items' in q ? grade2Challenge(el, q, ctx) : grade3Challenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;

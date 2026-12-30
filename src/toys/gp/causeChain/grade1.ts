@@ -21,7 +21,7 @@ type Say = (short: string, long: string) => void;
 type Box = [x: number, y: number, w: number, h: number];
 
 /** Sky and ground fill the screen; the returned layer holds `box`, as large as it fits and in the middle. */
-export function backdrop(st: Stage2D, p: Page, sky: string, floor: number, [x, y, w, ht]: Box, top: number) {
+export function backdrop(st: Stage2D, p: Page, sky: string, floor: number, [x, y, w, ht]: Box, top: number, hohoSide = 104) {
   const { W, H, tall } = p;
   const y1 = tall ? H - 62 : H - 6;
   const fit = (side: number) => {
@@ -30,7 +30,7 @@ export function backdrop(st: Stage2D, p: Page, sky: string, floor: number, [x, y
   };
   let { s, tx, ty } = fit(tall ? 6 : 14);
   // A wide picture that reaches down to Hoho leaves the same room on both sides.
-  if (!tall && ty + (y + ht) * s > H - 92 && tx + x * s < 104) ({ s, tx, ty } = fit(104));
+  if (!tall && ty + (y + ht) * s > H - 92 && tx + x * s < hohoSide) ({ s, tx, ty } = fit(hohoSide));
   const fy = ty + floor * s;
   st.el('rect', { ...p.all, fill: sky });
   st.el('path', { d: `M-900 ${fy} H0 Q${W / 4} ${fy - 12} ${W / 2} ${fy} T${W} ${fy - 4} H${W + 900} V${H + 900} H-900Z`, fill: '#cfe3a4' });
@@ -174,7 +174,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
 }
 
 /** Two tabs, one full-screen picture each. A topic with an `intro` has it read out when it opens. */
-export function popPages(el: HTMLElement, ctx: ToyContext, names: string[], topics: (() => Topic)[]): View {
+export function popPages(el: HTMLElement, ctx: ToyContext, names: string[], topics: (() => Topic)[], hohoSide?: number): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
@@ -193,7 +193,7 @@ export function popPages(el: HTMLElement, ctx: ToyContext, names: string[], topi
     if (topic.intro && ctx.autoRead) read(ctx, topic.intro);
     let now: Play;
     fitted(page, p => {
-      const layer = backdrop(page, p, topic.sky, topic.floor, topic.box(p.tall), p.tall ? 34 : 30);
+      const layer = backdrop(page, p, topic.sky, topic.floor, topic.box(p.tall), p.tall ? 34 : 30, hohoSide);
       now = { st: page, p, say, ctx, layer, hoho: guide(page, p) };
       topic.draw(() => now);
     });
