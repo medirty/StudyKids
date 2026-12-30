@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main selesai dan di-OK; temuan teknis /gate 2 diperbaiki, menunggu dicoba; lalu /gate 2 lagi.**
+**Posisi sekarang: Fase 2, semua fitur selesai; perbaikan temuan teknis /gate 2 di-OK; langkah berikutnya /gate 2.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -34,9 +34,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] My Planet dan Team Up kelas 1-3, Challenge: gambar pilihan tidak lagi bertanda centang atau silang, dan gambarnya masih jelas dimengerti.
-- [ ] Shape Spotter kelas 1, Explore: kura-kura baru mulai menghitung setelah suara selesai.
-- [ ] Buka beberapa mainan di HP: mainan terbuka normal (kodenya sekarang dimuat saat dibuka).
-- [ ] Keputusan: di HP kecil (lebar 360px), judul mainan yang panjang terpotong dengan "...". Boleh begitu, atau judul dikecilkan?
+(tidak ada)
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

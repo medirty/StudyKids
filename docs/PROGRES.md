@@ -194,6 +194,7 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
 - [x] T7 Halaman depan (F-2.3): satu halaman untuk anak (tab kelas 1-3, kartu mapel langsung ke permainan, Coming soon), sesuai mockup `phase2-home-one-page.html` (diubah Bimo 2026-12-25 dari "Intip per kelas"). Tes ditunda ke /gate. Disetujui Bimo. Catatan untuk /gate: `tsc` sudah punya error lama di mainan Mood Board (`moodBoard`), bukan dari T7
 - [x] T8 Karakter dan logo (F-2.5, F-2.6, T-2 bagian B): gambar Hoho 3 pose di `src/ui/hoho.ts`, pemandu di Explore kelas 1 dan di umpan balik Challenge; logo K di header dan ikon aplikasi. Tes ditunda ke /gate. Disetujui Bimo
 - [x] Ganti logo (permintaan Bimo, logo K lama mirip Kredivo): balok S dan K tanpa latar (pilihan A1, mockup `phase2-logos-tanpa-kuning.html`)
+- Keputusan Bimo 2026-12-30: judul mainan terpotong "..." di HP 360px boleh; saat /gate 2, tes e2e responsif mengecualikan judul itu.
 - [ ] T9 /gate 2
 
 - [x] Tombol "Start again" dihapus dari Explore dan Challenge (Bimo 2026-12-29, PRD §8); Question Quest kelas 1-2 dapat "↻ Again" setelah tamat; piring dan peti Share & Group bisa diambil kembali. Menunggu dicoba Bimo. Tes ditunda ke /gate (belum dicoba di browser).
