@@ -16,7 +16,7 @@ export function fitted(st: Stage2D, draw: (p: Page) => void): () => void {
   const paint = (force: boolean) => {
     const cw = st.root.clientWidth || 400, ch = st.root.clientHeight || 300;
     if (!force && drawn && Math.abs(cw / ch / drawn - 1) < 0.25) return;
-    drawn = cw / ch;
+    drawn = st.root.clientWidth ? cw / ch : 0; // 0: not on screen yet, so the first real size draws again
     st.svg.querySelectorAll(':scope > :not(defs)').forEach(e => e.remove());
     const tall = ch > cw * 0.9;
     const W = tall ? 400 : Math.max(520, Math.round(280 * cw / ch));

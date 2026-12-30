@@ -31,7 +31,7 @@ const heard = (said: void | Promise<void>) => Promise.race([said, new Promise<vo
 
 /** A turtle walks round the edge and counts the corners. */
 const walk: Topic<{ id: Flat; job: number }> = {
-  name: 'Corners', start: () => ({ id: 'triangle', job: 0 }), hello: () => 'Tap a shape. Count the corners!',
+  name: 'Corners', start: () => ({ id: 'triangle', job: 0 }), hello: () => 'Tap a shape!',
   draw({ st, p, say, greeted }, s) {
     const layer = scene(st, p, '#e3f1da', 372, 232);
     const [cx, cy, r] = p.tall ? [194, 208, 112] : [200, 156, 90];
@@ -52,14 +52,14 @@ const walk: Topic<{ id: Flat; job: number }> = {
         if (me !== s.job || !st.alive()) return;
       }
       if (!pts) {
-        say('Circle. It is round. No corners!');
+        say('Circle. No corners!');
         st.play(bug, Array.from({ length: 25 }, (_, i) => {
           const a = i / 24 * 6.283;
           return { transform: `translate(${cx + r * Math.sin(a)}px,${cy - r * Math.cos(a)}px)` };
         }), { duration: 2600 });
         return;
       }
-      await Promise.all([heard(say(`${id}. Count the corners!`)), st.wait(900)]);
+      await Promise.all([heard(say(`${id}.`)), st.wait(900)]);
       for (let i = 0; i < pts.length; i++) {
         if (me !== s.job || !st.alive()) return;
         const a = pts[i], q = pts[(i + 1) % pts.length];

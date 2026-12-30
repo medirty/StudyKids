@@ -1,3 +1,5 @@
+import { fitted } from '../../../src/toys/math/measureIt/grade1';
+import { createStage } from '../../../src/toys/math/measureIt/stage';
 import { describe, it, expect, vi } from 'vitest';
 import { shapesToy, SHAPES, type FindQuestion, type QuizQuestion, type ShapeId } from '../../../src/toys/math/shapes';
 import { toysFor } from '../../../src/content/registry';
@@ -392,6 +394,21 @@ describe('grade 1 explore in mode main', () => {
     v.destroy();
     expect(el.childElementCount).toBe(0);
   });
+  // Drawn off screen, the size is a guess; keeping that guess made the game shrink on the next visit.
+  it('draws again as soon as a page made off screen gets its real size', () => {
+    let resized = () => {};
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { resized = cb; } observe() {} disconnect() {} });
+    const st = createStage();
+    let drawings = 0;
+    fitted(st, () => { drawings++; });
+    Object.defineProperties(st.root, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+    resized();
+    resized();
+    expect(drawings).toBe(2);
+    st.destroy();
+    vi.unstubAllGlobals();
+  });
+
   it('the automatic first walk does not cut off the opening line', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
@@ -401,10 +418,10 @@ describe('grade 1 explore in mode main', () => {
     ctx.speech.speak = (line: string) => { ctx.spoken.push(line); return new Promise<void>(r => { finish = r; }); };
     const v = shapesToy.explore(el, ctx);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!']);
+    expect(ctx.spoken).toEqual(['Tap a shape!']);
     finish();
     await vi.advanceTimersByTimeAsync(10);
-    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!', 'triangle. Count the corners!']);
+    expect(ctx.spoken).toEqual(['Tap a shape!', 'triangle.']);
     v.destroy();
     el.remove();
     vi.useRealTimers();
@@ -420,10 +437,10 @@ describe('grade 1 explore in mode main', () => {
     const v = shapesToy.explore(el, ctx);
     el.querySelector('[data-shape="triangle"]')!.dispatchEvent(new Event('click'));
     await vi.advanceTimersByTimeAsync(2000);
-    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!', 'triangle. Count the corners!']);
+    expect(ctx.spoken).toEqual(['Tap a shape!', 'triangle.']);
     finish();
     await vi.advanceTimersByTimeAsync(10);
-    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!', 'triangle. Count the corners!', '1']);
+    expect(ctx.spoken).toEqual(['Tap a shape!', 'triangle.', '1']);
     v.destroy();
     el.remove();
     vi.useRealTimers();
