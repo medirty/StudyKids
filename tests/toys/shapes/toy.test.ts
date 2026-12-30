@@ -392,6 +392,24 @@ describe('grade 1 explore in mode main', () => {
     v.destroy();
     expect(el.childElementCount).toBe(0);
   });
+  it('the automatic first walk does not cut off the opening line', async () => {
+    vi.useFakeTimers();
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true);
+    let finish = () => {};
+    ctx.speech.speak = (line: string) => { ctx.spoken.push(line); return new Promise<void>(r => { finish = r; }); };
+    const v = shapesToy.explore(el, ctx);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!']);
+    finish();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!', 'triangle. Count the corners!']);
+    v.destroy();
+    el.remove();
+    vi.useRealTimers();
+  });
+
   it('the turtle starts counting only after the voice has finished', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
@@ -402,10 +420,10 @@ describe('grade 1 explore in mode main', () => {
     const v = shapesToy.explore(el, ctx);
     el.querySelector('[data-shape="triangle"]')!.dispatchEvent(new Event('click'));
     await vi.advanceTimersByTimeAsync(2000);
-    expect(ctx.spoken).toEqual(['triangle. Count the corners!']);
+    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!', 'triangle. Count the corners!']);
     finish();
     await vi.advanceTimersByTimeAsync(10);
-    expect(ctx.spoken).toEqual(['triangle. Count the corners!', '1']);
+    expect(ctx.spoken).toEqual(['Tap a shape. Count the corners!', 'triangle. Count the corners!', '1']);
     v.destroy();
     el.remove();
     vi.useRealTimers();

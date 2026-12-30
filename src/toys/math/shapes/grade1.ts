@@ -23,7 +23,7 @@ const popUp = (st: Stage2D, e: Element) => {
 };
 
 // ---------- Explore ----------
-interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext }
+interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext; greeted: Promise<unknown> }
 interface Topic<S> { name: string; start: () => S; hello: (s: S) => string; draw: (play: Play, s: S) => void }
 
 /** Waits for the voice, so the next line does not cut this one off. Never hangs on a silent engine. */
@@ -32,11 +32,11 @@ const heard = (said: void | Promise<void>) => Promise.race([said, new Promise<vo
 /** A turtle walks round the edge and counts the corners. */
 const walk: Topic<{ id: Flat; job: number }> = {
   name: 'Corners', start: () => ({ id: 'triangle', job: 0 }), hello: () => 'Tap a shape. Count the corners!',
-  draw({ st, p, say }, s) {
+  draw({ st, p, say, greeted }, s) {
     const layer = scene(st, p, '#e3f1da', 372, 232);
     const [cx, cy, r] = p.tall ? [194, 208, 112] : [200, 156, 90];
     const area = st.el('g', {}, layer);
-    const show = async (id: Flat) => {
+    const show = async (id: Flat, after?: Promise<unknown>) => {
       const me = ++s.job;
       s.id = id;
       area.replaceChildren();
@@ -46,6 +46,11 @@ const walk: Topic<{ id: Flat; job: number }> = {
       const pts = FLAT[id].p?.(r);
       const bug = turtle(st, cx, cy - r, 0.24);
       area.append(bug);
+      if (pts) st.place(bug, cx + pts[0][0], cy + pts[0][1]);
+      if (after) {
+        await after;
+        if (me !== s.job || !st.alive()) return;
+      }
       if (!pts) {
         say('Circle. It is round. No corners!');
         st.play(bug, Array.from({ length: 25 }, (_, i) => {
@@ -54,7 +59,6 @@ const walk: Topic<{ id: Flat; job: number }> = {
         }), { duration: 2600 });
         return;
       }
-      st.place(bug, cx + pts[0][0], cy + pts[0][1]);
       await Promise.all([heard(say(`${id}. Count the corners!`)), st.wait(900)]);
       for (let i = 0; i < pts.length; i++) {
         if (me !== s.job || !st.alive()) return;
@@ -72,7 +76,7 @@ const walk: Topic<{ id: Flat; job: number }> = {
       const [x, y] = p.tall ? [52 + i * 95, 418] : [[420, 82], [526, 82], [420, 190], [526, 190]][i];
       flatBtn(st, x, y, id, p.tall ? 32 : 36, id, () => void show(id), layer).setAttribute('data-shape', id);
     });
-    void show(s.id);
+    void show(s.id, greeted); // the walk that starts by itself lets the opening line finish
   },
 };
 
@@ -165,8 +169,8 @@ export function grade1Explore(ctx: ToyContext, speak: Say): { el: HTMLElement; d
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = TOPICS[topic], state = t.start();
     out.textContent = t.hello(state);
-    speak(t.hello(state));
-    fitted(made, p => { t.draw({ st: made, p, say, ctx }, state); guide(made, p); });
+    const greeted = heard(speak(t.hello(state)));
+    fitted(made, p => { t.draw({ st: made, p, say, ctx, greeted }, state); guide(made, p); });
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';

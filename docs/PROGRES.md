@@ -191,7 +191,8 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
 - [ ] T9 /gate 2
 
 - [x] Tombol "Start again" dihapus dari Explore dan Challenge (Bimo 2026-12-29, PRD §8); Question Quest kelas 1-2 dapat "↻ Again" setelah tamat; piring dan peti Share & Group bisa diambil kembali. Menunggu dicoba Bimo. Tes ditunda ke /gate (belum dicoba di browser).
-- [x] Perbaikan catatan Bimo: audio instruksi tidak konsisten di awal Explore (dulu banyak permainan hanya menampilkan kalimat pembuka). Sekarang semua membacakannya saat dibuka dan pindah tab, mengikuti tombol suara. Menunggu dicoba Bimo. Tes ditunda ke /gate. Di /gate: sesuaikan tes lama yang mengharapkan pembukaan Explore tanpa suara (`spoken` kosong)
+- [x] Perbaikan catatan Bimo: audio instruksi tidak konsisten di awal Explore (dulu banyak permainan hanya menampilkan kalimat pembuka). Sekarang semua membacakannya saat dibuka dan pindah tab, mengikuti tombol suara. Disetujui Bimo. Tes ditunda ke /gate. Di /gate: sesuaikan tes lama yang mengharapkan pembukaan Explore tanpa suara (`spoken` kosong)
+- [x] Perbaikan catatan Bimo: Shape Spotter kelas 1, kalimat pembuka Explore terpotong oleh hitungan segitiga yang mulai otomatis. Sekarang menunggu kalimat pembuka selesai. Menunggu dicoba Bimo. Tes ditunda ke /gate.
 
 ## Fase 3 sampai 6
 Belum dimulai. Rincian muncul di sini saat fasenya dimulai.
