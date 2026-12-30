@@ -37,7 +37,7 @@
   },
   "env": {
     "PONYTAIL_DEFAULT_MODE": "off",
-    "CAVEMAN_DEFAULT_MODE": "manual"
+    "CAVEMAN_DEFAULT_MODE": "caveman"
   },
   "enabledPlugins": {
     "ponytail@ponytail": true,

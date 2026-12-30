@@ -23,7 +23,7 @@ Aturan keamanan di bagian "Dilarang" [CLAUDE.md](../CLAUDE.md) (rahasia, data an
 | [x] | D-03 | superpowers: `brainstorming` sebelum fitur baru, `systematic-debugging` untuk bug. | ⭐ |
 | [x] | D-04 | Prinsip Karpathy: pikir dulu, kode sesederhana mungkin, perubahan bedah, tanya kalau ragu. | ⭐ |
 | [x] | D-05 | Baca `docs/END-USER-FEEDBACK.md` di awal setiap sesi kerja. | ⭐ |
-| [x] | D-06 | Jelaskan dengan bahasa sederhana dan beri perintah yang bisa disalin. | ⭐ |
+| [ ] | D-06 | Jelaskan dengan bahasa sederhana dan beri perintah yang bisa disalin. | ⭐ |
 
 ## B. Membuat tampilan dan konten
 
@@ -33,7 +33,7 @@ Aturan keamanan di bagian "Dilarang" [CLAUDE.md](../CLAUDE.md) (rahasia, data an
 | [x] | D-08 | Skill `studykids-toy` sebelum membuat atau mengubah mainan, Explore, atau Challenge. | ⭐ |
 | [x] | D-09 | Skill soal (`studykids-math-questions`, `studykids-gp-art-questions`) saat menulis soal. | ⭐ |
 | [x] | D-10 | Baca dan perbarui `docs/VARIASI.md` setiap ubah Explore atau Challenge. | ⭐ |
-| [ ] | D-11 | unslop sebagai pemeriksaan tambahan setelah impeccable (tampilan terlihat "buatan AI"). Tumpang tindih dengan impeccable. | ➖ |
+| [x] | D-11 | unslop sebagai pemeriksaan tambahan setelah impeccable (tampilan terlihat "buatan AI"). Tumpang tindih dengan impeccable. | ➖ |
 
 ## C. Kualitas dan gerbang
 
@@ -60,13 +60,13 @@ Aturan keamanan di bagian "Dilarang" [CLAUDE.md](../CLAUDE.md) (rahasia, data an
 | [x] | D-20 | Tanpa banyak subagent sekaligus kecuali Anda minta. | ⭐ |
 | [x] | D-21 | TokenEconomizer aktif. | ⭐ |
 | [ ] | D-22 | ponytail selalu aktif (kode sesedikit mungkin). Sudah banyak tercakup D-04. | ➖ |
-| [ ] | D-23 | caveman selalu aktif (jawaban sangat singkat). Bertentangan dengan D-06. | ❌ |
+| [x] | D-23 | caveman selalu aktif (jawaban sangat singkat). Bertentangan dengan D-06. | ❌ |
 | [x] | D-24 | claude-mem merekam sesi dan mengingatnya di sesi berikutnya. Memakai token tambahan untuk meringkas, dan sebagian tumpang tindih dengan ingatan bawaan Claude. | ➖ |
 
 ---
 
 ## Catatan untuk Claude
-- D-11 `[ ]`: skill unslop hanya dipakai kalau Bimo memintanya.
+- D-11 `[x]`: skill unslop dipakai sebagai pemeriksaan tambahan setelah impeccable.
 - D-22 dan D-23 diatur di `.claude/settings.json` (`env`): `[x]` berarti `PONYTAIL_DEFAULT_MODE=full` / `CAVEMAN_DEFAULT_MODE=caveman`, `[ ]` berarti `off` / `manual`.
 - D-24 diatur lewat `enabledPlugins` `claude-mem@thedotmack` di file yang sama.
 - Kalau Bimo mengubah centang, sesuaikan pengaturan itu di sesi berikutnya.

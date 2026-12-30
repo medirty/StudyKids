@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: perbaikan instruksi dan ukuran layar Shape Spotter kelas 1 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main gelombang 2 (Art & Design kelas 2) sedang dikerjakan.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -19,7 +19,5 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Shape Spotter kelas 1, Explore tab Corners: kalimat dipendekkan ("Tap a shape!", lalu nama bentuk dan hitungan; "Count the corners!" dihapus; lingkaran "Circle. No corners!"). Coba dengan 🔊 menyala dan ketuk beberapa bentuk.
-- [ ] Shape Spotter kelas 1, Explore: pindah-pindah tab Corners, Things, Roll dua putaran. Ukuran permainan harus tetap sama, tidak mengecil. Kalau masih mengecil, tulis alatnya (HP, iPad, atau laptop) dan tegak atau mendatar.
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.
