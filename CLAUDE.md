@@ -17,6 +17,11 @@ StudyKids adalah web app belajar SD kelas 1-6 (terinspirasi Cambridge Primary), 
 3. Perubahan bedah. Sentuh hanya yang perlu. Jangan merapikan kode di sekitarnya. Cocokkan gaya yang ada. Setiap baris yang berubah harus bisa ditelusuri ke permintaan.
 4. Berbasis tujuan. Tentukan kriteria sukses yang bisa dicek. Bug: tulis tes yang gagal dulu, lalu buat lulus. Refactor: tes lulus sebelum dan sesudah.
 
+## Default pilihan Bimo
+Daftar di bawah wajib diikuti: `[x]` selalu dipakai, `[ ]` hanya jika Bimo meminta. Kalau bertentangan dengan bagian lain file ini soal dipakai atau tidaknya suatu alat atau kebiasaan, daftar ini menang (kecuali bagian "Dilarang").
+
+@docs/Default_Pilihan.md
+
 ## Gerbang fase
 Urutan: 1 Math 1-6, 2 Global Perspectives + Art & Design, 3 akun/progres/laporan, 4 Midtrans/langganan, 5 lima mapel sisanya, 6 admin + agent marketing.
 Fase berikutnya tidak boleh dimulai sebelum fase sekarang: semua tes lulus, build bersih, dicek di HP dan iPad, dan **Bimo menyetujui**. Beri tag Git setelah selesai (`phase-1-done`). Detail di PRD §10 dan §11.

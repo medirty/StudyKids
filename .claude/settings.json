@@ -34,5 +34,35 @@
         ]
       }
     ]
+  },
+  "env": {
+    "PONYTAIL_DEFAULT_MODE": "off",
+    "CAVEMAN_DEFAULT_MODE": "manual"
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "caveman@caveman": true,
+    "claude-mem@thedotmack": true,
+    "unslop@heydamir": true
+  },
+  "extraKnownMarketplaces": {
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
+    },
+    "heydamir": {
+      "source": {
+        "source": "github",
+        "repo": "heydamir/unslop"
+      }
+    }
   }
 }
