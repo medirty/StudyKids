@@ -35,7 +35,8 @@ export function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame
   if (!tall && ty + f.h * s > H - 92) ({ s, tx, ty } = fit(104));
   const top = ty + (f.floor - f.y) * s;
   st.el('rect', { ...p.all, fill: sky });
-  st.el('path', { d: `M-10 ${top} Q${W / 4} ${top - 12} ${W / 2} ${top} T${W + 10} ${top - 4} V${H + 900} H-10Z`, fill: ground });
+  // As far as the sky: the background spills past the picture on wide screens.
+  st.el('path', { d: `M-900 ${top} H-10 Q${W / 4} ${top - 12} ${W / 2} ${top} T${W + 10} ${top - 4} H${W + 900} V${H + 900} H-900Z`, fill: ground });
   st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.45 });
   return st.el('g', { transform: `translate(${tx - f.x * s} ${ty - f.y * s}) scale(${s})` });
 }

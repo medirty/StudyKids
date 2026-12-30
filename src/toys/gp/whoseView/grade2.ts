@@ -7,7 +7,7 @@ import { L } from '../../math/measureIt/art';
 import { fitted } from '../../math/measureIt/grade1';
 import { createStage, type Stage2D } from '../../math/measureIt/stage';
 import { guide } from '../../math/patterns/grade1';
-import { action, room } from '../myPlanet/grade1';
+import { action, room, speak } from '../myPlanet/grade1';
 import {
   BROC, C, CHAIR, DOOR, FIG, HEART, JAG, LEAFY, LENS, line, P, POOL, POT, RING, SPIDER, STORY, SUN,
   THING, THOUGHT, WHO,
@@ -188,33 +188,26 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext, set: Explore2): 
   const topics: Topic[] = [judge(set.judge), meeting(set.meeting)];
   const out = h('p', { class: 'flex-1 text-center font-display font-bold', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
-  let spoken = '';
-  const speak = () => { void ctx.speech.speak(spoken).catch(() => {}); };
-  const hear = button('🔊', speak, 'bg-white border-2 border-slate-300 text-xl rounded-full shrink-0 min-h-12 min-w-12', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
   const holder = h('div', { class: 'mi-page' });
   let st: Stage2D | undefined;
   const tabs = topics.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2 aria-pressed:bg-slate-800 aria-pressed:text-white', 'scene-topic'));
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = (short, long = short) => {
       if (!page.alive()) return;
       out.textContent = short;
-      spoken = long;
-      if (ready && ctx.autoRead) speak();
+      speak(ctx, long);
     };
     const later: Later = (ms, fn) => { void page.wait(ms).then(() => { if (page.alive()) fn(); }); };
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => press(b, i === topic));
     const draw = topics[topic][1](say); // a tab starts its own picture fresh
     fitted(page, p => draw({ st: page, p, ctx, say, later }));
-    ready = true;
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
-  const sayRow = h('div', { class: 'flex items-center gap-2 max-w-full', role: 'scene-say' }, out, hear);
+  const sayRow = h('div', { class: 'flex items-center gap-2 max-w-full', role: 'scene-say' }, out);
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, sayRow));
   el.append(root);
@@ -234,7 +227,8 @@ interface Game {
   /** Where the n-th of `count` cards rests inside a box, and how small it gets. */
   rest: (n: number, count: number) => [dx: number, dy: number, scale: number];
   story: string; line: string;
-  scene?: (st: Stage2D, layer: Element) => void;
+  /** `tell` reads the story again. */
+  scene?: (st: Stage2D, layer: Element, tell: () => void) => void;
   card: (st: Stage2D, b: SVGElement, label: string) => void;
 }
 const grid = (n: number, cx: number, dy: number): Spot => [n % 2 ? cx : -cx, dy * (n >> 1)];
@@ -281,8 +275,11 @@ function missingGame(q: SortQuestion): Game {
     }],
     rest: (n, count) => (count <= 2 ? [n ? 45 : -45, 24, 0.8] : [...grid(n, 45, 64), 0.65].map((v, i) => (i === 1 ? v - 6 : v)) as [number, number, number]),
     story: q.lines.join(' '), line: q.lines[0],
-    scene: (st, layer) => {
-      popUp(st, art(st, layer, STORY[q.emoji] ?? DOOR, 330, 96, 1.5).b);
+    scene: (st, layer, tell) => {
+      // Tap the story picture to hear the story.
+      action(pic(st, 330, 96, 100, 100, q.lines.join(' '), 'story', tell, b => {
+        popUp(st, art(st, b, STORY[q.emoji] ?? DOOR, 0, 0, 1.5).b);
+      }, layer));
       // The speakers are the ones quoted in the story lines.
       q.lines.slice(1).forEach((text, i) => {
         const [who, quote] = text.split(': '), x = 62 + i * 140, f = art(st, layer, WHO[who][1]('calm'), x, 142, 0.85);
@@ -315,11 +312,8 @@ export function grade2Challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContex
   const st = createStage();
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-12', role: 'say', text: game.line });
   out.setAttribute('aria-live', 'polite');
-  let spoken = game.story;
-  const hear = button('🔊', () => { void ctx.speech.speak(spoken).catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full shrink-0 min-h-12 min-w-12', 'speak');
-  hear.setAttribute('aria-label', 'Hear the story');
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' },
-    h('div', { class: 'mi-page' }, st.root), h('div', { class: 'flex items-center gap-2' }, out, hear));
+    h('div', { class: 'mi-page' }, st.root), out);
   el.append(root);
 
   // Set by each drawing.
@@ -335,7 +329,7 @@ export function grade2Challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContex
     const scale = ({ frame }: Layout) => Math.min((p.W - 28) / frame.w, (p.H - 36) / frame.h);
     const at = p.tall ? game.tall : game.wide.reduce((a, b) => (scale(b) > scale(a) ? b : a));
     layer = room(st, p, game.sky, game.ground, at.frame);
-    game.scene?.(st, layer);
+    game.scene?.(st, layer, () => { out.textContent = game.line; void ctx.speech.speak(game.story).catch(() => {}); });
     /** Where on the picture a finger is, when the browser can tell. */
     const spot = (ev: MouseEvent) => {
       const m = (layer as SVGGraphicsElement).getScreenCTM?.();
@@ -368,7 +362,8 @@ export function grade2Challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContex
       const o: Art = pic(st, ...at.home(i), game.w, game.ht, item.label, 'card', () => {
         if (dragged) { dragged = false; return; } // the click that ends a drag
         if (busy) return;
-        out.textContent = spoken = item.label;
+        out.textContent = item.label;
+        speak(ctx, item.label); // the voice reads what a young child cannot yet
         if (where[i] !== null) return back(i);
         held = i;
         ctx.sfx.tick();
@@ -404,6 +399,7 @@ export function grade2Challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContex
     pip = guide(st, p);
     if (solved) cards.forEach(e => hop(st, e.b));
   });
+  if (game.line) speak(ctx, game.story);
 
   const has = () => where.every(v => v !== null);
   /** Check: every card hops; else the wrong ones shake and, after a first try, go back. */
@@ -444,7 +440,6 @@ export function grade2Challenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContex
       tries = 0;
       items.forEach((_, i) => back(i));
       out.textContent = game.line;
-      spoken = game.story;
       pip.mood('calm');
     },
     destroy: () => { st.destroy(); root.remove(); },

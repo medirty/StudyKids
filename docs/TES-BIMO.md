@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: gelombang 1 (4 mainan GP kelas 2) menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: perbaikan gelombang 1 GP kelas 2 (latar dan tombol audio) menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,9 +18,7 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Question Quest kelas 2 (Global Perspectives), mode main. Explore: ketuk balon tanya sampai keenamnya ketemu. Challenge: ketuk salah satu dari tiga teman.
-- [ ] Source Sleuth kelas 2 (Global Perspectives), mode main. Explore: nyalakan tiga petunjuk pada pesan gajah. Challenge: ketuk 2 sumber yang dipercaya, lalu Check.
-- [ ] Team Up kelas 2 (Global Perspectives), mode main. Explore dua tab. Challenge: masukkan 4 gambar ke 2 kotak (geser atau ketuk). Cek di HP mendatar: taruh keempatnya di satu kotak, apakah menimpa.
-- [ ] Whose View? kelas 2 (Global Perspectives), mode main. Explore tab "Fact or opinion" dan "Who is missing?". Challenge: geser atau ketuk kartu. Cek di HP mendatar: kartu di dalam kotak mungkin terlalu kecil.
+- [ ] Source Sleuth kelas 2, Challenge: latar di HP dan iPad mendatar penuh sampai tepi kanan, tidak terpotong. Cek juga Team Up kelas 2 dan Whose View? kelas 2 (cacat yang sama).
+- [ ] Whose View? kelas 2, Explore dan Challenge: tombol audio di bawah gambar sudah hilang. Suara: ketuk kartu untuk mendengarnya; di soal cerita, ketuk gambar cerita di kanan atas untuk mendengar lagi.
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

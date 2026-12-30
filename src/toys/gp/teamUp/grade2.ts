@@ -33,7 +33,7 @@ function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame): SVGE
   const tx = Math.min(Math.max(a.x0, (p.W - f.w * s) / 2), a.x1 - f.w * s);
   const ty = a.y0 + (a.y1 - a.y0 - f.h * s) * 0.4, top = ty + (f.floor - f.y) * s;
   st.el('rect', { ...p.all, fill: sky });
-  st.el('path', { d: `M-10 ${top} Q${p.W / 4} ${top - 12} ${p.W / 2} ${top} T${p.W + 10} ${top - 4} V${p.H + 900} H-10Z`, fill: ground });
+  st.el('path', { d: `M-900 ${top} H-10 Q${p.W / 4} ${top - 12} ${p.W / 2} ${top} T${p.W + 10} ${top - 4} H${p.W + 900} V${p.H + 900} H-900Z`, fill: ground });
   st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.45 });
   return st.el('g', { transform: `translate(${tx - f.x * s} ${ty - f.y * s}) scale(${s})` });
 }
