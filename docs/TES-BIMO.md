@@ -15,6 +15,9 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 ## Catatan Bimo (masih terbuka)
 
 - (DITUNDA, kelas 4-6) Number Line Hops: soal seperti 789-558 dengan pilihan -500, -100, +100, +500 tidak bisa menambahkan 58.
+- Bug: Shape spotter, explore, kelas 1, instruksi masih kepotong, menurutku terlalu panjang, ketika ketuk shape lain juga, instruksi belum kelar sudah kepotong, terutama bagian count the corner, menurutku gak perlu ada.
+- Bug: shape spotter, kelas 1, ketika tab corner, things, roll buat kedua kalinya, permainan mengecil
+- Bug:
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
