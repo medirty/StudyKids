@@ -1,6 +1,6 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, shuffle } from '../../core/rng';
-import { DIRS, MOUTH_WORDS, THINGS, mouthOf, type Mouth } from '../../toys/math/angles/shared';
+import { DIRS, MOUTH_WORDS, PLACES, THINGS, isRight, mouthOf, type Mouth } from '../../toys/math/angles/shared';
 
 export type AngleKind = 'turnSize' | 'turnWay' | 'turnPoint' | 'makeTurn' | 'compare' | 'openMouth' | 'corners';
 /**
@@ -26,8 +26,6 @@ export { DIRS };
 /** The way the turtle looks after a turn (start and delta are multiples of 90). */
 export const pointsAfter = (start: number, delta: number): string => DIRS[(((start + delta) % 360) + 360) % 360 / 90];
 
-/** The things around the pond, in the same order as DIRS. */
-export const PLACES = ['apple', 'car', 'fish', 'leaf'];
 const SIZE_NAME: Record<number, string> = { 90: 'quarter turn', 180: 'half turn', 360: 'whole turn' };
 const SIZES = ['quarter turn', 'half turn', 'whole turn'];
 const WAYS = ['clockwise', 'anticlockwise'];
@@ -122,9 +120,7 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): AngleQuestion
   return out;
 }
 
-/** True when the answer does what the question asks. Any mouth of the asked kind is right. */
-export const isRight = (q: AngleQuestion, answer: string): boolean =>
-  q.view.type === 'open' ? mouthOf(Number(answer)) === q.view.want : answer === q.target;
+export { PLACES, isRight };
 
 export const anglesPack: ContentPack<AngleQuestion, string | null> = {
   generateQuestions,

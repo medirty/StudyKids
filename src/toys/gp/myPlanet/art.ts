@@ -24,11 +24,10 @@ const WOW = C(0, 0, 26, '#ffd766') + eye(-9, -7) + eye(9, -7) + C(0, 11, 8, '#8a
 const CURIOUS = FACE('calm') + txt('?', 30, 24, -10, '#8b6fd0');
 const CALM = FACE('calm') + at(22, -20, 0.5, HEART);
 const SHY = FACE('calm') + C(-15, 5, 5, '#f58b84') + C(15, 5, 5, '#f58b84');
-const SAFE = FACE('happy') + at(20, 14, 0.55, TICK);
+const SAFE = FACE('happy') + at(20, 14, 0.55, HEART);
 const HUNGRY = FACE('happy') + at(0, 16, 0.5, P('M-10 -4 Q0 16 10 -4Z', '#e8413a'));
 const ARROW = line('M-16 -4 A17 17 0 1 1 -10 12', '#2f6fd0', 6) + P('M-22 14 L-2 8 L-10 26Z', '#2f6fd0');
 export const NO = C(0, 0, 16, '#ffb03c') + line('M-6 -6 L6 6 M6 -6 L-6 6', '#fffdf7', 4);
-const CROSS = line('M-22 -22 L22 22 M22 -22 L-22 22', '#d8423a', 6);
 
 // ---------- things ----------
 export const BAG = P('M-52 -30 Q-52 -62 0 -62 Q52 -62 52 -30 V44 Q52 56 38 56 H-38 Q-52 56 -52 44Z', '#8b6fd0') + line('M-22 -60 q0 -20 22 -20 t22 20', '#4C3FA6', 6) + P('M-34 4 H34 V40 H-34Z', '#a993e6') + C(0, 4, 5, '#ffcf3f');
@@ -76,7 +75,7 @@ const LACE = SHOE + line('M-16 -10 q-8 -14 4 -10 q4 6 -4 10 q12 -16 12 -2', INK,
 const SOCK = P('M-10 -24 H12 V6 Q12 22 -4 22 H-18 Q-26 12 -14 8 L-10 4Z', '#8b6fd0') + line('M-10 -14 H12', '#fffdf7', 4);
 const LEAF_Y = P('M-22 12 C-24 -18 2 -28 22 -22 C20 4 2 18 -22 12Z', '#ffcf3f') + line('M-22 12 L14 -16');
 const TOWER = at(0, 14, 0.6, block('#e8413a')) + at(0, -8, 0.6, block('#4fb3ea')) + at(0, -30, 0.6, block('#ffcf3f'));
-const RULES = PAPER + at(14, 14, 0.7, TICK);
+const RULES = PAPER;
 const HANDS = at(0, 0, 1, line('M-14 18 V-6 M-6 18 V-14 M2 18 V-16 M10 18 V-10 M-22 16 L-14 4', '#f6cfa6', 8));
 const PHONE = box(-16, -26, 32, 52, INK, 8) + box(-12, -20, 24, 36, '#c9ecf7') + txt('112', 13, 0, 3);
 const TAP_ON = TAPW + at(8, 26, 0.7, PUDDLE) + at(10, 8, 1, DROP);
@@ -102,7 +101,7 @@ const SNEEZE = at(-14, -6, 0.8, FACE('sad')) + at(16, 14, 0.8, APPLE) + at(8, -4
 const BIRD_WATER = POOL + at(0, -18, 0.9, BIRD);
 const WATCHING = at(-14, 28, 0.55, FIG.kid('happy')) + at(16, -8, 0.9, BIRD) + at(8, 22, 0.55, SHH);
 const BIRD_SHOUT = at(-14, 8, 0.8, FACE('sad')) + at(16, -10, 0.7, BIRD) + at(14, 14, 0.7, JAG);
-const NEST_STONE = at(0, 14, 1.2, P('M-20 -6 Q0 18 20 -6Z', '#c98b52')) + at(-8, -4, 0.45, STONE) + at(16, -16, 0.6, STONE) + CROSS;
+const NEST_STONE = at(0, 14, 1.2, P('M-20 -6 Q0 18 20 -6Z', '#c98b52')) + at(-8, -4, 0.45, STONE) + at(16, -16, 0.6, STONE);
 const LOOK = at(-14, 28, 0.55, FIG.teacher('happy')) + at(16, 28, 0.55, FIG.kid('happy'));
 const OVER = at(-10, 4, 1, FACE('calm')) + at(18, -14, 0.8, JAG) + at(-28, -16, 0.6, JAG);
 const SING = at(0, 6, 1, FACE('happy')) + at(22, -20, 0.6, NOTE);
@@ -116,7 +115,7 @@ const BABY = at(-10, 28, 0.6, FIG.baby('happy')) + at(18, -8, 0.8, DIE);
 const WAIT = at(0, 0, 1.1, CLOCK);
 const BURY = P('M-30 20 Q0 -14 30 20Z', '#e0c48c') + at(0, -8, 0.8, LITTER);
 const MORE_ON = LIGHTS + at(22, 18, 0.6, ARROW);
-const SAYNO = FACE('sad') + at(20, -20, 0.6, NO);
+const SAYNO = FACE('sad');
 const LUNCH = box(-28, -4, 56, 24, '#c98b52', 6) + at(-10, -10, 0.55, APPLE) + at(12, -10, 0.55, BREAD);
 const DOUBLE = at(-10, 4, 0.8, LUNCH) + at(16, -14, 0.6, BIN);
 const WALK = at(-12, 28, 0.6, FIG.kid('happy')) + at(16, 28, 0.75, person('#62a653', '#8a5a34', '', 'happy'));
@@ -125,11 +124,11 @@ const SMOKY = CAR + at(-28, -16, 0.45, CLOUD);
 const FIX = TAPW + at(24, 14, 0.7, TOOLS);
 const WALK_PAST = at(-14, 8, 0.9, TAPW) + at(16, 28, 0.55, FIG.boy('calm'));
 const BOTH = PAPER + at(22, 4, 0.7, ARROW);
-const ONE_WORD = PAPER + at(16, -20, 0.55, NO);
+const ONE_WORD = PAPER;
 const TORN = P('M-24 -20 H-2 L-10 -6 L0 4 L-8 20 H-24Z', '#fffdf7') + P('M6 -20 H24 V20 H4 L10 4 L0 -6Z', '#fffdf7');
 const INVITE = TWO + at(0, -22, 0.6, HEART);
 const STARE = at(-14, 28, 0.55, FIG.girl('calm')) + at(16, 28, 0.55, FIG.boy('sad'));
-const TELL_NOT = at(-12, 28, 0.6, FIG.girl('calm')) + at(16, -10, 0.9, NO);
+const TELL_NOT = at(-12, 28, 0.6, FIG.girl('calm'));
 
 // ---------- grade 1: sort into two jars ----------
 export const SORT_ART: Record<string, Pictured> = {
@@ -157,7 +156,7 @@ export const SORT_ART: Record<string, Pictured> = {
   'I felt quiet.': ['quiet', FACE('calm')],
   'I felt interested.': ['interested', at(-8, -2, 0.8, FACE('happy')) + at(16, 10, 0.55, LENS)],
   'I learned to stay low in smoke.': ['stay low', at(0, -16, 0.9, CLOUD) + at(0, 30, 0.45, FIG.kid('calm'))],
-  'I learned what to do in a fire.': ['in a fire', at(-10, 0, 0.8, FIRE) + at(18, -8, 0.7, TICK)],
+  'I learned what to do in a fire.': ['in a fire', at(-10, 0, 0.8, FIRE)],
   'I felt safe.': ['safe', SAFE],
   'I felt surprised.': ['surprised', WOW],
   'I learned that a ladybird has six legs.': ['six legs', LADYBIRD + txt('6', 24, 26, -12, '#047857')],
@@ -178,7 +177,7 @@ export const SORT_ART: Record<string, Pictured> = {
   'I put the books on the shelf.': ['books away', box(-30, 14, 60, 8, '#8a5a34') + [-20, -6, 8].map((x, i) => box(x, -18, 11, 32, ['#e8413a', '#4fb3ea', '#62c24c'][i])).join('')],
   'I helped a friend.': ['helped', INVITE],
   'I left the paper on the floor.': ['paper down', at(-12, 10, 0.8, LITTER) + at(14, -4, 0.8, LITTER)],
-  'I forgot the pens.': ['forgot pens', at(-8, 4, 0.8, PENCIL) + at(16, -16, 0.6, NO)],
+  'I forgot the pens.': ['forgot pens', at(-8, 4, 0.8, PENCIL)],
   'I washed my hands.': ['clean hands', at(0, 8, 0.8, SOAP) + at(0, -22, 0.7, DROP)],
   'I tried a new food.': ['new food', CARROT],
   'I dropped food on the floor.': ['food down', at(0, 4, 0.8, APPLE) + line('M-28 26 H28 M-8 -28 v12 M8 -28 v12', '#8a5a34', 3)],
@@ -223,7 +222,7 @@ export const PACK_ART: Record<string, Pictured> = {
   'Dad taught me to water them gently.': ['water them', at(-8, -4, 0.8, CAN) + at(20, 14, 0.7, SPROUT)],
   'I chose my blue cup.': ['blue cup', CUP],
   'I hopped on one foot.': ['I hopped', at(0, 28, 0.6, FIG.girl('happy')) + at(20, 20, 0.5, SPARK)],
-  'The firefighter showed us how to stay safe.': ['stay safe', at(-10, 4, 0.8, FIRE) + at(16, -8, 0.8, TICK)],
+  'The firefighter showed us how to stay safe.': ['stay safe', at(-10, 4, 0.8, FIRE)],
   'I learned an emergency number from the firefighter.': ['call number', PHONE],
   'I built a tower by myself.': ['my tower', TOWER],
   'I saw a yellow leaf.': ['a leaf', LEAF_Y],
@@ -236,8 +235,8 @@ export const PACK_ART: Record<string, Pictured> = {
   'I drank a glass of milk.': ['I drank', P('M-14 -16 H14 L11 24 H-11Z', '#c9ecf7') + P('M-13 -4 H13 L11 22 H-11Z', '#fffdf7')],
   'I counted my pencils.': ['my pencils', at(-10, -6, 0.7, PENCIL) + at(12, 12, 0.7, PENCIL)],
 
-  'I will turn off the tap when I brush my teeth.': ['tap off', TAPW + at(22, -18, 0.8, YES)],
-  'I will use less water in the bath.': ['less water', BATH + at(20, -18, 0.6, YES)],
+  'I will turn off the tap when I brush my teeth.': ['tap off', TAPW],
+  'I will use less water in the bath.': ['less water', BATH],
   'I will leave the tap on all day.': ['tap on', TAP_ON],
   'I will wash the dog every hour.': ['wash, wash', DOG_WASH],
   'I will put my rubbish in the bin.': ['use the bin', at(8, 2, 0.9, BIN) + at(-22, -14, 0.6, LITTER)],
@@ -252,8 +251,8 @@ export const PACK_ART: Record<string, Pictured> = {
   'I will not break the branches.': ['gentle', TREE + at(20, -16, 0.7, HEART)],
   'I will cut down the garden tree.': ['cut it down', CUT],
   'I will paint the leaves grey.': ['paint grey', GREY],
-  'I will switch off the light when I leave.': ['light off', LAMP('#c9d3da') + at(20, -16, 0.8, YES)],
-  'I will turn off the TV after watching.': ['TV off', TV + at(22, -20, 0.7, YES)],
+  'I will switch off the light when I leave.': ['light off', LAMP('#c9d3da')],
+  'I will turn off the TV after watching.': ['TV off', TV],
   'I will leave every light on.': ['all on', LIGHTS],
   'I will keep the fridge door open.': ['fridge open', FRIDGE],
   'I will wash my hands before I eat.': ['wash hands', at(0, 8, 0.8, SOAP) + at(0, -22, 0.7, DROP)],
@@ -273,7 +272,7 @@ export const PACK_ART: Record<string, Pictured> = {
 // ---------- grade 3: pick one of three ----------
 export const PICK_ART: Record<string, Pictured> = {
   'Now I think snakes are useful and I feel calmer.': ['they help', SEE_GOOD + at(18, 6, 0.7, HOUSE_M)],
-  'I still think the same and I did not listen.': ['same as before', FACE('sad') + at(22, -20, 0.6, NO)],
+  'I still think the same and I did not listen.': ['same as before', FACE('sad')],
   'Now I think nothing about snakes at all.': ['do not care', FACE('calm') + txt('z z', 18, 24, -18)],
   'Now I see that small actions add up.': ['it adds up', at(-10, 8, 0.7, LITTER) + at(12, -6, 0.9, BIN) + at(24, -22, 0.55, SPARK)],
   'I still think nothing I do matters.': ['no matter', SAYNO],
@@ -283,24 +282,24 @@ export const PICK_ART: Record<string, Pictured> = {
   'Now I think plants are made of sweets.': ['sweet plants', SWEETS],
   'Now I see that we like many of the same things.': ['much alike', TWO + at(0, -22, 0.6, HEART)],
   'I still think we have nothing in common.': ['not alike', STARE],
-  'Now I think nobody lives far away.': ['nobody far', EARTH + at(16, -16, 0.6, NO)],
+  'Now I think nobody lives far away.': ['nobody far', EARTH],
   'Now I think spiders can help us.': ['they help', at(-4, 6, 0.8, SPIDER) + at(22, -18, 0.6, HEART)],
-  'I still think all spiders are bad.': ['still bad', at(-4, 6, 0.8, SPIDER) + at(22, -18, 0.6, NO)],
+  'I still think all spiders are bad.': ['still bad', at(-4, 6, 0.8, SPIDER)],
   'Now I think spiders are toys.': ['toy spider', at(-10, 8, 0.7, SPIDER) + at(18, -10, 0.7, TOY)],
   'Now I see that old things can be used again.': ['use again', PEN_POT + at(22, -18, 0.55, ARROW)],
   'I still think every old thing is rubbish.': ['all rubbish', BIN],
   'Now I think jars grow on trees.': ['jar tree', JAR_TREE],
   'Now I know older people can enjoy games too.': ['they play', GAME],
-  'I still think they never play.': ['never play', at(-6, 28, 0.6, OLD) + at(18, -8, 0.8, NO)],
+  'I still think they never play.': ['never play', at(-6, 28, 0.6, OLD)],
   'Now I think games are only for babies.': ['only babies', BABY],
   'Now I see that rain helps food grow.': ['food grows', at(-10, -8, 0.7, CLOUD) + at(12, 14, 0.8, APPLE)],
-  'I still think rain helps nobody.': ['no help', at(-6, -6, 0.9, CLOUD) + at(14, 14, 0.8, NO)],
+  'I still think rain helps nobody.': ['no help', at(-6, -6, 0.9, CLOUD)],
   'Now I think rain is made by farmers.': ['farmer rain', at(-10, 28, 0.6, FIG.farmer('happy')) + at(16, -12, 0.55, CLOUD)],
 
   'Join a beach clean-up with my class': ['clean up', TWO + at(0, -20, 0.6, BIN)],
   'Wait for someone else to do it': ['wait', WAIT],
   'Bury the plastic in the sand': ['bury it', BURY],
-  'Ask my class to switch off lights we do not use': ['lights off', LAMP('#c9d3da') + at(20, -16, 0.8, YES)],
+  'Ask my class to switch off lights we do not use': ['lights off', LAMP('#c9d3da')],
   'Turn on more lights': ['more lights', MORE_ON],
   'Say that nothing can change': ['no change', SAYNO],
   'Take only what I can eat and share the rest': ['share it', SHARE],

@@ -104,9 +104,7 @@ describe('explore', () => {
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
     expect(ctx.spoken).toContain('cat');
     expect(el.querySelector('[data-role="emoji"]')!.textContent).toBe('🐱');
-    (el.querySelector('[data-role="clear"]') as HTMLElement).click();
-    expect(slots(el)).toEqual(['', '', '']);
-    expect(el.querySelector('[data-role="emoji"]')!.textContent).toBe('');
+    expect(el.querySelector('[data-role="clear"]')).toBeNull();
     for (const l of ['x', 'q', 'z']) letterBtn(el, l).click();
     await Promise.resolve();
     expect(ctx.spoken).not.toContain('xqz');

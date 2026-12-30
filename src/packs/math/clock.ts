@@ -67,7 +67,7 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): ClockQuestion
       const hour = randInt(rng, 0, 11);
       const minute = stage === 1 ? pick(rng, [0, 30]) : stage === 3 ? pick(rng, STAGE3_MINUTES) : pick(rng, FIVES);
       return hour * 60 + minute;
-    }, t => `${format}${t}${pm}`);
+    }, t => `${stage === 2 && t % 60 > 30 ? 'digital12' : format}${t}${pm}`);
     // Grade 2 has not met "to" yet, so a time after half past is written in digits.
     if (stage === 2 && target % 60 > 30) format = 'digital12';
     out.push({ id, kind: 'show', format, target, ...promptShow(target, format, hour24(target, pm)) });

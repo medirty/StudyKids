@@ -59,13 +59,12 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
     b.setAttribute('aria-label', `Letter ${l}`);
     board.append(b);
   }
-  const clearBtn = button('🧺 Start again', () => { letters = []; render(); ctx.sfx.tick(); }, 'bg-white border-2 border-slate-300 text-slate-600 text-sm', 'clear');
   const hint = h('p', { class: 'text-center text-sm font-bold text-slate-500', text: 'Tap letters to hear them. Make a word with three sounds!' });
 
   const root = h('div', { class: 'flex flex-col items-center gap-4 w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'bg-white rounded-3xl p-4 border-4 border-sky-100 toy-card flex flex-col items-center gap-2 w-full' },
       emojiEl, h('div', { class: 'flex justify-center gap-2' }, ...slotEls)),
-    board, hint, clearBtn);
+    board, hint);
   render();
   el.append(root);
   return { destroy: () => root.remove() };

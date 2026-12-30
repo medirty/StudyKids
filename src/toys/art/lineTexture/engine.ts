@@ -48,7 +48,7 @@ function frame(el: HTMLElement, q: LineQuestion): { root: HTMLElement; box: HTML
 
 export const lineTextureEngine: ToyEngine<LineQuestion, LineAnswer> = {
   meta: {
-    id: 'lineTexture', subject: 'art', stages: [1, 2], title: 'Line Texture', icon: '✏️',
+    id: 'lineTexture', subject: 'art', stages: [1, 2], title: 'Line Texture', icon: '🖍️',
     objective: {
       1: 'Know different kinds of lines: straight, curved, wavy, zigzag, dotted and dashed.',
       2: 'Use marks like dots, lines, points and humps to show a texture.',

@@ -1,8 +1,8 @@
 import type { ContentPack, Question, Rng, Stage } from '../../core/types';
 import { drawFresh, pick, randInt, shuffle } from '../../core/rng';
-import { BOXES, PETS, PET_NAMES, TWO_WAY, ZONES, boxName, type Zone } from '../../toys/math/graphBuilder/shared';
+import { BOXES, PETS, PET_NAMES, TWO_WAY, ZONES, answerText, boxName, type Zone } from '../../toys/math/graphBuilder/shared';
 
-export { BOXES, PETS, PET_NAMES, TWO_WAY, ZONES, boxName, type Zone };
+export { answerText, BOXES, PETS, PET_NAMES, TWO_WAY, ZONES, boxName, type Zone };
 export type GraphKind = 'tallest' | 'build' | 'more' | 'same' | 'total' | 'table' | 'sort' | 'sky' | 'who' | 'tally';
 /**
  * What the picture shows. `counts` follow the order of PETS.
@@ -158,13 +158,6 @@ function generateQuestions(stage: Stage, count: number, rng: Rng): GraphQuestion
     out.push({ id: `q${i + 1}`, ...q });
   }
   return out;
-}
-
-/** The answer in words, for the games where it is a list of counts. */
-export function answerText(q: GraphQuestion, answer: string): string {
-  if (q.kind === 'who') return `${sum(answer.split(' ').map(Number))} children`;
-  if (q.kind === 'build' || q.kind === 'table' || q.kind === 'tally') return answer.split(' ').map((n, i) => `${PET_NAMES[i]} ${n}`).join(', ');
-  return answer;
 }
 
 export const graphBuilderPack: ContentPack<GraphQuestion, string | null> = {

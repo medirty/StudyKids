@@ -4,7 +4,7 @@ import { loadContentPack } from '../../src/content/packs';
 import { mulberry32 } from '../../src/core/rng';
 import { digitsOf } from '../../src/toys/math/placeValue/columns';
 import { correctRead24 } from '../../src/packs/math/clock';
-import { spokenTime } from '../../src/toys/math/clock/time';
+import { spokenTime, digitalTime } from '../../src/toys/math/clock/time';
 import type { ContentPack, Question, Stage } from '../../src/core/types';
 
 // F-1.8: wrong answers get a soft, short hint that does not give the answer away.
@@ -40,7 +40,7 @@ const wrongAnswers: Record<string, (q: any) => unknown[]> = {
   measureIt: q => [q.options.find((o: string) => o !== q.target), null],
 };
 const shownAnswer: Record<string, (a: any) => string> = {
-  clock: a => typeof a === 'string' ? a : spokenTime(a, false).phrase,
+  clock: a => typeof a === 'string' ? a : `${spokenTime(a, false).phrase} ${digitalTime(a)}`,
   count20: a => String(a),
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */

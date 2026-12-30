@@ -1,3 +1,4 @@
+import type { AngleQuestion } from '../../../packs/math/angles';
 // Plain helpers used by both the engine and the content pack (no questions or answers here).
 export const DIRS = ['up', 'right', 'down', 'left'] as const;
 
@@ -16,3 +17,10 @@ export const mouthOf = (deg: number): Mouth => (deg < 90 ? 'smaller' : deg === 9
 export const MOUTH_WORDS: Record<Mouth, string> = {
   smaller: 'smaller than a right angle', right: 'a right angle', bigger: 'bigger than a right angle',
 };
+
+/** The things around the pond, in the same order as DIRS. */
+export const PLACES = ['apple', 'car', 'fish', 'leaf'];
+
+/** True when the answer does what the question asks. Any mouth of the asked kind is right. */
+export const isRight = (q: AngleQuestion, answer: string): boolean =>
+  q.view.type === 'open' ? mouthOf(Number(answer)) === q.view.want : answer === q.target;

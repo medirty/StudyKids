@@ -1,3 +1,4 @@
+import type { GraphQuestion } from '../../../packs/math/graphBuilder';
 // Plain helpers used by both the engine and the content pack (no questions or answers here).
 export const PETS = ['🐕', '🐈', '🐢', '🐼'];
 export const PET_NAMES = ['dog', 'cat', 'turtle', 'panda'];
@@ -17,3 +18,10 @@ export const boxName = ({ colour, fruit }: { colour: string; fruit: boolean }): 
 export const ZONES = ['onlyA', 'both', 'onlyB', 'neither'] as const;
 export type Zone = (typeof ZONES)[number];
 export const LIKES: Record<Zone, string> = { onlyA: '🍕', both: '🍕🍝', onlyB: '🍝', neither: '🥪' };
+
+/** The answer in words, for the games where it is a list of counts. */
+export function answerText(q: GraphQuestion, answer: string): string {
+  if (q.kind === 'who') return `${answer.split(' ').map(Number).reduce((a, b) => a + b, 0)} children`;
+  if (q.kind === 'build' || q.kind === 'table' || q.kind === 'tally') return answer.split(' ').map((n, i) => `${PET_NAMES[i]} ${n}`).join(', ');
+  return answer;
+}

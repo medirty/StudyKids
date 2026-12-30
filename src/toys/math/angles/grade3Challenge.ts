@@ -2,7 +2,8 @@
 // made again from what the child did, so turning the device keeps the answer.
 // The scene never gives the answer away: a wrong try only gets a puzzled Hoho.
 import type { ChallengeView, ToyContext } from '../../../core/types';
-import { isRight, type AngleQuestion, type AngleView } from '../../../packs/math/angles';
+import type { AngleQuestion, AngleView } from '../../../packs/math/angles';
+import { isRight } from './shared';
 import { h } from '../../../ui/dom';
 import { boxTap, cut, word } from '../count20/scenes';
 import { fit } from '../count20/grade2';

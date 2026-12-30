@@ -1,7 +1,8 @@
 // Grade 2 Challenge in mode main. The pictures in the scene are the buttons, and every drawing is
 // made again from what the child did, so turning the device keeps the answer.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import { PLACES, isRight, type AngleQuestion, type AngleView } from '../../../packs/math/angles';
+import type { AngleQuestion, AngleView } from '../../../packs/math/angles';
+import { PLACES, isRight } from './shared';
 import { h } from '../../../ui/dom';
 import { boxTap, cut, word } from '../count20/scenes';
 import { fit } from '../count20/grade2';

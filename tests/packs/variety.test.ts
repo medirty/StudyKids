@@ -19,7 +19,7 @@ const correctAnswer: Record<string, (q: any) => unknown> = {
   multiply: q => q.answer,
   numberLine: q => q.answer,
   patterns: q => q.target,
-  placeValue: q => q.kind === 'quiz' ? q.target : digitsOf(q.target, q.cols, q.dp),
+  placeValue: q => q.kind === 'quiz' ? q.target : q.tens !== undefined ? { t: q.tens, o: q.target - q.tens * 10 } : digitsOf(q.target, q.cols, q.dp),
   shapes: q => q.target,
   shareGroup: q => q.answer,
   bigMultiply: q => q.answer,

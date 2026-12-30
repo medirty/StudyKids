@@ -5,7 +5,7 @@ import type { Stage } from '../../src/core/types';
 
 const STAGES: Stage[] = [1, 2, 3, 4, 5, 6];
 const num = (s: string) => Number(s.replace(/ /g, ''));
-const quizzes = (stage: Stage, n = 400): QuizQuestion[] =>
+const quizzes = (stage: Stage, n = 600): QuizQuestion[] =>
   placeValuePack.generateQuestions(stage, n, mulberry32(stage * 101)).filter(isQuiz);
 
 describe('Place Value quiz generation (grades 1-6)', () => {

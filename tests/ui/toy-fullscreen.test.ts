@@ -36,7 +36,7 @@ function tapWith(pointerType: string) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete html.requestFullscreen;
+  delete (html as { requestFullscreen?: unknown }).requestFullscreen;
 });
 
 describe('mode main full screen', () => {

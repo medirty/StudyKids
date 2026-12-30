@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
-import { answerText, type GraphQuestion, type graphBuilderPack } from '../../../packs/math/graphBuilder';
+import type { GraphQuestion, graphBuilderPack } from '../../../packs/math/graphBuilder';
+import { answerText } from './shared';
 import { packOf } from '../../../core/contentPack';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { GRADE2_TOPICS } from './grade2';
