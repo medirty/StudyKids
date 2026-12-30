@@ -46,7 +46,7 @@ describe('content and meta', () => {
     expect([m.id, m.subject, m.stages, m.title, m.icon]).toEqual(['growPlant', 'science', [3], 'Grow a Plant', '🌻']);
     expect(toysFor('science', 3).map(t => t.meta.id)).toContain('growPlant');
     expect(toysFor('science', 1).map(t => t.meta.id)).not.toContain('growPlant');
-    expect(findToy('growPlant')).toBe(growPlantToy);
+    expect(findToy('growPlant')?.meta).toBe(growPlantToy.meta);
   });
 });
 

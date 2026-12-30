@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { STORIES, storyOf, type Story, type StoryQuestionData, type StoryQuestionKind } from '../../../content/english/stories';
 import { BTN, button, h } from '../../../ui/dom';
@@ -247,10 +248,7 @@ function renderChallenge(el: HTMLElement, q: StoryQuestion, ctx: ToyContext): Ch
 }
 
 export const storyTimeToy: Toy<StoryQuestion, StoryAnswer> = {
-  meta: {
-    id: 'storyTime', subject: 'english', stages: [3], title: 'Story Time', icon: '📖',
-    objective: 'Read short stories and answer who, what, why and order questions, finding the sentence in the story that proves the answer.',
-  },
+  meta: META.storyTime,
   explore,
   generateQuestions,
   renderChallenge,

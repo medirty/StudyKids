@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { causeChainPack, ChainAnswer, ChainQuestion } from '../../../packs/gp/causeChain';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
@@ -30,14 +31,7 @@ function body(el: HTMLElement, q: ChainQuestion): { root: HTMLElement; box: HTML
 }
 
 export const causeChainEngine: ToyEngine<ChainQuestion, ChainAnswer> = {
-  meta: {
-    id: 'causeChain', subject: 'gp', stages: [1, 2, 3], title: 'Cause Chain', icon: '⛓️',
-    objective: {
-      1: 'Choose a good reason for a choice.',
-      2: 'Link a cause to its effect and weigh two choices with a reason.',
-      3: 'Follow a chain of local and global effects and say which choice helps more people.',
-    },
-  },
+  meta: META.causeChain,
   explore, // pop-up scenes, approved mockup phase2-causechain-popup.html
   renderChallenge: (el, q, ctx) => {
     if (q.kind === 'reason') return grade1Challenge(el, q, ctx);

@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { questionQuestPack, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
@@ -28,14 +29,7 @@ function frame(el: HTMLElement, q: QuestQuestion): { root: HTMLElement; box: HTM
 }
 
 export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
-  meta: {
-    id: 'questionQuest', subject: 'gp', stages: [1, 2, 3], title: 'Question Quest', icon: '❓',
-    objective: {
-      1: 'Ask simple questions about a topic and tell a question from a statement.',
-      2: 'Pick the question that fits a topic.',
-      3: 'Ask open questions that need more than yes or no.',
-    },
-  },
+  meta: META.questionQuest,
   explore, // pop-up scenes, approved mockup phase2-questionquest-popup.html
   renderChallenge: (el, q, ctx) => {
     if (q.kind === 'question') return grade1Challenge(el, q, ctx);

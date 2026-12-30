@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { FractionQuestion, FractionResponse, PizzaQuestion, QuizQuestion, fractionsPack } from '../../../packs/math/fractions';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { isQuiz, spokenize } from './shared';
 import { scaled } from '../../../core/demoSpeed';
@@ -298,17 +299,7 @@ async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext
 }
 
 export const fractionsEngine: ToyEngine<FractionQuestion, FractionResponse> = {
-  meta: {
-    id: 'fractions', subject: 'math', strand: 'number', stages: [1, 2, 3, 4, 5, 6], title: 'Fraction Pizza', icon: '🍕',
-    objective: {
-      1: 'Cut shapes into equal parts, find halves and half of a number, and see that two halves make a whole.',
-      2: 'Understand halves and quarters, find a half, a quarter and three quarters of a number, and compare them.',
-      3: 'Understand fractions of a whole and of a group, find equal fractions, and add, take away and compare fractions.',
-      4: 'See that more parts means smaller parts, find equal fractions and unit fractions of numbers, and add, take away and compare fractions.',
-      5: 'Share into fractions, find fractions of numbers, use mixed numbers, and add and take away fractions with different bottom numbers.',
-      6: 'Use improper fractions, write fractions in simplest form, and add, take away, multiply and divide fractions.',
-    },
-  },
+  meta: META.fractions,
   explore: (el, ctx) => (ctx.stage <= 3 ? sceneExplore(el, ctx) : explore(el, ctx)),
   renderChallenge: (el, q, ctx) => {
     if (ctx.stage <= 3) return gameChallenge(el, q, ctx);

@@ -1,5 +1,6 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { BuildQuestion, PlaceValueQuestion, PlaceValueResponse, QuizQuestion, placeValuePack } from '../../../packs/math/placeValue';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { isQuiz } from './shared';
 import { scaled } from '../../../core/demoSpeed';
@@ -344,17 +345,7 @@ const demonstrate = (el: HTMLElement, q: PlaceValueQuestion, ctx: ToyContext) =>
 };
 
 export const placeValueEngine: ToyEngine<PlaceValueQuestion, PlaceValueResponse> = {
-  meta: {
-    id: 'placeValue', subject: 'math', strand: 'number', stages: [1, 2, 3, 4, 5, 6], title: 'Place Value Blocks', icon: '🧱',
-    objective: {
-      1: 'Build teen numbers from a ten and ones, compare and order numbers to 20 and use ordinal numbers.',
-      2: 'Understand tens and ones, regroup, compare, order and round 2-digit numbers to the nearest 10.',
-      3: 'Understand hundreds, tens and ones in numbers up to 1000, and compare, multiply by 10 and round them.',
-      4: 'Work with thousands and negative numbers, multiply and divide by 10 and 100, and round big numbers.',
-      5: 'Understand tenths and hundredths, and multiply and divide by 10, 100 and 1000.',
-      6: 'Understand thousandths, shift digits when multiplying and dividing, and round decimals.',
-    },
-  },
+  meta: META.placeValue,
   explore,
   renderChallenge: (el, q, ctx) => {
     if (inScenes(ctx.stage)) return gameChallenge(el, q, ctx, a => packOf<typeof placeValuePack>(ctx).check(q, a).correct);

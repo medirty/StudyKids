@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { bigMultiplyPack, BigMultiplyQuestion } from '../../../packs/math/bigMultiply';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { h } from '../../../ui/dom';
 import { scaled } from '../../../core/demoSpeed';
@@ -80,10 +81,7 @@ async function demonstrate(el: HTMLElement, q: BigMultiplyQuestion, ctx: ToyCont
 
 
 export const bigMultiplyEngine: ToyEngine<BigMultiplyQuestion, number | null> = {
-  meta: {
-    id: 'bigMultiply', subject: 'math', strand: 'number', stages: [3], title: 'Big Multiply', icon: '🧮',
-    objective: 'Multiply numbers up to 100 by 2, 3, 4 or 5 by splitting them into tens and ones.',
-  },
+  meta: META.bigMultiply,
   explore: grade3Explore, // pop-up scenes in mode main, approved mockup phase2-bigmultiply-popup.html
   renderChallenge: grade3Challenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),

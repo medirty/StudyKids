@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { moodBoardPack, MoodBoardAnswer, MoodBoardQuestion } from '../../../packs/art/moodBoard';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
@@ -36,14 +37,7 @@ function ringed(box: HTMLElement, options: string[], right: string[]) {
 }
 
 export const moodBoardEngine: ToyEngine<MoodBoardQuestion, MoodBoardAnswer> = {
-  meta: {
-    id: 'moodBoard', subject: 'art', stages: [1, 2, 3], title: 'Mood Board', icon: '🖼️',
-    objective: {
-      1: 'Choose colours to show a feeling, and choose a subject for my own art.',
-      2: 'Plan a picture before making it, and try one idea in more than one way.',
-      3: 'Combine two ideas into one design, and improve a design from a sketch.',
-    },
-  },
+  meta: META.moodBoard,
   explore, // pop-up scenes, approved mockup phase2-moodboard-popup.html
   renderChallenge: (el, q, ctx) => {
     if (q.kind === 'feel' || q.kind === 'subject') return grade1Challenge(el, q, ctx);

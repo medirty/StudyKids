@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { patternMakerPack, PatternMakerAnswer, PatternMakerQuestion } from '../../../packs/art/patternMaker';
+import { META } from '../../../content/toyMeta';
 import { pictureSvg, placeOf, placeSvg } from '../../../packs/art/patternDraw';
 import { packOf } from '../../../core/contentPack';
 import { createDragSort } from '../../../ui/kit/dragSort';
@@ -58,13 +59,7 @@ function sorter(box: HTMLElement, q: PatternMakerQuestion & { kind: 'sort' }, ti
 }
 
 export const patternMakerEngine: ToyEngine<PatternMakerQuestion, PatternMakerAnswer> = {
-  meta: {
-    id: 'patternMaker', subject: 'art', stages: [2, 3], title: 'Pattern Maker', icon: '🔷',
-    objective: {
-      2: 'Link a pattern to the place and culture it comes from.',
-      3: 'Build a picture from shapes, and print a block again and again to make a pattern.',
-    },
-  },
+  meta: META.patternMaker,
   explore, // pop-up scenes, approved mockup phase2-patternmaker-popup.html
   renderChallenge: (el, q, ctx) => (q.kind === 'sort' || q.kind === 'which' ? grade2Challenge(el, q, ctx) : grade3Challenge(el, q, ctx)),
   describeAnswer: (q, answer) => {

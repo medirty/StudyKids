@@ -38,7 +38,7 @@ describe('content and meta', () => {
     expect([m.id, m.subject, m.stages, m.title, m.icon]).toEqual(['aliveOrNot', 'science', [1], 'Alive or Not?', '🌱']);
     expect(toysFor('science', 1).map(t => t.meta.id)).toContain('aliveOrNot');
     expect(toysFor('science', 3).map(t => t.meta.id)).not.toContain('aliveOrNot');
-    expect(findToy('aliveOrNot')).toBe(aliveOrNotToy);
+    expect(findToy('aliveOrNot')?.meta).toBe(aliveOrNotToy.meta);
   });
 });
 

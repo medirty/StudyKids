@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { AFFIXES, AFFIX_ENTRIES, ROOTS, affixInfo, combine, entryFor, entryOfWord, isAvoidedWord, type AffixEntry } from '../../../content/english/affixes';
 import { button, h } from '../../../ui/dom';
@@ -171,10 +172,7 @@ function renderChallenge(el: HTMLElement, q: AffixQuestion, ctx: ToyContext): Ch
 const describe_ = (answer: AffixAnswer) => (answer.word ? `You made "${answer.word}"` : 'You have not answered yet');
 
 export const affixLabToy: Toy<AffixQuestion, AffixAnswer> = {
-  meta: {
-    id: 'affixLab', subject: 'english', stages: [3], title: 'Prefix & Suffix Lab', icon: '🧪',
-    objective: 'Add prefixes (un-, re-, dis-, pre-) and suffixes (-ful, -less, -ly, -ness, -er) to root words, and see what the new word means.',
-  },
+  meta: META.affixLab,
   explore,
   generateQuestions,
   renderChallenge,

@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { AreaQuestion } from '../../../packs/math/areaPerimeter';
+import { META } from '../../../content/toyMeta';
 import { h } from '../../../ui/dom';
 import { grade1Explore } from '../graphBuilder/grade1';
 import { GRADE3_TOPICS, fourTabs } from './grade3';
@@ -18,10 +19,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 export const areaPerimeterEngine: ToyEngine<AreaQuestion, string | null> = {
-  meta: {
-    id: 'areaPerimeter', subject: 'math', strand: 'geometry', stages: [3], title: 'Area & Perimeter', icon: '📐',
-    objective: 'Know that perimeter is the distance around a shape and area is the space inside it, and find both for rectangles and squares on a grid.',
-  },
+  meta: META.areaPerimeter,
   explore,
   renderChallenge: grade3Challenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),

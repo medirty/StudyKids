@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { RULE_CAPTIONS, VERBS, captionOf, entryOf, pastOf, type VerbEntry } from '../../../content/english/verbs';
 import { button, h } from '../../../ui/dom';
@@ -175,10 +176,7 @@ function renderChallenge(el: HTMLElement, q: PastQuestion, ctx: ToyContext): Cha
 }
 
 export const pastTenseToy: Toy<PastQuestion, PastAnswer> = {
-  meta: {
-    id: 'pastTense', subject: 'english', stages: [3], title: 'Past Tense Machine', icon: '⚙️',
-    objective: 'Change verbs into the past tense: add -ed, double the last letter, add -d, change y to i, and learn the irregular ones.',
-  },
+  meta: META.pastTense,
   explore,
   generateQuestions,
   renderChallenge,

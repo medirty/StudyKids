@@ -47,7 +47,7 @@ describe('content and meta', () => {
     expect([m.id, m.subject, m.stages, m.title, m.icon]).toEqual(['pushPull', 'science', [1], 'Push or Pull?', '🛒']);
     expect(toysFor('science', 1).map(t => t.meta.id)).toContain('pushPull');
     expect(toysFor('science', 3).map(t => t.meta.id)).not.toContain('pushPull');
-    expect(findToy('pushPull')).toBe(pushPullToy);
+    expect(findToy('pushPull')?.meta).toBe(pushPullToy.meta);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import {
   MAGNET_ITEMS, MAGNET_RULE, magnetExplanation, magnetItem, magnetVerdict, type MagnetItem,
@@ -212,10 +213,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): MagnetQuesti
 const SAID: Record<'yes' | 'no', string> = { yes: 'You said Yes, it will stick', no: 'You said No, it will not stick' };
 
 export const magnetsToy: Toy<MagnetQuestion, MagnetAnswer> = {
-  meta: {
-    id: 'magnets', subject: 'science', stages: [3], title: 'Magnet Test', icon: '🧲',
-    objective: 'Test everyday things with a magnet and find that magnets pull things made of iron or steel, but not wood, plastic, glass, paper, rubber, copper, gold or aluminium.',
-  },
+  meta: META.magnets,
   explore,
   generateQuestions,
   renderChallenge,

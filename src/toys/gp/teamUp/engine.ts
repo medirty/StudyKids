@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { teamUpPack, TeamAnswer, TeamQuestion } from '../../../packs/gp/teamUp';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
@@ -30,14 +31,7 @@ function body(el: HTMLElement, q: TeamQuestion): { root: HTMLElement; box: HTMLE
 }
 
 export const teamUpEngine: ToyEngine<TeamQuestion, TeamAnswer> = {
-  meta: {
-    id: 'teamUp', subject: 'gp', stages: [1, 2, 3], title: 'Team Up', icon: '🤝',
-    objective: {
-      1: 'Take turns, share jobs, and tell friends in a few words.',
-      2: 'Say why listening helps, fix problems kindly, and match my words to the listener.',
-      3: 'Agree on a plan, share ideas politely, and use facts in a short summary.',
-    },
-  },
+  meta: META.teamUp,
   explore, // pop-up scenes, approved mockup phase2-teamup-popup.html
   // Grade 1 questions have one `target` card, grade 2 questions sort `items`.
   renderChallenge: (el, q, ctx) => ('target' in q ? grade1Challenge(el, q, ctx)

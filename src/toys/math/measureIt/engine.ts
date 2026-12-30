@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { measureItPack, MeasureQuestion, ScaleView } from '../../../packs/math/measureIt';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { isRight } from './right';
 import { h } from '../../../ui/dom';
@@ -21,14 +22,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 
 
 export const measureItEngine: ToyEngine<MeasureQuestion, string | null> = {
-  meta: {
-    id: 'measureIt', subject: 'math', strand: 'geometry', stages: [1, 2, 3], title: 'Measure It', icon: '📏',
-    objective: {
-      1: 'Use the words for length, mass and capacity (longer, heavier, holds more) and pick the tool to measure each.',
-      2: 'Measure and draw lines with a ruler, read a scale, and know that mass is how much stuff and capacity is the most a container holds.',
-      3: 'Estimate and measure in cm, m, km, g, kg, ml and l, choose the best unit and tool, and read scales.',
-    },
-  },
+  meta: META.measureIt,
   explore,
   renderChallenge: (el, q, ctx) => gameChallenge(el, q, ctx, a => isRight(q, a)),
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),

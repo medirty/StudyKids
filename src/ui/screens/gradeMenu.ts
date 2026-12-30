@@ -1,4 +1,5 @@
-import type { Speech, Stage, SubjectId, ToyEngine, View } from '../../core/types';
+import type { Speech, Stage, SubjectId, View } from '../../core/types';
+import type { AnyToyEntry } from '../../content/registry';
 import { VISIBLE_GRADES } from '../../core/grades';
 import { DEMO_SUBJECTS, SUBJECTS } from '../../content/subjects';
 import { BTN, h } from '../dom';
@@ -9,7 +10,7 @@ export interface GradeMenuProps {
   openGrades: Stage[];
   /** Grade selected first; the first open grade if omitted. */
   initial?: Stage | null;
-  toys: ToyEngine<any, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  toys: AnyToyEntry[];
   speech: Speech;
   onGrade(grade: Stage): void;
   hrefFor(grade: Stage, subject: SubjectId): string;

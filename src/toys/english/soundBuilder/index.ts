@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { pick, randInt, shuffle } from '../../../core/rng';
 import { CVC_WORDS } from '../../../content/english/cvc';
 import { letterPhrase, sayLetter } from '../../../content/phonics';
@@ -126,10 +127,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): SoundBuilder
 }
 
 export const soundBuilderToy: Toy<SoundBuilderQuestion, string[]> = {
-  meta: {
-    id: 'soundBuilder', subject: 'english', stages: [1], title: 'Sound Builder', icon: '🔤',
-    objective: 'Hear the sounds in a short word and join letters together to build it.',
-  },
+  meta: META.soundBuilder,
   explore,
   generateQuestions,
   renderChallenge,

@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { GraphQuestion, graphBuilderPack } from '../../../packs/math/graphBuilder';
+import { META } from '../../../content/toyMeta';
 import { answerText } from './shared';
 import { packOf } from '../../../core/contentPack';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
@@ -18,10 +19,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 export const graphBuilderEngine: ToyEngine<GraphQuestion, string | null> = {
-  meta: {
-    id: 'graphBuilder', subject: 'math', strand: 'statistics', stages: [1, 2, 3], title: 'Graph Builder', icon: '📊',
-    objective: 'Sort and count things, show them in graphs, tables, tally charts and Venn diagrams, and answer questions about the data.',
-  },
+  meta: META.graphBuilder,
   explore,
   renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : ctx.stage === 2 ? grade2Challenge : grade3Challenge)(el, q, ctx),
   describeAnswer: (q, answer) => (answer === null ? 'nothing yet' : answerText(q, answer)),

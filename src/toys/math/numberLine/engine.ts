@@ -1,5 +1,6 @@
 import type { ChallengeView, Stage, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { numberLinePack, NumberLineQuestion } from '../../../packs/math/numberLine';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
 import { highlight, pop } from '../../../ui/motion';
@@ -214,17 +215,7 @@ function renderChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext
 }
 
 export const numberLineEngine: ToyEngine<NumberLineQuestion, number> = {
-  meta: {
-    id: 'numberLine', subject: 'math', strand: 'number', stages: [1, 2, 3, 4, 5, 6], title: 'Number Line Hops', icon: '🐸',
-    objective: {
-      1: 'Add and subtract small numbers by hopping forwards and backwards along a number line up to 20.',
-      2: 'Find the difference between two 2-digit numbers by building a bridge in tens and ones.',
-      3: 'Add and subtract with 3-digit numbers by planning jumps of 100, 10 and 1 to reach a number.',
-      4: 'Hop in thousands, cross zero on the number line and estimate sums by rounding first.',
-      5: 'Add and subtract with negative numbers and estimate with thousands on a number line.',
-      6: 'Hop in decimal steps, cross zero and estimate with big numbers on a number line.',
-    },
-  },
+  meta: META.numberLine,
   explore,
   renderChallenge,
   describeAnswer: (_q, answer) => fmt(answer),

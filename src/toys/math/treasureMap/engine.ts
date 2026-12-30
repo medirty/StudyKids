@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { MapQuestion } from '../../../packs/math/treasureMap';
+import { META } from '../../../content/toyMeta';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { grade2Explore } from './grade2';
@@ -20,14 +21,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 export const treasureMapEngine: ToyEngine<MapQuestion, string | null> = {
-  meta: {
-    id: 'treasureMap', subject: 'math', strand: 'geometry', stages: [1, 2, 3], title: 'Treasure Map', icon: '🗺️',
-    objective: {
-      1: 'Use words like above, below, left, right and between to say where things are on a map.',
-      2: 'Describe a move on a map with how many squares and which way, and follow it to see where you land.',
-      3: 'Use the compass points north, south, east and west to say where things are and to follow a path.',
-    },
-  },
+  meta: META.treasureMap,
   explore,
   renderChallenge: (el, q, ctx) => grade1Challenge(el, q, ctx, sceneFor(ctx.stage)),
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),

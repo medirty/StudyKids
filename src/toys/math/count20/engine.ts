@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { Count20Question } from '../../../packs/math/count20';
+import { META } from '../../../content/toyMeta';
 import { numberWords } from './shared';
 import { scaled } from '../../../core/demoSpeed';
 import { h } from '../../../ui/dom';
@@ -31,14 +32,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 export const count20Engine: ToyEngine<Count20Question, number> = {
-  meta: {
-    id: 'count20', subject: 'math', strand: 'number', stages: [1, 2, 3], title: 'Counting Jar', icon: '🍎',
-    objective: {
-      1: 'Count, recognise and estimate up to 20.',
-      2: 'Count and estimate up to 100, and recognise small groups without counting.',
-      3: 'Build numbers up to 1000 from hundreds, tens and ones, and estimate amounts using a jar of 100.',
-    },
-  },
+  meta: META.count20,
   explore,
   renderChallenge: gameChallenge,
   describeAnswer: (q, answer) => answer < 0 ? 'You have not chosen yet' : q.kind === 'make' ? plural(answer) : `You chose ${answer}`,

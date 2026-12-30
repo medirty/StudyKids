@@ -1,12 +1,10 @@
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { MATERIALS, MATERIAL_ITEMS, materialById } from '../../../content/science/materials';
 import { createSortToy } from '../sortCommon';
 
 export const materialsToy = createSortToy({
-  meta: {
-    id: 'materials', subject: 'science', stages: [1], title: 'Material Sorter', icon: '🧶',
-    objective: 'Sort everyday objects by the material they are made of, and describe it as hard, soft, bendy or see-through.',
-  },
+  meta: META.materials,
   items: MATERIAL_ITEMS,
   bins: MATERIALS.map(m => ({ id: m.id, label: m.label, emoji: m.emoji })),
   targetOf: i => i.material,

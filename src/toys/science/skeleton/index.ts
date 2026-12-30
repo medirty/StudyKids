@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import {
   BONES, BONE_IDS, JOB_QUESTIONS, MOVE_NOTE, SHOULDER_BLADE_NOTE, displayName, introSentence, type BoneId,
@@ -102,10 +103,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): SkeletonQues
 }
 
 export const skeletonToy: Toy<SkeletonQuestion, SkeletonAnswer> = {
-  meta: {
-    id: 'skeleton', subject: 'science', stages: [3], title: 'Skeleton Builder', icon: '💀',
-    objective: 'Name the main bones of the skeleton and say how they protect, support and help us move.',
-  },
+  meta: META.skeleton,
   explore,
   generateQuestions,
   renderChallenge,

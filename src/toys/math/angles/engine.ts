@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { AngleQuestion } from '../../../packs/math/angles';
+import { META } from '../../../content/toyMeta';
 import { grade2Explore } from './grade2';
 import { grade3Explore } from './grade3';
 import { gameChallenge, gameShow } from './scenes';
@@ -13,10 +14,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 export const anglesEngine: ToyEngine<AngleQuestion, string | null> = {
-  meta: {
-    id: 'angles', subject: 'math', strand: 'geometry', stages: [2, 3], title: 'Angles & Turns', icon: '🔄',
-    objective: 'Describe turns as whole, half and quarter, clockwise and anticlockwise, and compare an angle with a right angle.',
-  },
+  meta: META.angles,
   explore,
   renderChallenge: gameChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : answer),

@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { shapesPack, FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
 import { grade1Explore as playTopics } from '../patterns/grade1';
@@ -297,17 +298,7 @@ async function demonstrateQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext
 
 
 export const shapesEngine: ToyEngine<ShapeQuestion, string | null> = {
-  meta: {
-    id: 'shapes', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4, 5, 6], title: 'Shape Spotter', icon: '🔺',
-    objective: {
-      1: 'Recognise and name flat and solid shapes, and say simple things about their sides, corners and faces.',
-      2: 'Count the sides and corners of flat shapes, the parts of a circle, and the faces, edges and corners of solids.',
-      3: 'Tell regular from irregular polygons, and name and describe solid shapes from their pictures.',
-      4: 'Join shapes to make new ones, tile a surface, find the flat faces of solids and match nets to solids.',
-      5: 'Sort triangles by their sides, picture solids in different positions and spot nets of a cube.',
-      6: 'Classify quadrilaterals, name the parts of a circle, build compound solids and match nets to solids.',
-    },
-  },
+  meta: META.shapes,
   explore,
   renderChallenge,
   describeAnswer: (q, answer) => {

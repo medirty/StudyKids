@@ -66,7 +66,7 @@ describe('content and meta', () => {
     expect([m.id, m.subject, m.stages, m.title, m.icon]).toEqual(['materials', 'science', [1], 'Material Sorter', '🧶']);
     expect(toysFor('science', 1).map(t => t.meta.id)).toContain('materials');
     expect(toysFor('science', 3).map(t => t.meta.id)).not.toContain('materials');
-    expect(findToy('materials')).toBe(materialsToy);
+    expect(findToy('materials')?.meta).toBe(materialsToy.meta);
   });
 });
 

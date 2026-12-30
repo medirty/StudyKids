@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { shareGroupPack, ShareGroupQuestion } from '../../../packs/math/shareGroup';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { h } from '../../../ui/dom';
 import { scaled } from '../../../core/demoSpeed';
@@ -101,10 +102,7 @@ async function demonstrate(el: HTMLElement, q: ShareGroupQuestion, ctx: ToyConte
 
 
 export const shareGroupEngine: ToyEngine<ShareGroupQuestion, number | null> = {
-  meta: {
-    id: 'shareGroup', subject: 'math', strand: 'number', stages: [2, 3], title: 'Share & Group', icon: '🍪',
-    objective: 'See division as sharing into equal groups and as grouping, link it to multiplication, and divide numbers up to 100 by 2 to 5.',
-  },
+  meta: META.shareGroup,
   explore: sceneExplore, // pop-up scenes, approved mockup phase2-sharegroup-popup.html
   renderChallenge: sceneChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),

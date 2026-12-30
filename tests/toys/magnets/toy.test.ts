@@ -70,7 +70,7 @@ describe('content and meta', () => {
     expect([m.id, m.subject, m.stages, m.title, m.icon]).toEqual(['magnets', 'science', [3], 'Magnet Test', '🧲']);
     expect(toysFor('science', 3).map(t => t.meta.id)).toContain('magnets');
     expect(toysFor('science', 1).map(t => t.meta.id)).not.toContain('magnets');
-    expect(findToy('magnets')).toBe(magnetsToy);
+    expect(findToy('magnets')?.meta).toBe(magnetsToy.meta);
   });
 });
 

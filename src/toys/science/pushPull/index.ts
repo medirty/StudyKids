@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { FORCE_HINT, FORCE_SCENES, type ForceKind } from '../../../content/science/forces';
 import { BTN, button, h } from '../../../ui/dom';
@@ -222,10 +223,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): PushPullQues
 const how = (q: PushPullQuestion) => `"${sceneOf(q.scene).text}" is a ${q.target}. ${FORCE_HINT}`;
 
 export const pushPullToy: Toy<PushPullQuestion, PushPullAnswer> = {
-  meta: {
-    id: 'pushPull', subject: 'science', stages: [1], title: 'Push or Pull?', icon: '🛒',
-    objective: 'Tell pushes from pulls: a push moves something away, a pull brings it towards you, and a bigger force moves it further.',
-  },
+  meta: META.pushPull,
   explore,
   generateQuestions,
   renderChallenge,

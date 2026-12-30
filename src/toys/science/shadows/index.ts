@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { pick, shuffle } from '../../../core/rng';
 import {
   DARK_HINT, distanceLine, EXPLORE_START, LIGHT_OBJECTS, MAX_DISTANCE, MIN_DISTANCE, SHADOW_DARKNESS, SIZE_HINT,
@@ -214,10 +215,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): ShadowQuesti
 const nameOf = (id: string) => lightObject(id).name;
 
 export const shadowsToy: Toy<ShadowQuestion, ShadowAnswer> = {
-  meta: {
-    id: 'shadows', subject: 'science', stages: [3], title: 'Light & Shadows', icon: '🔦',
-    objective: 'Explore how shadows form when an object blocks light, how moving the torch changes the size of a shadow, and why opaque, translucent and transparent things make dark, faint or hardly any shadows.',
-  },
+  meta: META.shadows,
   explore,
   generateQuestions,
   renderChallenge,

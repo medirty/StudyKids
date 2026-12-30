@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { SENTENCES } from '../../../content/english/sentences';
 import { BTN, button, h } from '../../../ui/dom';
@@ -149,10 +150,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): SentenceQues
 const correctSentence = (q: SentenceQuestion) => `${q.answerWords.join(' ')}.`;
 
 export const sentenceFixerToy: Toy<SentenceQuestion, SentenceAnswer> = {
-  meta: {
-    id: 'sentenceFixer', subject: 'english', stages: [1], title: 'Sentence Fixer', icon: '✏️',
-    objective: 'Fix a sentence by adding a capital letter at the start and a full stop at the end.',
-  },
+  meta: META.sentenceFixer,
   explore,
   generateQuestions,
   renderChallenge,

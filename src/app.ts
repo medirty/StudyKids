@@ -175,7 +175,7 @@ export function startApp(root: HTMLElement, deps: AppDeps = {}): { destroy(): vo
     }
   }
 
-  /** Short wait while a toy's content pack loads; a gentle retry if it fails. */
+  /** Short wait while a toy's code and content pack load; a gentle retry if it fails. */
   function renderLoading(toy: AnyToyEntry, open: (full: Toy<any, any>) => View): View { // eslint-disable-line @typescript-eslint/no-explicit-any
     const box = h('div', { class: 'flex flex-col items-center gap-4 py-12 text-center', role: 'loading' });
     main.append(box);

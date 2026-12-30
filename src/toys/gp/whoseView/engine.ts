@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { whoseViewPack, ViewAnswer, ViewQuestion } from '../../../packs/gp/whoseView';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { tickCards } from '../sourceSleuth/engine';
@@ -31,14 +32,7 @@ function body(el: HTMLElement, q: ViewQuestion): { root: HTMLElement; box: HTMLE
 }
 
 export const whoseViewEngine: ToyEngine<ViewQuestion, ViewAnswer> = {
-  meta: {
-    id: 'whoseView', subject: 'gp', stages: [1, 2, 3], title: 'Whose View?', icon: '👀',
-    objective: {
-      1: 'Notice that people see things differently, match a view to a person and say what is fair.',
-      2: 'Sort facts and opinions, and spot a view that is missing from a story.',
-      3: 'Compare two places or ways of life: what is the same and what is different.',
-    },
-  },
+  meta: META.whoseView,
   explore, // pop-up scenes, approved mockup phase2-whoseview-popup.html
   renderChallenge: (el, q, ctx) => ([grade1Challenge, grade2Challenge, grade3Challenge][ctx.stage - 1] ?? grade3Challenge)(el, q, ctx),
   describeAnswer: (q, answer) => {

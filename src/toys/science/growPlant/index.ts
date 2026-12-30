@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import {
   EXPLORE_INTRO, LEVELS, LEVEL_LABEL, NEEDS, PART_IDS, PLANT_PARTS, cap, partSentence, plantReport,
@@ -159,10 +160,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): PlantQuestio
 }
 
 export const growPlantToy: Toy<PlantQuestion, PlantAnswer> = {
-  meta: {
-    id: 'growPlant', subject: 'science', stages: [3], title: 'Grow a Plant', icon: '🌻',
-    objective: 'Say what the root, stem, leaf and flower do, and what a plant needs to grow well: water, light, warmth and air.',
-  },
+  meta: META.growPlant,
   explore,
   generateQuestions,
   renderChallenge,

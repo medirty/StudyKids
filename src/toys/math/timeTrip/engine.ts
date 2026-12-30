@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { timeTripPack, TimeQuestion } from '../../../packs/math/timeTrip';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
@@ -26,14 +27,7 @@ const form = (q: TimeQuestion) => q.form ?? 'cards';
 const cellTime = (q: TimeQuestion, key: string) => { const [r, c] = key.split(',').map(Number); return q.table![r][c]; };
 
 export const timeTripEngine: ToyEngine<TimeQuestion, string | null> = {
-  meta: {
-    id: 'timeTrip', subject: 'math', strand: 'geometry', stages: [1, 2, 3], title: 'Time Trip', icon: '📅',
-    objective: {
-      1: 'Use the language of time (before, after, quicker, longer) and say the days of the week and the months in order.',
-      2: 'Put units of time in order, know how many make the next unit, and read a calendar.',
-      3: 'Choose the best unit of time, tell a time from a length of time, find an end time, and read a timetable.',
-    },
-  },
+  meta: META.timeTrip,
   explore,
   renderChallenge: (el, q, ctx) => {
     return grade1Challenge(el, q, ctx, ctx.stage === 1 ? undefined : SCENES[ctx.stage as 2 | 3]);

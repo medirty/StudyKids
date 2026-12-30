@@ -1,12 +1,10 @@
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { LIVING_BINS, LIVING_FACTS, LIVING_ITEMS, livingTarget } from '../../../content/science/living';
 import { createSortToy } from '../sortCommon';
 
 export const aliveOrNotToy = createSortToy({
-  meta: {
-    id: 'aliveOrNot', subject: 'science', stages: [1], title: 'Alive or Not?', icon: '🌱',
-    objective: 'Sort things into living and non-living, and say what living things do.',
-  },
+  meta: META.aliveOrNot,
   items: LIVING_ITEMS,
   bins: LIVING_BINS,
   targetOf: livingTarget,

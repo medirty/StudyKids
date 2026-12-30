@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { clockPack, ClockAnswer, ClockQuestion } from '../../../packs/math/clock';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { correctRead24 } from './shared';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
@@ -222,15 +223,7 @@ function renderChallenge(el: HTMLElement, q: ClockQuestion, ctx: ToyContext): Ch
 }
 
 export const clockEngine: ToyEngine<ClockQuestion, ClockAnswer> = {
-  meta: {
-    id: 'clock', subject: 'math', strand: 'geometry', stages: [1, 2, 3, 4], title: 'Tick-Tock Time', icon: '🕒',
-    objective: {
-      1: "Read and show o'clock and half past.",
-      2: 'Read and show time to five minutes on analogue and digital clocks.',
-      3: 'Read and show time to five minutes, past and to, on analogue and 12-hour digital clocks.',
-      4: 'Read and show time on 12-hour and 24-hour clocks.',
-    },
-  },
+  meta: META.clock,
   explore,
   renderChallenge,
   describeAnswer: (q, answer) => q.kind === 'read24' ? `You chose ${answer || 'nothing'}` : q.format !== 'words' ? digitalTime(Number(answer)) : `${digitalTime(Number(answer))} (${phraseOf(Number(answer))})`,

@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { myPlanetPack, PlanetAnswer, PlanetQuestion } from '../../../packs/gp/myPlanet';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { tickCards } from '../sourceSleuth/engine';
@@ -31,14 +32,7 @@ function body(el: HTMLElement, q: PlanetQuestion): { root: HTMLElement; box: HTM
 }
 
 export const myPlanetEngine: ToyEngine<PlanetQuestion, PlanetAnswer> = {
-  meta: {
-    id: 'myPlanet', subject: 'gp', stages: [1, 2, 3], title: 'My Planet', icon: '🌏',
-    objective: {
-      1: 'Say what I learned and how I felt, and what I would do differently.',
-      2: 'Name what I learned from others and link it to my own life.',
-      3: 'Say how my view changed and choose one action to care for my world.',
-    },
-  },
+  meta: META.myPlanet,
   explore, // pop-up scenes, approved mockup phase2-myplanet-popup.html
   renderChallenge: (el, q, ctx) => ([grade1Challenge, grade2Challenge, grade3Challenge][ctx.stage - 1] ?? grade3Challenge)(el, q, ctx),
   describeAnswer: (q, answer) => {

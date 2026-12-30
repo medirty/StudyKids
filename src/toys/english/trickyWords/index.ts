@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { TRICKY_WORDS } from '../../../content/english/tricky';
 import { BTN, button, h } from '../../../ui/dom';
@@ -78,10 +79,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): TrickyQuesti
 }
 
 export const trickyWordsToy: Toy<TrickyQuestion, string | null> = {
-  meta: {
-    id: 'trickyWords', subject: 'english', stages: [1], title: 'Tricky Word Pop', icon: '🎈',
-    objective: 'Listen to a common tricky word and pick it out from other words.',
-  },
+  meta: META.trickyWords,
   explore,
   generateQuestions,
   renderChallenge,

@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { sourceSleuthPack, SleuthAnswer, SleuthQuestion } from '../../../packs/gp/sourceSleuth';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
@@ -53,14 +54,7 @@ export function tickCards(box: HTMLElement, options: string[], onTick: () => voi
 }
 
 export const sourceSleuthEngine: ToyEngine<SleuthQuestion, SleuthAnswer> = {
-  meta: {
-    id: 'sourceSleuth', subject: 'gp', stages: [1, 2, 3], title: 'Source Sleuth', icon: '🔎',
-    objective: {
-      1: 'Say where to find an answer: a book, a person or the internet.',
-      2: 'Tell a trusted source from a doubtful one.',
-      3: 'Collect facts from two sources and judge which gives better proof.',
-    },
-  },
+  meta: META.sourceSleuth,
   explore, // pop-up scenes, approved mockup phase2-sourcesleuth-popup.html
   renderChallenge: (el, q, ctx) => {
     if (ctx.stage === 1 && q.kind === 'where') return grade1Challenge(el, q, ctx);

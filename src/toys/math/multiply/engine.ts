@@ -1,5 +1,6 @@
 import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/types';
 import type { MultiplyQuestion, multiplyPack } from '../../../packs/math/multiply';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { isArray } from './kinds';
 import { button, h } from '../../../ui/dom';
@@ -242,10 +243,7 @@ function renderChallenge(el: HTMLElement, q: MultiplyQuestion, ctx: ToyContext):
 }
 
 export const multiplyEngine: ToyEngine<MultiplyQuestion, number | null> = {
-  meta: {
-    id: 'multiply', subject: 'math', strand: 'number', stages: [2, 3, 4], title: 'Times Tables', icon: '✖️',
-    objective: 'See multiplication as repeated addition and arrays, learn the times tables, swap and split factors, and multiply three numbers.',
-  },
+  meta: META.multiply,
   explore,
   renderChallenge,
   describeAnswer: (_q, answer) => (answer === null ? 'nothing yet' : String(answer)),

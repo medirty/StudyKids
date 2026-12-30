@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { artDetectivePack, ArtAnswer, ArtQuestion, Spot } from '../../../packs/art/artDetective';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createDragSort } from '../../../ui/kit/dragSort';
 import { h } from '../../../ui/dom';
@@ -119,14 +120,7 @@ function sorter(box: HTMLElement, q: Extract<ArtQuestion, { bins: unknown }>, ti
 }
 
 export const artDetectiveEngine: ToyEngine<ArtQuestion, ArtAnswer> = {
-  meta: {
-    id: 'artDetective', subject: 'art', stages: [1, 2, 3], title: 'Art Detective', icon: '🕵️',
-    objective: {
-      1: 'Say what I like in art, know why people make art, and spot art around me.',
-      2: 'Name colours, lines and shapes, say what I would change, and know kinds of art.',
-      3: 'Compare artworks, give kind feedback, and see the time and story in art.',
-    },
-  },
+  meta: META.artDetective,
   explore, // pop-up scenes, approved mockup phase2-artdetective-popup.html
   // Only grade 1 questions have options.
   renderChallenge: (el, q, ctx) => {

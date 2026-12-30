@@ -1,4 +1,5 @@
-import type { Speech, Stage, Strand, SubjectId, ToyEngine, View } from '../../core/types';
+import type { Speech, Stage, Strand, SubjectId, View } from '../../core/types';
+import type { AnyToyEntry } from '../../content/registry';
 import { SUBJECTS } from '../../content/subjects';
 import { button, h } from '../dom';
 import { speakButton } from '../speakButton';
@@ -6,7 +7,7 @@ import { speakButton } from '../speakButton';
 export interface ToyListProps {
   subject: SubjectId;
   stage: Stage;
-  toys: ToyEngine<any, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  toys: AnyToyEntry[];
   speech: Speech;
   hrefFor(toyId: string): string;
   onOpen(toyId: string): void;
@@ -21,7 +22,7 @@ const STRANDS: { id: Strand; title: string }[] = [
 
 export function renderToyList(el: HTMLElement, props: ToyListProps): View {
   const subject = SUBJECTS.find(s => s.id === props.subject)!;
-  const card = (t: ToyEngine<any, any>) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const card = (t: AnyToyEntry) => {
     const a = h('a', {
       class: 'toy-btn toy-card bg-white rounded-3xl border-4 p-4 pr-16 flex items-center gap-4 min-h-24 no-underline text-slate-800 cursor-pointer',
       style: { borderColor: subject.color },
@@ -33,7 +34,7 @@ export function renderToyList(el: HTMLElement, props: ToyListProps): View {
     a.addEventListener('click', e => { e.preventDefault(); props.onOpen(t.meta.id); });
     return h('div', { class: 'relative' }, a, speakButton(t.meta.title, props.speech, 'absolute top-1/2 -translate-y-1/2 right-3'));
   };
-  const gridOf = (toys: ToyEngine<any, any>[]) => // eslint-disable-line @typescript-eslint/no-explicit-any
+  const gridOf = (toys: AnyToyEntry[]) =>
     h('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full' }, ...toys.map(card));
   const open = props.toys.filter(x => x.meta.subject === props.subject && x.meta.stages.includes(props.stage));
   const list = h('div', { class: 'flex flex-col gap-5 w-full' });

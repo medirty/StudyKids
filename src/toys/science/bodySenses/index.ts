@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { PARTS, PART_IDS, SENSES, senseById, type PartId, type Sense, type SenseId } from '../../../content/science/body';
 import { BTN, h } from '../../../ui/dom';
@@ -177,10 +178,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): BodyQuestion
 }
 
 export const bodySensesToy: Toy<BodyQuestion, BodyAnswer> = {
-  meta: {
-    id: 'bodySenses', subject: 'science', stages: [1], title: 'My Body & Senses', icon: '🧍',
-    objective: 'Name the main parts of the body and say which part we use for each of the five senses.',
-  },
+  meta: META.bodySenses,
   explore,
   generateQuestions,
   renderChallenge,

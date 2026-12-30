@@ -64,7 +64,7 @@ describe('content', () => {
     expect([m.id, m.subject, m.stages, m.title, m.icon]).toEqual(['shadows', 'science', [3], 'Light & Shadows', '🔦']);
     expect(toysFor('science', 3).map(t => t.meta.id)).toContain('shadows');
     expect(toysFor('science', 1).map(t => t.meta.id)).not.toContain('shadows');
-    expect(findToy('shadows')).toBe(shadowsToy);
+    expect(findToy('shadows')?.meta).toBe(shadowsToy.meta);
   });
 });
 

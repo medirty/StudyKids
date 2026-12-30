@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { MirrorQuestion, mirrorMovePack } from '../../../packs/math/mirrorMove';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
@@ -25,10 +26,7 @@ function explore(el: HTMLElement, ctx: ToyContext): View {
 }
 
 export const mirrorMoveEngine: ToyEngine<MirrorQuestion, string | null> = {
-  meta: {
-    id: 'mirrorMove', subject: 'math', strand: 'geometry', stages: [1, 2, 3], title: 'Mirror & Move', icon: '🪞',
-    objective: 'Spot turned shapes, find lines of symmetry, count repeats in a turn and reflect a point in a mirror line.',
-  },
+  meta: META.mirrorMove,
   explore,
   renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : isGrade2(q) ? grade2Challenge : grade3Challenge)(el, q, ctx),
   describeAnswer: (q, answer) => (answer === null ? 'nothing yet' : q.kind === 'paintHalf' ? `${answer.split(' ').length} painted squares` : answer),

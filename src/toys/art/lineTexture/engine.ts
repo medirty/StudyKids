@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { lineTexturePack, LineAnswer, LineQuestion, Pic } from '../../../packs/art/lineTexture';
+import { META } from '../../../content/toyMeta';
 import { TEXTURES, lineSvg, textureSvg } from '../../../packs/art/lineDraw';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
@@ -47,13 +48,7 @@ function frame(el: HTMLElement, q: LineQuestion): { root: HTMLElement; box: HTML
 }
 
 export const lineTextureEngine: ToyEngine<LineQuestion, LineAnswer> = {
-  meta: {
-    id: 'lineTexture', subject: 'art', stages: [1, 2], title: 'Line Texture', icon: '🖍️',
-    objective: {
-      1: 'Know different kinds of lines: straight, curved, wavy, zigzag, dotted and dashed.',
-      2: 'Use marks like dots, lines, points and humps to show a texture.',
-    },
-  },
+  meta: META.lineTexture,
   explore, // pop-up scenes, approved mockup phase2-linetexture-popup.html
   // find and name are the grade 1 kinds
   renderChallenge: (el, q, ctx) => (q.kind === 'find' || q.kind === 'name' ? grade1Challenge(el, q as Grade1Question, ctx) : grade2Challenge(el, q, ctx)),

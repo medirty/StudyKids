@@ -1,4 +1,5 @@
 import type { ChallengeView, Question, Rng, Stage, Toy, ToyContext, View } from '../../../core/types';
+import { META } from '../../../content/toyMeta';
 import { shuffle } from '../../../core/rng';
 import { CLASSES, DEFINITIONS, WORDS, WORD_SENTENCES, type WordClass } from '../../../content/english/wordClasses';
 import { BTN, button, h } from '../../../ui/dom';
@@ -156,10 +157,7 @@ function generateQuestions(_stage: Stage, count: number, rng: Rng): WordQuestion
 }
 
 export const wordSorterToy: Toy<WordQuestion, WordAnswer> = {
-  meta: {
-    id: 'wordSorter', subject: 'english', stages: [3], title: 'Word Sorter', icon: '🧺',
-    objective: 'Sort words into nouns, verbs and adjectives, and spot each one in a sentence.',
-  },
+  meta: META.wordSorter,
   explore,
   generateQuestions,
   renderChallenge,

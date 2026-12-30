@@ -1,5 +1,6 @@
 import type { ToyContext, ToyEngine, View } from '../../../core/types';
 import type { colorLabPack, ColorAnswer, ColorQuestion } from '../../../packs/art/colorLab';
+import { META } from '../../../content/toyMeta';
 import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
@@ -43,13 +44,7 @@ function frame(el: HTMLElement, q: ColorQuestion): { root: HTMLElement; box: HTM
 const cap = (id: string) => id[0].toUpperCase() + id.slice(1);
 
 export const colorLabEngine: ToyEngine<ColorQuestion, ColorAnswer> = {
-  meta: {
-    id: 'colorLab', subject: 'art', stages: [1, 2], title: 'Color Lab', icon: '🎨',
-    objective: {
-      1: 'Mix two colours to make a new colour.',
-      2: 'Tell light tones from dark tones, and make a colour lighter or darker.',
-    },
-  },
+  meta: META.colorLab,
   explore, // pop-up scenes, approved mockup phase2-colorlab-popup.html
   // 'options' is a grade 1 paint question, 'swatches' a grade 2 tone question.
   renderChallenge: (el, q, ctx) => ('options' in q ? grade1Challenge(el, q, ctx) : grade2Challenge(el, q, ctx)),
