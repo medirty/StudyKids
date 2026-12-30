@@ -190,17 +190,15 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
     const [, sky, floor, build] = topics[topic];
     const page = sheet(sky, floor, 36); // a margin stays free at the top
     const mine = st = page.st;
-    let ready = false; // the first line is shown, not spoken
     const say: Say = (short, long = short) => {
       if (!mine.alive()) return;
       out.textContent = short;
-      if (ready && ctx.autoRead) void ctx.speech.speak(long).catch(() => {});
+      if (ctx.autoRead) void ctx.speech.speak(long).catch(() => {});
     };
     const later = (ms: number, fn: () => void) => { void mine.wait(ms).then(() => { if (mine.alive()) fn(); }); };
     holder.replaceChildren(mine.root);
     tabs.forEach((b, i) => press(b, i === topic));
     page.lay(build({ st: page.view, ctx, say, pip: page.pip, later }));
-    ready = true;
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';

@@ -289,6 +289,7 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = TOPICS[topic], state = t.start();
     out.textContent = t.hello;
+    if (ctx.autoRead) void ctx.speech.speak(t.hello).catch(() => {});
     const redraw: () => void = fitted(page, p => {
       const layer = scene(page, p, t.sky, 500, 300);
       let hoho: ReturnType<typeof guide> | undefined;

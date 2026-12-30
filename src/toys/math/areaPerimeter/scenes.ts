@@ -243,11 +243,9 @@ export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { 
   function show(topic: number) {
     st?.destroy();
     const made = st = createStage();
-    let ready = false; // the first line is shown, not spoken
-    const say: Say = text => { if (!made.alive()) return; out.textContent = text; if (ready) speak(text); };
+    const say: Say = text => { if (!made.alive()) return; out.textContent = text; speak(text); };
     holder.replaceChildren(made.root);
     TOPICS[topic][1](made, ctx, say);
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   show(0);

@@ -303,16 +303,14 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   function show() {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = text => {
       if (!page.alive()) return;
       out.textContent = text;
-      if (ready && ctx.autoRead) return ctx.speech.speak(text).catch(() => {});
+      if (ctx.autoRead) return ctx.speech.speak(text).catch(() => {});
     };
     holder.replaceChildren(page.root);
     const c = cur;
     topics[topic][1]({ st: page, ctx, cur: c, say, fmt: n => money(c, n, usesDecimal(c, ctx.stage)), again: show });
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     currencies.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === cur)));
   }

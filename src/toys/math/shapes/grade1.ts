@@ -160,14 +160,13 @@ export function grade1Explore(ctx: ToyContext, speak: Say): { el: HTMLElement; d
   function show() {
     st?.destroy();
     const made = st = createStage();
-    let ready = false; // the first line is shown, not spoken
-    const say: Say = text => { if (!made.alive()) return; out.textContent = text; if (ready) return speak(text); };
+    const say: Say = text => { if (!made.alive()) return; out.textContent = text; speak(text); };
     holder.replaceChildren(made.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = TOPICS[topic], state = t.start();
     out.textContent = t.hello(state);
+    speak(t.hello(state));
     fitted(made, p => { t.draw({ st: made, p, say, ctx }, state); guide(made, p); });
-    ready = true;
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';

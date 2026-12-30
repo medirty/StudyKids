@@ -243,18 +243,16 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll):
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = text => {
       if (!page.alive()) return;
       out.textContent = text;
-      if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+      if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
     };
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const [, sky, build] = topics[topic];
     room(page, sky);
     build({ st: page, ctx, say, pip: guide(page) });
-    ready = true;
   }
   const root = h('div', { class: COLUMN },
     ...(tabs.length ? [h('div', { class: 'grid grid-cols-2 gap-2' }, ...tabs)] : []),

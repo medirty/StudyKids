@@ -199,19 +199,17 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: ExploreAll)
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = (short, long = short) => {
       if (!page.alive()) return;
       out.textContent = short;
       spoken = long;
-      if (ready && ctx.autoRead) speak();
+      if (ctx.autoRead) speak();
     };
     const later = (ms: number, fn: () => void) => { void page.wait(ms).then(() => { if (page.alive()) fn(); }); };
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => press(b, i === topic));
     const draw = topics[topic][1](say);
     fitted(page, p => draw({ st: page, p, ctx, say, later }));
-    ready = true;
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
   tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';

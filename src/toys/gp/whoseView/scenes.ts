@@ -152,12 +152,11 @@ export function scenePages(el: HTMLElement, ctx: ToyContext, topics: Topic[]): V
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = (short, long = short) => {
       if (!page.alive()) return;
       out.textContent = short;
       spoken = long;
-      if (ready && ctx.autoRead) speak();
+      if (ctx.autoRead) speak();
     };
     const later = (ms: number, fn: () => void) => { void page.wait(ms).then(() => { if (page.alive()) fn(); }); };
     holder.replaceChildren(page.root);
@@ -165,7 +164,6 @@ export function scenePages(el: HTMLElement, ctx: ToyContext, topics: Topic[]): V
     const [, sky, floor, height, build] = topics[topic];
     const pip = room(page, sky, floor, height);
     build({ st: page, ctx, say, pip, later, again: () => show(topic) });
-    ready = true;
   }
   const root = h('div', { class: COLUMN },
     ...(tabs.length ? [h('div', { class: tabs.length > 2 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2' }, ...tabs)] : []),

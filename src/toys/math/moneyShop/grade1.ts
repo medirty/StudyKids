@@ -125,7 +125,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
   const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, out, h('div', { class: 'mi-tools' }));
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' }, explore);
   el.append(root);
-  out.textContent = 'Tap money. Feed the piggy!';
+  speak('Tap money. Feed the piggy!');
   show();
   return { destroy: () => { st?.destroy(); root.remove(); } };
 }

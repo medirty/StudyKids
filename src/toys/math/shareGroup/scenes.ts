@@ -262,16 +262,14 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   function show() {
     st?.destroy();
     const sheet = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = text => {
       if (!sheet.alive()) return;
       out.textContent = text;
-      if (ready && ctx.autoRead) void ctx.speech.speak(spoken(text)).catch(() => {});
+      if (ctx.autoRead) void ctx.speech.speak(spoken(text)).catch(() => {});
     };
     holder.replaceChildren(sheet.root);
     topics[topic][1]({ st: sheet, ctx, say });
     sheet.hohoAt(34, 396, 0.4); // added last, so Hoho stands in front of the scenery
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   show();

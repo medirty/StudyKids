@@ -50,7 +50,7 @@ function weather(set: Explore1['wear']): () => Topic {
   return () => {
     let sky = 0, worn: keyof typeof GEAR | null = null;
     return {
-      name: set.tab, hello: set.intro.short, sky: '#bfe6f7', floor: 370,
+      name: set.tab, hello: set.intro.short, intro: set.intro.long, sky: '#bfe6f7', floor: 370,
       box: tall => (tall ? [6, 30, 388, 450] : [56, 30, 544, 360]),
       draw(play) {
         const { st, p, layer } = play();
@@ -134,7 +134,7 @@ function parkJobs(set: Explore1['help']): () => Topic {
     const done = set.jobs.map(() => false);
     let cheered = false;
     return {
-      name: set.tab, hello: set.intro.short, sky: '#d9f0fb', floor: 330,
+      name: set.tab, hello: set.intro.short, intro: set.intro.long, sky: '#d9f0fb', floor: 330,
       box: tall => (tall ? [6, 150, 388, 346] : [-50, 150, 500, 330]),
       draw(play) {
         const { st, p, layer } = play();

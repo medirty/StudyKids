@@ -111,6 +111,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<ob
     tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
     const t = topics[i], state = t.start();
     out.textContent = t.hello;
+    if (ctx.autoRead) void ctx.speech.speak(t.hello).catch(() => {});
     fitted(page, p => t.draw({ st: page, p, say, ctx }, state));
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);

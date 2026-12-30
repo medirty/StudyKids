@@ -192,16 +192,14 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const st = createStage();
-  let ready = false; // the first line is shown, not spoken
   const say: Say = text => {
     if (!st.alive()) return;
     out.textContent = text;
-    if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+    if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
   };
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-page' }, st.root), out));
   el.append(root);
   bridgeTopic(st, ctx, say);
-  ready = true;
   return { destroy: () => { st.destroy(); root.remove(); } };
 }

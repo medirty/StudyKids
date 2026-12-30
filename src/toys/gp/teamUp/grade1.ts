@@ -158,7 +158,8 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => press(b, i === topic));
     const t = topics[topic], state = t.start();
-    [out.textContent, spoken] = t.hello; // the first line is shown, not spoken
+    [out.textContent, spoken] = t.hello;
+    if (ctx.autoRead) void ctx.speech.speak(spoken).catch(() => {});
     const say: Say = (short, long = short) => {
       if (!page.alive()) return;
       out.textContent = short;

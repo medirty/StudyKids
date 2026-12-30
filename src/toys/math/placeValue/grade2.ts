@@ -183,11 +183,9 @@ export function grade2Explore(ctx: ToyContext, speak: Say): { el: HTMLElement; d
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
-    const say: Say = text => { if (!page.alive()) return; out.textContent = text; if (ready) speak(text); };
+    const say: Say = text => { if (!page.alive()) return; out.textContent = text; speak(text); };
     holder.replaceChildren(page.root);
     TOPICS[topic][1](page, ctx, say);
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   const el = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-tabs grid grid-cols-3 gap-2' }, ...tabs), holder, out, h('div', { class: 'mi-tools' }));

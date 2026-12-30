@@ -218,16 +218,14 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: Explore2): V
   out.setAttribute('aria-live', 'polite');
   const hear = button('🔊', () => { void ctx.speech.speak(out.textContent ?? '').catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
   hear.setAttribute('aria-label', 'Hear it again');
-  let ready = false; // the first line is shown, not spoken
   const say: Say = text => {
     if (!st.alive()) return;
     out.textContent = text;
-    if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+    if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
   };
   room(st, '#f7efd6');
   const pip = guide(st);
   stampExplore({ st, ctx, say, pip }, set);
-  ready = true;
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, h('div', { class: 'flex items-center gap-2' }, out, hear));
   el.append(root);
   return { destroy: () => { st.destroy(); root.remove(); } };

@@ -146,6 +146,7 @@ export function playExplore(el: HTMLElement, ctx: ToyContext, topics: Topic<obje
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = topics[topic], state = t.start();
     out.textContent = t.hello(state);
+    if (ctx.autoRead) void ctx.speech.speak(spokenize(t.hello(state))).catch(() => {});
     let hoho: Hoho;
     fitted(page, p => { t.draw({ st: page, p, say, ctx, pip: () => hoho }, state); hoho = guide(page, p); });
   }

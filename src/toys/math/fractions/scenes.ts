@@ -227,17 +227,15 @@ export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   function show() {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = text => {
       if (!page.alive()) return;
       out.textContent = text;
-      if (ready && ctx.autoRead) void ctx.speech.speak(spokenize(text)).catch(() => {});
+      if (ctx.autoRead) void ctx.speech.speak(spokenize(text)).catch(() => {});
     };
     holder.replaceChildren(page.root);
     const pip = guide(page);
     topics[topic][1]({ st: page, ctx, say, pip });
     page.svg.append(pip); // Hoho stands in front of the scenery the topic drew
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   show();

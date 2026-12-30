@@ -225,11 +225,9 @@ export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { 
   function show(topic: number) {
     close();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
-    const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; if (ready) speak(spoken); };
+    const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; speak(spoken); };
     holder.replaceChildren(page.root);
     stop = topics[topic][1](page, ctx, say);
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   show(0);

@@ -166,6 +166,7 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
       if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
     };
     out.textContent = t.hello;
+    if (ctx.autoRead) void ctx.speech.speak(t.hello).catch(() => {});
     let pip: Hoho;
     fitted(page, p => { t.draw({ st: page, p, say, ctx, pip: () => pip }, state); pip = guide(page, p); });
   }

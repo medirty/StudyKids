@@ -64,7 +64,7 @@ function myDay(set: Explore1['day']): Topic {
   const done = new Set<number>();
   let chosen: number | null = null, run = 0, finished = false;
   return {
-    tab: set.tab, hello: set.intro.short,
+    tab: set.tab, hello: set.intro.short, intro: set.intro.long,
     draw({ st, p, say, ctx, later }) {
       // Upright: the book and Kai above a row of pictures. Wide: the pictures stand beside them.
       const layer = room(st, p, '#c9ecf7', '#cfe3a4', p.tall
@@ -119,7 +119,7 @@ const fallen = (i: number): [number, number] => [250 + FALL[i], 300 - (i === 2 ?
 function tower(set: Explore1['tower']): Topic {
   let way: boolean | null = null, run = 0; // true: slow
   return {
-    tab: set.tab, hello: set.intro.short,
+    tab: set.tab, hello: set.intro.short, intro: set.intro.long,
     draw({ st, p, say, ctx, later }) {
       const layer = room(st, p, '#fff1d8', '#e3c79a', p.tall
         ? { x: 34, y: 56, w: 336, h: 420, floor: 306 }

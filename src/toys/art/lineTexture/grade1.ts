@@ -70,11 +70,10 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-7', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
-  let ready = false; // the first line is shown, not spoken
   const say: Say = text => {
     if (!st.alive()) return;
     out.textContent = text;
-    if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+    if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
   };
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' },
@@ -122,7 +121,6 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
     });
   });
   say(set.intro);
-  ready = true;
   return { destroy: () => { st.destroy(); root.remove(); } };
 }
 

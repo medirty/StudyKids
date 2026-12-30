@@ -137,6 +137,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<ob
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = topics[topic], state = t.start();
     out.textContent = t.hello;
+    if (ctx.autoRead) void ctx.speech.speak(t.hello).catch(() => {});
     let hoho: ReturnType<typeof guide> | undefined;
     fitted(page, p => { t.draw({ st: page, p, say, ctx, mood: m => hoho?.mood(m) }, state); hoho = guide(page, p); });
   }

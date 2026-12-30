@@ -43,7 +43,7 @@ function whoListens(set: Explore2['listen']): Topic {
   let who: number | null = null, voice: number | null = null, run = 0;
   const VOICE = { playful: SPEECH(txt('Beep!', 18, 0, 2)), polite: SPEECH(at(0, -6, 0.9, HEART)) };
   return {
-    tab: set.tab, hello: set.intro.short,
+    tab: set.tab, hello: set.intro.short, intro: set.intro.long,
     draw({ st, p, say, ctx, later }) {
       // Upright: the picture above two rows of pictures. Wide: the pictures stand beside it, if that is larger.
       const upright = { x: 4, y: 34, w: 392, h: 500, floor: 268 }, beside = { x: 4, y: 36, w: 666, h: 280, floor: 268 };
@@ -110,7 +110,7 @@ const WAY_ART = { all: at(-10, -6, 1, SCRIBBLE()) + at(12, 10, 0.7, SCRIBBLE()),
 function bridge(set: Explore2['bridge']): Topic {
   let chosen: number | null = null, run = 0, finished = false, built = false;
   return {
-    tab: set.tab, hello: set.intro.short,
+    tab: set.tab, hello: set.intro.short, intro: set.intro.long,
     draw({ st, p, say, ctx, later }) {
       const upright = { x: 0, y: 30, w: 400, h: 455, floor: 300 }, beside = { x: 0, y: 40, w: 544, h: 324, floor: 300 };
       const wide = !p.tall && scaleOf(p, beside) > scaleOf(p, upright);

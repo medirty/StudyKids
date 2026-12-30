@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: perbaikan gelombang 1 GP kelas 2 (latar dan tombol audio) menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: perbaikan audio instruksi di awal Explore menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,7 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Source Sleuth kelas 2, Challenge: latar di HP dan iPad mendatar penuh sampai tepi kanan, tidak terpotong. Cek juga Team Up kelas 2 dan Whose View? kelas 2 (cacat yang sama).
-- [ ] Whose View? kelas 2, Explore dan Challenge: tombol audio di bawah gambar sudah hilang. Suara: ketuk kartu untuk mendengarnya; di soal cerita, ketuk gambar cerita di kanan atas untuk mendengar lagi.
+- [ ] Audio instruksi saat Explore dibuka (semua mapel, kelas 1-3): sekarang setiap permainan langsung membacakannya, juga saat pindah tab, selama tombol suara 🔊 menyala. Coba Question Quest dan Team Up kelas 1-2, lalu beberapa permainan Math dan Art sebagai sampel.
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

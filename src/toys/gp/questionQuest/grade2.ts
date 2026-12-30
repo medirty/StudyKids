@@ -32,12 +32,12 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext, set: Explore2): 
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
-  let spoken = '', ready = false; // the first line is shown, not spoken
+  let spoken = '';
   const say: Say = (short, long = short) => {
     if (!st.alive()) return;
     out.textContent = short;
     spoken = long;
-    if (ready && ctx.autoRead) void ctx.speech.speak(spoken).catch(() => {});
+    if (ctx.autoRead) void ctx.speech.speak(spoken).catch(() => {});
   };
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' },
     h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' },
@@ -124,7 +124,6 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext, set: Explore2): 
     if (done.length === set.items.length) replay();
   });
   say(set.short, set.long);
-  ready = true;
   return { destroy: () => { st.destroy(); root.remove(); } };
 }
 

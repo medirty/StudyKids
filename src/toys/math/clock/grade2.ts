@@ -97,6 +97,7 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const [, hello, draw] = TOPICS[topic];
     out.textContent = hello;
+    if (ctx.autoRead) void ctx.speech.speak(hello).catch(() => {});
     draw({ st: made, ctx, say: text => {
       if (!made.alive()) return;
       out.textContent = text;

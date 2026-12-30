@@ -161,11 +161,9 @@ export function playExplore(topics: readonly PlayTopic[], ctx: ToyContext, speak
   function show(topic: number) {
     close();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
-    const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; if (ready) speak(spoken); };
+    const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; speak(spoken); };
     holder.replaceChildren(page.root);
     stop = topics[topic][1](page, ctx, say);
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   const el = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-tabs grid grid-cols-3 gap-2' }, ...tabs), holder, out, h('div', { class: 'mi-tools' }));

@@ -105,11 +105,9 @@ export function sceneExplore(stage: number, ctx: ToyContext, speak: Say): { el: 
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
-    const say = (text: string) => { if (!page.alive()) return; out.textContent = text; if (ready) speak(text); };
+    const say = (text: string) => { if (!page.alive()) return; out.textContent = text; speak(text); };
     holder.replaceChildren(page.root);
     tools.replaceChildren(topics[topic][1](page, say));
-    ready = true;
     tabs.forEach((b, i) => press(b, i === topic));
   }
   show(0);

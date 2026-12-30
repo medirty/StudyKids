@@ -69,7 +69,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, sets: ExploreAll
     if (done() && !finished) { finished = true; cheer(); ctx.sfx.success(); ctx.celebrate(); }
     say(line);
   };
-  say(set.intro, false); // the first line is shown, not spoken
+  say(set.intro);
 
   fitted(st, p => {
     const mine = ++drawing, tall = p.tall;

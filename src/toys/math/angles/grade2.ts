@@ -184,7 +184,8 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
     const page = st = createStage(), topic = topics[i]();
     holder.replaceChildren(page.root);
     tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-    out.textContent = topic.hello; // shown, not spoken
+    out.textContent = topic.hello;
+    if (ctx.autoRead) void ctx.speech.speak(topic.hello).catch(() => {});
     fitted(page, p => topic.draw({ st: page, p, say, ctx }));
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);

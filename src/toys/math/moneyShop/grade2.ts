@@ -210,15 +210,13 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
   function show() {
     st?.destroy();
     const page = st = createStage();
-    let ready = false; // the first line is shown, not spoken
     const say: Say = text => {
       if (!page.alive()) return;
       out.textContent = text;
-      if (ready && ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+      if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
     };
     holder.replaceChildren(page.root);
     TOPICS[topic][1]({ st: page, ctx, cur, say, again: show });
-    ready = true;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     currencies.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === cur)));
   }
