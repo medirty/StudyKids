@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, semua fitur selesai; perbaikan temuan teknis /gate 2 di-OK; langkah berikutnya /gate 2.**
+**Posisi sekarang: Fase 2, semua fitur selesai; perbaikan temuan teknis /gate 2 di-OK; T-6 Cerita (sebelum /gate 2): mockup contoh menunggu dicoba.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -34,6 +34,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-(tidak ada)
+- [ ] Mockup komik Whose View? kelas 1, "The Rainy Day": buka `docs/superpowers/mockups/phase2-comic-whoseview.html` (klik dua kali), coba Explore (ketuk tiga teman, lalu balik halaman) dan Challenge. Apakah bentuk komik ini yang kamu mau? Kalau ya, bentuk ini dipakai untuk mainan Global Perspectives.
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

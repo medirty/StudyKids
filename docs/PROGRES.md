@@ -130,6 +130,11 @@ Ringkasan: T3 selesai (6 dari 6 mainan GP disetujui Bimo), T4 selesai (5 dari 5 
   - [x] GP Cause Chain kelas 1-3: mockup `phase2-causechain-popup.html` disetujui Bimo 2026-12-28 dan dipasang (`scenes.ts`, `art.ts`), dicoba dan di-OK Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih). Di /gate: tulis ulang tes "Explore differs by grade" di `tests/toys/causeChain/toy.test.ts` (kartu teks lama sudah diganti adegan bergambar)
   - [x] GP My Planet kelas 1-3: mockup `phase2-myplanet-popup.html` disetujui Bimo 2026-12-28 dan dipasang (`scenes.ts`, `art.ts`), dicoba dan di-OK Bimo 2026-12-28. Tes ditunda ke /gate (hanya cek tipe)
 - [x] T-2 Soal kelas 1 visual: diperiksa per mainan, semua pilihan jawaban sudah bergambar; kalimat panjang dipendekkan (Whose View?, Fraction Pizza, Number Line, Patterns), disetujui Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih)
+- [ ] T-6 Cerita di Explore dan Challenge (PRD §8), dikerjakan sebelum /gate 2 (disetujui Bimo 2026-12-30)
+  - [x] Diputuskan Bimo 2026-12-30: Math dan Art & Design tidak wajib cerita (PRD §8 diubah). Contoh Count20 tidak dipakai
+  - [ ] Mockup komik Whose View? kelas 1 (`phase2-comic-whoseview.html`), menunggu dicoba Bimo
+  - [ ] Periksa mainan GP: mana yang belum punya cerita
+  - [ ] Kerjakan satu mainan per sesi, digabung dengan perbaikan Explore yang masih seperti kuis
 - [x] T-4 Mode main (layar penuh tanpa menggulir)
   - [x] Mockup Measure It kelas 1 disetujui Bimo 2026-12-28 (`phase2-mode-main.html`)
   - [x] Dipasang di aplikasi untuk Measure It kelas 1, disetujui Bimo 2026-12-28. Tes ditunda ke /gate (cek tipe bersih). Di /gate: sesuaikan tes yang mencari tombol 🏠, baris Hoho kelas 1, atau tombol lama di Explore "Heavy"

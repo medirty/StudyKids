@@ -15,9 +15,9 @@ Pakai Sonnet. Kerjakan satu mainan per tugas, di fase yang aktif.
 5. Daftarkan di `src/content/registry.ts` (impor dan tambahkan ke `TOYS`).
 6. Jangan menjalankan `npm test`, `npm run build`, atau e2e per task; semuanya dijalankan di `/gate` (kecuali Bimo meminta). Catat di laporan bahwa tes ditunda.
 
-## Cerita dan interaksi (PRD §8; semua mapel, kelas 1-3; berlaku juga untuk mockup)
+## Cerita dan interaksi (PRD §8; kelas 1-3; berlaku juga untuk mockup)
 - Explore itu mainan, bukan soal: anak mengetuk, menggeser, atau menyalakan benda lalu melihat apa yang berubah. Tanpa benar/salah, tanpa vonis, tanpa Check. Pilih jawaban, centang, dan cocokkan hanya untuk Challenge.
-- Explore dan Challenge dibungkus cerita kecil (tokoh, tempat, ada yang ingin dicapai). Di Explore tiap ketukan memutar potongan cerita. Di Challenge cerita tidak membocorkan jawaban.
+- Explore dan Challenge dibungkus cerita kecil (tokoh, tempat, ada yang ingin dicapai); Math dan Art & Design tidak wajib cerita (Bimo 2026-12-30). Di Explore tiap ketukan memutar potongan cerita. Di Challenge cerita tidak membocorkan jawaban.
 - Di layar cukup beberapa kata; kalimat yang lebih panjang dibacakan suara.
 
 ## Gaya dan animasi (PRD §8; Math, Global Perspectives, Art & Design kelas 1-3)

@@ -76,7 +76,7 @@ Ragu: pakai Sonnet.
 - Mobile first, responsif dari 360px sampai laptop.
 - Kotak dan kartu berukuran sama rata. Teks singkat.
 - Visual dulu, baru teks. Di layar cukup beberapa kata; kalimat panjang dibacakan suara.
-- Explore dan Challenge (semua mapel, kelas 1-3): dibungkus cerita kecil. Explore itu mainan sebab-akibat tanpa benar/salah, bukan soal; tiap ketukan memutar potongan cerita. Sebelum membuat atau mengubahnya, pakai skill `studykids-toy`.
+- Explore dan Challenge (kelas 1-3): dibungkus cerita kecil, kecuali Math dan Art & Design (tidak wajib cerita); di Explore tiap ketukan memutar potongan cerita. Explore (semua mapel) itu mainan sebab-akibat tanpa benar/salah, bukan soal. Sebelum membuat atau mengubahnya, pakai skill `studykids-toy`.
 - Explore dan Challenge: animasi menarik yang menjelaskan isi (bukan sekadar bergeser), tidak membocorkan jawaban, tetap ringan, mati jika perangkat mengurangi gerak.
 - Mainan Math, Global Perspectives, Art & Design kelas 1-3: gaya buku pop-up kertas buatan sendiri, latar pucat dan diam sesuai pembahasan, dikerjakan satu mainan per satu.
 - Tiap pembahasan jadi tab, satu adegan per layar, tanpa scroll ke bawah.

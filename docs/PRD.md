@@ -232,7 +232,7 @@ PWA: tetap bisa dipasang, tidak mengklaim offline. Service worker hanya menyimpa
 - Teks singkat. Tidak ada kalimat panjang untuk anak kecil, tidak ada layar penuh tulisan.
 - Visual dulu, baru teks (Bimo 2026-12-26).
 - Teks sedikit di Explore dan Challenge: di layar cukup beberapa kata; kalimat yang lebih panjang dibacakan suara (Bimo 2026-12-27).
-- Cerita (Bimo 2026-12-27; semua mapel, kelas 1-3): Explore dan Challenge dibungkus cerita kecil (tokoh, tempat, ada yang ingin dicapai). Di Explore tiap ketukan memutar potongan cerita. Di Challenge cerita tidak boleh membocorkan jawaban.
+- Cerita (Bimo 2026-12-27; kelas 1-3; semua mapel kecuali Math dan Art & Design, yang tidak wajib cerita, Bimo 2026-12-30): Explore dan Challenge dibungkus cerita kecil (tokoh, tempat, ada yang ingin dicapai). Di Explore tiap ketukan memutar potongan cerita. Di Challenge cerita tidak boleh membocorkan jawaban.
 - Explore itu mainan, bukan soal (Bimo 2026-12-27; semua mapel, kelas 1-3): sebab-akibat, anak mengetuk, menggeser, atau menyalakan benda lalu melihat apa yang berubah. Tanpa benar/salah dan tanpa vonis. Pilih jawaban, centang, dan cocokkan hanya untuk Challenge.
 - Setiap Explore dan Challenge punya animasi yang menarik dan menjelaskan isinya: benda atau tokoh bereaksi, berubah, tumbuh, atau terisi, bukan sekadar bergeser. Berlaku di semua mapel dan kelas, menggantikan "tidak harus benda bergerak" di F-1.15. Di Challenge, animasi tidak boleh membocorkan jawaban sebelum anak menjawab.
 - Animasi tetap ringan: tidak boleh memberatkan, dan dimatikan jika perangkat diatur mengurangi gerak.

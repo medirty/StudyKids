@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup komik: The Rainy Day (Whose View? grade 1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font: 600 17px/1.35 Fredoka, sans-serif; color: #3a2a24; background: #e9dcc0; padding: 10px 10px 20px; }
+  main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; gap: 8px; }
+  button { font: 700 17px Fredoka, sans-serif; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 18px; min-height: 52px; padding: 0 14px; cursor: pointer; box-shadow: 0 4px 0 rgb(0 0 0 / .14); }
+  button:active { translate: 0 3px; box-shadow: 0 1px 0 rgb(0 0 0 / .14); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 3px solid #3b82f6; outline-offset: 3px; }
+  button[aria-pressed="true"] { background: #3a2a24; border-color: #3a2a24; color: #fff; }
+  .tabs button { flex: 1; }
+  .primary { flex: 1; background: #047857; border-color: #047857; color: #fff; }
+  #s { display: block; width: 100%; height: auto; max-height: calc(100dvh - 215px); min-height: 420px; touch-action: manipulation; }
+  svg text { font-family: Fredoka, sans-serif; font-weight: 700; text-anchor: middle; fill: #3a2a24; }
+  .cut { filter: url(#cut); }
+  .tap { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  .tap:focus-visible .hit { stroke: #3b82f6; stroke-width: 4; }
+  .idle { animation: idle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes idle { 50% { scale: 1.04 .96; } }
+  .fall { animation: fall .9s linear infinite; }
+  @keyframes fall { from { translate: 0 -8px; opacity: 1; } to { translate: -6px 34px; opacity: 0; } }
+  .hopping { animation: hopping 1s ease-in-out infinite; }
+  @keyframes hopping { 50% { translate: 0 -16px; } }
+  .sway { animation: sway 1.6s ease-in-out infinite alternate; }
+  @keyframes sway { from { translate: -5px 2px; } to { translate: 6px -6px; } }
+  @media (prefers-reduced-motion: reduce) { .idle, .fall, .hopping, .sway { animation: none; } }
+  .note { font-size: 14px; font-weight: 500; color: #5c4d42; border-top: 2px dashed #bfae88; padding-top: 8px; min-height: 46px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row tabs"><button id="mExplore">Explore</button><button id="mChallenge">Challenge</button></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="cut" x="-50%" y="-60%" width="200%" height="230%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/>
+      <feFlood flood-color="#fff6e2"/><feComposite in2="fat" operator="in" result="white"/>
+      <feDropShadow in="white" dx="2" dy="4" stdDeviation="2" flood-color="#3a2a24" flood-opacity=".35" result="shade"/>
+      <feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </svg>
+  <svg id="s" viewBox="0 0 400 560" role="group" aria-label="Comic page"></svg>
+  <div class="row"><button id="hear" aria-label="Hear it again">🔊</button><button id="go" class="primary">Check</button><button id="next" class="primary">Next ➜</button></div>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), S = $('s');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const art = (() => { const K='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.8" fill="#3a2a24"/><circle cx="${x+1.2}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
+const face=(y,d=9)=>eye(-d,y)+eye(d,y)+`<path d="M-4 ${y+9} Q0 ${y+13} 4 ${y+9}" fill="none" ${K}/><circle cx="${-d-6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/><circle cx="${d+6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/>`;
+const ART={
+ '🪶':`<path d="M-18 -2 C-14 -30 4 -52 22 -54 C22 -32 10 -10 -18 -2Z" fill="#7cc6ef" ${K}/><path d="M-22 2 L14 -42" fill="none" ${K}/>`,
+ '🍎':`<path d="M0 -38 C10 -50 30 -40 26 -18 C22 0 8 2 0 -3 C-8 2 -22 0 -26 -18 C-30 -40 -10 -50 0 -38Z" fill="#e8413a" ${K}/><path d="M0 -38 Q2 -50 8 -52" fill="none" ${K}/><path d="M4 -46 q10 -10 18 -3 q-9 9 -18 3Z" fill="#62c24c" ${K}/>${face(-24)}`,
+ '🐕':`<ellipse cy="-14" rx="24" ry="15" fill="#d9a25f" ${K}/><path d="M22 -18 q14 -4 12 -18" fill="none" stroke="#d9a25f" stroke-width="7" stroke-linecap="round"/><circle cy="-36" r="21" fill="#e8b878" ${K}/><path d="M-18 -50 q-18 6 -8 30 q10 -4 12 -20Z M18 -50 q18 6 8 30 q-10 -4 -12 -20Z" fill="#8a5a34" ${K}/>${face(-39,8)}`,
+ '🚗':`<path d="M-32 -10 V-24 Q-30 -28 -20 -28 L-12 -44 H14 L24 -28 Q32 -28 32 -20 V-10Z" fill="#d8423a" ${K}/><path d="M-9 -40 H1 V-29 H-15Z M5 -40 H12 L19 -29 H5Z" fill="#c9ecf7" ${K}/><circle cx="-18" cy="-8" r="9" fill="#3a2a24"/><circle cx="18" cy="-8" r="9" fill="#3a2a24"/><circle cx="-18" cy="-8" r="3.5" fill="#ffd766"/><circle cx="18" cy="-8" r="3.5" fill="#ffd766"/>`,
+ '🐘':`<path d="M-24 0 V-14 H-10 V0Z M10 0 V-14 H24 V0Z" fill="#8f9fbc" ${K}/><ellipse cy="-28" rx="32" ry="23" fill="#a9b8d4" ${K}/><ellipse cx="-27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/><ellipse cx="27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/>${face(-42,10)}<path d="M0 -32 q-2 22 12 22" fill="none" stroke="#a9b8d4" stroke-width="9" stroke-linecap="round"/>`,
+ '🐈':`<path d="M20 -8 q22 -2 14 -28" fill="none" stroke="#f0a24a" stroke-width="8" stroke-linecap="round"/><ellipse cy="-18" rx="23" ry="19" fill="#f6b45e" ${K}/><path d="M-19 -52 L-20 -70 L-4 -59Z M19 -52 L20 -70 L4 -59Z" fill="#f6b45e" ${K}/><circle cy="-45" r="20" fill="#f9c27a" ${K}/>${face(-48,8)}`,
+ '🐠':`<path d="M12 -12 L28 -24 V0Z" fill="#ffcf3f" ${K}/><ellipse cy="-12" rx="18" ry="13" fill="#ff8a3c" ${K}/><path d="M-1 -24 q4 11 0 24 M8 -22 q4 10 0 20" fill="none" stroke="#fffdf7" stroke-width="4"/>${eye(-8,-15)}`,
+ '🐢':`<circle cx="-22" cy="-30" r="13" fill="#9fd57a" ${K}/><ellipse cx="-12" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><ellipse cx="18" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><path d="M-18 -8 Q-16 -40 6 -40 Q30 -38 30 -8Z" fill="#4f8f46" ${K}/><path d="M-4 -36 L4 -24 L-6 -12 M14 -36 L4 -24 L18 -12" fill="none" ${K}/>${eye(-27,-32)}${eye(-17,-32)}`,
+ '🐼':`<ellipse cy="-18" rx="25" ry="20" fill="#3a2a24"/><ellipse cy="-16" rx="15" ry="15" fill="#fffdf7"/><circle cx="-18" cy="-64" r="9" fill="#3a2a24"/><circle cx="18" cy="-64" r="9" fill="#3a2a24"/><circle cy="-48" r="24" fill="#fffdf7" ${K}/><ellipse cx="-9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><ellipse cx="9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><circle cx="-8" cy="-51" r="3" fill="#fff"/><circle cx="10" cy="-51" r="3" fill="#fff"/><path d="M-6 -35 Q0 -29 6 -35" fill="none" ${K}/>`,
+ '🍃':`<path d="M-22 0 C-24 -30 2 -40 22 -34 C20 -8 2 6 -22 0Z" fill="#62c24c" ${K}/><path d="M-22 0 L14 -28" fill="none" ${K}/>`,
+ '🪚':`<path d="M-4 -30 L30 -6 L24 -6 L20 -2 L16 -8 L12 -3 L8 -13 L3 -9 L0 -19 L-8 -15Z" fill="#c9d3da" ${K}/><path d="M-22 -36 Q-6 -44 -2 -30 L-10 -14 Q-28 -16 -22 -36Z" fill="#8a5a34" ${K}/>`,
+ '📏':`<rect x="-30" y="-30" width="60" height="18" rx="3" fill="#ffd766" ${K}/><path d="M-20 -30 v8 M-10 -30 v5 M0 -30 v8 M10 -30 v5 M20 -30 v8" fill="none" ${K}/>`,
+ '⚖️':`<rect x="-26" y="-18" width="52" height="18" rx="6" fill="#d8423a" ${K}/><rect x="-30" y="-30" width="60" height="9" rx="4" fill="#c9d3da" ${K}/><circle cy="-9" r="6" fill="#fffdf7" ${K}/>`,
+ '🫗':`<path d="M-18 -44 H16 L14 0 H-16Z" fill="#c9ecf7" ${K}/><path d="M-15 -20 H14 L13 -2 H-14Z" fill="#4fb3ea"/><path d="M16 -36 q16 2 0 22" fill="none" ${K}/>`,
+ '🍚':`<path d="M-20 0 Q-30 -26 -8 -36 L-14 -48 H14 L8 -36 Q30 -26 20 0Z" fill="#ecd49a" ${K}/><path d="M-10 -36 H10" fill="none" ${K}/>`,
+ '🧃':`<path d="M-17 0 V-34 L-9 -44 H9 L17 -34 V0Z" fill="#ff8a3c" ${K}/><circle cy="-17" r="9" fill="#ffd766" ${K}/><path d="M4 -44 L12 -56" fill="none" ${K}/>`,
+ '🎀':`<path d="M0 -22 L-28 -38 V-6Z M0 -22 L28 -38 V-6Z" fill="#e8413a" ${K}/><circle cy="-22" r="8" fill="#d8423a" ${K}/>`,
+ '👣':`<ellipse cx="-13" cy="-14" rx="9" ry="14" fill="#8a5a34" ${K}/><ellipse cx="13" cy="-30" rx="9" ry="14" fill="#8a5a34" ${K}/>`,
+};
+  ART['🐸'] = ART['🐸'] ?? ({ '🐸':`<ellipse cy="-18" rx="27" ry="19" fill="#62c24c" ${K}/><circle cx="-13" cy="-38" r="10" fill="#62c24c" ${K}/><circle cx="13" cy="-38" r="10" fill="#62c24c" ${K}/>${eye(-13,-38)}${eye(13,-38)}<path d="M-12 -16 Q0 -6 12 -16" fill="none" ${K}/>`})['🐸'];
+  return ART; })();
+
+const NS = 'http://www.w3.org/2000/svg', INK = '#3a2a24';
+function el(tag, attrs = {}, parent = S, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+const g = (parent = S, x = 0, y = 0, s = 1) => el('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent);
+const path = (p, d, fill, stroke = INK, w = 2.5) => el('path', { d, fill, stroke, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, p);
+
+let spoken = '';
+const speak = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.lang = 'en-GB'; u.rate = .9; speechSynthesis.speak(u); } catch {} };
+function say(t) { spoken = t; $('note').textContent = `Dibacakan suara (catatan mockup, tidak tampil di aplikasi): "${t}"`; speak(); }
+let ac;
+function beep(f, d = .12) { try { ac ??= new AudioContext(); const o = ac.createOscillator(), v = ac.createGain(); o.frequency.value = f; v.gain.setValueAtTime(.1, ac.currentTime); v.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
+function tap(e, label, fn) {
+  e.classList.add('tap'); e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); e.setAttribute('aria-label', label);
+  e.onclick = fn;
+  e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); fn(); } };
+}
+/* Panel ditempel: jatuh sedikit miring lalu diam. */
+const paste = e => { if (!calm.matches) e.animate([{ translate: '0 -30px', rotate: '-5deg', scale: '1.12', opacity: 0 }, { translate: '0 3px', rotate: '1deg', scale: '.98', opacity: 1, offset: .7 }, { translate: '0 0', rotate: '0deg', scale: '1', opacity: 1 }], { duration: 480, easing: 'ease-out' }); };
+
+/* ---------- gambar komik ---------- */
+let clip = 0;
+/** Satu panel komik: bingkai tinta tebal, latar pucat, titik cetak; isi dipotong di dalam bingkai. */
+function panel(x, y, w, h, sky = '#cfe0ee') {
+  const o = g(S, x, y), id = `p${clip++}`, box = el('g', {}, o);
+  box.style.transformBox = 'fill-box'; box.style.transformOrigin = 'center';
+  el('rect', { width: w, height: h }, el('clipPath', { id }, box));
+  const inner = el('g', { 'clip-path': `url(#${id})` }, box);
+  el('rect', { width: w, height: h, fill: sky }, inner);
+  for (let i = 0; i < 40; i++) el('circle', { cx: (i % 8) * w / 7 + (Math.floor(i / 8) % 2) * 10, cy: Math.floor(i / 8) * 13, r: 2, fill: INK, opacity: .07 }, inner);
+  path(inner, `M0 ${h * .76} Q${w / 2} ${h * .68} ${w} ${h * .76} V${h} H0Z`, '#cfe0b4', 'none', 0);
+  el('rect', { width: w, height: h, fill: 'none', stroke: INK, 'stroke-width': 4 }, box);
+  return { o, box, inner, w, h };
+}
+function caption(p, text) {
+  const w = text.length * 9.5 + 18, c = g(p.box, 5, 5);
+  el('rect', { width: w, height: 25, fill: '#ffd766', stroke: INK, 'stroke-width': 2.5 }, c);
+  el('text', { x: w / 2, y: 18, 'font-size': 16 }, c, text);
+}
+function friend(parent, emoji, x, y, s = 1, move = 'idle') {
+  const at = g(parent, x, y, s), body = el('g', { class: 'cut' }, at), m = el('g', { class: move }, body);
+  m.innerHTML = art[emoji];
+  return at;
+}
+function cloud(p, x, y, s = 1) {
+  const c = g(p, x, y, s);
+  path(c, 'M-34 8 C-50 8 -48 -14 -30 -12 C-30 -32 4 -34 10 -18 C28 -28 46 -10 34 0 C46 8 34 10 28 8Z', '#f4f6fa');
+}
+function rain(p, w, h, n = 9) {
+  for (let i = 0; i < n; i++) {
+    const d = g(p, 12 + i * (w - 24) / (n - 1), 40 + (i * 37) % Math.max(30, h - 90));
+    const l = path(d, 'M0 0 q-3 7 0 10 q4 -2 0 -10Z', '#5aa9dd', 'none', 0);
+    l.setAttribute('class', 'fall'); l.style.animationDelay = `${-(i * .23) % .9}s`;
+  }
+}
+const sprout = (p, x, y) => { const s = g(p, x, y); path(s, 'M0 0 V-26', 'none', '#3f7d36', 5); path(s, 'M0 -20 Q-22 -38 -26 -18 Q-12 -10 0 -20 M0 -24 Q20 -46 28 -24 Q12 -12 0 -24', '#62c24c'); };
+const puddle = (p, x, y) => el('ellipse', { cx: x, cy: y, rx: 38, ry: 9, fill: '#7cc6ef', stroke: INK, 'stroke-width': 2 }, p);
+function kite(p, x, y, move = '') {
+  const k = el('g', { class: move }, g(p, x, y));
+  path(k, 'M0 -26 L18 0 L0 24 L-18 0Z', '#f08a80'); path(k, 'M0 -26 V24 M-18 0 H18', 'none', INK, 2); path(k, 'M0 24 q10 10 0 18 q-10 8 2 16', 'none', INK, 2);
+}
+function umbrella(p, x, y, s = 1) {
+  const u = g(p, x, y, s);
+  path(u, 'M0 0 V46 q0 8 -9 7', 'none', INK, 4);
+  path(u, 'M-58 4 C-50 -40 50 -40 58 4 Q44 -6 29 4 Q14 -6 0 4 Q-14 -6 -29 4 Q-44 -6 -58 4Z', '#e8605a');
+}
+function sun(p, x, y) {
+  const s = g(p, x, y);
+  for (let i = 0; i < 8; i++) path(s, `M0 -24 V-34`, 'none', '#e8a013', 4).setAttribute('transform', `rotate(${i * 45})`);
+  el('circle', { r: 18, fill: '#ffd23f', stroke: INK, 'stroke-width': 2.5 }, s);
+}
+function face(p, x, y, happy) {
+  const f = g(p, x, y);
+  el('circle', { r: 14, fill: happy ? '#ffd23f' : '#b9cbe0', stroke: INK, 'stroke-width': 2.5 }, f);
+  el('circle', { cx: -5, cy: -4, r: 2, fill: INK }, f); el('circle', { cx: 5, cy: -4, r: 2, fill: INK }, f);
+  path(f, happy ? 'M-7 3 Q0 11 7 3' : 'M-7 8 Q0 1 7 8', 'none');
+}
+
+/* ---------- pandangan tiap teman ---------- */
+const WHO = {
+  panda: { name: 'Panda', icon: '🐼', words: 'Yay, rain!', happy: true,
+    story: 'Panda says: Yay, rain! My little plant was thirsty. Now it can grow.',
+    draw(p) { cloud(p.inner, p.w * .7, 34, .8); rain(p.inner, p.w, p.h); friend(p.inner, '🐼', p.w * .33, p.h - 14, 1.05, 'hopping'); sprout(p.inner, p.w * .73, p.h - 22); } },
+  cat: { name: 'Cat', icon: '🐈', words: 'Oh no!', happy: false,
+    story: 'Cat says: Oh no, rain! My kite is wet and it cannot fly today.',
+    draw(p) { cloud(p.inner, p.w * .5, 32, 1); rain(p.inner, p.w, p.h, 11); friend(p.inner, '🐈', p.w * .32, p.h - 12, 1.05); kite(p.inner, p.w * .74, p.h - 62); } },
+  frog: { name: 'Frog', icon: '🐸', words: 'Puddles!', happy: true,
+    story: 'Frog says: Puddles! Rain means I can jump and splash all day.',
+    draw(p) { cloud(p.inner, p.w * .25, 34, .8); rain(p.inner, p.w, p.h); puddle(p.inner, p.w * .55, p.h - 20); friend(p.inner, '🐸', p.w * .55, p.h - 20, 1.25, 'hopping'); } },
+};
+const IDS = ['panda', 'cat', 'frog'];
+const SLOTS = [[204, 8], [8, 198], [204, 198]];
+
+/* Baris bawah: tiga gambar besar yang jadi tombol. */
+function choice(i, label, draw, onTap) {
+  const x = 8 + i * 130, o = g(S, x, 428), b = el('g', {}, o);
+  const card = el('g', { class: 'cut' }, b);
+  el('rect', { class: 'hit', width: 124, height: 122, rx: 16, fill: '#fffdf7', stroke: INK, 'stroke-width': 3 }, card);
+  draw(card);
+  el('text', { x: 62, y: 114, 'font-size': 16 }, card, label);
+  tap(o, label, () => onTap(b));
+  return b;
+}
+const friendChoice = (i, onTap) => choice(i, WHO[IDS[i]].name, c => friend(c, WHO[IDS[i]].icon, 62, 90, 1), onTap);
+
+/* ---------- Explore ---------- */
+let seen = [];
+function pageViews() {
+  S.replaceChildren(); seen = [];
+  const first = panel(8, 8, 188, 182);
+  cloud(first.inner, 62, 52, 1.1); cloud(first.inner, 140, 66, .8); rain(first.inner, 188, 182, 12);
+  friend(first.inner, '🐼', 40, 164, .7); friend(first.inner, '🐈', 96, 170, .7); friend(first.inner, '🐸', 152, 164, .7);
+  caption(first, 'Picnic day…');
+  const holes = SLOTS.map(([x, y]) => {
+    const h = g(S, x, y);
+    el('rect', { width: 188, height: 182, fill: '#fffaf0', stroke: INK, 'stroke-width': 2.5, 'stroke-dasharray': '8 8', opacity: .55 }, h);
+    el('text', { x: 94, y: 108, 'font-size': 54, opacity: .35 }, h, '?');
+    return h;
+  });
+  IDS.forEach((id, i) => friendChoice(i, () => {
+    const who = WHO[id];
+    beep(420 + i * 90);
+    if (seen.includes(id)) return say(who.story);
+    const at = seen.push(id) - 1, [x, y] = SLOTS[at], p = panel(x, y, 188, 182);
+    holes[at].remove();
+    who.draw(p); caption(p, who.words); face(p.box, 164, 24, who.happy); paste(p.box);
+    if (seen.length < 3) return say(who.story);
+    say(`${who.story} Same rain, three different views! But what can they do now? Turn the page.`);
+    turnCorner();
+  }));
+  say('It is picnic day, and it starts to rain! How do your friends feel? Tap a friend.');
+}
+function turnCorner() {
+  const o = g(S, 330, 340), b = el('g', {}, o);
+  b.style.transformBox = 'fill-box'; b.style.transformOrigin = 'center';
+  path(b, 'M62 -4 V44 H8Z', '#fffdf7', INK, 3);
+  el('rect', { class: 'hit', x: 6, y: -10, width: 60, height: 58, fill: 'transparent' }, b);
+  el('text', { x: 46, y: 34, 'font-size': 24 }, b, '➜');
+  tap(o, 'Turn the page', pageIdeas); paste(b);
+}
+
+/* Halaman 2: ide anak mengubah isi panel. Tidak ada ide yang benar. */
+const IDEAS = [
+  { label: 'Umbrella', icon: p => umbrella(p, 62, 50, .8), sky: '#cfe0ee', mood: [true, false, false],
+    story: 'A big umbrella! Panda can still water the plant. But Cat cannot fly a kite under it, and Frog cannot feel the rain.',
+    draw(p) { rain(p.inner, p.w, p.h, 16); umbrella(p.inner, 215, 150, 1.6); friend(p.inner, '🐼', 80, 300, 1.3, 'hopping'); sprout(p.inner, 36, 290); friend(p.inner, '🐈', 190, 296, 1.3); friend(p.inner, '🐸', 290, 296, 1.3); } },
+  { label: 'Wait for sun', icon: p => sun(p, 62, 52), sky: '#fdeeba', mood: [false, true, false],
+    story: 'They wait, and the sun comes out. Cat can fly the kite! But the puddles dry up for Frog, and the plant is thirsty again.',
+    draw(p) { sun(p.inner, 330, 80); friend(p.inner, '🐼', 70, 300, 1.3); friend(p.inner, '🐈', 196, 300, 1.3, 'hopping'); kite(p.inner, 236, 130, 'sway'); path(p.inner, 'M216 246 Q200 190 236 184', 'none', INK, 2); friend(p.inner, '🐸', 320, 300, 1.3); } },
+  { label: 'Go inside', icon: p => { path(p, 'M28 46 L62 18 L96 46 V80 H28Z', '#f6b45e'); path(p, 'M52 80 V58 H72 V80Z', '#9a6038'); }, sky: '#f3dcc4', mood: [true, true, false],
+    story: 'They go inside. Panda reads about plants, and Cat paints a kite. But Frog misses the splashing.',
+    draw(p) { path(p.inner, 'M254 62 H344 V150 H254Z', '#cfe0ee', INK, 3); const w = g(p.inner, 254, 40); rain(w, 90, 130, 5); path(p.inner, 'M299 62 V150 M254 106 H344', 'none', INK, 3); friend(p.inner, '🐼', 70, 300, 1.3); friend(p.inner, '🐈', 190, 300, 1.3, 'hopping'); kite(p.inner, 140, 130); friend(p.inner, '🐸', 310, 296, 1.3); } },
+];
+function pageIdeas() {
+  S.replaceChildren();
+  let panelNow;
+  const show = (idea, title) => {
+    panelNow?.o.remove();
+    const p = panel(8, 8, 384, 372, idea ? idea.sky : '#cfe0ee');
+    panelNow = p;
+    if (idea) { idea.draw(p); [80, 196, 310].forEach((x, i) => face(p.box, x, 176, idea.mood[i])); }
+    else { cloud(p.inner, 120, 80, 1.4); cloud(p.inner, 280, 96, 1); rain(p.inner, 384, 372, 16); friend(p.inner, '🐼', 70, 300, 1.3); friend(p.inner, '🐈', 196, 300, 1.3); friend(p.inner, '🐸', 320, 300, 1.3); }
+    caption(p, title); paste(p.box);
+  };
+  show(null, 'Now what?');
+  IDEAS.forEach((idea, i) => choice(i, idea.label, idea.icon, () => { beep(420 + i * 90); show(idea, `${idea.label}!`); say(idea.story); }));
+  say('What can they do on a rainy picnic day? Try an idea and watch their faces.');
+}
+
+/* ---------- Challenge ---------- */
+let round = 0, pick = null, order = [];
+function challenge() { round = 0; order = [...IDS].sort(() => Math.random() - .5); ask(); }
+const CLUES = {
+  panda: p => sprout(p, 0, 16),
+  cat: p => kite(p, 0, -4),
+  frog: p => puddle(p, 0, 10),
+};
+let bubble;
+function ask() {
+  S.replaceChildren(); pick = null;
+  $('go').hidden = false; $('go').disabled = true; $('next').hidden = true;
+  const id = order[round];
+  bubble = panel(8, 8, 384, 372);
+  cloud(bubble.inner, 90, 66, 1); rain(bubble.inner, 384, 372, 14);
+  path(bubble.inner, 'M70 120 Q70 84 120 84 H264 Q314 84 314 120 V206 Q314 242 264 242 H214 L192 284 L176 242 H120 Q70 242 70 206Z', '#fffdf7', INK, 4);
+  CLUES[id](g(bubble.inner, 150, 164, 1.6));
+  face(bubble.inner, 248, 164, WHO[id].happy);
+  el('text', { x: 192, y: 228, 'font-size': 20 }, bubble.inner, WHO[id].words);
+  el('rect', { x: 164, y: 292, width: 56, height: 56, rx: 28, fill: '#fffdf7', stroke: INK, 'stroke-width': 3 }, bubble.inner);
+  el('text', { x: 192, y: 332, 'font-size': 34 }, bubble.inner, '?');
+  caption(bubble, 'Who said it?');
+  const cards = IDS.map((who, i) => friendChoice(i, b => {
+    if (!$('next').hidden) return;
+    pick = who; beep(440);
+    cards.forEach(c => { c.style.translate = c === b ? '0 -10px' : '0 0'; c.setAttribute('aria-pressed', String(c === b)); });
+    $('go').disabled = false;
+  }));
+  const want = { panda: 'Yay, rain! Now it can grow.', cat: 'Oh no! It cannot fly today.', frog: 'Puddles! I can splash all day.' }[id];
+  say(`Somebody says: ${want} Who said it?`);
+}
+function check() {
+  const id = order[round];
+  if (pick !== id) { beep(220, .2); return say(`Hmm. That is ${WHO[pick].name}. Think about what ${WHO[pick].name} said about the rain, then look at the bubble again.`); }
+  beep(880, .25); $('go').hidden = true; $('next').hidden = false;
+  bubble.o.remove();
+  bubble = panel(8, 8, 384, 372);
+  const big = g(bubble.inner, 0, 0, 2);
+  WHO[id].draw({ inner: big, w: 192, h: 186 });
+  caption(bubble, `${WHO[id].name}: ${WHO[id].words}`); face(bubble.box, 356, 28, WHO[id].happy); paste(bubble.box);
+  say(`Yes, it was ${WHO[id].name}!`);
+}
+function next() {
+  if (++round < order.length) return ask();
+  $('next').hidden = true; S.replaceChildren();
+  IDS.forEach((id, i) => { const p = panel(8 + i * 130, 8, 124, 182); WHO[id].draw(p); face(p.box, 100, 26, WHO[id].happy); paste(p.box); });
+  const end = panel(8, 198, 384, 354, '#fdeeba');
+  sun(end.inner, 320, 80); umbrella(end.inner, 190, 170, 1.7);
+  IDS.forEach((id, i) => friend(end.inner, WHO[id].icon, 100 + i * 92, 300, 1.4, 'hopping'));
+  caption(end, 'The end'); paste(end.box);
+  say('Everyone feels something different about the same rain. And they are still friends. The end!');
+}
+
+function mode(m) {
+  $('mExplore').setAttribute('aria-pressed', m === 'explore');
+  $('mChallenge').setAttribute('aria-pressed', m === 'challenge');
+  $('go').hidden = true; $('next').hidden = true;
+  (m === 'explore' ? pageViews : challenge)();
+}
+$('mExplore').onclick = () => mode('explore');
+$('mChallenge').onclick = () => mode('challenge');
+$('go').onclick = check;
+$('next').onclick = next;
+$('hear').onclick = speak;
+
+/* untuk pemeriksaan tampilan: ?demo=N mengetuk N teman, &ideas=1 membuka halaman 2, &m=challenge */
+const q = new URLSearchParams(location.search);
+mode(q.get('m') === 'challenge' ? 'challenge' : 'explore');
+const press = e => e.closest('.tap').onclick();
+for (let i = 0; i < Number(q.get('demo') || 0); i++) press(S.querySelectorAll('.hit')[i]);
+if (q.has('idea')) { pageIdeas(); press(S.querySelectorAll('.hit')[Number(q.get('idea'))]); }
+</script>
+</body>
+</html>

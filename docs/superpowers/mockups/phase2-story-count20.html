@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup cerita: Hoho's Picnic (Counting Jar grade 1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font: 600 17px/1.35 Fredoka, sans-serif; color: #3a2a24; background: #f5eedc; padding: 10px 10px 20px; }
+  main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; gap: 8px; }
+  button { font: 700 17px Fredoka, sans-serif; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 18px; min-height: 52px; padding: 0 14px; cursor: pointer; box-shadow: 0 4px 0 rgb(0 0 0 / .14); }
+  button:active { translate: 0 3px; box-shadow: 0 1px 0 rgb(0 0 0 / .14); }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 3px solid #3b82f6; outline-offset: 3px; }
+  button[aria-pressed="true"] { background: #3a2a24; border-color: #3a2a24; color: #fff; }
+  .tabs button { flex: 1; }
+  .primary { flex: 1; background: #047857; border-color: #047857; color: #fff; }
+  .book { background: #1f5566; border-radius: 18px; padding: 8px 8px 12px; box-shadow: 0 12px 24px -8px rgb(58 42 36 / .5), inset 0 0 0 2px #e0b456; }
+  #s { display: block; width: 100%; height: auto; max-height: calc(100dvh - 215px); min-height: 300px; border-radius: 10px; background: #eaf4f1; touch-action: manipulation; }
+  svg text { font-family: Fredoka, sans-serif; font-weight: 700; text-anchor: middle; }
+  .cut { filter: url(#cut); }
+  .tap { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  .tap:focus-visible .hit { stroke: #3b82f6; stroke-width: 4; }
+  .wig { animation: wig 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+  @keyframes wig { 50% { rotate: 6deg; } }
+  .idle { animation: idle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes idle { 50% { scale: 1.03 .97; } }
+  @media (prefers-reduced-motion: reduce) { .wig, .idle { animation: none; } }
+  .note { font-size: 14px; font-weight: 500; color: #6b5b4f; border-top: 2px dashed #d8c9a8; padding-top: 8px; min-height: 46px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row tabs"><button id="mExplore">Explore</button><button id="mChallenge">Challenge</button></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-50%" y="-60%" width="200%" height="230%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="fat"/>
+    <feFlood flood-color="#f9e3c4"/><feComposite in2="fat" operator="in" result="white"/>
+    <feDropShadow in="white" dx="2" dy="4" stdDeviation="2.5" flood-color="#3a2a24" flood-opacity=".35" result="shade"/>
+    <feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+  <div class="book"><svg id="s" viewBox="0 0 400 470" role="group" aria-label="Picnic scene">
+    <rect x="-400" y="-100" width="1200" height="700" fill="#eaf4f1"/>
+    <path d="M-400 262 Q-100 215 130 252 T800 236 V600 H-400Z" fill="#dcebcf"/>
+    <path d="M-400 350 Q0 318 200 346 T800 336 V600 H-400Z" fill="#cfe2bd"/>
+    <path d="M186 250 Q180 180 188 150 H214 Q222 200 218 250Z" fill="#d8c3a3"/>
+    <g fill="#c3dfae"><circle cx="80" cy="92" r="82"/><circle cx="200" cy="74" r="96"/><circle cx="320" cy="92" r="82"/><circle cx="130" cy="140" r="66"/><circle cx="270" cy="140" r="66"/></g>
+    <path d="M18 372 L382 372 L398 462 L2 462Z" fill="#f4d9d0"/>
+    <path d="M110 372 L96 462 M200 372 V462 M290 372 L304 462 M10 416 H390" stroke="#fffdf7" stroke-width="7" fill="none" opacity=".8"/>
+    <g id="friends"></g>
+    <g id="hohoAt"><ellipse id="shadow" cx="200" cy="266" rx="62" ry="8" fill="#3a2a24" opacity=".18"/><g id="whole"></g></g>
+    <g id="basket"></g>
+    <g id="apples"></g>
+    <g id="sign"></g>
+    <g id="fx"></g>
+  </svg></div>
+  <div class="row"><button id="hear" aria-label="Hear it again">🔊</button><button id="go" class="primary">Check</button><button id="next" class="primary">Next ➜</button></div>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const art = (() => { const K='stroke="#3a2a24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.6" ry="4.8" fill="#3a2a24"/><circle cx="${x+1.2}" cy="${y-1.8}" r="1.5" fill="#fff"/>`;
+const face=(y,d=9)=>eye(-d,y)+eye(d,y)+`<path d="M-4 ${y+9} Q0 ${y+13} 4 ${y+9}" fill="none" ${K}/><circle cx="${-d-6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/><circle cx="${d+6}" cy="${y+8}" r="3.5" fill="#f58b84" opacity=".75"/>`;
+const ART={
+ '🪶':`<path d="M-18 -2 C-14 -30 4 -52 22 -54 C22 -32 10 -10 -18 -2Z" fill="#7cc6ef" ${K}/><path d="M-22 2 L14 -42" fill="none" ${K}/>`,
+ '🍎':`<path d="M0 -38 C10 -50 30 -40 26 -18 C22 0 8 2 0 -3 C-8 2 -22 0 -26 -18 C-30 -40 -10 -50 0 -38Z" fill="#e8413a" ${K}/><path d="M0 -38 Q2 -50 8 -52" fill="none" ${K}/><path d="M4 -46 q10 -10 18 -3 q-9 9 -18 3Z" fill="#62c24c" ${K}/>${face(-24)}`,
+ '🐕':`<ellipse cy="-14" rx="24" ry="15" fill="#d9a25f" ${K}/><path d="M22 -18 q14 -4 12 -18" fill="none" stroke="#d9a25f" stroke-width="7" stroke-linecap="round"/><circle cy="-36" r="21" fill="#e8b878" ${K}/><path d="M-18 -50 q-18 6 -8 30 q10 -4 12 -20Z M18 -50 q18 6 8 30 q-10 -4 -12 -20Z" fill="#8a5a34" ${K}/>${face(-39,8)}`,
+ '🚗':`<path d="M-32 -10 V-24 Q-30 -28 -20 -28 L-12 -44 H14 L24 -28 Q32 -28 32 -20 V-10Z" fill="#d8423a" ${K}/><path d="M-9 -40 H1 V-29 H-15Z M5 -40 H12 L19 -29 H5Z" fill="#c9ecf7" ${K}/><circle cx="-18" cy="-8" r="9" fill="#3a2a24"/><circle cx="18" cy="-8" r="9" fill="#3a2a24"/><circle cx="-18" cy="-8" r="3.5" fill="#ffd766"/><circle cx="18" cy="-8" r="3.5" fill="#ffd766"/>`,
+ '🐘':`<path d="M-24 0 V-14 H-10 V0Z M10 0 V-14 H24 V0Z" fill="#8f9fbc" ${K}/><ellipse cy="-28" rx="32" ry="23" fill="#a9b8d4" ${K}/><ellipse cx="-27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/><ellipse cx="27" cy="-38" rx="15" ry="19" fill="#c2cde2" ${K}/>${face(-42,10)}<path d="M0 -32 q-2 22 12 22" fill="none" stroke="#a9b8d4" stroke-width="9" stroke-linecap="round"/>`,
+ '🐈':`<path d="M20 -8 q22 -2 14 -28" fill="none" stroke="#f0a24a" stroke-width="8" stroke-linecap="round"/><ellipse cy="-18" rx="23" ry="19" fill="#f6b45e" ${K}/><path d="M-19 -52 L-20 -70 L-4 -59Z M19 -52 L20 -70 L4 -59Z" fill="#f6b45e" ${K}/><circle cy="-45" r="20" fill="#f9c27a" ${K}/>${face(-48,8)}`,
+ '🐠':`<path d="M12 -12 L28 -24 V0Z" fill="#ffcf3f" ${K}/><ellipse cy="-12" rx="18" ry="13" fill="#ff8a3c" ${K}/><path d="M-1 -24 q4 11 0 24 M8 -22 q4 10 0 20" fill="none" stroke="#fffdf7" stroke-width="4"/>${eye(-8,-15)}`,
+ '🐢':`<circle cx="-22" cy="-30" r="13" fill="#9fd57a" ${K}/><ellipse cx="-12" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><ellipse cx="18" cy="-4" rx="8" ry="6" fill="#9fd57a" ${K}/><path d="M-18 -8 Q-16 -40 6 -40 Q30 -38 30 -8Z" fill="#4f8f46" ${K}/><path d="M-4 -36 L4 -24 L-6 -12 M14 -36 L4 -24 L18 -12" fill="none" ${K}/>${eye(-27,-32)}${eye(-17,-32)}`,
+ '🐼':`<ellipse cy="-18" rx="25" ry="20" fill="#3a2a24"/><ellipse cy="-16" rx="15" ry="15" fill="#fffdf7"/><circle cx="-18" cy="-64" r="9" fill="#3a2a24"/><circle cx="18" cy="-64" r="9" fill="#3a2a24"/><circle cy="-48" r="24" fill="#fffdf7" ${K}/><ellipse cx="-9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><ellipse cx="9" cy="-50" rx="8" ry="10" fill="#3a2a24"/><circle cx="-8" cy="-51" r="3" fill="#fff"/><circle cx="10" cy="-51" r="3" fill="#fff"/><path d="M-6 -35 Q0 -29 6 -35" fill="none" ${K}/>`,
+ '🍃':`<path d="M-22 0 C-24 -30 2 -40 22 -34 C20 -8 2 6 -22 0Z" fill="#62c24c" ${K}/><path d="M-22 0 L14 -28" fill="none" ${K}/>`,
+ '🪚':`<path d="M-4 -30 L30 -6 L24 -6 L20 -2 L16 -8 L12 -3 L8 -13 L3 -9 L0 -19 L-8 -15Z" fill="#c9d3da" ${K}/><path d="M-22 -36 Q-6 -44 -2 -30 L-10 -14 Q-28 -16 -22 -36Z" fill="#8a5a34" ${K}/>`,
+ '📏':`<rect x="-30" y="-30" width="60" height="18" rx="3" fill="#ffd766" ${K}/><path d="M-20 -30 v8 M-10 -30 v5 M0 -30 v8 M10 -30 v5 M20 -30 v8" fill="none" ${K}/>`,
+ '⚖️':`<rect x="-26" y="-18" width="52" height="18" rx="6" fill="#d8423a" ${K}/><rect x="-30" y="-30" width="60" height="9" rx="4" fill="#c9d3da" ${K}/><circle cy="-9" r="6" fill="#fffdf7" ${K}/>`,
+ '🫗':`<path d="M-18 -44 H16 L14 0 H-16Z" fill="#c9ecf7" ${K}/><path d="M-15 -20 H14 L13 -2 H-14Z" fill="#4fb3ea"/><path d="M16 -36 q16 2 0 22" fill="none" ${K}/>`,
+ '🍚':`<path d="M-20 0 Q-30 -26 -8 -36 L-14 -48 H14 L8 -36 Q30 -26 20 0Z" fill="#ecd49a" ${K}/><path d="M-10 -36 H10" fill="none" ${K}/>`,
+ '🧃':`<path d="M-17 0 V-34 L-9 -44 H9 L17 -34 V0Z" fill="#ff8a3c" ${K}/><circle cy="-17" r="9" fill="#ffd766" ${K}/><path d="M4 -44 L12 -56" fill="none" ${K}/>`,
+ '🎀':`<path d="M0 -22 L-28 -38 V-6Z M0 -22 L28 -38 V-6Z" fill="#e8413a" ${K}/><circle cy="-22" r="8" fill="#d8423a" ${K}/>`,
+ '👣':`<ellipse cx="-13" cy="-14" rx="9" ry="14" fill="#8a5a34" ${K}/><ellipse cx="13" cy="-30" rx="9" ry="14" fill="#8a5a34" ${K}/>`,
+};
+  return ART; })();
+const hoho = (() => { const INK = '#3a2a24', K = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const P = (d, fill, extra = K) => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const O = (x, y, rx, ry, fill, extra = K) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const line = (d, w = 5, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dPath = (cx, cy, rx, ry) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+let uid = 0;
+function cut(d, base, shade, gloss) {
+  const id = 'c' + uid++;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${shade}"/><g clip-path="url(#${id})"><path d="${d}" fill="${base}" transform="translate(-13 -9)"/></g>`
+    + P(d, 'none') + (gloss ? O(gloss[0], gloss[1], 9, 6, '#fff', `opacity=".55" transform="rotate(-35 ${gloss[0]} ${gloss[1]})"`) : '');
+}
+const wing = d => cut(d, '#6D5BD0', '#4C3FA6');
+const ARMS = {
+  calm: [wing('M74 154Q52 172 58 190Q76 186 84 164Z'), wing('M126 154Q148 172 142 190Q124 186 116 164Z')],
+  up:   [wing('M74 160Q40 150 36 122Q58 116 82 148Z'), wing('M126 160Q160 150 164 122Q142 116 118 148Z')],
+  chin: [wing('M74 154Q52 172 58 190Q76 186 84 164Z'), wing('M128 158Q142 170 108 150Q108 138 122 142Z')],
+};
+const foot = x => cut(dPath(x, 197, 19, 10), '#F59E0B', '#c9780a');
+
+function face(mood) {
+  const eye = x => mood === 'happy' ? line(`M${x - 11} 90q11 -20 22 0`, 6) : mood === 'blink' ? line(`M${x - 11} 87q11 9 22 0`, 5)
+    : `<ellipse cx="${x}" cy="86" rx="${mood === 'wow' ? 12 : 10}" ry="${mood === 'wow' ? 18 : 15}" fill="${INK}"/><ellipse cx="${x - 3}" cy="80" rx="3.8" ry="5.5" fill="#fff"/><circle cx="${x + 3}" cy="93" r="2" fill="#fff"/>`;
+  const brow = mood === 'hmm' ? line('M60 64l21 -7') + line('M119 58l21 7') : '';
+  const open = mood === 'happy' || mood === 'wow';
+  return eye(72) + eye(128) + brow + O(56, 105, 13, 8, '#ff7878', 'opacity=".5"') + O(144, 105, 13, 8, '#ff7878', 'opacity=".5"')
+    + (open ? P('M89 108q11 -8 22 0l-11 24z', '#F59E0B') + P('M94 118h12l-6 11z', '#8a2a2a', '') : P('M90 108q10 -6 20 0l-10 17z', '#F59E0B'));
+}
+
+/* Susunan: kaki, badan, sayap belakang, kepala, sayap depan. */
+const whole = document.getElementById('whole');
+whole.innerHTML = `<g id="puppet">
+  <g id="footL">${foot(80)}</g><g id="footR">${foot(120)}</g>
+  <g id="upper"><g id="torso">${cut('M76 146C62 164 58 182 66 194Q100 206 134 194C142 182 138 164 124 146Z', '#6D5BD0', '#4C3FA6')}${O(100, 174, 25, 21, '#F4ECFF', '')}${line('M87 170q6 7 12 0M101 170q6 7 12 0M94 182q6 7 12 0', 3.5, '#B9A8F0')}</g>
+  <g id="backL"></g><g id="backR"></g>
+  <g id="head">${cut('M38 62L32 12L72 32Q100 20 128 32L168 12L162 62C178 96 164 130 140 144Q100 164 60 144C36 130 22 96 38 62Z', '#6D5BD0', '#4C3FA6', [64, 44])}
+    <g id="eyes">${O(72, 88, 31, 33, '#F4ECFF', '')}${O(128, 88, 31, 33, '#F4ECFF', '')}</g><g id="face"></g></g>
+  <g id="frontL"></g><g id="frontR"></g></g>
+</g>`;
+const $ = id => document.getElementById(id);
+
+/* Satu pose. Sudut dalam derajat; sayap kiri positif = naik ke samping, kanan negatif = naik ke samping. */
+const REST = { x: 0, y: 0, sx: 1, sy: 1, head: 0, hx: 0, hy: 0, look: 0, aL: 0, aR: 0, fL: 0, fR: 0, oL: 0, oR: 0, sway: 0, arms: 'calm', armsR: '', front: '', mood: 'calm' };
+const k = (t, p) => ({ t, ...REST, ...p });
+
+const ACTIONS = {
+  Lambai: [
+    k(0), k(.16, { head: 5, sway: -7, aL: -18, sy: .96, sx: 1.03 }),
+    /* sayap naik: badan condong menjauh; sayap turun: badan condong mendekat. Kaki mengetuk bergantian. */
+    ...[[.36, -6], [.58, -34], [.80, -6], [1.02, -34], [1.24, -8]].map(([t, a]) => {
+      const up = a > -15;
+      return k(t, { sway: up ? 12 : -5, head: up ? 8 : -3, hx: up ? 6 : 1, hy: up ? -4 : 2, sy: up ? 1.04 : .96, sx: up ? .98 : 1.03,
+        y: up ? -7 : 0, fL: up ? -9 : 0, fR: up ? 0 : -5, arms: 'up', armsR: 'calm', aL: a, aR: up ? -14 : 4, oL: up ? 14 : 8, front: 'L', mood: 'happy' });
+    }),
+    k(1.46, { sway: -4, aL: -6, head: -3 }), k(1.62, { sway: 2 }), k(1.78),
+  ],
+  Tunjuk: [
+    k(0), k(.18, { x: -10, head: -8, aR: 22, sy: .96, look: -3 }),
+    k(.36, { x: 12, head: 12, aR: -92, oR: 24, hx: -10, front: 'R', look: 9, mood: 'wow', fR: -10 }),
+    k(.52, { x: 7, head: 8, aR: -70, oR: 18, hx: -7, front: 'R', look: 7, fR: -6 }),
+    k(1.5, { x: 8, head: 9, aR: -75, oR: 20, hx: -8, front: 'R', look: 7, mood: 'happy', fR: -6 }),
+    k(1.8),
+  ],
+  Senang: [
+    k(0), k(.2, { sy: .82, sx: 1.14, hy: 8, aL: -10, aR: 10 }),
+    k(.38, { y: -54, sy: 1.1, sx: .93, aL: -30, aR: 30, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', fL: -9, fR: -9, hy: -5 }),
+    k(.55, { y: -60, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', aL: -16, aR: 16, head: -6, fL: -12, fR: -4 }),
+    k(.74, { sy: .84, sx: 1.14, hy: 9, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', aL: -40, aR: 40 }),
+    k(.92, { y: -24, sy: 1.05, arms: 'up', mood: 'happy', oL: 22, oR: 22, front: 'LR', aL: -18, aR: 18, head: 6 }),
+    k(1.1, { sy: .91, sx: 1.07, mood: 'happy' }),
+    k(1.3, { mood: 'happy', head: -3 }), k(1.5),
+  ],
+  Bingung: [
+    k(0), k(.18, { head: 6, sy: .97, look: 3 }),
+    k(.42, { head: -19, hy: 3, arms: 'chin', front: 'R', mood: 'hmm', look: -5 }),
+    k(.56, { head: -15, arms: 'chin', front: 'R', aR: 9, mood: 'hmm', look: -5 }),
+    k(.70, { head: -15, arms: 'chin', front: 'R', aR: -7, mood: 'hmm', look: 4 }),
+    k(.84, { head: -15, arms: 'chin', front: 'R', aR: 9, mood: 'hmm', look: 4 }),
+    k(1.6, { head: -16, arms: 'chin', front: 'R', mood: 'hmm' }),
+    k(1.9),
+  ],
+  Angguk: [
+    k(0), k(.14, { hy: -8, sy: 1.02 }), k(.3, { hy: 17, sy: .95, mood: 'happy' }),
+    k(.46, { hy: -5, mood: 'happy' }), k(.62, { hy: 13, sy: .96, mood: 'happy' }), k(.8, { hy: -2, mood: 'happy' }), k(1),
+  ],
+  Geleng: [
+    k(0), k(.16, { head: 5, look: 4 }),
+    k(.34, { head: -10, hx: -9, look: -10 }), k(.54, { head: 10, hx: 9, look: 10 }),
+    k(.74, { head: -8, hx: -7, look: -8 }), k(.94, { head: 6, hx: 5, look: 6 }), k(1.2),
+  ],
+  Jalan: [k(0), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => {
+    const odd = i % 2, x = [-22, -44, -44, -22, 0, 26, 26, 0][i - 1];
+    return k(i * .22, { x, y: odd ? -7 : 0, head: odd ? -6 : 6, look: i < 4 ? -6 : 6, fL: odd ? -14 : 0, fR: odd ? 0 : -14, aL: odd ? 22 : -8, aR: odd ? 8 : -22 });
+  }), k(2)],
+  'Cara sekarang': [k(0), k(.17, { y: -34, sx: .95, sy: 1.08 }), k(.35, { sx: 1.12, sy: .88 }), k(.52), k(.69, { y: -34, sx: .95, sy: 1.08 }), k(.87, { sx: 1.12, sy: .88 }), k(1.04)],
+};
+const NUM = ['x', 'y', 'sx', 'sy', 'head', 'hx', 'hy', 'look', 'aL', 'aR', 'fL', 'fR', 'oL', 'oR', 'sway'];
+
+const last = {};
+function set(id, html) { if (last[id] !== html) { $(id).innerHTML = html; last[id] = html; } }
+
+function draw(p) {
+  /* Alas badan di (100, 207) diletakkan di (200, 265). */
+  whole.setAttribute('transform', `translate(${200 + p.x} ${265 + p.y}) scale(${p.sx} ${p.sy}) translate(-100 -207)`);
+  $('head').setAttribute('transform', `translate(${p.hx} ${p.hy}) rotate(${p.head} 100 146)`);
+  $('face').setAttribute('transform', `translate(${p.look} 0)`);
+  $('upper').setAttribute('transform', `rotate(${p.sway} 100 200)`);
+  $('footL').setAttribute('transform', `translate(0 ${p.fL})`);
+  $('footR').setAttribute('transform', `translate(0 ${p.fR})`);
+  const frontL = p.front.includes('L'), frontR = p.front.includes('R');
+  const L = ARMS[p.arms][0], R = ARMS[p.armsR || p.arms][1];
+  set('backL', frontL ? '' : L); set('backR', frontR ? '' : R);
+  set('frontL', frontL ? L : ''); set('frontR', frontR ? R : '');
+  /* Ukuran sayap tetap. Seperti boneka kertas, paku sendinya digeser keluar dan naik (o = jarak geser). */
+  const rl = `translate(${-p.oL} ${-p.oL * .45}) rotate(${p.aL} 78 156)`, rr = `translate(${p.oR} ${-p.oR * .45}) rotate(${p.aR} 122 156)`;
+  $('backL').setAttribute('transform', rl); $('frontL').setAttribute('transform', rl);
+  $('backR').setAttribute('transform', rr); $('frontR').setAttribute('transform', rr);
+  set('face', face(p.mood));
+  const h = Math.min(1, -p.y / 60);
+  $('shadow').setAttribute('cx', 200 + p.x);
+  $('shadow').setAttribute('rx', 62 - 24 * h);
+}
+
+const ease = u => u < .5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2;
+function poseAt(keys, t) {
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+  const a = keys[i], b = keys[i + 1], u = ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))));
+  const p = { ...(u < .5 ? a : b) };
+  for (const n of NUM) p[n] = a[n] + (b[n] - a[n]) * u;
+  return p;
+}
+
+
+  return { draw, poseAt, ACTIONS, REST }; })();
+
+/* ---------- gerak Hoho (rig dari phase2-hoho-gerak.html) ---------- */
+$('hohoAt').setAttribute('transform', 'translate(52 366) scale(.5) translate(-200 -265)');
+let act = null;
+const pose = name => { if (calm.matches) return; act = { keys: hoho.ACTIONS[name], start: performance.now() }; };
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (act) {
+    const t = Math.max(0, now - act.start) / 1000;
+    hoho.draw(hoho.poseAt(act.keys, t));
+    if (t > act.keys.at(-1).t) act = null;
+  } else if (!calm.matches) {
+    const b = Math.sin(now / 1000 * 3.2);
+    hoho.draw({ ...hoho.REST, sy: 1 + b * .018, sx: 1 - b * .012, hy: b * -1.4, aL: b * 3, aR: b * -3, mood: now % 3600 < 170 ? 'blink' : 'calm' });
+  }
+}
+hoho.draw(hoho.REST);
+requestAnimationFrame(tick);
+
+/* ---------- pembantu ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.append(e);
+  return e;
+}
+const at = (x, y, s = 1) => `translate(${x}px, ${y}px) scale(${s})`;
+function move(e, x, y, ms = 450, arc = 0) {
+  const from = e.style.transform;
+  e.style.transform = at(x, y);
+  if (calm.matches || !from) return;
+  const m = from.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/);
+  const mid = m && arc ? [{ transform: at((+m[1] + x) / 2, Math.min(+m[2], y) - arc) }] : [];
+  e.animate([{ transform: from }, ...mid, { transform: at(x, y) }], { duration: ms, easing: 'ease-in-out' });
+}
+const hop = (e, delay = 0, h = 16) => { if (!calm.matches) e.animate([{ translate: '0 0' }, { translate: `0 ${-h}px`, scale: '.95 1.07' }, { translate: '0 0', scale: '1.1 .9' }, { translate: '0 0', scale: '1 1' }], { duration: 520, delay }); };
+let spoken = '';
+const speak = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.lang = 'en-GB'; u.rate = .9; speechSynthesis.speak(u); } catch {} };
+function say(t) { spoken = t; $('note').textContent = `Dibacakan suara (catatan mockup, tidak tampil di aplikasi): "${t}"`; speak(); }
+let ac;
+function beep(f, d = .12) { try { ac ??= new AudioContext(); const o = ac.createOscillator(), v = ac.createGain(); o.frequency.value = f; v.gain.setValueAtTime(.1, ac.currentTime); v.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
+function tap(e, label, fn) {
+  e.classList.add('tap'); e.setAttribute('role', 'button'); e.setAttribute('tabindex', '0'); e.setAttribute('aria-label', label);
+  e.onclick = fn;
+  e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); fn(); } };
+}
+function burst() {
+  if (calm.matches) return;
+  for (let i = 0; i < 18; i++) {
+    const r = el('rect', { x: -6, y: -4, width: 12, height: 8, fill: ['#ffd23f', '#e8605a', '#62c24c', '#7cc6ef'][i % 4] }, $('fx'));
+    const dx = (i - 9) * 24, up = 90 + (i * 37) % 90;
+    r.animate([{ transform: at(200, 330) }, { transform: `${at(200 + dx * .6, 330 - up)} rotate(200deg)` }, { transform: `${at(200 + dx, 470)} rotate(420deg)`, opacity: 0 }], { duration: 1100, easing: 'ease-out' }).onfinish = () => r.remove();
+  }
+}
+
+/* ---------- papan, teman, keranjang, apel ---------- */
+const NAMES = ['Panda', 'Frog', 'Cat', 'Dog', 'Elephant'], ICONS = ['🐼', '🐸', '🐈', '🐕', '🐘'];
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const SEAT = i => [112 + i * 62, 366];
+const HOME = i => [60 + (i % 5) * 70, 74 + Math.floor(i / 5) * 70 + (i % 2) * 8];
+const IN = k => [178 + (k % 5) * 36, 432 - Math.floor(k / 5) * 26];
+
+function sign(text) {
+  $('sign').replaceChildren();
+  if (!text) return;
+  const o = el('g', { class: 'cut' }, $('sign'));
+  el('rect', { x: 142, y: 200, width: 116, height: 50, rx: 14, fill: '#fffdf7', stroke: '#3a2a24', 'stroke-width': 2.5 }, o);
+  el('text', { x: 200, y: 235, 'font-size': 29, fill: '#3a2a24' }, o, text);
+}
+function friend(i, fromRight) {
+  const [x, y] = SEAT(i);
+  const o = el('g', {}, $('friends')), body = el('g', { class: 'cut' }, o);
+  const inner = el('g', { class: 'idle' }, body);
+  inner.innerHTML = art[ICONS[i]];
+  o.style.transform = at(fromRight ? 460 : x, y, 1);
+  if (fromRight) move(o, x, y, 700, 20); else o.style.transform = at(x, y);
+  o.body = body;
+  return o;
+}
+function basket() {
+  $('basket').replaceChildren();
+  const o = el('g', { class: 'cut' }, $('basket'));
+  el('path', { d: 'M152 408 Q250 330 348 408', fill: 'none', stroke: '#9a6038', 'stroke-width': 9, 'stroke-linecap': 'round' }, o);
+  el('path', { d: 'M148 402 H352 L336 462 H164Z', fill: '#c98a4b', stroke: '#3a2a24', 'stroke-width': 2.5 }, o);
+  el('path', { d: 'M156 424 H344 M162 444 H338', fill: 'none', stroke: '#9a6038', 'stroke-width': 4 }, o);
+}
+let apples = [], picked = [], locked = false, onChange = () => {};
+function orchard() {
+  $('apples').replaceChildren(); picked = []; basket();
+  apples = Array.from({ length: 10 }, (_, i) => {
+    const o = el('g', {}, $('apples'));
+    el('circle', { class: 'hit', r: 27, fill: 'transparent' }, o);
+    const g = el('g', { class: 'cut wig' }, o);
+    g.style.animationDelay = `${-i * .37}s`;
+    el('circle', { r: 18, fill: '#e8413a', stroke: '#3a2a24', 'stroke-width': 2.5 }, g);
+    el('path', { d: 'M0 -18 q2 -9 8 -10', fill: 'none', stroke: '#3a2a24', 'stroke-width': 2.5 }, g);
+    el('path', { d: 'M3 -22 q10 -10 18 -3 q-9 9 -18 3Z', fill: '#62c24c', stroke: '#3a2a24', 'stroke-width': 2 }, g);
+    el('circle', { cx: -6, cy: -6, r: 4, fill: '#fff', opacity: .7 }, g);
+    o.style.transform = at(...HOME(i));
+    tap(o, 'Apple', () => {
+      if (locked) return;
+      const k = picked.indexOf(i), added = k < 0;
+      if (added) picked.push(i); else picked.splice(k, 1);
+      beep(added ? 440 + picked.length * 40 : 300);
+      o.firstChild.setAttribute('r', added ? 18 : 27);
+      g.classList.toggle('wig', !added);
+      if (added) move(o, ...IN(picked.length - 1), 480, 50); else move(o, ...HOME(i), 480, 30);
+      picked.forEach((n, j) => move(apples[n], ...IN(j), 200));
+      onChange(added);
+    });
+    return o;
+  });
+}
+
+/* ---------- Explore: tiap apel memutar sepotong cerita ---------- */
+let here = [];
+function explore() {
+  $('friends').replaceChildren(); here = []; locked = false; orchard(); sign(''); pose('Lambai');
+  let full = false;
+  onChange = added => {
+    const n = picked.length;
+    const want = Math.min(5, n);
+    let line = `${WORDS[n]} apple${n === 1 ? '' : 's'}.`;
+    if (added && here.length < want) {
+      here.push(friend(here.length, true));
+      line += ` Here comes ${NAMES[here.length - 1]}!`;
+    } else if (!added && here.length > want) {
+      const gone = here.pop();
+      move(gone, 460, SEAT(here.length)[1], 700);
+      setTimeout(() => gone.remove(), calm.matches ? 0 : 700);
+      line = `Back on the tree. ${line} ${NAMES[here.length]} goes to look for more.`;
+    } else if (added) {
+      const i = (n - 6) % 5;
+      hop(here[i].body);
+      line += ` ${NAMES[i]} gets one more!`;
+    } else line = `Back on the tree. ${line}`;
+    sign(n ? String(n) : '');
+    pose(added ? 'Angguk' : 'Bingung');
+    if (n === 10 && !full) { line = 'Ten apples. The basket is full. Picnic time!'; here.forEach((f, i) => hop(f.body, i * 120, 28)); pose('Senang'); burst(); }
+    full = n === 10;
+    say(line);
+  };
+  say("It's picnic day, but the basket is empty. Tap an apple on the tree.");
+}
+
+/* ---------- Challenge: tiga tamu, lalu pikniknya jadi ---------- */
+let round = 0, wants = [], counts = [];
+function challenge() {
+  round = 0;
+  wants = [3 + Math.floor(Math.random() * 3), 6 + Math.floor(Math.random() * 2), 8 + Math.floor(Math.random() * 3)];
+  $('friends').replaceChildren(); here = [];
+  ask();
+}
+let guest;
+function ask() {
+  guest?.remove(); guest = friend(round, true); move(guest, 362, 366, 700, 20);
+  locked = false; orchard(); counts.forEach(c => c.remove()); counts = [];
+  sign(`${wants[round]} 🍎`); pose('Tunjuk');
+  $('go').hidden = false; $('go').disabled = true; $('next').hidden = true;
+  onChange = () => { $('go').disabled = !picked.length; counts.forEach(c => c.remove()); counts = []; };
+  say(`${NAMES[round]} is coming to the picnic. ${NAMES[round]} would like ${wants[round]} apples.`);
+}
+function check() {
+  const n = picked.length, want = wants[round];
+  if (n === want) {
+    locked = true; $('go').hidden = true; $('next').hidden = false;
+    const g = guest; guest = undefined; here.push(g); move(g, ...SEAT(round), 700, 30); setTimeout(() => hop(g.body, 0, 28), calm.matches ? 0 : 700);
+    pose('Senang'); burst(); beep(880, .25);
+    say(`${want} apples! ${NAMES[round]} is so happy. ${NAMES[round]} sits down on the blanket.`);
+    return;
+  }
+  // Hitung bersama: angka muncul satu per satu di atas apel di keranjang.
+  counts.forEach(c => c.remove());
+  counts = picked.map((_, j) => {
+    const [x, y] = IN(j), t = el('g', {}, $('fx'));
+    el('circle', { cx: x, cy: y, r: 12, fill: '#fffdf7', stroke: '#3a2a24', 'stroke-width': 2 }, t);
+    el('text', { x, y: y + 6, 'font-size': 17, fill: '#3a2a24' }, t, String(j + 1));
+    if (!calm.matches) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: j * 350, fill: 'backwards' });
+    return t;
+  });
+  pose('Bingung'); beep(220, .2);
+  say(`Let's count together. ${picked.map((_, j) => j + 1).join(', ')}. ${n < want ? 'We can add some more.' : 'That is too many. Tap one to put it back.'}`);
+}
+function next() {
+  if (++round < wants.length) return ask();
+  round = 0; locked = true; counts.forEach(c => c.remove()); counts = [];
+  sign('🎉'); $('next').hidden = true;
+  here.forEach((f, i) => hop(f.body, i * 150, 30));
+  pose('Senang'); burst();
+  say('Everyone is here. Everyone has apples. What a lovely picnic!');
+}
+
+function mode(m) {
+  guest = undefined;
+  counts.forEach(c => c.remove()); counts = [];
+  $('mExplore').setAttribute('aria-pressed', m === 'explore');
+  $('mChallenge').setAttribute('aria-pressed', m === 'challenge');
+  $('go').hidden = m === 'explore'; $('next').hidden = true;
+  (m === 'explore' ? explore : challenge)();
+}
+$('mExplore').onclick = () => mode('explore');
+$('mChallenge').onclick = () => mode('challenge');
+$('go').onclick = check;
+$('next').onclick = next;
+$('hear').onclick = speak;
+
+/* untuk pemeriksaan tampilan: ?demo=N memetik N apel, &m=challenge membuka Challenge, &check menekan Check */
+const q = new URLSearchParams(location.search);
+mode(q.get('m') === 'challenge' ? 'challenge' : 'explore');
+for (let i = 0; i < Number(q.get('demo') || 0); i++) apples[i].onclick();
+if (q.has('check')) check();
+</script>
+</body>
+</html>
