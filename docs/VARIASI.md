@@ -11,6 +11,7 @@ Dibuat 2026-12-16 dari pemindaian kode `src/toys/` (bukan dari mencoba satu per 
 - Mainan GP adalah contoh terbaik: Explore dan Challenge **beda bentuk** di tiap kelas (Question Quest, Source Sleuth, dan Whose View? sudah). Revisi 2026-12-16: Challenge GP kini beda di setiap sel mainan x kelas dan antar mainan di kelas yang sama (kelas 1: centang, seret, kartu; kelas 2: kartu, centang, seret; kelas 3: susun kata, kartu, seret/centang).
 
 - 2026-12-30: Math kelas 3 Counting Jar, Place Value, Number Line, Money Shop, Patterns, Fraction Pizza pindah ke mode main (`grade3.ts`, `grade3Challenge.ts` di folder masing-masing); bentuk Explore dan Challenge tetap.
+- 2026-12-30: Math kelas 3 Angles, Chance Spinner, Tick-Tock Time, Graph Builder, Mirror & Move, Times Tables pindah ke mode main dengan cara yang sama; bentuk tetap.
 
 ## 2. Katalog bentuk interaksi
 

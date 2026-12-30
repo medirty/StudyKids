@@ -1,25 +1,17 @@
-// Tick-Tock Time pop-up book scenes (approved mockup phase2-clock-popup.html): the shared clock and grade 3.
-// Grades 1 and 2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts).
-import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ClockQuestion } from '../../../packs/math/clock';
-import { button, h } from '../../../ui/dom';
+// Tick-Tock Time pop-up book pieces (approved mockup phase2-clock-popup.html): the shared clock and paper.
+// Grades 1-3 play in mode main (grade1.ts, grade2.ts, grade3.ts and their challenges).
+import type { ToyContext } from '../../../core/types';
 import { L } from '../measureIt/art';
 import { tap } from '../measureIt/rest';
-import { createStage, type Stage2D } from '../measureIt/stage';
+import type { Stage2D } from '../measureIt/stage';
 import { at, dragOn, slider } from '../count20/scenes';
-import { BLUE_SKY, PALE_GREEN, sad, type Hoho } from '../mirrorMove/page';
-import { digitalTime, hourMinute, sameTime, spokenDigital, spokenTime } from './time';
+import type { Hoho } from '../mirrorMove/page';
 
 export const INK = '#3a2a24', WHITE = '#fffdf7', HOUR = '#e8413a', LONG = '#2f7fd6';
-const CREAM = '#fdeccd';
-const GOLD = '#ffcf3f', GREEN = '#62c24c';
-const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
-/** Shows a line under the picture and reads it; `voice` when digits must be said as words. */
-type Say = (text: string, voice?: string) => void;
+export const GOLD = '#ffcf3f';
 
 const reduced = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const norm = (t: number) => ((t % 720) + 720) % 720;
-const phrase = (t: number) => spokenTime(t).phrase;
 
 // ---------- the page ----------
 export function page(st: Stage2D, sky: string): { pip: Hoho; sky: SVGElement } {
@@ -171,187 +163,4 @@ export function dayCut(st: Stage2D, k: DayKey, parent: Element, size: number) {
   const c = cut(st, parent);
   c.innerHTML = `<g transform="scale(${size})">${DAY[k]}</g>`;
   return c;
-}
-
-// ---------- Explore ----------
-type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void];
-
-/** Grade 1: tap a part of the day, the clock turns to it. */
-const dayTopic = (half: boolean) => (st: Stage2D, ctx: ToyContext, say: Say) => {
-  const { sky } = page(st, CREAM);
-  const label = note(st, 'Tap a picture'), c = clock(st, 200, 200, 92);
-  const wedge = st.el('path', { d: '', fill: '#bbf7d0' }, c.under), show = st.el('g');
-  const list: [DayKey, number, string][] = [['wake', 7, 'Wake up'], ['lunch', 12, 'Lunch'], ['play', half ? 3 : 4, 'Play'], ['bed', 8, 'Bed']];
-  let job = 0;
-  list.forEach(([k, hour, name], i) => thing(st, 115 + i * 78, 346, 70, 64, name, () => {
-    const me = ++job;
-    ctx.sfx.tick();
-    show.replaceChildren();
-    wedge.setAttribute('d', '');
-    sky.setAttribute('fill', SKY[k]);
-    popUp(st, dayCut(st, k, st.g(348, 150, show), 1.5));
-    const time = norm(hour * 60 + (half ? 30 : 0));
-    label.textContent = '...';
-    c.set(time - (half ? 30 : 60));
-    void c.to(time, 1600, now => {
-      if (half && me === job) wedge.setAttribute('d', sector(0, now % 60 ? (now % 60) * 6 : (Math.abs(now - time) < 1 ? 0 : 359.9), 80));
-    }).then(() => {
-      if (me !== job || !st.alive()) return;
-      if (half) {
-        wedge.setAttribute('d', sector(0, 180, 80));
-        label.textContent = `half past ${hour}`;
-        say(`${name}. Half past ${hour}. The long hand went half way round.`);
-      } else {
-        const [a, b] = pt(0, 64), ring = st.g(200 + a, 200 + b, show);
-        popUp(st, st.el('circle', { r: 15, fill: 'none', stroke: GREEN, 'stroke-width': 5 }, ring));
-        label.textContent = `${hour} o'clock`;
-        say(`${name}. ${hour} o'clock. The long hand is on 12.`);
-      }
-    });
-  }, o => { paper(st, 0, 0, 68, 60, WHITE, o, 16); dayCut(st, k, o, 0.75); }));
-  say(half ? 'Tap a picture. Watch the long hand go half way.' : 'Tap a picture. Watch the clock turn.');
-};
-
-/** Grade 3: past on the green side, to on the purple side. */
-function pastTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, PALE_GREEN);
-  const label = note(st, "3 o'clock", 24), c = clock(st, 200, 222, 118);
-  st.el('path', { d: sector(0, 180, 103), fill: '#d9f5d0' }, c.under);
-  st.el('path', { d: sector(180, 359.9, 103), fill: '#e9e2fb' }, c.under);
-  word(st, 48, 120, 'to', 26, st.svg, '#6b4fc4');
-  word(st, 352, 120, 'past', 26, st.svg, '#047857');
-  c.set(3 * 60);
-  dragHands(st, c, 200, 222, 118, 5, ctx, v => { label.textContent = phrase(v); }, v => {
-    const m = v % 60;
-    say(phrase(v) + (m > 30 ? '. Count the minutes to the next hour.' : m ? '. Count the minutes after the hour.' : '.'));
-  });
-  say('Drag the long hand. Green is past. Purple is to.');
-}
-
-/** Grade 3: cut the hour into four slices. */
-function quarterTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  page(st, CREAM);
-  const label = note(st, 'Tap a slice'), c = clock(st, 130, 204, 96), ui = st.el('g'), pie = st.el('g', {}, c.under);
-  c.set(3 * 60);
-  const board = (time: number) => {
-    ui.replaceChildren();
-    paper(st, 312, 150, 120, 58, INK, ui, 14);
-    word(st, 312, 162, digitalTime(time), 34, ui, WHITE);
-  };
-  ([['quarter past 3', 15], ['half past 3', 30], ['quarter to 4', 45], ["4 o'clock", 60]] as const).forEach(([name, m], i) => {
-    thing(st, 283 + (i % 2) * 62, 236 + Math.floor(i / 2) * 66, 58, 60, name, () => {
-      const time = 3 * 60 + m;
-      ctx.sfx.tick();
-      pie.replaceChildren();
-      const p = st.el('path', { d: '', fill: '#ffd766' }, pie);
-      c.set(3 * 60);
-      void c.to(time, 1100, now => p.setAttribute('d', sector(0, (now - 180) * 6, 84)));
-      board(time);
-      label.textContent = name;
-      const { hour12, minute } = hourMinute(time);
-      say(`${name}. ${i + 1} ${i ? 'quarters' : 'quarter'} of an hour.`, `${name}. ${spokenDigital(hour12, minute, false)}.`);
-    }, o => {
-      paper(st, 0, 0, 56, 58, WHITE, o, 14);
-      const q = cut(st, o);
-      st.el('circle', { r: 20, fill: WHITE, stroke: INK, 'stroke-width': 2 }, q);
-      st.el('path', { d: sector(0, m * 6, 20), fill: GOLD, stroke: INK, 'stroke-width': 2 }, q);
-    });
-  });
-  board(3 * 60);
-  say('An hour has four quarters. Tap a slice.');
-}
-
-const TOPICS: Record<number, Topic[]> = {
-  1: [["O'clock", dayTopic(false)], ['Half past', dayTopic(true)]],
-  3: [['Past and to', pastTopic], ['Quarters', quarterTopic]],
-};
-
-export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
-  const topics = TOPICS[ctx.stage] ?? TOPICS[1];
-  const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
-  out.setAttribute('aria-live', 'polite');
-  const holder = h('div');
-  let st: Stage2D | undefined;
-  const tabs = topics.map(([name], i) => button(name, () => show(i), PLAIN, 'scene-topic'));
-  function show(topic: number) {
-    st?.destroy();
-    const made = st = createStage();
-    const say: Say = (text, voice = text) => { if (!made.alive()) return; out.textContent = text; speak(voice); };
-    holder.replaceChildren(made.root);
-    topics[topic][1](made, ctx, say);
-    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-  }
-  show(0);
-  const el = h('div', { class: 'flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...tabs), holder, out);
-  return { el, destroy: () => st?.destroy() };
-}
-
-// ---------- Challenge ----------
-// The scene never gives the answer away: a wrong try only shakes the clock and puzzles Hoho.
-interface Game {
-  clock: Clock;
-  pip: Hoho;
-  /** Puts the hands back to 12 o'clock. */
-  reset(): void;
-}
-
-/** Grade 1: turn the hands. */
-function turnGame(st: Stage2D, ctx: ToyContext): Game {
-  const { pip } = page(st, BLUE_SKY);
-  const c = clock(st, 200, 222, 122);
-  dragHands(st, c, 200, 222, 122, 30, ctx);
-  return { clock: c, pip, reset: () => void c.to(0, 300, undefined, true) };
-}
-
-/** Grade 3: wind the clock with two cranks. */
-function crankGame(st: Stage2D, ctx: ToyContext): Game {
-  const { pip } = page(st, BLUE_SKY);
-  const c = clock(st, 200, 204, 108);
-  ([['Short hand', 150, 26, 11, HOUR, 60], ['Long hand', 300, 38, 7, LONG, 5]] as const).forEach(([name, x, len, w, col, by]) => {
-    st.el('rect', { x: -w / 2, y: -len / 2, width: w, height: len, rx: w / 2, fill: col, stroke: INK, 'stroke-width': 2 }, cut(st, st.g(x, 356)));
-    ([['−', -46, -1], ['+', 46, 1]] as const).forEach(([sign, dx, dir]) => {
-      const o = st.g(x + dx, 356);
-      o.classList.add('sh-pick');
-      st.el('circle', { class: 'mi-ring', r: 30 }, o);
-      const b = cut(st, o);
-      st.el('circle', { r: 23, fill: '#047857', stroke: INK, 'stroke-width': 2.5 }, b);
-      word(st, 0, 9, sign, 27, b, WHITE);
-      st.el('circle', { r: 28, fill: 'transparent' }, o);
-      tap(o, `${name} ${sign}`, () => { ctx.sfx.tick(); void c.to(c.get() + dir * by, 350, undefined, true); });
-    });
-  });
-  return { clock: c, pip, reset: () => void c.to(0, 300, undefined, true) };
-}
-
-function build(el: HTMLElement, ctx: ToyContext) {
-  const st = createStage();
-  const game = ctx.stage === 1 ? turnGame(st, ctx) : crankGame(st, ctx);
-  // The question sits above the picture, so the empty top of the page is cut off to keep Check in reach.
-  st.svg.setAttribute('viewBox', '0 88 400 312');
-  const root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
-  el.append(root);
-  return { st, game, root, destroy: () => { st.destroy(); root.remove(); } };
-}
-
-export function gameChallenge(el: HTMLElement, q: ClockQuestion, ctx: ToyContext): ChallengeView<number> {
-  const made = build(el, ctx);
-  const { st, game } = made;
-  return {
-    // Check calls this: the scene then shows what the child's answer does.
-    getAnswer: () => {
-      const v = game.clock.get();
-      if (sameTime(q.target, v)) st.win(200, 200, game.pip);
-      else { sad(st, game.pip); shake(st, game.clock.face); }
-      return v;
-    },
-    reset: () => game.reset(),
-    destroy: made.destroy,
-  };
-}
-
-/** "Show me": the hands sweep to the right time. */
-export function gameShow(el: HTMLElement, q: ClockQuestion, ctx: ToyContext): { box: Element; view: View; done: Promise<void> } {
-  const made = build(el, ctx);
-  made.st.root.style.pointerEvents = 'none';
-  return { box: made.root, view: { destroy: made.destroy }, done: made.game.clock.to(q.target, 1500) };
 }

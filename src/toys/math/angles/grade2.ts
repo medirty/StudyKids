@@ -26,7 +26,7 @@ export function lawn(st: Stage2D, p: Page, sky: string) {
   st.el('rect', { x: -900, y: ground, width: W + 1800, height: H + 900, fill: '#86c763' });
   st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.45 });
 }
-function roundTap(st: Stage2D, o: Piece, r: number, label: string, fn: () => void) {
+export function roundTap(st: Stage2D, o: Piece, r: number, label: string, fn: () => void) {
   o.prepend(st.el('circle', { class: 'mi-ring', r: r + 7 }, o));
   st.el('circle', { r: r + 6, fill: 'transparent' }, o);
   return tap(o, label, fn) as Piece;

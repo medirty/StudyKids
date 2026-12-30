@@ -14,9 +14,13 @@ import { COLOUR_HEX, SPIN_COLOURS, type SpinColour } from './shared';
 
 type ViewOf<T extends ChanceView['type']> = Extract<ChanceView, { type: T }>;
 /** What the child chose is kept outside the drawing, so turning the device keeps it. */
-interface State { chosen: string | null; on: Set<number>; busy: boolean }
-interface Round { st: Stage2D; p: Page; q: ChanceQuestion; state: State; ctx: ToyContext }
-interface Scene {
+export interface State {
+  chosen: string | null; on: Set<number>; busy: boolean;
+  /** Grade 3: the painted wheel, the paint in hand and the face the die shows. */
+  parts?: SpinColour[]; brush?: SpinColour; face?: number;
+}
+export interface Round { st: Stage2D; p: Page; q: ChanceQuestion; state: State; ctx: ToyContext }
+export interface Scene {
   answer(): string | null;
   /** Puts the right answer into the picture, for "Show me". */
   solve(): void;
@@ -28,7 +32,7 @@ interface Scene {
 const click = (e: Element) => e.dispatchEvent(new Event('click'));
 
 /** Pictures where exactly one is the answer. */
-function one({ state, ctx, q }: Round, make: (option: string, i: number) => Piece): Scene {
+export function one({ state, ctx, q }: Round, make: (option: string, i: number) => Piece): Scene {
   const all: Piece[] = q.options.map((option, i) => {
     const o = make(option, i);
     o.dataset.role = 'game-pick';
@@ -158,7 +162,7 @@ function mostScene(r: Round): Scene {
   const layer = results(r);
   const n = q.options.length;
   return one(r, (key, i) => {
-    const o = jar(st, 0, key as SpinColour, 0, layer);
+    const o = jar(st, key as SpinColour, 0, layer);
     o.dataset.label = `${key} jar`;
     const off = i - (n - 1) / 2;
     st.place(o, p.tall ? 194 + off * 150 : 424 + off * 92, p.tall ? 374 : 178, 0, p.tall ? 1.5 : 1.2);
@@ -184,18 +188,19 @@ function diffScene(r: Round): Scene {
   });
 }
 
-const SCENES: Partial<Record<ChanceKind, (r: Round) => Scene>> = {
+export type Scenes = Partial<Record<ChanceKind, (r: Round) => Scene>>;
+const SCENES: Scenes = {
   regular: regularScene, outcomes: outcomesScene, count: countScene, most: mostScene, diff: diffScene,
 };
 
 /** One question's picture. Used by Challenge and by "Show me". */
-function build(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext) {
+function build(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext, scenes: Scenes) {
   const st = createStage();
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
   el.append(root);
   const state: State = { chosen: null, on: new Set(), busy: false };
   let page!: Page, scene!: Scene, pip!: ReturnType<typeof guide>;
-  fitted(st, p => { page = p; scene = SCENES[q.kind]!({ st, p, q, state, ctx }); pip = guide(st, p); });
+  fitted(st, p => { page = p; scene = scenes[q.kind]!({ st, p, q, state, ctx }); pip = guide(st, p); });
   return {
     answer: () => scene.answer(),
     solve: () => scene.solve(),
@@ -215,26 +220,26 @@ function build(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext) {
   };
 }
 
-export function grade2Challenge(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext): ChallengeView<string | null> {
-  let view = build(el, q, ctx);
+export function grade2Challenge(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext, scenes = SCENES, isRight = (a: string) => a === q.target): ChallengeView<string | null> {
+  let view = build(el, q, ctx, scenes);
   let acting: Promise<void> | undefined;
   return {
     // Check calls this: the scene then shows what the child's answer does.
     getAnswer: () => {
       const a = view.answer();
-      if (a !== null) acting = view.react(a === q.target);
+      if (a !== null) acting = view.react(isRight(a));
       return a;
     },
     hasAnswer: () => view.answer() !== null,
     // Mode main: the verdict waits until the scene has reacted.
     settle: () => acting,
-    reset: () => { view.destroy(); acting = undefined; view = build(el, q, ctx); },
+    reset: () => { view.destroy(); acting = undefined; view = build(el, q, ctx, scenes); },
     destroy: () => view.destroy(),
   };
 }
 
-export function grade2Show(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext): View {
-  const view = build(el, q, ctx);
+export function grade2Show(el: HTMLElement, q: ChanceQuestion, ctx: ToyContext, scenes = SCENES): View {
+  const view = build(el, q, ctx, scenes);
   view.solve();
   void view.react(true);
   // Pictures in the scene are buttons, so the whole page stops listening.
