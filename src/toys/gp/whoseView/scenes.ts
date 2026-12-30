@@ -1,17 +1,15 @@
-// Whose View? as pop-up book scenes (approved mockup phase2-whoseview-popup.html), grades 2 and 3; grade 1 is in
-// grade1.ts. Explore uses the pack's explore set, Challenge the question. Words live in the pack; drawings live in art.ts.
+// Whose View? as pop-up book scenes (approved mockup phase2-whoseview-popup.html), grade 3; grades 1 and 2 are in
+// grade1.ts and grade2.ts. Explore uses the pack's explore set, Challenge the question. Words live in the pack; drawings live in art.ts.
 // The exported paper helpers are shared with the other GP pop-up toys.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ExploreAll, Explore2, Explore3, ViewAnswer, ViewQuestion } from '../../../packs/gp/whoseView';
+import type { ExploreAll, Explore3, ViewAnswer, ViewQuestion } from '../../../packs/gp/whoseView';
 import { button, h } from '../../../ui/dom';
 import { L } from '../../math/measureIt/art';
 import { tap } from '../../math/measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../../math/measureIt/stage';
 import type { Hoho } from '../../math/mirrorMove/page';
 import {
-  BIKE, BOAT, BROC, C, CHAIR, DOOR, DROP, FIG, HEART, HUTS, INK, JAG,
-  LEAFY, LENS, line, P, PLACE, POOL, POT, RING, SPIDER, STILT_HOME, STORY, SUN,
-  TAPW, THING, THOUGHT, WHO,
+  BIKE, BOAT, C, DROP, FIG, HEART, HUTS, INK, line, P, PLACE, STILT_HOME, TAPW, THING,
 } from './art';
 
 const COLUMN = 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto';
@@ -91,133 +89,6 @@ export function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
   };
 }
 
-// grade 2
-const PROOF: Record<string, { draw: (st: Stage2D, c: Element) => void; show: (p: Page, c: Element) => void }> = {
-  spider: {
-    draw: (st, c) => { popUp(st, art(st, c, SPIDER, 0, 0, 1.7).b); },
-    show: ({ st, ctx, later }, c) => {
-      [[-62, -30], [-68, -6], [-66, 20], [-54, 46], [62, -30], [68, -6], [66, 20], [54, 46]].forEach(([x, y], i) => later(i * 260, () => {
-        const n = st.g(x, y, c);
-        art(st, n, C(0, 0, 12, '#ffcf3f'));
-        word(st, n, 0, 5, i + 1, 15);
-        ctx.sfx.tick();
-      }));
-    },
-  },
-  broccoli: {
-    draw: (st, c) => { popUp(st, art(st, c, BROC, 0, 6, 1.6).b); },
-    show: ({ st }, c) => {
-      ([['girl', 'happy', -110, HEART], ['boy', 'sad', 110, JAG]] as const).forEach(([k, mood, x, icon], n) => {
-        st.play(art(st, c, FIG[k](mood), x, 62, 0.95).b, [{ translate: `${x / 2}px 0` }, { translate: '0 0' }], { duration: 500 });
-        bubble(st, x, -44, 62, 48, b => { art(st, b, icon, -3, 0, 0.8); }, 500 + n * 500, c);
-      });
-    },
-  },
-  plant: {
-    draw: (st, c) => { popUp(st, art(st, c, POT + LEAFY(true), 0, 30, 1.2).b); },
-    show: ({ st }, c) => {
-      c.replaceChildren();
-      art(st, c, SUN, -124, -34);
-      const a = art(st, c, LEAFY(true), -70, 36, 1.2);
-      art(st, c, POT, -70, 36, 1.2);
-      st.play(a.b, [{ scale: '.2' }, { scale: '1' }], { duration: 1400, fill: 'backwards' });
-      art(st, c, P('M-46 -52 H46 V40 H-46Z', '#6b5648'), 74, 14);
-      const d = art(st, c, LEAFY(false), 74, 36, 1.2);
-      art(st, c, POT, 74, 36, 1.2);
-      st.play(d.b, [{ rotate: '-40deg' }, { rotate: '0deg' }], { duration: 1400, fill: 'backwards' });
-    },
-  },
-};
-
-function judge(page: Page, set: Explore2['judge']) {
-  const { st, ctx, say, pip } = page;
-  const tag = st.g(200, 40), scene = st.g(200, 142);
-  let n = 0, busy = false;
-  const show = () => {
-    const j = set.items[n];
-    tag.replaceChildren();
-    art(st, tag, P('M-70 -20 H70 V20 H-70Z', '#fffdf7'));
-    word(st, tag, 0, 7, j.tag, 20);
-    scene.replaceChildren();
-    PROOF[j.id].draw(st, scene);
-    els.forEach(e => press(e, false));
-    say(j.tag, `${j.long} ${set.ask}`);
-  };
-  const els: Art[] = set.answers.map((name, i) => pic(st, i ? 284 : 120, 296, 120, 96, name, 'judge', () => { void answer(i); }, b => {
-    art(st, b, i ? THOUGHT : LENS, 0, -12);
-    word(st, b, 0, 44, name, 17);
-  }));
-  async function answer(i: number) {
-    if (busy) return;
-    const j = set.items[n], el = els[i];
-    ctx.sfx.tick();
-    press(el, true);
-    busy = true;
-    if ((i === 0) !== j.fact) {
-      pip.mood('hmm');
-      say(set.other, set.otherLong);
-      shake(st, el.b);
-      await st.wait(900);
-      if (!st.alive()) return;
-      press(el, false);
-      busy = false;
-      return;
-    }
-    pip.mood('calm');
-    PROOF[j.id].show(page, scene);
-    await st.wait(2400);
-    if (!st.alive()) return;
-    st.win(200, 120, pip);
-    ctx.sfx.success();
-    say(`${set.answers[i]}!`, j.why);
-    if (n === set.items.length - 1) { ctx.celebrate(); return; }
-    await st.wait(2600);
-    if (!st.alive()) return;
-    n++;
-    pip.mood('calm');
-    busy = false;
-    show();
-  }
-  show();
-}
-
-function meeting(page: Page, set: Explore2['meeting']) {
-  const { st, ctx, say, later } = page;
-  const tell = finisher(page, 322, 190);
-  const names = ['mayor', 'builder'] as const;
-  const who = names.map((k, i) => {
-    const x = i ? 170 : 70, f = art(st, st.svg, FIG[k]('happy'), x, 230, 1.15);
-    bubble(st, x, 96, 80, 70, c => { art(st, c, POOL); }, 400 + i * 900);
-    later(400 + i * 900, () => hop(st, f.b));
-    return f;
-  });
-  art(st, st.svg, P('M-118 0 H118 L108 16 H-108Z M-90 16 V44 M90 16 V44', '#c98b52'), 150, 224);
-  const seat = st.g(322, 240);
-  const waves = art(st, st.svg, line('M-16 0 q8 -9 16 0 t16 0', '#4fb3ea', 4), 322, 148);
-  forever(st, waves.b, [{ opacity: 0.15, translate: '0 6px' }, { opacity: 1, translate: '0 -4px' }], 900, { direction: 'alternate' });
-  let found = false;
-  const chair = pic(st, 0, -30, 90, 96, set.chair, 'who', () => {
-    if (found) return;
-    found = true;
-    ctx.sfx.tick();
-    seat.replaceChildren();
-    waves.remove();
-    const c = art(st, seat, FIG.kid('happy'), 0, 0, 1.1);
-    art(st, seat, RING, 0, -14, 1.1);
-    st.play(c.b, [{ translate: '70px -30px' }, { translate: '0 0' }], { duration: 600 });
-    bubble(st, 316, 96, 104, 80, b => {
-      art(st, b, P('M-40 8 H40 V22 H-40Z', '#8fd0ee'));
-      const k = art(st, b, FIG.girl('happy'), 0, 16, 0.5);
-      art(st, b, RING, 0, 8, 0.6);
-      forever(st, k.b, [{ translate: '-10px 0' }, { translate: '10px 0' }], 800, { direction: 'alternate' });
-    }, 500);
-    later(900, () => who.forEach((f, i) => { f.b.innerHTML = FIG[names[i]]('calm'); hop(st, f.b); }));
-    tell(set.short, set.long, true);
-  }, b => { art(st, b, CHAIR); word(st, b, 4, -6, '?', 34); }, seat);
-  chair.removeAttribute('aria-pressed');
-  say(set.ask, set.askLong);
-}
-
 // grade 3
 const places = (st: Stage2D, names: string[], y: number, lit?: number) => names.map((name, i) => {
   const o = st.g(104 + i * 192, y);
@@ -264,11 +135,7 @@ function compare(page: Page, set: Explore3) {
 
 export type Topic = [name: string, sky: string, floor: string, height: number, build: (page: Page) => void];
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const two = set[2];
-  const topics: Topic[] = ctx.stage === 2
-      ? [[two.judge.tab, '#f7efd6', '#e3c79a', 380, p => judge(p, two.judge)], [two.meeting.tab, '#c9ecf7', '#cfe3a4', 350, p => meeting(p, two.meeting)]]
-      : [[set[3].tab, '#c9ecf7', '#cfe3a4', 380, p => compare(p, set[3])]];
-  return scenePages(el, ctx, topics);
+  return scenePages(el, ctx, [[set[3].tab, '#c9ecf7', '#cfe3a4', 380, p => compare(p, set[3])]]);
 }
 
 /** One pop-up page per topic, with tabs when there are several. */
@@ -350,7 +217,7 @@ export function challenge<A>(el: HTMLElement, right: (answer: A) => boolean, ctx
   };
 }
 
-/** Grade 2: drag a picture, or tap it then tap the place. */
+/** A sorting game for the other pop-up toys: drag a picture, or tap it then tap the place. */
 interface Card { id: string; name: string; say?: string; draw: (b: SVGElement) => void }
 export function sorting(s: Scene, cards: Card[], bins: { id: string; label: string; icon: string }[], home: (i: number) => [number, number], w: number, ht: number, binY: number, right: Record<string, string>): Play {
   const { st, ctx, say, pip, busy } = s;
@@ -424,50 +291,6 @@ export function sorting(s: Scene, cards: Card[], bins: { id: string; label: stri
   };
 }
 
-/** Grade 2: fact or opinion? */
-function factSort(el: HTMLElement, q: Kind<'factOpinion'>, ctx: ToyContext): Answer {
-  const story = q.items.map(i => i.label).join(' ');
-  return challenge(el, a => isRight(q, a), ctx, '#f7efd6', '#e3c79a', 420, story, s => sorting(s,
-    q.items.map(item => {
-      const [short, markup] = THING[item.label];
-      return {
-        id: item.id, name: item.label, say: item.label,
-        draw: b => {
-          art(s.st, b, `<rect x="-75" y="-46" width="150" height="92" rx="12" fill="#fffdf7" ${L}/>`);
-          art(s.st, b, markup, 0, -8, 0.85);
-          word(s.st, b, 0, 38, short, 15);
-        },
-      };
-    }),
-    q.bins.map(b => ({ id: b.id, label: b.label, icon: b.id === 'fact' ? LENS : THOUGHT })),
-    i => [102 + (i % 2) * 196, 66 + (i > 1 ? 104 : 0)], 150, 92, 312, q.correct));
-}
-
-/** Grade 2: who spoke, and who was not asked? */
-function whoMissing(el: HTMLElement, q: Kind<'missing'>, ctx: ToyContext): Answer {
-  const story = q.lines.join(' ');
-  return challenge(el, a => isRight(q, a), ctx, '#c9ecf7', '#cfe3a4', 420, story, s => {
-    const { st, say } = s;
-    const thing = art(st, st.svg, STORY[q.emoji] ?? DOOR, 330, 96, 1.5);
-    popUp(st, thing.b);
-    // The speakers are the ones quoted in the story lines.
-    q.lines.slice(1).forEach((text, i) => {
-      const [who, quote] = text.split(': '), x = 62 + i * 140, f = art(st, st.svg, WHO[who][1]('calm'), x, 142, 0.85);
-      bubble(st, x, 42, 64, 50, c => { art(st, c, STORY[q.emoji] ?? DOOR, 0, 0, 0.7); }, 500 + i * 1100);
-      void st.wait(500 + i * 1100).then(() => { if (st.alive()) { f.b.innerHTML = WHO[who][1]('happy'); hop(st, f.b); } });
-      f.setAttribute('aria-label', `${who} says ${quote}`);
-    });
-    say(q.lines[0]);
-    return sorting(s,
-      q.items.map(item => {
-        const [name, fig] = WHO[item.label];
-        return { id: item.id, name: item.label, say: item.label, draw: b => { art(st, b, fig('calm'), 0, 24, 0.75); word(st, b, 0, 40, name, 12); } };
-      }),
-      q.bins.map(b => ({ id: b.id, label: b.label, icon: b.id === 'spoke' ? P('M-22 -18 H22 V10 H4 L-6 22 L-6 10 H-22Z', '#fffdf7') : '<text y="14" font-size="46" fill="#3a2a24">?</text>' })),
-      i => [50 + i * 100, 208], 92, 96, 330, q.correct);
-  });
-}
-
 /** Grade 3: watch both places, then tap the 2 pictures that answer the question. */
 function twoPlaces(el: HTMLElement, q: Kind<'same' | 'differ'>, ctx: ToyContext): Answer {
   const lines = q.lines.map(text => {
@@ -530,7 +353,5 @@ function twoPlaces(el: HTMLElement, q: Kind<'same' | 'differ'>, ctx: ToyContext)
 }
 
 export function sceneChallenge(el: HTMLElement, q: ViewQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'factOpinion') return factSort(el, q as Kind<'factOpinion'>, ctx);
-  if (q.kind === 'missing') return whoMissing(el, q as Kind<'missing'>, ctx);
   return twoPlaces(el, q as Kind<'same' | 'differ'>, ctx);
 }

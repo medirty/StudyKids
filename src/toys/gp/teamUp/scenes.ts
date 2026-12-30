@@ -1,19 +1,18 @@
-// Team Up, grades 2 and 3, as pop-up book scenes (approved mockup phase2-teamup-popup.html). The picture is
-// the button and the voice reads the words. Grade 1 is in grade1.ts. Explore words live in the pack, drawings in art.ts.
+// Team Up, grade 3, as pop-up book scenes (approved mockup phase2-teamup-popup.html). The picture is
+// the button and the voice reads the words. Grades 1 and 2 are in grade1.ts and grade2.ts. Explore words live in the pack, drawings in art.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore2, Explore3, ExploreAll, TeamAnswer, TeamQuestion } from '../../../packs/gp/teamUp';
+import type { Explore3, ExploreAll, TeamAnswer, TeamQuestion } from '../../../packs/gp/teamUp';
 import { L } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
-  art, bubble, challenge, finisher, forever, popUp, press, only, scenePages, shake, sorting, word,
+  art, bubble, challenge, finisher, forever, popUp, press, scenePages, shake, word,
   hop,
   type Art, type Page, type Play, type Topic,
 } from '../whoseView/scenes';
 import { card } from '../questionQuest/art';
 import { tile } from '../sourceSleuth/scenes';
 import {
-  APPLE, at, BIN_ART, BIRD, block, BUS, C, DROP, DUCK, EAR, FACE, FIG, HEART, line, P, PIN_ART,
-  SCENES, SCRIBBLE, SORT_ART, SPARK, SPEECH, SPROUT, TREE, txt, YES,
+  APPLE, at, BIRD, C, DROP, FACE, FIG, HEART, line, P, PIN_ART, SCENES, SPARK, SPROUT, TREE, txt, YES,
 } from './art';
 
 export const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
@@ -23,103 +22,6 @@ export const paper = (st: Stage2D, parent: Element, markup: string, x: number, y
   return a;
 };
 export const board = (w: number, ht: number) => card(w, ht, '#fffdf7', 20) + C(-w / 2 + 14, -ht / 2 + 12, 5, '#e8413a') + C(w / 2 - 14, -ht / 2 + 12, 5, '#4fb3ea');
-
-// ---------- grade 2 Explore 1: pick who listens, then pick a voice and watch the face ----------
-function whoListens(page: Page, set: Explore2['listen']) {
-  const { st, ctx, say, pip, later } = page;
-  const top = st.g(0, 0);
-  let who: number | null = null, voice: number | null = null, run = 0;
-  const VOICE = { playful: SPEECH(txt('Beep!', 18, 0, 2)), polite: SPEECH(at(0, -6, 0.9, HEART)) };
-  function paint() {
-    const mine = ++run;
-    top.replaceChildren();
-    const reaction = who !== null && voice !== null ? set.reactions[who][voice] : null;
-    paper(st, top, FIG.kid('happy'), 84, 262, 1.8);
-    if (who !== null) {
-      const id = set.who[who].id;
-      paper(st, top, FIG[id](reaction?.mood === 'hmm' ? 'calm' : 'happy'), 316, 262, id === 'teacher' ? 2.1 : 1.4);
-    }
-    if (voice !== null) {
-      const playful = voice === 0;
-      bubble(st, 130, 82, 150, 80, c => { paper(st, c, BUS, 0, 0, playful ? 1.25 : 0.9); }, 0, top);
-    }
-    if (reaction) {
-      bubble(st, 300, 82, 130, 66, c => { word(st, c, 0, 8, reaction.short, 22); }, 600, top);
-      if (reaction.mood === 'happy') later(900, () => { if (mine === run) paper(st, top, HEART, 240, 176, 1.1); });
-    }
-  }
-  function tell() {
-    paint();
-    if (who === null) return say(set.needWho.short, set.needWho.long);
-    if (voice === null) return say(set.needVoice.short, set.needVoice.long);
-    const reaction = set.reactions[who][voice];
-    pip.mood(reaction.mood === 'happy' ? 'happy' : 'calm');
-    say(reaction.short, `${set.voices[voice].words} ${reaction.long}`);
-  }
-  const listeners: Art[] = set.who.map((l, i) => tile(st, 130 + i * 140, 354, 124, 116, [l.name, at(0, 28, 0.7, FIG[l.id]('happy'))], l.name, 'listener', () => {
-    who = i;
-    ctx.sfx.tick();
-    only(listeners, i);
-    tell();
-  }));
-  const voices: Art[] = set.voices.map((v, i) => tile(st, 130 + i * 140, 480, 124, 100, [v.name, VOICE[v.id]], v.name, 'voice', () => {
-    voice = i;
-    ctx.sfx.tick();
-    only(voices, i);
-    tell();
-  }, '#f6e3bd'));
-  paint();
-  say(set.intro.short, set.intro.long);
-}
-
-// ---------- grade 2 Explore 2: everyone talks, or one talks and the others listen ----------
-function bridge(page: Page, set: Explore2['bridge']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 200, 200);
-  const top = st.g(0, 0);
-  const COLOURS = ['#e8413a', '#ffcf3f', '#62c24c', '#4fb3ea'];
-  const DRAW = { all: at(-10, -6, 1, SCRIBBLE()) + at(12, 10, 0.7, SCRIBBLE()), turns: at(-20, 0, 0.8, EAR) + at(14, -4, 0.6, SPEECH('')) };
-  let run = 0;
-  function paint(way: 'all' | 'turns' | null) {
-    const mine = ++run;
-    top.replaceChildren();
-    art(st, top, P('M-200 0 H-96 V60 H-200Z M96 0 H200 V60 H96Z', '#9a6038') + P('M-96 34 q24 -12 48 0 t48 0 t48 0 t48 0 V60 H-96Z', '#4fb3ea'), 200, 300);
-    (['girl', 'boy', 'baby'] as const).forEach((who, i) => paper(st, top, FIG[who](way === 'all' ? 'sad' : 'happy'), [30, 362, 80][i], 298, i === 2 ? 0.9 : 1.1, i * 80));
-    if (way === 'all') {
-      [[86, 90], [200, 62], [314, 90]].forEach(([x, y], i) => bubble(st, x, y, 130, 76, c => { paper(st, c, SCRIBBLE(), 0, 0, 1.1); }, i * 120, top));
-      COLOURS.slice(0, 3).forEach((colour, i) => later(500 + i * 200, () => {
-        if (mine !== run) return;
-        const piece = paper(st, top, block(colour), 130 + i * 70, 286);
-        later(500, () => { if (mine === run) void st.go(piece, 140 + i * 60, 340, { r: [-50, 30, 70][i], ms: 500, ease: 'ease-in' }); });
-      }));
-    }
-    if (way === 'turns') {
-      let talk: Element | undefined;
-      COLOURS.forEach((colour, i) => later(i * 900, () => {
-        if (mine !== run) return;
-        paper(st, top, block(colour), 130 + i * 47, 292);
-        ctx.sfx.tick();
-        talk?.remove();
-        const k = i % 3;
-        talk = bubble(st, [86, 314, 120][k], k === 2 ? 130 : 200, 100, 70, c => { paper(st, c, block(colour), 0, 0, 0.8); }, 0, top);
-      }));
-      later(3900, () => {
-        if (mine !== run) return;
-        paper(st, top, DUCK, 200, 252, 1.1);
-        tell(set.done.short, set.done.long, true);
-      });
-    }
-  }
-  const els: Art[] = set.ways.map((way, i) => tile(st, 130 + i * 140, 426, 128, 108, [way.name, DRAW[way.id]], way.name, 'way', () => {
-    only(els, i);
-    ctx.sfx.tick();
-    paint(way.id);
-    pip.mood(way.id === 'turns' ? 'happy' : 'hmm');
-    say(way.short, way.long);
-  }));
-  paint(null);
-  say(set.intro.short, set.intro.long);
-}
 
 // ---------- grade 3 Explore 1: each idea said politely joins the poster ----------
 function planBoard(page: Page, set: Explore3['plan']) {
@@ -192,44 +94,14 @@ function askGarden(page: Page, set: Explore3['garden']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 2
-    ? [[two.listen.tab, '#f7e4f0', '#e3c79a', 590, p => whoListens(p, two.listen)], [two.bridge.tab, '#c9ecf7', '#cfe3a4', 540, p => bridge(p, two.bridge)]]
-    : [[three.plan.tab, '#fff1d8', '#e3c79a', 540, p => planBoard(p, three.plan)], [three.garden.tab, '#c9ecf7', '#cfe3a4', 590, p => askGarden(p, three.garden)]];
+  const three = set[3];
+  const topics: Topic[] = [[three.plan.tab, '#fff1d8', '#e3c79a', 540, p => planBoard(p, three.plan)], [three.garden.tab, '#c9ecf7', '#cfe3a4', 590, p => askGarden(p, three.garden)]];
   return scenePages(el, ctx, topics);
 }
 
 // ---------- Challenge ----------
 type Kind<K> = TeamQuestion & { kind: K };
 type Answer = ChallengeView<TeamAnswer>;
-
-/** Grade 2: drag (or tap, then tap) each picture into one of two boxes. */
-function twoBoxes(el: HTMLElement, q: Kind<'whyListen' | 'kindFix' | 'order' | 'match'>, ctx: ToyContext): Answer {
-  const right = (a: TeamAnswer) => a !== null && typeof a === 'object' && !Array.isArray(a) && q.items.every(i => a[i.id] === q.correct[i.id]);
-  const story = `${q.lines[0]} ${q.prompt}`;
-  return challenge<TeamAnswer>(el, right, ctx, '#f7e4f0', '#cfe3a4', 520, story, s => {
-    const { st, say } = s;
-    const [title, markup] = SCENES[q.lines[0]];
-    art(st, st.svg, card(260, 66, '#fffdf7', 22), 200, 42);
-    popUp(st, art(st, st.svg, markup, 100, 44, 0.8).b);
-    word(st, st.svg, 224, 48, title, 17);
-    say('Sort the pictures.', story);
-    return sorting(s,
-      q.items.map(item => {
-        const [short, draw] = SORT_ART[item.label];
-        return {
-          id: item.id, name: item.label, say: item.label,
-          draw: b => {
-            art(st, b, card(88, 104, '#fffdf7', 14));
-            art(st, b, draw, 0, -12, 0.8);
-            word(st, b, 0, 42, short, 12);
-          },
-        };
-      }),
-      q.bins.map(b => ({ id: b.id, label: b.label, icon: BIN_ART[b.id] })),
-      i => [55 + i * 97, 144], 94, 108, 366, q.correct) as Play<TeamAnswer>;
-  });
-}
 
 /** Grade 3: pin 2 of 4 pictures on the team board. */
 function pinTwo(el: HTMLElement, q: Kind<'plan' | 'polite' | 'facts' | 'summary'>, ctx: ToyContext): Answer {
@@ -288,6 +160,5 @@ function pinTwo(el: HTMLElement, q: Kind<'plan' | 'polite' | 'facts' | 'summary'
 }
 
 export function sceneChallenge(el: HTMLElement, q: TeamQuestion, ctx: ToyContext): Answer {
-  if ('items' in q) return twoBoxes(el, q as Kind<'whyListen' | 'kindFix' | 'order' | 'match'>, ctx);
   return pinTwo(el, q as Kind<'plan' | 'polite' | 'facts' | 'summary'>, ctx);
 }

@@ -1,8 +1,7 @@
 // Source Sleuth as pop-up book scenes (approved mockup phase2-sourcesleuth-popup.html). The picture is
 // the button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore2, Explore3, ExploreAll, SleuthAnswer, SleuthQuestion } from '../../../packs/gp/sourceSleuth';
-import { friend } from '../../math/measureIt/art';
+import type { Explore3, ExploreAll, SleuthAnswer, SleuthQuestion } from '../../../packs/gp/sourceSleuth';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
   art, bubble, challenge, finisher, forever, hop, HOP, pic, popUp, press, only, scenePages, shake, word,
@@ -12,8 +11,8 @@ import { C, CLOUD, DROP, HEART, LEAFY, line, P, POT } from '../whoseView/art';
 import { card } from '../questionQuest/art';
 import { wrap } from '../questionQuest/scenes';
 import {
-  BAKER, BREAD, BULB, CHECKED, DOC, EXPERT, FACT_ART, FISH_ART, FRIEND, GARDENER, PLANET,
-  PROOF_ART, RAINBOW, SNOW, SOURCE_ART, SUBJECT_ART, SWIM, TAG, TOPIC_PICTURE, UNKNOWN,
+  BAKER, BREAD, DOC, FACT_ART, FISH_ART, FRIEND, GARDENER, PLANET,
+  PROOF_ART, RAINBOW, SNOW, SWIM, TOPIC_PICTURE,
   VOLCANO, WARM_EGG, YES, type Pictured,
 } from './art';
 
@@ -73,77 +72,6 @@ export const PEOPLE: Record<string, { figure: string; work: (st: Stage2D, c: Ele
     },
   },
 };
-
-// ---------- grade 2 Explore: a funny message, fixed by switching the three clues on ----------
-const WING = P('M0 0 C-20 -40 -66 -38 -62 -8 C-52 -2 -44 6 -38 -2 C-30 8 -20 4 -16 -4 C-10 6 -4 4 0 0Z', '#fffdf7');
-const CLUE_ART: Record<string, string> = { knows: BULB, checked: CHECKED, named: TAG };
-
-function fixMessage(page: Page, set: Explore2) {
-  const { st, ctx, say, later } = page;
-  const tell = finisher(page, 200, 170);
-  const on = set.clues.map(() => false);
-  art(st, st.svg, card(340, 262, '#fffdf7', 24), 200, 152);
-  word(st, st.svg, 222, 66, set.message, 17);
-  const elephant = friend('Elephant', 'calm', 0.62);
-  const half = (y: number, ht: number) => `<svg x="-70" y="${y}" width="140" height="${ht}" viewBox="-70 ${y} 140 ${ht}" overflow="hidden">${elephant}</svg>`;
-  const wings = st.g(0, 0), low = art(st, st.svg, half(-76, 78), 152, 248), up = art(st, st.svg, half(-156, 80), 152, 248);
-  const writer = st.g(318, 214), whole = art(st, st.svg, elephant, 152, 248);
-  // two loose halves until someone checks it, then one whole elephant (no seam)
-  const pieces = (joined: boolean) => {
-    up.style.display = low.style.display = joined ? 'none' : '';
-    whole.style.display = joined ? '' : 'none';
-  };
-  const check = () => {
-    pieces(false);
-    if (!on[1]) return void st.go(up, 188, 236, { r: 14, ms: 600 });
-    void st.go(up, 152, 248, { ms: 600 });
-    later(600, () => { if (on[1]) pieces(true); });
-  };
-  const flaps = () => {
-    wings.replaceChildren();
-    if (on[0]) return;
-    [[110, 1], [196, -1]].forEach(([x, d]) => {
-      const w = art(st, wings, d > 0 ? WING : `<g transform="scale(-1 1)">${WING}</g>`, x, 176);
-      popUp(st, w.b);
-      rock(st, w, 16, 240);
-    });
-  };
-  const author = () => {
-    writer.replaceChildren();
-    if (on[2]) {
-      popUp(st, art(st, writer, EXPERT, 0, 14, 1.3).b);
-      art(st, writer, card(86, 30, '#ffcf3f', 8), 0, 32);
-      word(st, writer, 0, 37, set.author, 16);
-    } else {
-      art(st, writer, UNKNOWN, 0, 14, 1.3).b.style.opacity = '.35';
-      word(st, writer, 0, 37, set.nobody, 18);
-    }
-  };
-  const actions = [flaps, check, author];
-  const face = (b: Element, i: number) => {
-    b.replaceChildren();
-    art(st, b, card(96, 120, on[i] ? '#e5f6ea' : '#e9e4da', 20));
-    const d = art(st, b, CLUE_ART[set.clues[i].id], 0, -20, 1.1);
-    if (!on[i]) d.b.style.opacity = '.45';
-    art(st, b, card(52, 24, on[i] ? '#62c24c' : '#c9d3da', 12), 0, 22);
-    art(st, b, C(0, 0, 10, '#fffdf7'), on[i] ? 13 : -13, 22);
-    word(st, b, 0, 52, set.clues[i].name, 14);
-  };
-  let won = false;
-  set.clues.forEach((clue, i) => {
-    const o: Art = pic(st, 108 + i * 112, 366, 100, 128, clue.name, 'clue', () => {
-      on[i] = !on[i];
-      press(o, on[i]);
-      ctx.sfx.tick();
-      face(o.b, i);
-      actions[i]();
-      say(clue.name, on[i] ? clue.on : clue.off);
-      if (!won && on.every(Boolean)) { won = true; later(2800, () => tell(set.done.short, set.done.long, true)); }
-    }, b => face(b, i));
-  });
-  actions.forEach(a => a());
-  say(set.intro.short, set.intro.long);
-}
 
 // ---------- grade 3 Explore, page 1: lay the website on the book, what both say lights up ----------
 const SLOT = [[-36, -48], [36, -48], [-36, 44], [36, 44]];
@@ -297,8 +225,7 @@ function proofDays(page: Page, set: Explore3['proof']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const topics: Topic[] = ctx.stage === 2 ? [['', '#c9ecf7', '#cfe3a4', 520, p => fixMessage(p, set[2])]]
-      : [[set[3].sources.tab, '#c9ecf7', '#cfe3a4', 500, p => twoPages(p, set[3].sources)], [set[3].proof.tab, '#c9ecf7', '#cfe3a4', 500, p => proofDays(p, set[3].proof)]];
+  const topics: Topic[] = [[set[3].sources.tab, '#c9ecf7', '#cfe3a4', 500, p => twoPages(p, set[3].sources)], [set[3].proof.tab, '#c9ecf7', '#cfe3a4', 500, p => proofDays(p, set[3].proof)]];
   return scenePages(el, ctx, topics);
 }
 
@@ -310,43 +237,6 @@ type Answer = ChallengeView<SleuthAnswer>;
 function listen(s: Scene, short: string, long: string) {
   s.say(short, long);
   read(s.ctx, long);
-}
-
-/** Grade 2: tap the 2 sources you can trust. */
-function trustPick(el: HTMLElement, q: Kind<'trust'>, ctx: ToyContext): Answer {
-  const right = (a: SleuthAnswer) => Array.isArray(a) && a.length === q.targets.length && q.targets.every(t => a.includes(t));
-  return challenge<SleuthAnswer>(el, right, ctx, '#f7efd6', '#e3c79a', 500, q.prompt, s => {
-    const { st, pip, busy } = s;
-    art(st, st.svg, card(180, 112, '#fff1d8', 54), 200, 66);
-    popUp(st, art(st, st.svg, SUBJECT_ART[q.topic], 200, 58, 1.1).b);
-    word(st, st.svg, 200, 114, q.topic, 18);
-    const got: number[] = [];
-    const els: Art[] = q.options.map((text, i) => tile(st, 108 + (i % 2) * 186, 204 + (i >> 1) * 142, 172, 134, SOURCE_ART[text], text, 'choice', () => {
-      if (busy()) return;
-      const n = got.indexOf(i);
-      if (n >= 0) got.splice(n, 1);
-      else { got.push(i); if (got.length > 2) got.shift(); }
-      s.ctx.sfx.tick();
-      els.forEach((e, j) => press(e, got.includes(j)));
-      listen(s, 'Tap 2 to trust.', text);
-    }, '#fffdf7', 1.1));
-    s.say('Tap 2 to trust.', q.prompt);
-    const clear = () => { got.length = 0; els.forEach(e => press(e, false)); };
-    return {
-      has: () => got.length === 2,
-      answer: () => got.map(i => q.options[i]),
-      async act(correct, tries) {
-        if (correct) { got.forEach(i => { stamp(st, els[i], YES, 62, -48); hop(st, els[i].b); }); st.win(200, 240, pip); return; }
-        pip.mood('hmm');
-        got.filter(i => !q.targets.includes(q.options[i])).forEach(i => shake(st, els[i].b));
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<SleuthAnswer>;
-  });
 }
 
 /** Grade 3: the fact seen in both sources, or the best proof. */
@@ -401,8 +291,7 @@ function proofPick(el: HTMLElement, q: Kind<'twoSources' | 'proof'>, ctx: ToyCon
   });
 }
 
-/** Grades 2 and 3 (grade 1 is in grade1.ts). */
+/** Grade 3 (grades 1 and 2 are in grade1.ts and grade2.ts). */
 export function sceneChallenge(el: HTMLElement, q: SleuthQuestion, ctx: ToyContext): Answer {
-  if (q.kind === 'trust') return trustPick(el, q as Kind<'trust'>, ctx);
   return proofPick(el, q as Kind<'twoSources' | 'proof'>, ctx);
 }

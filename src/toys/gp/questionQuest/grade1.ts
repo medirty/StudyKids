@@ -15,7 +15,7 @@ type Fit = Parameters<Parameters<typeof fitted>[1]>[0];
 type Box = [x: number, y: number, w: number, ht: number];
 
 /** Sky and floor reach the screen edges; the box sits in the middle, as large as the screen allows. */
-function room(st: Stage2D, p: Fit, sky: string, floor: string, [x, y, w, ht]: Box, ground: number, below: number) {
+export function room(st: Stage2D, p: Fit, sky: string, floor: string, [x, y, w, ht]: Box, ground: number, below: number) {
   const top = 30, bottom = p.H - below; // a margin above and room for Hoho below
   const s = Math.min((p.W - 8) / w, (bottom - top) / ht);
   const tx = (p.W - w * s) / 2 - x * s, ty = top + (bottom - top - ht * s) / 2 - y * s;

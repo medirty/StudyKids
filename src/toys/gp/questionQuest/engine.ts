@@ -4,6 +4,7 @@ import { packOf } from '../../../core/contentPack';
 import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
+import { grade2Challenge, grade2Explore } from './grade2';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { QuestQuestion, QuestAnswer };
@@ -15,7 +16,8 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
-  return ctx.stage === 1 ? grade1Explore(el, ctx, set[1]) : sceneExplore(el, ctx, set);
+  if (ctx.stage === 1) return grade1Explore(el, ctx, set[1]);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
 }
 
 function frame(el: HTMLElement, q: QuestQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -35,7 +37,10 @@ export const questionQuestEngine: ToyEngine<QuestQuestion, QuestAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-questionquest-popup.html
-  renderChallenge: (el, q, ctx) => (q.kind === 'question' ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
+  renderChallenge: (el, q, ctx) => {
+    if (q.kind === 'question') return grade1Challenge(el, q, ctx);
+    return q.kind === 'fits' ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx);
+  },
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;

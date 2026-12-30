@@ -1,15 +1,15 @@
 // Question Quest as pop-up book scenes (approved mockup phase2-questionquest-popup.html). The picture is
 // the button and the voice reads the words. Explore words live in the pack, drawings in art.ts.
-// Grades 2 and 3 are played here; grade 1 (grade1.ts) shares these drawings.
+// Grade 3 is played here; grade 1 (grade1.ts) and grade 2 (grade2.ts) share these drawings.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore2, Explore3, ExploreAll, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
+import type { Explore3, ExploreAll, QuestAnswer, QuestQuestion } from '../../../packs/gp/questionQuest';
 import { L, friend, ART } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
   art, bubble, challenge, finisher, forever, hop, HOP, pic, popUp, press, only, scenePages, shake, word,
-  type Art, type Page, type Play, type Scene, againSign } from '../whoseView/scenes';
-import { C, CLOUD, DOOR, DROP, FISH, HEART, INK, line, POOL, SPROUT, SUN } from '../whoseView/art';
-import { BASKET, BEE, BREAD, card, COW, DUCK, MILK, MOON, SNOW, TICK, TOPIC_ART, TREE } from './art';
+  type Art, type Page, type Play, type Scene } from '../whoseView/scenes';
+import { C, DOOR, DROP, FISH, HEART, INK, line, POOL, SUN } from '../whoseView/art';
+import { BASKET, BEE, BREAD, card, MILK, MOON, SNOW, TICK, TOPIC_ART, TREE } from './art';
 
 /** Sentences lose their mark on the cards and balloons, so reading them never gives the answer away. */
 export const bare = (text: string) => text.replace(/[?.]$/, '');
@@ -31,12 +31,11 @@ export const heard = (st: Stage2D, ctx: ToyContext, text: string) =>
   ctx.autoRead ? new Promise<void>(r => setTimeout(r, 1500 + text.length * 85)) : st.wait(1500);
 
 // ---------- small moving pictures ----------
-const swim = (st: Stage2D, e: Art) => forever(st, e.b, [{ translate: '-8px 0' }, { translate: '8px -3px' }], 900, { direction: 'alternate' });
+export const swim = (st: Stage2D, e: Art) => forever(st, e.b, [{ translate: '-8px 0' }, { translate: '8px -3px' }], 900, { direction: 'alternate' });
 const beat = (st: Stage2D, e: Art) => forever(st, e.b, [{ scale: '.8' }, { scale: '1.15' }], 600, { direction: 'alternate' });
 const rise = (st: Stage2D, e: Art, ms = 1400) => forever(st, e.b, [{ translate: '0 8px', opacity: 0 }, { opacity: 1 }, { translate: '0 -14px', opacity: 0 }], ms);
-const fall = (st: Stage2D, e: Art, ms = 1300, delay = 0) => forever(st, e.b, [{ translate: '0 -10px', opacity: 0 }, { opacity: 1 }, { translate: '0 14px', opacity: 0 }], ms, { delay });
-const rock = (st: Stage2D, e: Art, d = 8, ms = 500) => forever(st, e.b, [{ rotate: `${-d}deg` }, { rotate: `${d}deg` }], ms, { direction: 'alternate' });
-const flake = (st: Stage2D, c: Element, x: number, y: number, delay = 0) => fall(st, art(st, c, line('M-6 0 H6 M0 -6 V6 M-4 -4 L4 4 M-4 4 L4 -4', '#4fb3ea', 2), x, y), 1300, delay);
+export const fall = (st: Stage2D, e: Art, ms = 1300, delay = 0) => forever(st, e.b, [{ translate: '0 -10px', opacity: 0 }, { opacity: 1 }, { translate: '0 14px', opacity: 0 }], ms, { delay });
+export const rock = (st: Stage2D, e: Art, d = 8, ms = 500) => forever(st, e.b, [{ rotate: `${-d}deg` }, { rotate: `${d}deg` }], ms, { direction: 'alternate' });
 const zz = (st: Stage2D, c: Element, x: number, y: number) => rise(st, art(st, c, `<text font-size="20" fill="${INK}">z z</text>`, x, y));
 const cat = (st: Stage2D, c: Element, x: number, y: number, k = 0.3) => art(st, c, buddy('Cat', 'calm', k), x, y);
 const elephant = (st: Stage2D, c: Element, x: number, y: number, k: number) => art(st, c, buddy('Elephant', 'calm', k), x, y);
@@ -95,73 +94,6 @@ export const MARKS: Record<string, Mark> = {
     },
   },
 };
-
-// ---------- grade 2 Explore: each balloon is a picture question, spoken when tapped ----------
-const HEROES: Record<string, string> = { snow: SNOW, ducks: DUCK, cows: COW };
-const BALLOONS: Record<string, (st: Stage2D, c: Element) => void> = {
-  made: (st, c) => { art(st, c, CLOUD, -10, -10, 0.75); [-26, -6, 14].forEach((x, i) => flake(st, c, x, 16, i * 400)); art(st, c, SNOW, 38, 4, 0.7); },
-  swim: (st, c) => { swim(st, art(st, c, DUCK, 0, -4, 0.9)); art(st, c, line('M-44 14 q11 -9 22 0 t22 0 t22 0 t22 0', '#4fb3ea', 4)); },
-  eat: (st, c) => { rock(st, art(st, c, COW, -22, -2, 0.85), 9, 600); art(st, c, SPROUT, 28, 4, 1.1); },
-  cold: (st, c) => { rock(st, art(st, c, SNOW, -20, 0, 0.85), 7, 120); flake(st, c, 22, -6); flake(st, c, 40, 6, 500); },
-  fly: (st, c) => {
-    const d = art(st, c, DUCK, -4, 0, 0.85);
-    forever(st, d.b, [{ translate: '-14px 8px', rotate: '0deg' }, { translate: '14px -10px', rotate: '-14deg' }], 1100, { direction: 'alternate' });
-    art(st, c, CLOUD, 34, -10, 0.35);
-  },
-  milk: (st, c) => { art(st, c, COW, -24, 0, 0.85); art(st, c, MILK, 28, 0, 0.9); fall(st, art(st, c, DROP, 28, -22, 0.5), 900); },
-};
-
-function balloons(page: Page, set: Explore2) {
-  const { st, ctx, say, pip } = page;
-  const tell = finisher(page, 200, 240);
-  let active: number | null = null, found = 0;
-  const count = set.topics.map(() => 0), heroes: Art[] = [];
-  const tops: Art[] = set.topics.map((t, i) => pic(st, 80 + i * 120, 114, 108, 104, t.name, 'topic', () => {
-    active = i;
-    ctx.sfx.tick();
-    only(tops, i);
-    hop(st, heroes[i].b);
-    say(t.name, `${set.all} ${t.name}.`);
-  }, b => {
-    art(st, b, card(102, 98, '#fff1d8', 49));
-    heroes[i] = art(st, b, HEROES[t.id], 0, -8, 0.95);
-    word(st, b, 0, 38, t.name, 17);
-  }));
-  const fill = ['#ffd9d4', '#fff1a8', '#e5f6ea', '#e7dcfb', '#d8efff', '#ffe3c2'];
-  set.items.forEach((item, i) => {
-    let done = false;
-    const k = set.topics.findIndex(t => t.id === item.topic);
-    const o: Art = pic(st, 108 + (i % 2) * 186, 232 + (i >> 1) * 76, 172, 70, bare(item.text), 'line', () => {
-      if (done) return;
-      if (active === null) { pip.mood('hmm'); return say(set.pickFirst.short, set.pickFirst.long); }
-      ctx.sfx.tick();
-      if (k !== active) {
-        pip.mood('hmm');
-        say(set.notThis, `${item.text} ${set.about} ${set.topics[k].name}.`);
-        return shake(st, o.b);
-      }
-      done = true;
-      found++;
-      pip.mood('happy');
-      st.play(heroes[k].b, [{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 700 });
-      const x = 80 + k * 120 - 18 + count[k]++ * 36;
-      // the balloon floats up and turns into a heart under its picture
-      void st.go(o, x, 180, { s: 0.14, ms: 900, delay: 700 }).then(() => {
-        if (!st.alive()) return;
-        o.remove();
-        popUp(st, art(st, st.svg, HEART, x, 180, 0.9).b);
-      });
-      tell(set.yes, found === set.items.length ? `${item.text} ${set.done.long}` : item.text, found === set.items.length);
-      if (found === set.items.length) againSign(page, 70, 30, page.again!);
-    }, b => {
-      art(st, b, line('M0 30 q-8 8 0 14', '#8a5a34', 2) + card(166, 66, fill[i], 33));
-      BALLOONS[item.id](st, art(st, b, '').b);
-    });
-    o.removeAttribute('aria-pressed');
-    forever(st, o.b, [{ translate: '0 -3px' }, { translate: '0 3px' }], 1500 + i * 130, { direction: 'alternate' });
-  });
-  say(set.short, set.long);
-}
 
 // ---------- grade 3 Explore: the answer is one bead, or a whole string of pictures ----------
 const water = (st: Stage2D, c: Element) => { fall(st, art(st, c, DROP, -8, 0, 1.4), 900); elephant(st, c, -70, 28, 0.3); };
@@ -247,7 +179,6 @@ function starters(page: Page, set: Explore3) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  if (ctx.stage === 2) return scenePages(el, ctx, [['', '#c9ecf7', '#cfe3a4', 500, p => balloons(p, set[2])]]);
   return scenePages(el, ctx, [['', '#c9ecf7', '#cfe3a4', 530, p => starters(p, set[3])]]);
 }
 
@@ -259,45 +190,6 @@ type Answer = ChallengeView<QuestAnswer>;
 function listen(s: Scene, short: string, long: string) {
   s.say(short, long);
   read(s.ctx, long);
-}
-
-/** Grade 2: one big picture, three friends each ask something. */
-function whichFits(el: HTMLElement, q: Kind<'fits'>, ctx: ToyContext): Answer {
-  return challenge<QuestAnswer>(el, a => a === q.target, ctx, '#f7efd6', '#e3c79a', 440, q.prompt, s => {
-    const { st, pip, busy } = s;
-    art(st, st.svg, card(150, 128, '#fff1d8', 64), 200, 76);
-    popUp(st, art(st, st.svg, TOPIC_ART[q.topic], 200, 66, 1.6).b);
-    word(st, st.svg, 200, 128, q.topic, 19);
-    let got: number | null = null;
-    const els: Art[] = q.options.map((text, i) => pic(st, 238, 188 + i * 84, 300, 76, bare(text), 'choice', () => {
-      if (busy()) return;
-      got = i;
-      s.ctx.sfx.tick();
-      only(els, i);
-      listen(s, 'Which one fits?', text);
-    }, b => {
-      art(st, b, card(294, 70));
-      art(st, b, buddy(BUDDIES[i % BUDDIES.length], 'calm', 0.27), -118, 31);
-      wrap(st, b, 30, 6, bare(text), 18, 22);
-    }));
-    s.say('Tap a friend to listen.', q.prompt);
-    const clear = () => { if (got !== null) press(els[got], false); got = null; };
-    return {
-      has: () => got !== null,
-      answer: () => q.options[got!],
-      async act(correct, tries) {
-        const chosen = els[got!];
-        if (correct) { hop(st, chosen.b); st.win(200, 210, pip); return; }
-        pip.mood('hmm');
-        shake(st, chosen.b);
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<QuestAnswer>;
-  });
 }
 
 /** Grade 3: build the question as a paper train. */
@@ -353,7 +245,6 @@ function buildQuestion(el: HTMLElement, q: Kind<'open'>, ctx: ToyContext): Answe
   });
 }
 
-export function sceneChallenge(el: HTMLElement, q: Exclude<QuestQuestion, { kind: 'question' }>, ctx: ToyContext): Answer {
-  if (q.kind === 'fits') return whichFits(el, q as Kind<'fits'>, ctx);
+export function sceneChallenge(el: HTMLElement, q: QuestQuestion, ctx: ToyContext): Answer {
   return buildQuestion(el, q as Kind<'open'>, ctx);
 }
