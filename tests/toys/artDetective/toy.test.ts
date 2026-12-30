@@ -61,7 +61,7 @@ describe('Art Detective', () => {
   const all = (el: HTMLElement, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
   const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   const tabs = (el: HTMLElement) => all(el, 'scene-topic').map(b => b.textContent);
-  const said = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent;
+  const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
   const open = (stage: Stage) => {
     const el = document.createElement('div');
     return { el, v: artDetectiveToy.explore(el, mkCtx(stage)) };

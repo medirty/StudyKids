@@ -11,9 +11,10 @@ const POLYGONS = ['pentagon', 'hexagon', 'octagon'];
 const GRADE1 = IDS.filter(i => !POLYGONS.includes(i));
 const q = (target: ShapeId, options: ShapeId[] = ['circle', 'triangle', 'square', 'rectangle']): FindQuestion =>
   ({ id: 'q1', prompt: `Find the ${SHAPES[target].name}`, target, options });
-const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number } => {
+// Grades 1-3 play on the scene (mode main); grades 4-6 keep the tile page.
+const mkCtx = (autoRead = false, stage: ToyContext['stage'] = 1): ToyContext & { spoken: string[]; ticks: number } => {
   const c = {
-    stage: 1 as const, autoRead, spoken: [] as string[], ticks: 0,
+    stage, autoRead, spoken: [] as string[], ticks: 0,
     speech: { speak: async (t: string) => { c.spoken.push(t); }, stop() {}, available: true },
     sfx: { tick: () => { c.ticks++; }, success() {}, tryAgain() {} },
     celebrate() {},
@@ -23,6 +24,11 @@ const mkCtx = (autoRead = false): ToyContext & { spoken: string[]; ticks: number
 const tiles = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="shape"]')];
 const tile = (el: HTMLElement, id: string) => el.querySelector<HTMLElement>(`[data-role="shape"][data-shape="${id}"]`)!;
 const text = (el: HTMLElement, role: string) => el.querySelector(`[data-role="${role}"]`)!.textContent;
+const part = (el: HTMLElement, sel: string) => el.querySelector(sel)!;
+const tap = (el: HTMLElement, sel: string) => { part(el, sel).dispatchEvent(new Event('click')); };
+const picks = (el: HTMLElement) => [...el.querySelectorAll<SVGElement>('[data-role="game-pick"]')];
+const tab = (el: HTMLElement, name: string) => [...el.querySelectorAll<HTMLElement>('[data-role="scene-topic"]')].find(b => b.textContent === name)!.click();
+const tappable = (el: HTMLElement) => [...el.querySelectorAll<SVGElement>('svg [data-shape]')].map(e => e.dataset.shape!);
 const litSides = (el: HTMLElement) => el.querySelectorAll('[data-role="side"][data-lit="true"]').length;
 
 describe('meta, registry, table', () => {
@@ -87,78 +93,104 @@ describe('check / describe / explain', () => {
 });
 
 describe('explore', () => {
-  it('grade 1 shows the ten basic tiles, each at least 64px class, with svg', () => {
+  it('grade 1 shows the basic shapes as picture buttons, over three tabs', () => {
     const el = document.createElement('div');
     const v = shapesToy.explore(el, mkCtx());
-    expect(tiles(el).map(t => t.dataset.shape!).sort()).toEqual([...GRADE1].sort());
-    for (const t of tiles(el)) {
-      expect(t.className).toContain('min-h-16');
-      expect(t.className).toContain('min-w-16');
-      expect(t.querySelector('svg')).not.toBeNull();
+    expect([...el.querySelectorAll('[data-role="scene-topic"]')].map(b => b.textContent)).toEqual(['Corners', 'Things', 'Roll']);
+    const seen = new Set(tappable(el));
+    expect([...seen]).toEqual(['circle', 'triangle', 'square', 'rectangle']);
+    tab(el, 'Things');
+    for (const [i, solid] of ['sphere', 'cube', 'cylinder', 'cone'].entries()) {
+      tap(el, `[aria-label="Thing ${i + 1}"]`);
+      expect(text(el, 'scene-say')).toContain(solid);
+      seen.add(solid);
     }
+    tab(el, 'Roll');
+    for (const id of tappable(el)) seen.add(id);
+    // The pyramid left grade 1 Explore with the mode main redesign.
+    expect([...seen].sort()).toEqual(GRADE1.filter(i => i !== 'pyramid').sort());
+    expect(el.querySelectorAll('svg [data-shape] path').length).toBeGreaterThan(0);
     v.destroy();
   });
-  it('grade 2 adds pentagon, hexagon and octagon, and traces their sides', async () => {
-    vi.useFakeTimers();
+  it('grade 2 adds pentagon, hexagon and octagon, and counts their corners and sides', () => {
     const el = document.createElement('div');
-    document.body.append(el);
-    const v = shapesToy.explore(el, { ...mkCtx(), stage: 2 });
-    expect(tiles(el).map(t => t.dataset.shape!).sort()).toEqual([...IDS].sort());
-    tile(el, 'octagon').click();
-    await vi.advanceTimersByTimeAsync(650 * 8);
-    expect(text(el, 'count')).toBe('1, 2, 3, 4, 5, 6, 7, 8 sides');
-    expect(text(el, 'fact')).toContain('stop sign');
+    const v = shapesToy.explore(el, mkCtx(false, 2));
+    expect(tappable(el)).toEqual(POLYGONS);
+    tap(el, '[data-shape="octagon"]');
+    for (let i = 1; i <= 8; i++) tap(el, `[aria-label="Corner ${i}"]`);
+    expect(text(el, 'scene-say')).toBe('8 corners and 8 sides.');
     v.destroy();
-    el.remove();
-    vi.useRealTimers();
   });
   it('explore teaches what the grade asks: edges and corners from grade 2, regular and irregular in grade 3', () => {
     const el2 = document.createElement('div');
-    const v2 = shapesToy.explore(el2, { ...mkCtx(), stage: 2 });
-    tile(el2, 'cube').click();
-    expect(text(el2, 'fact')).toContain('12 edges');
+    const v2 = shapesToy.explore(el2, mkCtx(false, 2));
+    tab(el2, 'Cube');
+    tap(el2, '[data-part="edges"]');
+    expect(text(el2, 'scene-say')).toContain('A cube has 12');
+    tap(el2, '[data-part="corners"]');
+    expect(text(el2, 'scene-say')).toContain('A cube has 8');
     v2.destroy();
     const el3 = document.createElement('div');
-    const v3 = shapesToy.explore(el3, { ...mkCtx(), stage: 3 });
-    tile(el3, 'hexagon').click();
-    expect(text(el3, 'fact')).toContain('regular');
+    const v3 = shapesToy.explore(el3, mkCtx(false, 3));
+    expect(el3.querySelector('[data-role="scene"]')!.textContent).toContain('regular');
+    part(el3, '[data-role="corner"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(text(el3, 'scene-say')).toBe('The sides are not all equal. Irregular.');
     v3.destroy();
   });
   it('grade 1 find questions never use the grade 2 polygons', () => {
     const qs = shapesToy.generateQuestions(1, 40, mulberry32(7)) as FindQuestion[];
     for (const x of qs) for (const o of [x.target, ...x.options]) expect(POLYGONS).not.toContain(o);
   });
-  it('tap shows name and fact; speaks only with autoRead', () => {
+  it('tap says what was tapped; speaks only with autoRead', () => {
+    for (const autoRead of [false, true]) {
+      const el = document.createElement('div');
+      const ctx = mkCtx(autoRead);
+      const v = shapesToy.explore(el, ctx);
+      tab(el, 'Things');
+      tap(el, '[aria-label="Thing 2"]');
+      expect(text(el, 'scene-say')).toBe('A dice is a cube.');
+      expect(ctx.spoken.includes('A dice is a cube.')).toBe(autoRead);
+      if (!autoRead) expect(ctx.spoken).toEqual([]);
+      v.destroy();
+    }
+  });
+  it('grades 4-6: tap shows name and fact; speaks only with autoRead', () => {
     const el = document.createElement('div');
-    const quiet = mkCtx(false);
+    const quiet = mkCtx(false, 4);
     const v = shapesToy.explore(el, quiet);
-    tile(el, 'cube').click();
-    expect(text(el, 'name')).toBe('Cube');
-    expect(text(el, 'fact')).toBe('A cube has 6 square faces.');
-    expect(tile(el, 'cube').dataset.selected).toBe('true');
+    expect(tiles(el).map(t => t.dataset.shape!).sort()).toEqual([...IDS].sort());
+    for (const t of tiles(el)) {
+      expect(t.className).toContain('min-h-16');
+      expect(t.className).toContain('min-w-16');
+      expect(t.querySelector('svg')).not.toBeNull();
+    }
+    tile(el, 'sphere').click();
+    expect(text(el, 'name')).toBe('Sphere');
+    expect(text(el, 'fact')).toContain('round like a ball');
+    expect(tile(el, 'sphere').dataset.selected).toBe('true');
     expect(quiet.spoken).toEqual([]);
     v.destroy();
-    const loud = mkCtx(true);
+    const loud = mkCtx(true, 4);
     const el2 = document.createElement('div');
     const v2 = shapesToy.explore(el2, loud);
     tile(el2, 'sphere').click();
-    expect(loud.spoken).toEqual(['Sphere. A sphere is round like a ball. It can roll.']);
+    expect(loud.spoken).toEqual([`Sphere. ${text(el2, 'fact')}`]);
     v2.destroy();
   });
-  it('speak button speaks the current shape', () => {
+  it('grades 4-6: speak button speaks the current shape', () => {
     const el = document.createElement('div');
-    const ctx = mkCtx(false);
+    const ctx = mkCtx(false, 4);
     const v = shapesToy.explore(el, ctx);
     tile(el, 'cone').click();
     (el.querySelector('[data-role="speak"]') as HTMLElement).click();
-    expect(ctx.spoken).toEqual([`Cone. ${SHAPES.cone.fact}`]);
+    expect(ctx.spoken).toEqual([`Cone. ${text(el, 'fact')}`]);
     v.destroy();
   });
-  it('2D shape traces sides with a counting highlight', async () => {
+  it('grades 4-6: 2D shape traces sides with a counting highlight', async () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
-    const v = shapesToy.explore(el, mkCtx());
+    const v = shapesToy.explore(el, mkCtx(false, 4));
     tile(el, 'triangle').click();
     await vi.advanceTimersByTimeAsync(10);
     expect(text(el, 'count')).toBe('1');
@@ -171,22 +203,24 @@ describe('explore', () => {
     el.remove();
     vi.useRealTimers();
   });
-  it('circle says it has no straight sides', () => {
+  it('grade 1: the circle has no corners', () => {
+    const el = document.createElement('div');
+    const v = shapesToy.explore(el, mkCtx());
+    tap(el, '[data-shape="circle"]');
+    expect(text(el, 'scene-say')).toBe('Circle. No corners!');
+    v.destroy();
+  });
+  it('grades 4-6: circle says it has no straight sides; a 3D shape has no side count', () => {
     const el = document.createElement('div');
     document.body.append(el);
-    const v = shapesToy.explore(el, mkCtx());
+    const v = shapesToy.explore(el, mkCtx(false, 4));
     tile(el, 'circle').click();
     expect(text(el, 'count')).toBe('No straight sides. It is round!');
-    v.destroy();
-    el.remove();
-  });
-  it('3D shape shows the fact with no side count', () => {
-    const el = document.createElement('div');
-    const v = shapesToy.explore(el, mkCtx());
     tile(el, 'cylinder').click();
     expect(text(el, 'count')).toBe('');
     expect(tile(el, 'cylinder').querySelectorAll('[data-role="side"]').length).toBe(0);
     v.destroy();
+    el.remove();
   });
   it('destroy removes dom', () => {
     const el = document.createElement('div');
@@ -196,10 +230,26 @@ describe('explore', () => {
 });
 
 describe('challenge', () => {
-  it('renders the 4 options; tap selects, one at a time; reset clears; null when untouched', () => {
+  it('grade 1: the picture is the answer; tap selects, one at a time; reset clears; null when untouched', () => {
+    const el = document.createElement('div');
+    const v = shapesToy.renderChallenge(el, q('square'), mkCtx());
+    expect(picks(el).map(t => t.dataset.shape).sort()).toEqual(['circle', 'rectangle', 'square', 'triangle']);
+    expect(v.getAnswer()).toBeNull();
+    expect(v.hasAnswer!()).toBe(false);
+    tap(el, '[data-shape="circle"][data-role="game-pick"]');
+    tap(el, '[data-shape="square"][data-role="game-pick"]');
+    expect(picks(el).filter(t => t.getAttribute('aria-pressed') === 'true').map(t => t.dataset.shape)).toEqual(['square']);
+    expect(v.getAnswer()).toBe('square');
+    v.reset();
+    expect(v.getAnswer()).toBeNull();
+    expect(picks(el).every(t => t.getAttribute('aria-pressed') === 'false')).toBe(true);
+    v.destroy();
+    expect(el.children.length).toBe(0);
+  });
+  it('grades 4-6: renders the 4 options; tap selects, one at a time; reset clears; null when untouched', () => {
     const el = document.createElement('div');
     const question = q('square');
-    const v = shapesToy.renderChallenge(el, question, mkCtx());
+    const v = shapesToy.renderChallenge(el, question, mkCtx(false, 4));
     expect(tiles(el).map(t => t.dataset.shape)).toEqual(question.options);
     expect(v.getAnswer()).toBeNull();
     tile(el, 'circle').click();
@@ -221,7 +271,7 @@ describe('demonstrate', () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(true);
+    const ctx = mkCtx(true, 4);
     const p = shapesToy.demonstrate!(el, q('rectangle'), ctx);
     await vi.advanceTimersByTimeAsync(10000);
     const v = await p;
@@ -238,7 +288,7 @@ describe('demonstrate', () => {
     vi.useFakeTimers();
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(true);
+    const ctx = mkCtx(true, 4);
     const p = shapesToy.demonstrate!(el, q('cone', ['cube', 'cone', 'sphere', 'pyramid']), ctx);
     await vi.advanceTimersByTimeAsync(10000);
     const v = await p;
@@ -248,6 +298,14 @@ describe('demonstrate', () => {
     v.destroy();
     el.remove();
     vi.useRealTimers();
+  });
+  it('grade 1: the scene chooses the target and says its fact', async () => {
+    const el = document.createElement('div');
+    const ctx = mkCtx(true);
+    const v = await shapesToy.demonstrate!(el, q('rectangle'), ctx);
+    expect(picks(el).filter(t => t.getAttribute('aria-pressed') === 'true').map(t => t.dataset.shape)).toEqual(['rectangle']);
+    expect(ctx.spoken).toEqual([SHAPES.rectangle.fact]);
+    v.destroy();
   });
   it.each(['wrapper.remove', 'body.replaceChildren'])('stops speaking and ticking when an ancestor is detached (%s)', async how => {
     vi.useFakeTimers();
@@ -292,13 +350,14 @@ describe('demonstrate without autoRead (R13)', () => {
 const quizzes = (stage: 2 | 3 | 4 | 5 | 6, n = 60, seed = 3) => shapesToy.generateQuestions(stage, n, mulberry32(seed)) as QuizQuestion[];
 
 describe('grades 2-6 quiz questions', () => {
-  it.each([2, 3, 4, 5, 6] as const)('grade %i: 4 or fewer unique options, includes the answer, soft tip', stage => {
+  it.each([2, 3, 4, 5, 6] as const)('grade %i: unique options, includes the answer, soft tip', stage => {
     for (const x of quizzes(stage)) {
       expect(x.kind).toBe('quiz');
       expect(x.options).toContain(x.target);
       expect(new Set(x.options).size).toBe(x.options.length);
       expect(x.options.length).toBeGreaterThanOrEqual(2);
-      expect(x.options.length).toBeLessThanOrEqual(4);
+      // The grade 2 "How many corners?" scene shows the numbers 1 to 10 to tap.
+      expect(x.options.length).toBeLessThanOrEqual(x.view?.type === 'corners' ? 10 : 4);
       expect(x.tip.length).toBeGreaterThan(5);
       expect(x.tip.toLowerCase()).not.toContain(x.target.toLowerCase().length > 3 ? x.target.toLowerCase() : '\u0000');
       expect(shapesToy.check(x, x.target)).toEqual({ correct: true });
@@ -342,7 +401,7 @@ describe('grades 2-6 quiz questions', () => {
   it('renders choices and a picture without leaking the answer in the DOM', () => {
     const withPicture = quizzes(6, 300, 6).find(x => x.visual?.type === 'circle')!;
     const el = document.createElement('div');
-    const v = shapesToy.renderChallenge(el, withPicture, mkCtx());
+    const v = shapesToy.renderChallenge(el, withPicture, mkCtx(false, 6));
     const choices = [...el.querySelectorAll<HTMLElement>('[data-role="choice"]')];
     expect(choices.map(c => c.textContent)).toEqual(withPicture.options);
     expect(el.querySelector('[data-role="picture"] svg')).not.toBeNull();
@@ -363,15 +422,26 @@ describe('grades 2-6 quiz questions', () => {
     const nets = quizzes(5, 300, 8).filter(x => x.visual?.type === 'net');
     expect(nets.length).toBeGreaterThan(3);
     const el = document.createElement('div');
-    shapesToy.renderChallenge(el, nets[0], mkCtx());
+    shapesToy.renderChallenge(el, nets[0], mkCtx(false, 5));
     expect(el.querySelectorAll('svg[data-role="net"] rect').length).toBe(6);
+  });
+  it.each([2, 3] as const)('grade %i scenes mark nothing as right before the child chooses', stage => {
+    for (const x of quizzes(stage)) {
+      const el = document.createElement('div');
+      const v = shapesToy.renderChallenge(el, x, mkCtx(false, stage));
+      expect(el.innerHTML).not.toMatch(/data-(correct|answer|target|highlight)/);
+      expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
+      expect(v.getAnswer()).toBeNull();
+      v.destroy();
+      expect(el.children.length).toBe(0);
+    }
   });
   it('demonstrate highlights the right choice and speaks the answer', async () => {
     vi.useFakeTimers();
-    const x = quizzes(3)[0];
+    const x = quizzes(4)[0];
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(true);
+    const ctx = mkCtx(true, 4);
     const p = shapesToy.demonstrate!(el, x, ctx);
     await vi.advanceTimersByTimeAsync(5000);
     const view = await p;

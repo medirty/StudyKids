@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { areaPerimeterToy } from '../../../src/toys/math/areaPerimeter';
 import { perimeterOf, rectCells } from '../../../src/packs/math/areaPerimeter';
 import { toysFor } from '../../../src/content/registry';
@@ -86,49 +86,61 @@ describe('check', () => {
   });
 });
 
+// The scenes are pictures: their buttons are SVG, which has no .click().
+const tap = (el: HTMLElement, label: string) => { el.querySelector(`svg [aria-label="${label}"]`)!.dispatchEvent(new Event('click')); };
+const picture = (el: HTMLElement) => [...el.querySelectorAll('svg text')].map(t => t.textContent);
+
 describe('challenge view', () => {
   it('draws the grid a question needs without marking the answer', () => {
     for (const x of gen(80)) {
       const el = document.createElement('div');
       const v = areaPerimeterToy.renderChallenge(el, x, mkCtx(3));
-      expect(all(el, 'grid')).toHaveLength(x.grid ? 1 : 0);
-      if (x.grid) expect(all(el, 'cell')).toHaveLength(x.grid.rows * x.grid.cols);
-      expect(el.innerHTML).not.toContain('is-selected');
+      expect(el.querySelector('svg')).not.toBeNull();
+      // One rounded tile per square of the question's garden.
+      if (x.grid) expect(el.querySelectorAll('svg rect[rx="5"]')).toHaveLength(x.grid.cells.length);
+      expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
+      expect(el.innerHTML).not.toMatch(/data-(correct|answer|target)/);
+      expect(all(el, 'choice')).toHaveLength(x.options.length);
       expect(v.getAnswer()).toBeNull();
-      all(el, 'choice')[0].click();
+      tap(el, x.options[0]);
       expect(v.getAnswer()).toBe(x.options[0]);
       v.destroy();
+      expect(el.children).toHaveLength(0);
     }
   });
 });
 
 describe('explore teaches what challenge asks', () => {
   const open = () => { const el = document.createElement('div'); const v = areaPerimeterToy.explore(el, mkCtx(3)); return { el, v }; };
+  const tab = (el: HTMLElement, name: string) => [...el.querySelectorAll<HTMLElement>('[data-role="scene-topic"]')].find(b => b.textContent === name)!.click();
 
-  it('builds a rectangle and shows perimeter and area', () => {
+  it('builds a rectangle and shows perimeter and area', async () => {
     const { el, v } = open();
-    expect($(el, 'build-verdict').textContent).toContain('4 + 3 + 4 + 3 = 14');
-    all(el, 'build-mode')[1].click();
-    expect($(el, 'build-verdict').textContent).toContain('4 × 3 = 12 squares');
-    $(el, 'build-w-up').click();
-    expect($(el, 'build-verdict').textContent).toContain('5 × 3 = 15 squares');
-    $(el, 'build-square').click();
-    expect($(el, 'build-size').textContent).toBe('5 across, 5 down');
-    all(el, 'build-mode')[0].click();
-    expect($(el, 'build-verdict').textContent).toContain('= 20 units');
+    tap(el, 'Build the fence');
+    await vi.waitFor(() => expect(picture(el).join(' ')).toContain('4 + 3 + 4 + 3 = 14'), 3000);
+    tab(el, 'Grass');
+    for (let i = 0; i < 3; i++) tap(el, 'Plant a row');
+    expect(picture(el).join(' ')).toContain('3 rows of 4 = 12');
+    expect($(el, 'scene-say').textContent).toBe('The area is 12 squares. Area is the space inside.');
+    tab(el, 'Stretch');
+    expect(picture(el).join(' ')).toContain('Area 6  ·  Fence 10');
+    tap(el, 'Wider');
+    expect(picture(el).join(' ')).toContain('Area 8  ·  Fence 12');
+    tap(el, 'Square');
+    expect($(el, 'scene-say').textContent).toBe('A square has four equal sides. 4 + 4 + 4 + 4 = 16.');
     v.destroy();
   });
 
   it('colours squares on a grid and counts them', () => {
     const { el, v } = open();
-    const draw = $(el, 'draw-verdict');
-    expect(draw.textContent).toBe('Tap squares to colour them.');
-    const cell = (i: number) => el.querySelectorAll<HTMLElement>('[data-role="grid"]')[1].querySelectorAll<HTMLElement>('[data-role="cell"]')[i];
-    cell(0).click(); cell(1).click();
-    expect(draw.textContent).toContain('coloured 2 squares');
-    expect(draw.textContent).toContain('edge around your shape is 6 units');
-    $(el, 'draw-clear').click();
-    expect(draw.textContent).toBe('Tap squares to colour them.');
+    tab(el, 'Shape');
+    expect(picture(el).join(' ')).toContain('Tap squares to');
+    tap(el, 'square 1,1');
+    tap(el, 'square 1,2');
+    expect($(el, 'scene-say').textContent).toBe('Area 2 squares. Fence 6 units.');
+    tap(el, 'square 1,1'); // tapping again takes the grass away
+    tap(el, 'square 1,2');
+    expect($(el, 'scene-say').textContent).toBe('Tap squares to plant grass.');
     v.destroy();
   });
 

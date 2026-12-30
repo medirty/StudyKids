@@ -12,6 +12,12 @@ const mkCtx = (stage: 2 | 3 = 2): ToyContext => ({
 });
 const $ = (el: HTMLElement, role: string) => el.querySelector<HTMLElement>(`[data-role="${role}"]`)!;
 const all = (el: HTMLElement, role: string) => el.querySelectorAll(`[data-role="${role}"]`);
+// The scenes are pictures: their buttons are SVG, which has no .click().
+const fire = (el: Element) => { el.dispatchEvent(new Event('click')); };
+const tap = (el: HTMLElement, label: string) => fire(el.querySelector(`svg [aria-label="${label}"]`)!);
+const tabs = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="scene-topic"]')];
+const tab = (el: HTMLElement, name: string) => tabs(el).find(b => b.textContent === name)!.click();
+const open = (stage: 2 | 3) => { const el = document.createElement('div'); return { el, v: shareGroupToy.explore(el, mkCtx(stage)) }; };
 
 describe('Share & Group meta', () => {
   it('is a number toy for grades 2 and 3', () => {
@@ -54,76 +60,86 @@ describe('questions', () => {
 });
 
 describe('explore', () => {
-  it('shows equal boxes of blocks, and the equation follows the steppers and the way', () => {
-    const el = document.createElement('div');
-    const v = shareGroupToy.explore(el, mkCtx());
-    expect(all(el, 'group-box')).toHaveLength(3);
-    expect(all(el, 'block')).toHaveLength(12);
-    expect($(el, 'equation').textContent).toBe('12 ÷ 3 = 4');
-    $(el, 'groups-up').click();
-    expect(all(el, 'group-box')).toHaveLength(4);
-    expect($(el, 'equation').textContent).toBe('16 ÷ 4 = 4');
-    $(el, 'way-group').click();
-    expect($(el, 'equation').textContent).toBe('16 ÷ 4 = 4');
-    $(el, 'each-up').click();
-    expect($(el, 'equation').textContent).toBe('20 ÷ 5 = 4');
-    expect($(el, 'family').textContent).toBe('4 × 5 = 20');
+  it('shares into equal parts and fills equal bags, and the equation follows the picture', () => {
+    const { el, v } = open(2);
+    for (let i = 0; i < 4; i++) fire($(el, 'basket'));
+    expect(all(el, 'cookie')).toHaveLength(12);
+    expect($(el, 'sum').textContent).toBe('12 ÷ 3 = 4');
+    fire($(el, 'friend-more'));
+    for (let i = 0; i < 3; i++) fire($(el, 'basket'));
+    expect($(el, 'sum').textContent).toBe('12 ÷ 4 = 3');
+    tab(el, 'Bags');
+    for (let i = 0; i < 4; i++) fire($(el, 'tray'));
+    expect(all(el, 'bag')).toHaveLength(4);
+    expect($(el, 'sum').textContent).toBe('20 ÷ 5 = 4');
+    tap(el, 'Bags of 2');
+    for (let i = 0; i < 10; i++) fire($(el, 'tray'));
+    expect($(el, 'sum').textContent).toBe('20 ÷ 2 = 10');
     v.destroy();
     expect(el.children).toHaveLength(0);
   });
-  it('grade 2 has no mode tabs; grade 3 has three modes', () => {
-    const el2 = document.createElement('div'); shareGroupToy.explore(el2, mkCtx(2));
-    expect(all(el2, 'mode-family')).toHaveLength(0);
-    const el3 = document.createElement('div'); shareGroupToy.explore(el3, mkCtx(3));
-    expect(all(el3, 'mode-basic')).toHaveLength(1);
-    expect(all(el3, 'mode-family')).toHaveLength(1);
-    expect(all(el3, 'mode-big')).toHaveLength(1);
+  it('grade 2 has Share and Bags; grade 3 has its own three topics', () => {
+    expect(tabs(open(2).el).map(b => b.textContent)).toEqual(['Share', 'Bags']);
+    expect(tabs(open(3).el).map(b => b.textContent)).toEqual(['Boats', 'Family', 'Treasure']);
   });
-  it('grade 3 fact family: one multiplication fact shows all four facts, division after the button', () => {
-    const el = document.createElement('div'); shareGroupToy.explore(el, mkCtx(3));
-    $(el, 'mode-family').click();
-    expect(all(el, 'fam-block')).toHaveLength(24);
-    expect($(el, 'fam-mul').textContent).toContain('4 × 6 = 24');
-    expect($(el, 'fam-mul').textContent).toContain('6 × 4 = 24');
-    expect($(el, 'fam-div').textContent).toBe('');
-    $(el, 'fam-undo').click();
-    expect($(el, 'fam-div').textContent).toContain('24 ÷ 6 = 4');
-    expect($(el, 'fam-div').textContent).toContain('24 ÷ 4 = 6');
-    $(el, 'fam-a-up').click();
-    expect($(el, 'fam-mul').textContent).toContain('5 × 6 = 30');
+  it('grade 3 fact family: hide a number, then multiply or divide to find it', () => {
+    const { el } = open(3);
+    tab(el, 'Family');
+    expect(all(el, 'flower')).toHaveLength(24);
+    expect($(el, 'sum').textContent).toBe('4 × 6 = 24');
+    fire($(el, 'window-t'));
+    expect($(el, 'sum').textContent).toBe('4 × 6 = ?');
+    fire($(el, 'window-a'));
+    expect($(el, 'sum').textContent).toBe('24 ÷ 6 = ?');
+    fire($(el, 'window-b'));
+    expect($(el, 'sum').textContent).toBe('24 ÷ 4 = ?');
+    fire($(el, 'window-b'));
+    expect($(el, 'sum').textContent).toBe('4 × 6 = 24');
   });
-  it('grade 3 big numbers: totals up to 100, split into tens and ones', () => {
-    const el = document.createElement('div'); shareGroupToy.explore(el, mkCtx(3));
-    $(el, 'mode-big').click();
-    expect($(el, 'big-equation').textContent).toBe('84 ÷ 4 = 21');
-    expect($(el, 'big-split').textContent).toContain('80 ÷ 4 = 20');
-    expect($(el, 'big-split').textContent).toContain('4 ÷ 4 = 1');
-    expect(all(el, 'ten-rod')).toHaveLength(8);
-    expect(all(el, 'one-block')).toHaveLength(4);
-    $(el, 'big-d-up').click();
-    expect($(el, 'big-equation').textContent).toBe('100 ÷ 5 = 20');
+  it('grade 3 big numbers: share the tens, then the ones', () => {
+    const { el } = open(3);
+    tab(el, 'Treasure');
+    expect($(el, 'sum').textContent).toBe('84 ÷ 4');
+    expect(all(el, 'ten')).toHaveLength(8);
+    expect(all(el, 'one')).toHaveLength(4);
+    expect(all(el, 'chest')).toHaveLength(4);
+    fire($(el, 'treasure'));
+    expect($(el, 'scene-say').textContent).toBe('Tens shared: 20 each.');
+    fire($(el, 'treasure'));
+    expect($(el, 'sum').textContent).toBe('84 ÷ 4 = 21');
+    expect($(el, 'scene-say').textContent).toBe('20 + 1 = 21 each.');
   });
   it('big numbers never go above 100', () => {
-    const el = document.createElement('div'); shareGroupToy.explore(el, mkCtx(3));
-    $(el, 'mode-big').click();
-    for (let i = 0; i < 4; i++) $(el, 'big-d-up').click();
-    for (let i = 0; i < 30; i++) $(el, 'big-q-up').click();
-    const m = $(el, 'big-equation').textContent!.match(/^(\d+) ÷/)!;
-    expect(Number(m[1])).toBeLessThanOrEqual(100);
+    const { el } = open(3);
+    tab(el, 'Treasure');
+    for (let i = 0; i < 100; i++) {
+      tap(el, `${2 + (i % 4)} chests`);
+      expect(Number($(el, 'sum').textContent!.match(/^(\d+) ÷/)![1])).toBeLessThanOrEqual(100);
+    }
   });
 });
 
 describe('challenge', () => {
-  it('number pad builds the answer and does not leak it into the DOM', () => {
-    const q = shareGroupToy.generateQuestions(2, 1, mulberry32(2))[0];
-    const el = document.createElement('div');
-    const v = shareGroupToy.renderChallenge(el, q, mkCtx());
-    expect(v.getAnswer()).toBeNull();
-    for (const ch of String(q.answer)) el.querySelector<HTMLElement>(`[data-role="pad-key"][data-key="${ch}"]`)!.click();
-    expect(v.getAnswer()).toBe(q.answer);
-    expect(shareGroupToy.check(q, v.getAnswer()).correct).toBe(true);
-    v.reset();
-    expect(v.getAnswer()).toBeNull();
-    v.destroy();
+  it('the picture builds the answer and does not leak it', () => {
+    for (const q of shareGroupToy.generateQuestions(2, 20, mulberry32(2))) {
+      const el = document.createElement('div');
+      const v = shareGroupToy.renderChallenge(el, q, mkCtx());
+      expect(v.hasAnswer!()).toBe(false);
+      expect(v.getAnswer()).toBeNull();
+      expect(el.textContent).not.toMatch(new RegExp(`= ${q.answer}(?!\\d)`));
+      if (q.kind === 'share') {
+        for (let n = 0; n < q.answer; n++) for (let i = 1; i <= q.parts; i++) tap(el, `Plate ${i}`);
+      } else {
+        for (let i = 0; i < q.answer; i++) fire($(el, 'tray'));
+        expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
+        tap(el, `${q.answer} bags`);
+      }
+      expect(v.getAnswer(), `${q.kind} ${q.total} ${q.parts}`).toBe(q.answer);
+      v.reset();
+      expect(v.hasAnswer!()).toBe(false);
+      expect(v.getAnswer()).toBeNull();
+      v.destroy();
+      expect(el.children).toHaveLength(0);
+    }
   });
 });

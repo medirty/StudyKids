@@ -28,7 +28,7 @@ const tap = (el: HTMLElement, n: string) => { point(tickAt(el, n), 'pointerdown'
 /** Grades 1-3 are paper scenes: a picture is tapped, the frog also moves with the arrow keys. */
 const hop = (el: HTMLElement, n: string) => point(tickAt(el, n), 'click');
 const arrow = (el: HTMLElement, key: string) => frog(el).dispatchEvent(new KeyboardEvent('keydown', { key }));
-const said = (el: HTMLElement) => el.querySelector('[data-role="say"]')!.textContent;
+const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
 
 describe('meta and registry', () => {
   it('has meta', () => {
@@ -91,19 +91,19 @@ describe('explore', () => {
     hop(el, target);
     expect(pos(el)).toBe(target);
     expect(el.querySelector('[data-role="count"]')!.textContent).toBe(target);
-    expect(ctx.spoken).toEqual([target]);
+    expect(ctx.spoken).toEqual(['Drag the frog. Or tap a lily pad.', target]);
     expect(ctx.ticks).toBeGreaterThan(0);
     v.destroy();
     expect(el.children.length).toBe(0);
   });
-  it('silent without autoRead; speak button speaks', () => {
+  it('silent without autoRead; no speak button, the header sound switch turns reading on', () => {
     const el = document.createElement('div');
     const ctx = mkCtx(false);
     const v = numberLineToy.explore(el, ctx);
     hop(el, pos(el) === '5' ? '4' : '5');
     expect(ctx.spoken).toEqual([]);
-    (el.querySelector('[data-role="speak"]') as HTMLElement).click();
-    expect(ctx.spoken).toEqual(['Drag the frog. Or tap a lily pad.']);
+    expect(said(el)).toBe('Drag the frog. Or tap a lily pad.');
+    expect(el.querySelector('[data-role="speak"]')).toBeNull();
     v.destroy();
   });
   it('has a lily pad for 0..20 and three topics', () => {
@@ -385,7 +385,7 @@ describe('grade 2 bridge and grade 3 rocket', () => {
     await vi.advanceTimersByTimeAsync(20000);
     await seen;
     expect(number()).toBe(String(x.answer));
-    expect(said(el)).toBe(`You landed on ${x.answer}.`);
+    expect(el.querySelector('[data-role="say"]')!.textContent).toBe(`You landed on ${x.answer}.`); // the Challenge line
     expect(numberLineToy.check(x, x.answer)).toEqual({ correct: true });
     v.destroy();
     vi.useRealTimers();

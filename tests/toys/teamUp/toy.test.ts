@@ -114,7 +114,7 @@ describe('Explore differs by grade', () => {
   };
   const all = (el: HTMLElement, role: string) => [...el.querySelectorAll<SVGElement>(`[data-role="${role}"]`)];
   const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  const said = (el: HTMLElement) => el.querySelector('[data-role="verdict"]')!.textContent!;
+  const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent!;
   const tabs = (el: HTMLElement) => all(el, 'scene-topic').map(b => b.textContent);
   it('grade 1: pass the star, share it; a friend does their job', () => {
     const { el, v } = open(1);
@@ -152,7 +152,7 @@ describe('Explore differs by grade', () => {
 
 describe('Challenge pictures', () => {
   const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  it('every question of every grade can be drawn', () => {
+  it('every question of every grade can be drawn', { timeout: 30000 }, () => {
     for (const g of [1, 2, 3] as Stage[]) for (const q of gen(g, 600)) {
       const el = document.createElement('div');
       teamUpToy.renderChallenge(el, q, mkCtx(g)).destroy();

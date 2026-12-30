@@ -5,7 +5,7 @@ import { mulberry32 } from '../../../src/core/rng';
 import type { ToyContext } from '../../../src/core/types';
 
 const q = (target: number): ClockQuestion => ({ id: 'q1', prompt: 'x', kind: 'show', format: 'words', target });
-const mkCtx = (stage: 1 | 3, autoRead = false): ToyContext & { spoken: string[]; ticks: boolean[] } => {
+const mkCtx = (stage: 1 | 3 | 4, autoRead = false): ToyContext & { spoken: string[]; ticks: boolean[] } => {
   const spoken: string[] = [];
   const ticks: boolean[] = [];
   return {
@@ -95,18 +95,29 @@ describe('challenge view', () => {
 
 describe('explore view', () => {
   const find = (el: HTMLElement, role: string) => el.querySelector(`[data-role="${role}"]`) as HTMLElement | null;
-  it('stage 1 hides zone/snap/phrase toggles and 15 quick jumps', () => {
+  it('grade 1 has no zone/snap/phrase toggles: two tabs and four pictures of a day', () => {
     const el = document.createElement('div');
     const v = clockToy.explore(el, mkCtx(1));
     expect(find(el, 'zone-toggle')).toBeNull();
     expect(find(el, 'snap-toggle')).toBeNull();
     expect(find(el, 'phrase-toggle')).toBeNull();
-    expect(el.querySelectorAll('[data-role="jump"]').length).toBe(2);
+    expect([...el.querySelectorAll('[data-role="scene-topic"]')].map(b => b.textContent)).toEqual(["O'clock", 'Half past']);
+    expect(el.querySelectorAll('svg [role="button"]').length).toBe(4);
     v.destroy();
   });
-  it('stage 3 shows them all and jump updates phrase', () => {
+  it('grade 3: a quarter slice names the time', () => {
     const el = document.createElement('div');
-    const ctx = mkCtx(3);
+    const ctx = mkCtx(3, true);
+    const v = clockToy.explore(el, ctx);
+    el.querySelectorAll<HTMLElement>('[data-role="scene-topic"]')[1].click();
+    el.querySelector('svg [aria-label="quarter to 4"]')!.dispatchEvent(new Event('click'));
+    expect(find(el, 'scene-say')!.textContent).toBe('quarter to 4. 3 quarters of an hour.');
+    expect(ctx.spoken[ctx.spoken.length - 1]).toContain('quarter to 4.');
+    v.destroy();
+  });
+  it('grade 4 shows the toggles and a jump updates the phrase', () => {
+    const el = document.createElement('div');
+    const ctx = mkCtx(4);
     const v = clockToy.explore(el, ctx);
     expect(find(el, 'zone-toggle')).not.toBeNull();
     expect(find(el, 'snap-toggle')).not.toBeNull();
@@ -124,7 +135,7 @@ describe('explore view', () => {
   });
   it('digital time hide/show', () => {
     const el = document.createElement('div');
-    const v = clockToy.explore(el, mkCtx(3));
+    const v = clockToy.explore(el, mkCtx(4));
     const d = find(el, 'digital')!;
     find(el, 'digital-toggle')!.click();
     expect(d.classList.contains('blur-md')).toBe(true);
@@ -135,7 +146,7 @@ describe('explore view', () => {
   it('autoRead speaks after a drag ends, not on buttons', () => {
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(1, true);
+    const ctx = mkCtx(4, true);
     const v = clockToy.explore(el, ctx);
     find(el, 'jump')!.click();
     expect(ctx.spoken).toEqual([]);
@@ -155,7 +166,7 @@ describe('explore view', () => {
   it('autoRead off: no speech after drag', () => {
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(3, false);
+    const ctx = mkCtx(4, false);
     const v = clockToy.explore(el, ctx);
     const face = el.querySelector('[data-role="clock-face"]')!;
     face.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400, right: 400, bottom: 400, x: 0, y: 0, toJSON() {} });

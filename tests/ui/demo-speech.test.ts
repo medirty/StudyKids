@@ -24,7 +24,8 @@ afterEach(() => { vi.useRealTimers(); document.body.replaceChildren(); });
 const FULL = await Promise.all(TOYS.map(resolveToy));
 
 describe.each(FULL.filter(t => t.demonstrate).map(t => [t.meta.id, t] as const))('%s demonstrate speech', (_id, toy) => {
-  it.each(toy.meta.stages.map(s => [s] as const))('speaks nothing when autoRead is off, and clean sentences when on (stage %i)', async stage => {
+  // heavy: 24 scene demos, slow under a full parallel run
+  it.each(toy.meta.stages.map(s => [s] as const))('speaks nothing when autoRead is off, and clean sentences when on (stage %i)', { timeout: 30000 }, async stage => {
     vi.useFakeTimers();
     const qs = toy.generateQuestions(stage, 12, mulberry32(7));
     expect(qs.length).toBeGreaterThan(0);

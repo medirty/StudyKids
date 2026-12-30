@@ -85,7 +85,7 @@ describe('check', () => {
 });
 
 describe('challenge view', () => {
-  it('starts with nothing chosen, and no buttons under the scene', () => {
+  it('starts with nothing chosen, and no buttons under the scene', { timeout: 30000 }, () => { // heavy: 240 scenes
     for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 80)) {
       const el = document.createElement('div');
       const v = graphBuilderToy.renderChallenge(el, x, mkCtx(stage));
@@ -96,7 +96,7 @@ describe('challenge view', () => {
       v.destroy();
     }
   });
-  it('the right answer can be given by tapping the pictures', () => {
+  it('the right answer can be given by tapping the pictures', { timeout: 30000 }, () => { // heavy: 240 scenes
     for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 80)) {
       const el = document.createElement('div');
       void graphBuilderToy.demonstrate!(el, x, mkCtx(stage));

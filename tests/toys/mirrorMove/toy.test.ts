@@ -133,7 +133,7 @@ const q = <T extends Element>(el: HTMLElement, sel: string) => el.querySelector<
 
 describe('challenge view', () => {
   const answerOnScreen = (el: HTMLElement, kind: string, target: string) => {
-    if (kind === 'turnRepeat') for (let i = 0; i < Number(target); i++) $(el, 'spin-more').click();
+    if (kind === 'turnRepeat') for (let i = 0; i < Number(target); i++) fire($(el, 'spin-more'));
     else if (kind === 'reflectPoint') fire(q(el, `[data-cell="${target}"]`));
     else if (kind === 'paintHalf') target.split(' ').forEach(name => fire(q(el, `[data-cell="${name}"]`)));
     else if (kind === 'findLine') fire(q(el, `[data-line="${target}"]`));
@@ -187,42 +187,45 @@ describe('explore teaches what challenge asks', () => {
 
   it('grade 1: turns a block until it fits its hole', async () => {
     const { el, v } = open(1);
+    document.body.append(el); // the turning block only reports when it is on the page
     expect(all(el, 'scene-topic')).toHaveLength(0);
+    // the block animates its turn, so wait for each line (the second 'Still' equals the first)
     for (const expected of ['Still the L shape', 'Still the L shape', 'It fits']) {
-      $(el, 'turn-it').click();
-      await new Promise(r => setTimeout(r, 300));
+      fire($(el, 'turn-it'));
+      await new Promise(r => setTimeout(r, 400));
       expect(said(el)).toContain(expected);
     }
-    $(el, 'shape-T shape').click();
+    fire($(el, 'shape-T shape'));
     expect(said(el)).toBe('Turn the block. Can it fit in the hole?');
     v.destroy();
+    el.remove();
   });
 
   it('grade 2: folds paper to test a line of symmetry', async () => {
     const { el, v } = open(2);
     expect(all(el, 'scene-topic').map(b => b.textContent)).toEqual(['Fold it', 'Spin it', 'Pond mirror']);
-    $(el, 'sym-vertical').click();
+    fire($(el, 'sym-vertical'));
     await vi.waitFor(() => expect(said(el)).toContain('It is a line of symmetry'));
     expect(q(el, '[data-role="flap"]').style.scale).toBe('-1 1');
-    $(el, 'sym-horizontal').click();
+    fire($(el, 'sym-horizontal'));
     await vi.waitFor(() => expect(said(el)).toContain('Not a line of symmetry'));
     v.destroy();
   });
 
   it('grade 2: blows a pinwheel and counts the matches', async () => {
     const { el, v } = open(2);
-    all(el, 'scene-topic')[1].click();
-    $(el, 'petals-2').click();
-    $(el, 'petal-next').click();
+    fire(all(el, 'scene-topic')[1]);
+    fire($(el, 'petals-2'));
+    fire($(el, 'petal-next'));
     await vi.waitFor(() => expect(said(el)).toContain('Same shape again. 1.'));
-    $(el, 'petal-next').click();
+    fire($(el, 'petal-next'));
     await vi.waitFor(() => expect(said(el)).toContain('It looked the same 2 times'));
     v.destroy();
   });
 
   it('grade 2: the frog is reflected in the pond', async () => {
     const g2 = open(2);
-    all(g2.el, 'scene-topic')[2].click();
+    fire(all(g2.el, 'scene-topic')[2]);
     fire(q(g2.el, '[data-cell="B2"]'));
     await vi.waitFor(() => expect(said(g2.el)).toContain('B2 is 2 squares from the mirror'), { timeout: 3000 });
     expect(said(g2.el)).toContain('E2');
@@ -241,7 +244,7 @@ describe('explore teaches what challenge asks', () => {
 
   it('grade 3: moving the mirror stick finds the picture on the card', () => {
     const { el, v } = open(3);
-    all(el, 'scene-topic')[1].click();
+    fire(all(el, 'scene-topic')[1]);
     for (const dot of el.querySelectorAll('[data-stick]')) {
       if (said(el).includes('You made the picture')) break;
       fire(dot);

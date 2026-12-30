@@ -164,7 +164,7 @@ export function grade1Explore(ctx: ToyContext, speak: Say): { el: HTMLElement; d
   function show() {
     st?.destroy();
     const made = st = createStage();
-    const say: Say = text => { if (!made.alive()) return; out.textContent = text; speak(text); };
+    const say: Say = text => { if (!made.alive()) return; out.textContent = text; return speak(text); };
     holder.replaceChildren(made.root);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     const t = TOPICS[topic], state = t.start();

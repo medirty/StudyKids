@@ -49,42 +49,68 @@ describe('questions', () => {
   });
 });
 
+// The scenes are pictures: their buttons are SVG, which has no .click().
+const fire = (el: Element) => { el.dispatchEvent(new Event('click')); };
+const tab = (el: HTMLElement, name: string) => [...el.querySelectorAll<HTMLElement>('[data-role="scene-topic"]')].find(b => b.textContent === name)!.click();
+const tap = (el: HTMLElement, label: string) => fire(el.querySelector(`svg [aria-label="${label}"]`)!);
+
 describe('explore', () => {
-  it('shows tens rods and ones, and the split follows the steppers', () => {
+  it('splits the number into tens and ones, step by step', () => {
     const el = document.createElement('div');
     const v = bigMultiplyToy.explore(el, ctx);
-    expect($(el, 'equation').textContent).toBe('23 × 4 = 92');
-    expect(all(el, 'ten-rod')).toHaveLength(8);
-    expect(all(el, 'one-block')).toHaveLength(12);
-    expect($(el, 'split').textContent).toContain('20 × 4 = 80');
-    expect($(el, 'split').textContent).toContain('3 × 4 = 12');
-    expect($(el, 'split').textContent).toContain('80 + 12 = 92');
-    $(el, 'times-up').click();
-    expect($(el, 'equation').textContent).toBe('20 × 5 = 100');
+    tab(el, 'Split');
+    const [n, k] = $(el, 'sum').textContent!.split(' × ').map(Number);
+    const t = n - n % 10, o = n % 10;
+    for (const want of [`${t} × ${k}  and  ${o} × ${k}`, `${t * k}  and  ${o * k}`, `${t * k} + ${o * k} = ${n * k}`]) {
+      fire($(el, 'split-boxes'));
+      expect($(el, 'sum').textContent).toBe(want);
+    }
     v.destroy();
     expect(el.children).toHaveLength(0);
   });
   it('keeps the product at 100 or less', () => {
-    const el = document.createElement('div');
-    bigMultiplyToy.explore(el, ctx);
-    for (let i = 0; i < 4; i++) $(el, 'times-up').click();
-    for (let i = 0; i < 40; i++) $(el, 'number-up').click();
-    expect($(el, 'equation').textContent).toBe('20 × 5 = 100');
+    for (let run = 0; run < 20; run++) {
+      const el = document.createElement('div');
+      const v = bigMultiplyToy.explore(el, ctx);
+      for (let i = 0; i < 8; i++) {
+        fire($(el, 'add-box'));
+        const sum = $(el, 'sum').textContent!;
+        const [k, n] = sum.startsWith('1 box') ? [1, Number(sum.split('of ')[1])] : sum.split(' = ')[0].split(' × ').map(Number);
+        expect(k * n).toBeLessThanOrEqual(100);
+      }
+      v.destroy();
+    }
   });
 });
 
 describe('challenge view', () => {
-  it('number pad builds the answer, never shows it before', () => {
-    const el = document.createElement('div');
-    const q = bigMultiplyToy.generateQuestions(3, 1, mulberry32(2))[0];
-    const v = bigMultiplyToy.renderChallenge(el, q, ctx);
-    expect(v.getAnswer()).toBeNull();
-    expect(el.innerHTML).not.toContain(`>${q.answer}<`);
-    el.querySelector<HTMLElement>('[data-key="4"]')!.click();
-    el.querySelector<HTMLElement>('[data-key="2"]')!.click();
-    expect(v.getAnswer()).toBe(42);
-    v.reset();
-    expect(v.getAnswer()).toBeNull();
-    v.destroy();
+  it('the picture builds the answer, never shows it before', () => {
+    const seen = new Set<string>();
+    for (const q of bigMultiplyToy.generateQuestions(3, 30, mulberry32(2))) {
+      seen.add(q.kind);
+      const el = document.createElement('div');
+      const v = bigMultiplyToy.renderChallenge(el, q, ctx);
+      const [t, o] = [q.number - q.number % 10, q.number % 10];
+      expect(v.getAnswer()).toBeNull();
+      expect(el.textContent).not.toMatch(new RegExp(`= ${q.answer}(?!\\d)`));
+      expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
+      if (q.kind === 'calc') {
+        tap(el, `Tens: ${q.answer - q.answer % 10}`);
+        tap(el, `Ones: ${q.answer % 10}`);
+      } else if (q.kind === 'split') {
+        const slider = el.querySelector<HTMLInputElement>('[data-role="ruler"]')!;
+        slider.value = String(q.answer);
+        slider.dispatchEvent(new Event('input'));
+      } else {
+        tap(el, String(t * q.times));
+        tap(el, String(o * q.times));
+      }
+      expect(v.getAnswer()).toBe(q.answer);
+      v.reset();
+      expect(v.getAnswer()).toBeNull();
+      v.destroy();
+      expect(el.children).toHaveLength(0);
+    }
+    expect(seen).toEqual(new Set(['calc', 'split', 'story']));
   });
 });

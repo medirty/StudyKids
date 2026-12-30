@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { sourceSleuthPack } from '../../../src/packs/gp/sourceSleuth';
 import { sourceSleuthToy } from '../../../src/toys/gp/sourceSleuth';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
@@ -120,14 +121,16 @@ describe('Challenge does not leak the answer', () => {
     const [q] = ofKind(gen(2, 1), 'trust');
     const el = document.createElement('div');
     const v = sourceSleuthToy.renderChallenge(el, q, mkCtx(2));
-    const ticks = [...el.querySelectorAll<HTMLElement>('[data-role="tick"]')];
+    const ticks = [...el.querySelectorAll('[data-role="choice"]')];
     expect(ticks).toHaveLength(4);
-    ticks[0].click(); ticks[1].click();
+    const press = (e: Element) => { e.dispatchEvent(new Event('click')); };
+    press(ticks[0]); press(ticks[1]);
     expect(v.getAnswer()).toHaveLength(2);
-    ticks[0].click();
-    expect(v.getAnswer()).toHaveLength(1);
     v.reset();
-    expect(v.getAnswer()).toEqual([]);
+    expect(v.getAnswer()).toBeNull();
+    press(el.querySelector('[data-role="choice"]')!);
+    press(el.querySelector('[data-role="choice"]')!); // tapping again takes it off
+    expect(el.querySelector('[aria-pressed="true"]')).toBeNull();
     v.destroy();
   });
 });
@@ -136,57 +139,54 @@ describe('Explore', () => {
   const challengeText = (stage: Stage) => new Set(gen(stage, 300).flatMap(q =>
     q.kind === 'where' ? q.items.map(i => i.label) : q.kind === 'trust' ? q.options : [...q.options, ...q.lines]));
 
-  it('grade 1: tapping a helper gives a verdict; the right one unlocks Next; lines differ from Challenge', () => {
-    const el = document.createElement('div');
-    const v = sourceSleuthToy.explore(el, mkCtx(1));
-    const lines = () => [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(lines()).toHaveLength(3);
-    const ask = el.querySelector('[data-role="ask"]')!.textContent!;
-    expect(challengeText(1).has(ask)).toBe(false);
-    const next = el.querySelector<HTMLElement>('[data-role="next"]')!;
-    expect(next.classList.contains('hidden')).toBe(true);
-    lines()[1].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toBe('');
-    lines()[0].click();
-    expect(next.classList.contains('hidden')).toBe(false);
-    next.click();
-    expect(el.querySelector('[data-role="ask"]')!.textContent).not.toBe(ask);
+  // Explore is a picture: the pictures are the buttons and the line under them tells what happened.
+  const open = (stage: Stage) => { const el = document.createElement('div'); const v = sourceSleuthToy.explore(el, mkCtx(stage)); return { el, v }; };
+  const pics = (el: HTMLElement, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
+  const tap = (el: HTMLElement, role: string, i = 0) => { pics(el, role)[i].dispatchEvent(new Event('click')); };
+  const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
+  const E = sourceSleuthPack.explore;
+
+  it('grade 1: the book and each helper tell what they know; using them all finishes; lines differ from Challenge', async () => {
+    const { el, v } = open(1);
+    expect(pics(el, 'line')).toHaveLength(3);
+    const ch = challengeText(1);
+    E[1].pages.forEach(page => {
+      tap(el, 'book');
+      expect(said(el)).toBe(page.short);
+      expect(ch.has(page.short)).toBe(false);
+    });
+    E[1].people.forEach((person, i) => {
+      tap(el, 'line', i);
+      expect(said(el)).toBe(person.name);
+      expect(ch.has(person.long)).toBe(false);
+    });
+    await vi.waitFor(() => expect(said(el)).toBe(E[1].done.short), 3000);
     v.destroy();
   });
-  it('grade 2: tapping the three clues of a source gives a verdict; lines differ from Challenge', () => {
-    const el = document.createElement('div');
-    const v = sourceSleuthToy.explore(el, mkCtx(2));
-    const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(lines).toHaveLength(4);
-    const tapAll = (l: HTMLElement) => l.querySelectorAll<HTMLElement>('[data-role="clue"]').forEach(c => c.click());
-    expect(lines[0].querySelectorAll('[data-role="clue"]')).toHaveLength(3);
-    lines[0].querySelector<HTMLElement>('[data-role="clue"]')!.click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toMatch(/Three ticks|Be careful/);
-    tapAll(lines[0]);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/trusted|careful/i);
-    tapAll(lines[1]);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/trusted|careful/i);
+  it('grade 2: switching the three clues on fixes the message; lines differ from Challenge', async () => {
+    const { el, v } = open(2);
+    const set = E[2];
+    expect(pics(el, 'clue')).toHaveLength(3);
+    tap(el, 'clue', 0);
+    expect(said(el)).toBe(set.clues[0].name);
+    tap(el, 'clue', 0); // off again: no verdict yet
+    expect(said(el)).not.toBe(set.done.short);
+    set.clues.forEach((_, i) => tap(el, 'clue', i));
+    await vi.waitFor(() => expect(said(el)).toBe(set.done.short), 3000);
     const ch = challengeText(2);
-    for (const l of lines) expect(ch.has(l.querySelector('span')!.textContent!), l.textContent!).toBe(false);
+    for (const t of [set.message, ...set.clues.flatMap(c => [c.name, c.on, c.off])]) expect(ch.has(t), t).toBe(false);
     v.destroy();
   });
-  it('grade 3: matching a book fact with the same website fact turns both green; different facts do not', () => {
-    const el = document.createElement('div');
-    const v = sourceSleuthToy.explore(el, mkCtx(3));
-    const lines = [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-    expect(lines).toHaveLength(6);
-    const [book, site] = [lines.slice(0, 3), lines.slice(3)];
-    const bookFact = book[0].textContent!;
-    const twin = site.find(s => s.textContent === bookFact)!;
-    const other = site.find(s => s.textContent !== bookFact)!;
-    book[0].click(); other.click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/Different/);
-    book[0].click(); twin.click();
-    expect(book[0].classList.contains('border-mint')).toBe(true);
-    expect(twin.classList.contains('border-mint')).toBe(true);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/In both/);
+  it('grade 3: what both sources say lights up; only after putting them together', async () => {
+    const { el, v } = open(3);
+    const set = E[3].sources;
+    expect(said(el)).toBe(set.intro.short);
+    tap(el, 'website');
+    await vi.waitFor(() => expect(said(el)).toBe(set.done.short), 3000);
+    tap(el, 'website');
+    expect(said(el)).toBe(set.apart.short);
     const ch = challengeText(3);
-    for (const l of lines) expect(ch.has(l.textContent!), l.textContent!).toBe(false);
+    for (const t of [set.intro.long, set.done.long, set.apart.long]) expect(ch.has(t), t).toBe(false);
     v.destroy();
   });
 });

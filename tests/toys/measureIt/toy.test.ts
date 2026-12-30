@@ -140,7 +140,7 @@ describe('scene games', () => {
     v.destroy();
   });
 
-  it('draws a scene and can show the right answer for every game', async () => {
+  it('draws a scene and can show the right answer for every game', { timeout: 60000 }, async () => { // heavy: 360 scenes, twice
     for (const g of GRADES) for (const x of gen(g, 120)) {
       const el = document.createElement('div');
       const v = measureItToy.renderChallenge(el, x, mkCtx(g));
@@ -191,7 +191,8 @@ describe('explore teaches what challenge asks', () => {
     const { el, v } = open(2);
     expect(said(el)).toContain('Hoho will walk along it');
     for (const thing of ['crayon', 'worm', 'brush']) expect(el.querySelector(`.mi-tap[aria-label="${thing}"]`)).not.toBeNull();
-    expect(all(el, 'scene-pick')).toHaveLength(0);
+    // the things to pick are pictures inside the scene, not cards under it
+    for (const pick of all(el, 'scene-pick')) expect(pick.closest('svg')).not.toBeNull();
     topic(el, 'Mass');
     tapOn(el, 'Pull the block');
     expect(said(el)).toContain('More mass');

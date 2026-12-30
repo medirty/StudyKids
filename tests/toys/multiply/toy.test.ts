@@ -19,6 +19,8 @@ const $ = (el: HTMLElement, role: string) => el.querySelector<HTMLElement>(`[dat
 const dots = (el: HTMLElement) => el.querySelectorAll('[data-role="dot"]').length;
 const key = (el: HTMLElement, k: string) => el.querySelector<HTMLElement>(`[data-role="pad-key"][data-key="${k}"]`)!.click();
 const text = (el: HTMLElement, role: string) => $(el, role).textContent;
+// Grades 2 and 3 are scenes: their picture buttons are SVG, which has no .click().
+const fire = (el: Element) => { el.dispatchEvent(new Event('click')); };
 
 describe('meta and registry', () => {
   it('has meta', () => {
@@ -366,28 +368,31 @@ describe('questions without an array', () => {
 });
 
 describe('grade 2 bakery', () => {
-  const tap = (el: HTMLElement, i: number) => el.querySelectorAll<HTMLElement>('[data-role="cell"]')[i].click();
+  const tap = (el: HTMLElement, i: number) => fire(el.querySelectorAll('[data-role="cell"]')[i]);
 
   it('Explore adds boxes of cookies as repeated addition', () => {
     const el = document.createElement('div');
     const v = multiplyToy.explore(el, mkCtx(false, 2));
     expect(text(el, 'sum')).toBe('5 + 5 = 10');
-    $(el, 'box-more').click();
-    expect(text(el, 'say')).toBe('3 boxes of 5. 3 × 5 = 15');
+    fire($(el, 'box-more'));
+    expect(text(el, 'sum')).toBe('5 + 5 + 5 = 15');
+    expect(text(el, 'scene-say')).toBe('3 boxes of 5. 3 × 5 = 15');
     v.destroy();
   });
   it('the number pad opens only after the order is on the tray, turned is fine', () => {
     const el = document.createElement('div');
     const v = multiplyToy.renderChallenge(el, q(3, 5), mkCtx(false, 2));
-    $(el, 'bake').click();
-    expect($(el, 'count').hidden).toBe(true);
+    fire($(el, 'bake'));
+    expect(el.querySelector('[data-role="pad-key"]')).toBeNull();
     expect(v.hasAnswer!()).toBe(false);
     tap(el, 42); // row 5, column 3
-    $(el, 'bake').click();
-    expect($(el, 'count').hidden).toBe(false);
-    key(el, '1'); key(el, '5');
-    expect(v.getAnswer()).toBe(15);
-    v.destroy();
+    fire($(el, 'bake')); // the scene is drawn again with the keys once the tray is in the oven
+    return vi.waitFor(() => {
+      fire(el.querySelector('[data-key="1"]')!);
+      fire(el.querySelector('[data-key="5"]')!);
+      expect(v.getAnswer()).toBe(15);
+      v.destroy();
+    });
   });
 });
 
@@ -397,12 +402,13 @@ describe('grade 3 chocolate', () => {
     const v = multiplyToy.renderChallenge(el, q(6, 8), mkCtx(false, 3));
     expect(v.hasAnswer!()).toBe(false);
     expect(el.querySelectorAll('[data-role="square"]')).toHaveLength(48);
-    for (let i = 0; i < 4; i++) $(el, 'tens-up').click();
+    for (let i = 0; i < 4; i++) fire($(el, 'tens-up'));
+    expect($(el, 'chest').dataset.open).toBe('false');
     expect(v.getAnswer()).toBe(40);
-    expect(text(el, 'chest')).toBe('🔒');
-    for (let i = 0; i < 8; i++) $(el, 'ones-up').click();
+    expect($(el, 'chest').dataset.open).toBe('false');
+    for (let i = 0; i < 8; i++) fire($(el, 'ones-up'));
     expect(v.getAnswer()).toBe(48);
-    expect(text(el, 'chest')).toBe('🍫');
+    expect($(el, 'chest').dataset.open).toBe('true');
     v.destroy();
   });
   it('count-on questions have no bar', () => {

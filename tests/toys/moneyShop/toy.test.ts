@@ -16,7 +16,7 @@ const all = (el: HTMLElement, role: string) => [...el.querySelectorAll<HTMLEleme
 // Grades 1-3 are paper scenes: pictures are the buttons, and SVG elements have no click() in jsdom.
 const click = (e: Element) => e.dispatchEvent(new Event('click', { bubbles: true }));
 const wallet = (el: HTMLElement, value: number) => all(el, 'wallet-item').find(b => b.dataset.value === String(value))!;
-const said = (el: HTMLElement) => $(el, 'say').textContent!;
+const said = (el: HTMLElement) => $(el, 'scene-say').textContent!;
 const amount = (text: string) => Number(text.replace(/[^\d]/g, ''));
 const tab = (el: HTMLElement, name: string) => all(el, 'scene-topic').find(b => b.textContent === name)!.click();
 

@@ -55,11 +55,11 @@ describe('Pattern Maker', () => {
       v.destroy();
     }
   });
-  it('grade 2 Explore: visiting four places finishes', () => {
+  it('grade 2 Explore: visiting four places finishes', async () => {
     const el = document.createElement('div');
     const v = patternMakerToy.explore(el, mkCtx(2));
     el.querySelectorAll('[data-role="line"]').forEach(press);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).toMatch(/all four places/);
+    await vi.waitFor(() => expect(el.querySelector('[data-role="scene-say"]')!.textContent).toMatch(/all four places/), 3000);
     v.destroy();
   });
   it('grade 3 Explore: two prints, then three pictures', async () => {

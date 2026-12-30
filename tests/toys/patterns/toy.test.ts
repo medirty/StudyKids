@@ -146,7 +146,7 @@ describe('check / explain / describeAnswer', () => {
 });
 
 const tap = (el: HTMLElement, label: string, n = 1) => { for (let i = 0; i < n; i++) el.querySelector(`[aria-label="${label}"]`)!.dispatchEvent(new Event('click')); };
-const said = (el: HTMLElement) => $(el, 'say').textContent;
+const said = (el: HTMLElement) => $(el, 'scene-say').textContent;
 const topic = (el: HTMLElement, i: number) => all(el, 'scene-topic')[i].click();
 const openExplore = (g: Stage) => {
   const el = document.createElement('div');
@@ -171,10 +171,10 @@ describe('explore', () => {
 
   it('grade 1: dancers make pairs, the frog takes every other stone, the string repeats', () => {
     const { el, v, ctx } = openExplore(1);
-    tap(el, 'One more', 7);
+    tap(el, 'Invite a dancer', 7);
     expect(all(el, 'dancer').length).toBe(7);
     expect(said(el)).toContain('7 is odd');
-    tap(el, 'One more');
+    tap(el, 'Invite a dancer');
     expect(said(el)).toContain('8 is even');
     topic(el, 1);
     tap(el, 'Start on 2');

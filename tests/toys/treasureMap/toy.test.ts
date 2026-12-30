@@ -14,6 +14,36 @@ const gen = (stage: Stage, n = 300, seed = 5) => treasureMapToy.generateQuestion
 const $ = (el: HTMLElement, role: string) => el.querySelector<HTMLElement>(`[data-role="${role}"]`)!;
 const all = (el: HTMLElement, role: string) => [...el.querySelectorAll<HTMLElement>(`[data-role="${role}"]`)];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+// The map is a picture: things, squares, signs and arrows in the SVG are the buttons.
+const tap = (el: HTMLElement, label: string) => { el.querySelector(`svg [aria-label="${label}"]`)!.dispatchEvent(new Event('click')); };
+const press = (el: HTMLElement, role: string) => { el.querySelector(`[data-role="${role}"]`)!.dispatchEvent(new Event('click')); };
+const settle = () => new Promise(r => setTimeout(r, 200)); // one step of the dog or boat
+const square = (r: number, c: number) => `square ${r + 1}, ${c + 1}`;
+const tab = (el: HTMLElement, name: string) => all(el, 'scene-topic').find(b => b.textContent === name)!.click();
+
+/** Does in the picture what a child does to give the right answer. */
+function solve(el: HTMLElement, x: ReturnType<typeof gen>[number]) {
+  const named = (n: string) => x.map.items.find(i => i.name === n)!;
+  if (x.kind === 'put') {
+    const t = named(x.from!), [dr, dc] = ({ Above: [-1, 0], Below: [1, 0], 'Left of': [0, -1], 'Right of': [0, 1] } as Record<string, number[]>)[Object.keys({ Above: 0, Below: 0, 'Left of': 0, 'Right of': 0 }).find(k => x.target.toLowerCase().includes(k.toLowerCase()))!];
+    return tap(el, square(t.r + dr, t.c + dc));
+  }
+  if (x.kind === 'route') {
+    const [dx, dy] = x.moves!, compass = !!x.map.compass;
+    for (let i = 0; i < Math.abs(dx); i++) press(el, `move-${dx > 0 ? (compass ? 'east' : 'right') : (compass ? 'west' : 'left')}`);
+    for (let i = 0; i < Math.abs(dy); i++) press(el, `move-${dy > 0 ? (compass ? 'south' : 'down') : (compass ? 'north' : 'up')}`);
+    return;
+  }
+  if (x.kind === 'move' && x.map.compass) { // grade 3 draws the path, square by square
+    const { r, c } = named(x.from!), [dx, dy] = x.moves!;
+    for (let i = 1; i <= Math.abs(dx); i++) tap(el, square(r, c + i * Math.sign(dx)));
+    for (let i = 1; i <= Math.abs(dy); i++) tap(el, square(r + i * Math.sign(dy), c + dx));
+    return;
+  }
+  if (x.kind === 'compassWord') return tap(el, x.target.toLowerCase());
+  if (x.kind === 'relation') return tap(el, x.map.compass ? x.target.split(' ')[0].toLowerCase() : x.target);
+  tap(el, x.target.toLowerCase());
+}
 
 describe('meta and registry', () => {
   it('is a geometry toy for grades 1-3', () => {
@@ -40,7 +70,7 @@ describe('generateQuestions', () => {
   });
 
   it('grade 1 uses position words, grade 2 adds moves, grade 3 uses compass points', () => {
-    expect(new Set(gen(1).map(x => x.kind))).toEqual(new Set(['beside', 'between', 'relation']));
+    expect(new Set(gen(1).map(x => x.kind))).toEqual(new Set(['beside', 'between', 'relation', 'put']));
     expect(new Set(gen(2).map(x => x.kind))).toEqual(new Set(['beside', 'relation', 'move', 'route']));
     expect(new Set(gen(3).map(x => x.kind))).toEqual(new Set(['beside', 'relation', 'move', 'route', 'compassWord']));
     for (const x of gen(1).concat(gen(2))) expect(`${x.prompt} ${x.options.join(' ')}`).not.toMatch(/north|south|east|west/i);
@@ -119,17 +149,18 @@ describe('check', () => {
 });
 
 describe('challenge view', () => {
-  it('draws the map without marking the answer, and selects a choice', () => {
+  it('draws the map without marking the answer, and the picture gives the answer', () => {
     for (const stage of [1, 2, 3] as Stage[]) for (const x of gen(stage, 40)) {
       const el = document.createElement('div');
       const v = treasureMapToy.renderChallenge(el, x, mkCtx(stage));
-      expect(all(el, 'cell')).toHaveLength(x.map.rows * x.map.cols);
-      expect(!!$(el, 'compass')).toBe(!!x.map.compass);
-      expect(el.innerHTML).not.toContain('is-selected');
+      expect(el.querySelector('svg')).not.toBeNull();
+      if (x.map.compass) expect(el.querySelectorAll('svg [data-role="choice"], svg text').length).toBeGreaterThan(0);
+      expect(el.innerHTML).not.toMatch(/data-(correct|answer|target)|aria-pressed="true"|is-selected|data-on/);
       expect(v.getAnswer()).toBeNull();
-      all(el, 'choice')[0].click();
-      expect(v.getAnswer()).toBe(x.options[0]);
+      solve(el, x);
+      expect(v.getAnswer(), `${stage} ${x.kind} ${x.prompt}`).toBe(x.target);
       v.destroy();
+      expect(el.children.length).toBe(0);
     }
   });
 });
@@ -137,49 +168,54 @@ describe('challenge view', () => {
 describe('explore teaches what challenge asks', () => {
   const open = (stage: Stage) => { const el = document.createElement('div'); const v = treasureMapToy.explore(el, mkCtx(stage)); return { el, v }; };
 
-  it('walks around the map with plain words (grades 1-2) or compass points (grade 3)', () => {
+  it('walks around the map with plain words (grade 2) or compass points (grade 3)', async () => {
     const g2 = open(2);
-    $(g2.el, 'walk-right').click(); $(g2.el, 'walk-right').click(); $(g2.el, 'walk-down').click();
-    expect($(g2.el, 'walk-verdict').textContent).toContain('2 right, 1 down');
-    $(g2.el, 'walk-reset').click();
-    expect($(g2.el, 'walk-verdict').textContent).not.toContain('2 right');
+    for (const sq of [square(1, 1), square(1, 2), square(2, 2)]) { tap(g2.el, sq); await settle(); }
+    expect($(g2.el, 'path').textContent).toBe('2 right, 1 down');
+    tab(g2.el, 'Walk'); // tapping the tab starts again
+    expect($(g2.el, 'path').textContent).toBe('Your moves');
     g2.v.destroy();
     const g3 = open(3);
-    $(g3.el, 'walk-east').click(); $(g3.el, 'walk-south').click();
-    expect($(g3.el, 'walk-verdict').textContent).toContain('1 east, 1 south');
-    expect(!!$(g3.el, 'compass')).toBe(true);
+    expect([...g3.el.querySelectorAll('svg text')].map(t => t.textContent)).toEqual(expect.arrayContaining(['N', 'S', 'E', 'W']));
+    press(g3.el, 'walk-east'); await settle();
+    press(g3.el, 'walk-south'); await settle();
+    expect($(g3.el, 'path').textContent).toBe('1 east, 1 south');
     g3.v.destroy();
   });
 
-  it('stops at the edge of the map', () => {
-    const { el, v } = open(2);
-    for (let i = 0; i < 8; i++) $(el, 'walk-up').click();
-    expect($(el, 'walk-verdict').textContent).toContain('edge');
-    v.destroy();
+  it('stops at the edge of the map', async () => {
+    const g2 = open(2);
+    tab(g2.el, 'Move card');
+    press(g2.el, 'move-left'); // the dog starts in the left column
+    press(g2.el, 'plan-go');
+    expect($(g2.el, 'scene-say').textContent).toContain('off the map');
+    g2.v.destroy();
+    const g3 = open(3);
+    for (let i = 0; i < 8; i++) { press(g3.el, 'walk-north'); await settle(); }
+    expect($(g3.el, 'scene-say').textContent).toContain('edge');
+    g3.v.destroy();
   });
 
+  // Grade 2 lost "tap a thing" with the mode main redesign; grade 3 has it.
   it('tapping a thing tells where it is from you', () => {
-    const { el, v } = open(2);
+    const { el, v } = open(3);
+    tab(el, 'Where is it?');
     const items = all(el, 'find-item');
     expect(items.length).toBeGreaterThan(3);
-    items[0].click();
-    expect($(el, 'walk-verdict').textContent).toMatch(/from you|standing/);
+    items[0].dispatchEvent(new Event('click'));
+    expect($(el, 'scene-say').textContent).toMatch(/from the boat/);
     v.destroy();
   });
 
-  it('grade 1 has one card: tap two things to hear above, below, left, right or between', () => {
+  it('grade 1 map: tap two things to hear above, below, left, right or between', () => {
     const { el, v } = open(1);
-    expect(all(el, 'walk-up')).toHaveLength(0);
-    const tap = (n: string) => all(el, 'pick-item').find(b => b.getAttribute('aria-label') === n)!.click();
-    tap('cat'); tap('tree');
-    expect($(el, 'pick-verdict').textContent).toBe('The cat is to the right of the tree.');
-    tap('tree'); tap('house');
-    expect($(el, 'pick-verdict').textContent).toContain('The cat is between them');
-    tap('fish'); tap('tree');
-    expect($(el, 'pick-verdict').textContent).toBe('The fish is below the tree.');
-    tap('cat'); tap('boat');
-    expect($(el, 'pick-verdict').textContent).toContain('not in a line');
+    expect(all(el, 'walk-north')).toHaveLength(0);
+    tab(el, 'The map');
+    const two = (a: string, b: string) => { tap(el, a); tap(el, b); return $(el, 'scene-say').textContent; };
+    expect(two('cat', 'tree')).toBe('The cat is to the right of the tree.');
+    expect(two('tree', 'house')).toContain('The cat is between them');
+    expect(two('fish', 'tree')).toBe('The fish is below the tree.');
+    expect(two('cat', 'boat')).toContain('not in a line');
     v.destroy();
   });
-
 });

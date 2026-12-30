@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { timeTripToy, type TimeQuestion } from '../../../src/toys/math/timeTrip';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
-import { DAYS, fmtLength, fmtTime } from '../../../src/toys/math/timeTrip/words';
+import { DAYS, DAY_EVENTS, UNITS, fmtLength, fmtTime } from '../../../src/toys/math/timeTrip/words';
+import { ord } from '../../../src/toys/math/timeTrip/grade2';
 import type { Stage, ToyContext } from '../../../src/core/types';
 
 const mkCtx = (stage: Stage): ToyContext => ({
@@ -147,28 +148,38 @@ describe('check', () => {
   });
 });
 
+// Mode main: the pictures in the scene are the buttons, found by their spoken names.
+const button = (el: HTMLElement, label: string) => el.querySelector(`[role="button"][aria-label="${label}"]`);
+const tap = (el: HTMLElement, label: string) => button(el, label)!.dispatchEvent(new Event('click'));
+const texts = (el: HTMLElement) => [...el.querySelectorAll('svg text')].map(t => t.textContent);
+
 describe('challenge view', () => {
   it('shows a calendar or a timetable when the question needs one, without marking the answer', () => {
     for (const x of [...gen(2, 60).filter(y => y.calendar), ...gen(3, 60).filter(y => y.table)]) {
       const el = document.createElement('div');
       const v = timeTripToy.renderChallenge(el, x, mkCtx(x.calendar ? 2 : 3));
-      expect(all(el, 'cal-day').length > 0 || all(el, 'tt-cell').length > 0).toBe(true);
-      expect(el.innerHTML).not.toContain('is-selected');
+      const shown = texts(el);
+      if (x.calendar) {
+        expect(shown).toContain(x.calendar.month);
+        for (let d = 1; d <= x.calendar.days; d++) expect(shown).toContain(String(d));
+      } else for (const cell of x.table!.flat()) expect(shown).toContain(cell);
+      expect(el.querySelector('[role="button"][aria-pressed="true"]')).toBeNull();
       expect(v.getAnswer()).toBeNull();
       if (x.form === 'date') {
-        all(el, 'cal-day')[Number(x.target) - 1].click();
+        tap(el, ord(Number(x.target)));
         expect(v.getAnswer()).toBe(x.target);
         expect(timeTripToy.check(x, v.getAnswer()).correct).toBe(true);
       } else if (x.form === 'cell') {
         const [r, c] = x.target.split(',').map(Number);
-        all(el, 'tt-pick').find(b => b.parentElement!.dataset.row === String(r) && b.parentElement!.dataset.col === String(c))!.click();
+        tap(el, `${x.table![0][c]} at ${x.table![r][0]}`);
         expect(v.getAnswer()).toBe(x.target);
         expect(timeTripToy.check(x, v.getAnswer()).correct).toBe(true);
       } else {
-        all(el, 'choice')[0].click();
+        tap(el, x.options[0]);
         expect(v.getAnswer()).toBe(x.options[0]);
       }
       v.destroy();
+      expect(el.children).toHaveLength(0);
     }
   });
 
@@ -178,10 +189,9 @@ describe('challenge view', () => {
       const v = timeTripToy.renderChallenge(el, x, mkCtx(g));
       expect(v.getAnswer()).toBeNull();
       const want = x.target.split('|');
-      const tileFor = (t: string) => all(el, 'tile').find(b => b.textContent === t)!;
-      tileFor(want[0]).click();
+      tap(el, want[0]);
       expect(v.hasAnswer!()).toBe(false);
-      for (const t of want.slice(1)) tileFor(t).click();
+      for (const t of want.slice(1)) tap(el, t);
       expect(v.getAnswer()).toBe(x.target);
       expect(timeTripToy.check(x, v.getAnswer()).correct).toBe(true);
       v.reset();
@@ -197,8 +207,8 @@ describe('challenge view', () => {
       expect(v.hasAnswer!()).toBe(false);
       const want = Object.fromEntries(x.target.split('|').map(p => p.split(':')));
       for (const it of x.sort!.items) {
-        all(el, 'sort-item').find(b => b.textContent!.includes(it.label))!.click();
-        all(el, 'sort-bin').find(b => b.dataset.id === want[it.id])!.click();
+        tap(el, it.label);
+        tap(el, x.sort!.bins.find(b => b.id === want[it.id])!.label);
       }
       expect(v.getAnswer()).toBe(x.target);
       expect(timeTripToy.check(x, v.getAnswer()).correct).toBe(true);
@@ -210,12 +220,13 @@ describe('challenge view', () => {
     for (const x of gen(3, 80).filter(y => y.form === 'dial')) {
       const el = document.createElement('div');
       const v = timeTripToy.renderChallenge(el, x, mkCtx(3));
+      const value = () => el.querySelector('[data-role="dial-value"]')!.textContent;
       expect(v.getAnswer()).toBeNull();
-      all(el, 'dial-up')[0].click();
+      tap(el, '+ 15 minutes');
       expect(v.hasAnswer!()).toBe(true);
-      all(el, 'dial-down')[0].click();
-      expect($(el, 'dial-value').textContent).toBe(fmtTime(x.dial!.start));
-      for (let i = 0; i < 40 && $(el, 'dial-value').textContent !== x.target; i++) all(el, 'dial-up')[0].click();
+      tap(el, '− 15 minutes');
+      expect(value()).toBe(fmtTime(x.dial!.start));
+      for (let i = 0; i < 40 && value() !== x.target; i++) tap(el, '+ 15 minutes');
       expect(v.getAnswer()).toBe(x.target);
       expect(timeTripToy.check(x, v.getAnswer()).correct).toBe(true);
       v.destroy();
@@ -225,47 +236,65 @@ describe('challenge view', () => {
 
 describe('explore teaches what challenge asks', () => {
   const open = (g: Stage) => { const el = document.createElement('div'); const v = timeTripToy.explore(el, mkCtx(g)); return { el, v }; };
+  const said = (el: HTMLElement) => $(el, 'scene-say').textContent;
+  const tabs = (el: HTMLElement) => all(el, 'scene-topic');
+  const topic = (el: HTMLElement, name: string) => tabs(el).find(b => b.textContent === name)!.click();
 
   it('grade 1: a day of the week shows yesterday, today and tomorrow; a part of the day shows before and after', () => {
     const { el, v } = open(1);
-    all(el, 'day-chip')[4].click(); // Fri
-    expect(all(el, 'day-tile').map(t => t.textContent)).toEqual(['Thursday', 'Friday', 'Saturday']);
-    all(el, 'day-event')[1].click();
-    expect($(el, 'day-verdict').textContent).toContain('before we go to school');
-    expect($(el, 'day-verdict').textContent).toContain('after we wake up');
-    all(el, 'month-chip')[11].click();
-    expect($(el, 'month-verdict').textContent).toBe('November, December, January');
-    all(el, 'long-chip')[0].click();
-    expect($(el, 'long-verdict').textContent).toContain('seconds');
+    expect(tabs(el).map(b => b.textContent)).toEqual(['My day', 'Week', 'Months', 'How long']);
+    tap(el, DAY_EVENTS[1].say);
+    expect(said(el)).toContain('before we go to school');
+    expect(said(el)).toContain('after we wake up');
+    topic(el, 'Week');
+    tap(el, 'Friday');
+    expect(said(el)).toBe('Today is Friday. Yesterday was Thursday. Tomorrow is Saturday.');
+    for (const word of ['yesterday', 'today', 'tomorrow']) expect(texts(el)).toContain(word);
+    topic(el, 'Months');
+    tap(el, 'December');
+    expect(said(el)).toBe('December comes after November and before January.');
+    topic(el, 'How long');
+    tap(el, 'clap your hands');
+    expect(said(el)).toContain('seconds');
     v.destroy();
+    expect(el.children).toHaveLength(0);
   });
 
   it('grade 2: units, months and a calendar that tells the day and one week later', () => {
     const { el, v } = open(2);
-    all(el, 'unit-chip')[3].click();
-    expect($(el, 'unit-verdict').textContent).toContain('24 hours');
-    all(el, 'month-chip')[4].click();
-    expect($(el, 'month-verdict').textContent).toBe('April, May, June');
-    expect($(el, 'cal-month').textContent).toBe('April');
-    all(el, 'cal-day')[0].click();
-    expect($(el, 'cal-verdict').textContent).toContain('One week later is the 8th');
-    $(el, 'cal-next').click();
-    expect($(el, 'cal-month').textContent).toBe('May');
+    expect(tabs(el).map(b => b.textContent)).toEqual(['Units', 'Calendar', 'Between']);
+    tap(el, UNITS[3]);
+    expect(said(el)).toContain('24 hours');
+    topic(el, 'Between');
+    tap(el, 'May');
+    expect(said(el)).toBe('May is between April and June.');
+    topic(el, 'Calendar');
+    expect(texts(el)).toContain('April');
+    tap(el, '1st');
+    expect(said(el)).toContain('One week later is the 8th');
+    tap(el, 'month after');
+    expect(texts(el)).toContain('May');
     v.destroy();
   });
 
-  it('grade 3: unit chooser, start-length-end and a bus timetable', () => {
+  it('grade 3: unit chooser, start-length-end and a bus timetable', async () => {
     const { el, v } = open(3);
-    all(el, 'long-chip')[1].click();
-    expect($(el, 'long-verdict').textContent).toContain('minutes');
-    expect($(el, 'end-verdict').textContent).toBe('Starts at 2:15, lasts 1 hour, ends at 3:15.');
-    $(el, 'len-up').click();
-    expect($(el, 'end-verdict').textContent).toBe('Starts at 2:15, lasts 1 hour 30 minutes, ends at 3:45.');
-    all(el, 'tt-bus')[1].click();
-    expect($(el, 'tt-verdict').textContent).toContain('8:30 and gets to the Station at 8:55');
-    expect($(el, 'tt-verdict').textContent).toContain('25 minutes');
-    all(el, 'tt-pick').find(b => b.parentElement!.dataset.row === '2' && b.parentElement!.dataset.col === '3')!.click();
-    expect($(el, 'tt-cell-verdict').textContent).toBe('Bus 3 gets to the Park at 9:10.');
+    expect(tabs(el).map(b => b.textContent)).toEqual(['Units', 'Start, end', 'Bus', 'When?']);
+    tap(el, 'brush your teeth');
+    expect(said(el)).toContain('minutes');
+    topic(el, 'Start, end');
+    tap(el, 'How long +');
+    await vi.waitFor(() => expect(said(el)).toBe('Starts at 2:00, lasts 1 hour, ends at 3:00.'), { timeout: 4000 });
+    tap(el, 'How long +');
+    await vi.waitFor(() => expect(said(el)).toBe('Starts at 2:00, lasts 1 hour 15 minutes, ends at 3:15.'), { timeout: 4000 });
+    topic(el, 'Bus');
+    tap(el, 'Bus 2');
+    await vi.waitFor(() => expect(said(el)).toBe('Bus 2 leaves the school at 8:30 and gets to the station at 8:55. The trip takes 25 minutes.'), { timeout: 4000 });
+    topic(el, 'When?');
+    tap(el, '2 hours');
+    expect(said(el)).toContain('how long');
+    tap(el, 'at 3:00');
+    expect(said(el)).toContain('when');
     v.destroy();
   });
 });

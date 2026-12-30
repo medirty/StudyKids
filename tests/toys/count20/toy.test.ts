@@ -178,7 +178,7 @@ describe('explore', () => {
       expect(el.children.length).toBe(0);
       return out;
     });
-    expect(names).toEqual([['Count', 'Quick look', 'Handfuls'], ['Tens and ones', 'Fireflies', 'Tens jar'], ['Read a number', 'Fill the jar']]);
+    expect(names).toEqual([['🍎 Count', '👀 Quick look', '✋ Handfuls'], ['Tens and ones', 'Fireflies', 'Tens jar'], ['Read a number', 'Fill the jar']]);
   });
   it('grade 1: tap a spot to add or remove an apple; the count is said when autoRead is on', () => {
     const el = document.createElement('div');
@@ -190,7 +190,7 @@ describe('explore', () => {
     expect(count(el)).toBe('2');
     press(el, 'Apple 4');
     expect(count(el)).toBe('1');
-    expect(ctx.spoken).toEqual(['one.', 'two.', 'one.']); // the number is said once
+    expect(ctx.spoken).toEqual(['Tap a spot to put an apple in. Count them.', 'one.', 'two.', 'one.']); // the number is said once
     expect(said(el)).toBe('1: one.');
     press(el, 'Put all the apples back');
     expect(count(el)).toBe('0');
@@ -224,7 +224,7 @@ describe('explore', () => {
     const ctx = mkCtx(true, 2);
     const v = count20Toy.explore(el, ctx);
     press(el, 'Add a sack of ten');
-    expect(ctx.spoken).toEqual(['ten.']);
+    expect(ctx.spoken).toEqual(['Tap the sack for ten. Tap the apple for one.', 'ten.']);
     expect(said(el)).toBe('10: ten.');
     v.destroy();
   });
@@ -372,6 +372,7 @@ describe('challenge: flash', () => {
     expect(v.getAnswer()).toBe(-1);
     expect(all(el, '[data-role="apple"]').length).toBe(3);
     v.destroy();
+    vi.advanceTimersByTime(200); // Hoho's short reaction to the checked answer; a hide timer (1.5 s) would still be left
     expect(vi.getTimerCount()).toBe(0);
     expect(el.children.length).toBe(0);
     vi.useRealTimers();

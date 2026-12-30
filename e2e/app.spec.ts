@@ -54,8 +54,9 @@ test.describe('360px portrait', () => {
       for (const mode of ['explore', 'challenge']) {
         test(`Grade ${grade} ${toy} ${mode} does not scroll horizontally`, async ({ page }) => {
           await page.goto(`/#/k/${grade}/math/${toy}/${mode}`);
-          await expect(page.locator('[data-role="home"]')).toBeVisible();
-          if (mode === 'challenge') await expect(page.locator('[data-role="progress"]')).toBeVisible();
+          await expect(page.locator('[data-role="back"]')).toBeVisible();
+          // mode main shows the question number in the game's own header
+          if (mode === 'challenge') await expect(page.locator('[data-role="play-count"]')).toHaveText('1/10');
           await page.waitForTimeout(300);
           expect(await overflow(page)).toBeLessThanOrEqual(360);
         });
@@ -71,10 +72,10 @@ test.describe('360px portrait', () => {
     expect(await overflow(page)).toBeLessThanOrEqual(360);
   });
 
-  test('clock challenge: drag minute hand from 12 to 3 gives 15 minutes', async ({ page }) => {
-    await page.goto('/#/k/3/math/clock/challenge');
+  test('clock explore: drag minute hand from 12 to 3 gives 15 minutes', async ({ page }) => {
+    await page.goto('/#/k/3/math/clock/explore');
     const face = page.locator('[data-role="clock-face"]');
-    await expect(face).toHaveAttribute('data-minutes', '0');
+    await expect(face).toHaveAttribute('data-minutes', '180'); // 3 o'clock
     const box = (await face.boundingBox())!;
     const cx = box.x + box.width / 2;
     const cy = box.y + box.height / 2;
@@ -84,6 +85,14 @@ test.describe('360px portrait', () => {
     await page.mouse.move(cx + r * 0.7, cy - r * 0.7, { steps: 5 });
     await page.mouse.move(cx + r, cy, { steps: 5 });
     await page.mouse.up();
+    await expect(face).toHaveAttribute('data-minutes', '195');
+  });
+
+  test('clock challenge: three turns of the long hand from 12 give 15 minutes', async ({ page }) => {
+    await page.goto('/#/k/3/math/clock/challenge');
+    const face = page.locator('[data-role="clock-face"]');
+    await expect(face).toHaveAttribute('data-minutes', '0');
+    for (let i = 0; i < 3; i++) await page.locator('[aria-label="Long hand +"]').click({ force: true });
     await expect(face).toHaveAttribute('data-minutes', '15');
   });
 });
@@ -99,7 +108,7 @@ test('round to results: Grade 1 count20 challenge', async ({ page }) => {
     const lid = page.locator('[data-role="look-box"]');
     if (await apples.count()) {
       // Picked apples stop taking taps, so each one is tapped once.
-      for (let c = 0; c < target; c++) await apples.nth(c).dispatchEvent('click');
+      for (let c = 0; c < target; c++) await apples.first().dispatchEvent('click');
     } else if (await page.locator('[aria-label^="About "]').count()) {
       const near = Math.round(target / 5) * 5;
       await page.locator(`[aria-label="About ${near}"]`).click();
@@ -183,7 +192,7 @@ test.describe('phase 2 toys at 360px', () => {
           page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
           page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
           await page.goto(`/#/k/${grade}/${subject}/${toy}/${mode}`);
-          await expect(page.locator('[data-role="home"]')).toBeVisible();
+          await expect(page.locator('[data-role="back"]')).toBeVisible();
           if (mode === 'challenge') await expect(page.locator('[data-role="progress"]')).toBeVisible();
           await page.waitForTimeout(400);
           expect(await overflow(page)).toBeLessThanOrEqual(360);

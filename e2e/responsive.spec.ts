@@ -56,7 +56,7 @@ for (const size of SIZES) {
         for (const id of ids) {
           for (const mode of ['explore', 'challenge']) {
             await page.goto(`/#/k/${g}/math/${id}/${mode}`);
-            await expect(page.locator('[data-role="home"]')).toBeVisible();
+            await expect(page.locator('[data-role="back"]')).toBeVisible();
             await page.waitForTimeout(350);
             const p = await problems(page, size.width);
             if (p.length) bad.push(`G${g} ${id} ${mode}: ${p.join(' | ')}`);
@@ -68,32 +68,54 @@ for (const size of SIZES) {
   });
 }
 
+// Mode main: in most grade 1-3 toys the pictures in the scene are the answers (no cards under it).
+const PICTURES = '.mi-game [role="button"]';
+
 test.describe('selection highlight (F-1.13)', () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  for (const [g, id] of [[1, 'patterns'], [2, 'shapes'], [3, 'timeTrip']] as const) {
-    test(`Grade ${g} ${id}: the chosen card stays highlighted`, async ({ page }) => {
+  test('Grade 1 patterns: the chosen card stays highlighted', async ({ page }) => {
+    await page.goto('/#/k/1/math/patterns/challenge');
+    const first = page.locator('[data-role="choice"]').first();
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  for (const [g, id] of [[2, 'shapes'], [3, 'timeTrip']] as const) {
+    test(`Grade ${g} ${id}: the chosen picture stays highlighted`, async ({ page }) => {
       await page.goto(`/#/k/${g}/math/${id}/challenge`);
-      const first = page.locator('[data-role="choice"]').first();
-      await first.click();
-      await expect(first).toHaveAttribute(id === 'shapes' ? 'data-selected' : 'aria-pressed', 'true');
+      const open = page.locator(`${PICTURES}[aria-pressed="false"]`);
+      // Questions are random and some are answered by building or ordering, so draw until one is picked.
+      for (let i = 0; i < 30; i++) {
+        await expect(page.locator(PICTURES).first()).toBeVisible();
+        if (await open.count()) break;
+        await page.reload();
+      }
+      const label = (await open.first().getAttribute('aria-label'))!;
+      await open.first().click({ force: true }); // the pictures bob, so they are never "stable"
+      await expect(page.locator(`${PICTURES}[aria-label="${label}"]`).first()).toHaveAttribute('aria-pressed', 'true');
     });
   }
 });
 
-// F-1.12: answer cards sit in two columns (left and right), on phone and on larger screens
-test.describe('answer cards in two columns (F-1.12)', () => {
+// F-1.12 asked for answer cards in two columns. Mode main replaced those cards with pictures in the
+// scene, so what is checked now is that every one of them is on screen and big enough to tap.
+test.describe('answer pictures (was: two columns, F-1.12)', () => {
   for (const w of [360, 820, 1180]) {
     for (const [g, id] of [[1, 'treasureMap'], [2, 'shapes'], [3, 'timeTrip']] as const) {
-      test(`${w}px Grade ${g} ${id}: choices use two columns`, async ({ page }) => {
+      test(`${w}px Grade ${g} ${id}: the answer pictures are on screen and big enough to tap`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: 900 });
         await page.goto(`/#/k/${g}/math/${id}/challenge`);
-        const cards = page.locator('[data-role="choice"]');
-        await expect(cards.first()).toBeVisible();
-        const n = await cards.count();
-        expect(n).toBeGreaterThanOrEqual(2);
-        const lefts = await cards.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))]);
-        expect(lefts.length, `distinct left edges ${lefts}`).toBe(2);
+        const pictures = page.locator(PICTURES);
+        await expect(pictures.first()).toBeVisible();
+        await page.waitForTimeout(800); // the scene pops up
+        const boxes = await pictures.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { name: e.getAttribute('aria-label'), left: r.left, right: r.right, w: r.width, h: r.height }; }));
+        expect(boxes.length).toBeGreaterThanOrEqual(2);
+        for (const b of boxes) {
+          expect(b.left, `${b.name} left`).toBeGreaterThanOrEqual(0);
+          expect(b.right, `${b.name} right`).toBeLessThanOrEqual(w);
+          expect(Math.min(b.w, b.h), `${b.name} size`).toBeGreaterThanOrEqual(40);
+        }
       });
     }
   }

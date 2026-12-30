@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { causeChainToy } from '../../../src/toys/gp/causeChain';
+import { causeChainPack } from '../../../src/packs/gp/causeChain';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
 import type { Stage, ToyContext } from '../../../src/core/types';
@@ -99,39 +100,68 @@ describe('Challenge does not leak the answer', () => {
 });
 
 describe('Explore differs by grade', () => {
-  const lines = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-role="line"]')];
-  it('grade 1: six flip cards, flipping shows the reason', () => {
-    const el = document.createElement('div');
-    const v = causeChainToy.explore(el, mkCtx(1));
-    const cards = lines(el);
-    expect(cards).toHaveLength(6);
-    const before = cards[0].textContent;
-    cards[0].click();
-    expect(cards[0].textContent).not.toBe(before);
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toBe('');
+  const E = causeChainPack.explore;
+  // Explore is a picture per tab: the pictures are the buttons and the line under them tells what happened.
+  const open = (stage: Stage) => { const el = document.createElement('div'); const v = causeChainToy.explore(el, mkCtx(stage)); return { el, v }; };
+  const pics = (el: HTMLElement, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
+  const tap = (el: HTMLElement, role: string, i = 0) => { pics(el, role)[i].dispatchEvent(new Event('click')); };
+  const said = (el: HTMLElement) => el.querySelector('[data-role="scene-say"]')!.textContent;
+  const tabs = (el: HTMLElement) => pics(el, 'scene-topic') as HTMLElement[];
+
+  it('grade 1: every choice for every sky, and every job, shows its reason', () => {
+    const { el, v } = open(1);
+    const wear = E[1].wear, help = E[1].help;
+    expect(tabs(el).map(t => t.textContent)).toEqual([wear.tab, help.tab]);
+    for (const sky of wear.skies) {
+      wear.items.forEach((item, i) => {
+        tap(el, 'wear', i);
+        expect(said(el)).toBe(wear.results[`${sky.id} ${item.id}`].short);
+        tap(el, 'wear', i); // take it off again
+      });
+      tap(el, 'sky');
+    }
+    tabs(el)[1].click();
+    help.jobs.forEach((job, i) => {
+      tap(el, 'job', i);
+      expect(said(el)).toBe(job.short);
+      tap(el, 'job', i);
+      expect(said(el)).toBe(job.undo.short);
+    });
     v.destroy();
   });
-  it('grade 2: tapping out of order is soft, in order opens Next', () => {
-    const el = document.createElement('div');
-    const v = causeChainToy.explore(el, mkCtx(2));
-    const next = () => el.querySelector('[data-role="next"]')!;
-    expect(next().classList.contains('hidden')).toBe(true);
-    const texts = lines(el).map(b => b.textContent!);
-    expect(texts).toHaveLength(3);
-    // Tap in the order shown (mixed). The first tap may be wrong: that is soft.
-    lines(el)[2].click();
-    expect(el.querySelector('[data-role="verdict"]')!.textContent).not.toMatch(/wrong/i);
+  it('grade 2: the chain grows one step at a time from the newest picture; an older one only repeats', () => {
+    const { el, v } = open(2);
+    const path = E[2].chain.paths[0];
+    tap(el, 'start', 0);
+    expect(pics(el, 'step')).toHaveLength(1);
+    tap(el, 'step', 0);
+    expect(pics(el, 'step')).toHaveLength(2);
+    tap(el, 'step', 0); // not the newest one: soft, nothing new
+    expect(pics(el, 'step')).toHaveLength(2);
+    expect(said(el)).toBe(path.steps[0].short);
+    expect(said(el)).not.toMatch(/wrong/i);
+    tap(el, 'step', 1);
+    tap(el, 'step', 2);
+    expect(pics(el, 'step')).toHaveLength(4);
+    expect(said(el)).toBe(path.steps[3].short);
     v.destroy();
   });
-  it('grade 3: three topics, Next reveals the effects one by one', () => {
-    const el = document.createElement('div');
-    const v = causeChainToy.explore(el, mkCtx(3));
-    const topics = lines(el);
-    expect(topics).toHaveLength(3);
-    topics[0].click();
-    const more = el.querySelector<HTMLElement>('[data-role="next"]')!;
-    more.click(); more.click();
-    expect(el.querySelectorAll('[data-role="link"]')).toHaveLength(2);
+  it('grade 3: each stone tap adds the next effect, near to far', () => {
+    const { el, v } = open(3);
+    const set = E[3].ripples;
+    expect(tabs(el).map(t => t.textContent)).toEqual([set.tab, E[3].pipe.tab]);
+    tap(el, 'water');
+    expect(said(el)).toBe(set.first);
+    tap(el, 'drop', 0);
+    for (const step of set.drops[0].steps) {
+      tap(el, 'water');
+      expect(said(el)).toBe(step.short);
+    }
+    tabs(el)[1].click();
+    for (const level of E[3].pipe.levels) {
+      tap(el, 'pipe');
+      expect(said(el)).toBe(level.short);
+    }
     v.destroy();
   });
 });

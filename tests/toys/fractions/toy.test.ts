@@ -294,7 +294,7 @@ describe('quiz questions (grades 1-6)', () => {
     const quizQ = quizzes(4)[0];
     const el = document.createElement('div');
     document.body.append(el);
-    const ctx = mkCtx(true);
+    const ctx = mkCtx(true, 4); // the choice cards are the grades 4-6 screen
     const p = fractionsToy.demonstrate!(el, quizQ, ctx);
     await vi.advanceTimersByTimeAsync(5000);
     const v = await p;
@@ -320,7 +320,23 @@ describe('quiz questions (grades 1-6)', () => {
 
 describe('pop-up scenes (grades 1-3)', () => {
   const tap = (e: Element) => e.dispatchEvent(new Event('click'));
-  it.each([1, 2, 3] as Stage[])('grade %i: every question can be shown and answered correctly', async stage => {
+  it.each([1, 2, 3] as Stage[])('grade %i: demonstrate says the tip, the answer, then why', async stage => {
+    vi.useFakeTimers();
+    const x = fractionsToy.generateQuestions(stage, 120, mulberry32(3)).find(y => y.kind === 'quiz') as QuizQuestion;
+    const el = document.createElement('div');
+    document.body.append(el);
+    const ctx = mkCtx(true, stage);
+    const p = fractionsToy.demonstrate!(el, x, ctx);
+    await vi.advanceTimersByTimeAsync(20000);
+    const v = await p;
+    expect(ctx.spoken).toEqual([x.tip, `The answer is ${x.target}.`, x.note].map(spokenize));
+    expect(el.querySelector('[data-role="demo-result"]')!.textContent).toBe(x.note);
+    v.destroy();
+    el.remove();
+    vi.useRealTimers();
+  });
+  // heavy: draws 120 scenes twice
+  it.each([1, 2, 3] as Stage[])('grade %i: every question can be shown and answered correctly', { timeout: 60000 }, async stage => {
     vi.useFakeTimers();
     for (const x of fractionsToy.generateQuestions(stage, 120, mulberry32(3))) {
       const el = document.createElement('div');

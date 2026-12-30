@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { whoseViewToy } from '../../../src/toys/gp/whoseView';
 import { toysFor } from '../../../src/content/registry';
 import { mulberry32 } from '../../../src/core/rng';
@@ -135,7 +135,7 @@ describe('Challenge does not leak the answer', () => {
 describe('Explore differs by grade', () => {
   const tap = (e: Element) => e.dispatchEvent(new MouseEvent('click'));
   const all = (el: Element, role: string) => [...el.querySelectorAll(`[data-role="${role}"]`)];
-  const verdict = (el: Element) => el.querySelector('[data-role="verdict"]')!.textContent!;
+  const verdict = (el: Element) => el.querySelector('[data-role="scene-say"]')!.textContent!;
   it('grade 1: three tabs, tapping all three friends shows three views', () => {
     const el = document.createElement('div');
     const v = whoseViewToy.explore(el, mkCtx(1));
@@ -155,8 +155,7 @@ describe('Explore differs by grade', () => {
     expect(verdict(el)).not.toMatch(/wrong/i);
     await new Promise(r => setTimeout(r, 250));
     tap(all(el, 'judge')[0]);
-    await new Promise(r => setTimeout(r, 400));
-    expect(verdict(el)).toMatch(/Fact!/);
+    await vi.waitFor(() => expect(verdict(el)).toMatch(/Fact!/), { timeout: 1000, interval: 20 });
     v.destroy();
   });
   it('grade 3: three topics, looking at all of them finishes', () => {
