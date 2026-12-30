@@ -4,6 +4,7 @@ import { packOf } from '../../../core/contentPack';
 import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
+import { grade2Challenge, grade2Explore } from './grade2';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { MoodBoardQuestion, MoodBoardAnswer };
@@ -16,7 +17,9 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 const CHIP = 'toy-btn font-display font-bold rounded-2xl min-h-14 w-full px-2 py-2 bg-white border-4 border-sand text-lg cursor-pointer';
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return (ctx.stage === 1 ? grade1Explore : sceneExplore)(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  if (ctx.stage === 1) return grade1Explore(el, ctx, set);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
 }
 
 function frame(el: HTMLElement, q: MoodBoardQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -42,7 +45,10 @@ export const moodBoardEngine: ToyEngine<MoodBoardQuestion, MoodBoardAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-moodboard-popup.html
-  renderChallenge: (el, q, ctx) => (q.kind === 'feel' || q.kind === 'subject' ? grade1Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
+  renderChallenge: (el, q, ctx) => {
+    if (q.kind === 'feel' || q.kind === 'subject') return grade1Challenge(el, q, ctx);
+    return q.kind === 'plan' || q.kind === 'ways' ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx);
+  },
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (Array.isArray(answer)) return answer.length ? answer.join(', ') : 'nothing yet';

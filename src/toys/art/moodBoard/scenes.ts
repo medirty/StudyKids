@@ -1,7 +1,7 @@
 // Mood Board as pop-up book scenes (approved mockup phase2-moodboard-popup.html). Explore uses the pack's
 // explore set, Challenge the question. Drawings are keyed by the words in the question, so no pack is bundled.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore2, Explore3, ExploreAll, MoodBoardAnswer, MoodBoardQuestion } from '../../../packs/art/moodBoard';
+import type { Explore3, ExploreAll, MoodBoardAnswer, MoodBoardQuestion } from '../../../packs/art/moodBoard';
 import { button, h } from '../../../ui/dom';
 import { L, friend } from '../../math/measureIt/art';
 import { tap } from '../../math/measureIt/rest';
@@ -14,7 +14,6 @@ type Say = (text: string) => void;
 type Answer = ChallengeView<MoodBoardAnswer>;
 type Kind<K> = Extract<MoodBoardQuestion, { kind: K }>;
 
-const rnd = (n: number) => Math.floor(Math.random() * n);
 /** "🏠 House" → "House", "🐱 torn paper" → "torn paper". */
 const words = (text: string) => text.slice(text.indexOf(' ') + 1);
 
@@ -110,9 +109,9 @@ export function alive(st: Stage2D, orb: SVGElement & { b: SVGElement }) {
   else st.loop(orb.b, [{ rotate: '-8deg' }, { rotate: '8deg' }], 2400);
 }
 
-// ---------- grade 2 drawings: one outline per idea, made in different ways ----------
+// ---------- one outline per idea (grade2.ts, and the grade 3 sketches) ----------
 const dot = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${INK}"/>`;
-const IDEA: Record<string, [colour: string, outline: string, extra: string]> = {
+export const IDEA: Record<string, [colour: string, outline: string, extra: string]> = {
   fish: ['#ff8a3c', 'M-30 0 C-18 -24 14 -20 22 -4 L36 -18 V18 L22 4 C14 20 -18 24 -30 0Z', dot(-17, -4)],
   cat: ['#f6b45e', 'M-24 -30 L-8 -18 H8 L24 -30 L26 -2 C32 34 -32 34 -26 -2Z', `${dot(-10, 0)}${dot(10, 0)}<path d="M-6 11 q6 6 12 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`],
   house: ['#e8736b', 'M-24 26 V-4 L-32 -4 L0 -30 L32 -4 H24 V26Z', `<path d="M-7 26 V8 H7 V26" fill="#fff1d8" stroke="${INK}" stroke-width="2.5"/>`],
@@ -121,29 +120,6 @@ const IDEA: Record<string, [colour: string, outline: string, extra: string]> = {
   car: ['#d8423a', 'M-34 16 V-2 L-20 -4 L-10 -22 H14 L24 -4 L34 0 V16Z', `<circle cx="-18" cy="17" r="8" fill="${INK}"/><circle cx="18" cy="17" r="8" fill="${INK}"/>`],
   butterfly: ['#8b6fd0', 'M0 -10 C10 -34 40 -30 30 -6 C40 14 14 34 0 12 C-14 34 -40 14 -30 -6 C-40 -30 -10 -34 0 -10Z', `<path d="M0 -12 V18 M0 -12 L-8 -26 M0 -12 L8 -26" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`],
 };
-const IDEA_OF: Record<string, string> = { '🐱': 'cat', '🏠': 'house', '🌳': 'tree', '🚗': 'car', '🦋': 'butterfly', '🍎': 'apple' };
-let clips = 0;
-function made(st: Stage2D, parent: Element, id: string, way: string): SVGElement {
-  const [fill, d, extra] = IDEA[id], o = st.el('g', { class: 'mi-pop' }, parent), k = `mb-cp${++clips}`;
-  const clip = `<clipPath id="${k}"><path d="${d}"/></clipPath>`;
-  const ways: Record<string, () => string> = {
-    paint: () => `<path d="${d}" fill="${fill}" ${L}/>${clip}<path clip-path="url(#${k})" d="M-34 -12 Q0 -26 34 -8 M-34 8 Q0 -4 34 14" fill="none" stroke="#fff" opacity=".45" stroke-width="7" stroke-linecap="round"/>${extra}`,
-    clay: () => `<path d="${d}" fill="${fill}" stroke="${fill}" stroke-width="12" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${INK}" opacity=".25" stroke-width="3" transform="translate(1 3) scale(.93)"/><g fill="#fff" opacity=".35"><ellipse cx="-12" cy="-10" rx="8" ry="5"/><circle cx="10" cy="14" r="4"/></g>${extra}`,
-    'torn paper': () => `${clip}<path d="${d}" fill="#fffdf7" stroke="#fffdf7" stroke-width="7" stroke-dasharray="4 3"/><g clip-path="url(#${k})"><path d="M-40 -40 H4 L-6 -14 L8 8 L-4 40 H-40Z" fill="${fill}"/><path d="M4 -40 H40 V6 L18 0 L8 8 L-6 -14Z" fill="#ffd23f"/><path d="M8 8 L18 0 L40 6 V40 H-4Z" fill="#4fb3ea"/></g>${extra}`,
-    printing: () => `<g transform="translate(5 4)" opacity=".3"><path d="${d}" fill="${fill}"/></g>${clip}<path d="${d}" fill="${fill}" opacity=".85"/><g clip-path="url(#${k})" fill="#fffdf7">${Array.from({ length: 30 }, (_, i) => `<circle cx="${-30 + (i % 6) * 12 + (Math.floor(i / 6) % 2) * 6}" cy="${-28 + Math.floor(i / 6) * 13}" r="2.2"/>`).join('')}</g>${extra}`,
-    chalk: () => `<rect x="-42" y="-36" width="84" height="72" rx="6" fill="#2f4a42"/><path d="${d}" fill="none" stroke="#f5f1e4" stroke-width="3.5" stroke-dasharray="9 3" stroke-linecap="round"/><g style="filter:invert(.92)">${extra.replace(/fill="#fff1d8"/g, 'fill="none"')}</g>`,
-    line: () => `<path d="${d}" fill="#fffdf7" ${L}/>${extra}`,
-  };
-  o.innerHTML = ways[way]();
-  return o;
-}
-const TOOL: Record<string, string> = {
-  Idea: `<path d="M-9 12 C-9 4 -20 -2 -20 -14 C-20 -26 -10 -32 0 -32 C10 -32 20 -26 20 -14 C20 -2 9 4 9 12Z" fill="#ffd23f" ${L}/><path d="M-8 18 H8 M-6 25 H6" fill="none" ${L}/>`,
-  Sketch: `<path d="M-22 22 L-18 8 L14 -26 L26 -15 L-7 20Z" fill="#ffcf3f" ${L}/><path d="M-22 22 L-18 8 L-7 20Z" fill="#f3d9a8" ${L}/><path d="M9 -21 L21 -10" fill="none" ${L}/>`,
-  Colour: `<path d="M20 -28 L28 -20 L2 8 L-7 0Z" fill="#8a5a34" ${L}/><path d="M-7 0 L2 8 C-2 26 -18 24 -28 24 C-20 16 -22 2 -7 0Z" fill="#e8413a" ${L}/>`,
-  Show: `<rect x="-28" y="-26" width="56" height="52" rx="5" fill="#d9a441" ${L}/><rect x="-18" y="-16" width="36" height="32" fill="#fffdf7" ${L}/><path d="M-14 12 L-4 -2 L3 8 L8 2 L15 12Z" fill="#62c24c"/>`,
-};
-
 // ---------- grade 3 drawings ----------
 const ANIMAL: Record<string, string> = {
   Turtle: `<path d="M-26 6 Q-22 -26 4 -26 Q28 -24 30 6Z" fill="#4f8f46" ${L}/><circle cx="-28" cy="-2" r="13" fill="#9fd57a" ${L}/>${eye(-32, -4)}${eye(-23, -4)}<path d="M-12 6 v10 M16 6 v10" stroke="#9fd57a" stroke-width="10" stroke-linecap="round"/>`,
@@ -251,118 +227,6 @@ function finisher({ st, ctx, say, pip }: Page, x: number, y: number) {
   };
 }
 
-/** Grade 2: tap the four tools in order to plan a fish picture. */
-function planExplore(page: Page, set: Explore2) {
-  const { st, ctx, say, pip } = page;
-  const easel = st.g(214, 112);
-  card(st, easel, 210, 160);
-  const hang = st.g(0, 0, easel), work = st.g(0, 0, easel);
-  let step = 0, busy = false;
-  const tools = set.steps.map((s, i) => pic(st, 116 + i * 74, 258, 66, 66, s.name, 'next', () => { void run(i); }, b => { card(st, b, 60, 60); art(st, b, TOOL[s.name], 0, 0, 0.85); }));
-  async function run(i: number) {
-    if (busy) return;
-    if (i < step) return say(set.steps[i].fact);
-    if (i > step) return say(set.notYet);
-    busy = true;
-    step++;
-    press(tools[i], true);
-    ctx.sfx.tick();
-    const name = set.steps[i].name;
-    if (name === 'Idea') {
-      const t = st.g(-10, -4, work);
-      t.innerHTML = '<g class="mi-pop"><ellipse rx="74" ry="52" fill="#fff" stroke="#8a8fb0" stroke-width="2.5"/><circle cx="-62" cy="52" r="10" fill="#fff" stroke="#8a8fb0"/><circle cx="-80" cy="70" r="6" fill="#fff" stroke="#8a8fb0"/></g>';
-      st.paper(t.firstElementChild as SVGElement);
-      st.el('path', { d: IDEA.fish[1], fill: 'none', stroke: '#8a8fb0', 'stroke-width': 3.5, 'stroke-dasharray': '9 3' }, t);
-      popUp(st, t.firstElementChild!);
-    }
-    if (name === 'Sketch') {
-      work.replaceChildren();
-      const holder = st.g(0, 0, work);
-      st.place(holder, 0, 0, 0, 2);
-      const path = made(st, holder, 'fish', 'line').querySelector<SVGPathElement>('path')!;
-      const length = path.getTotalLength?.() ?? 300;
-      st.play(path, [{ strokeDasharray: `${length}`, strokeDashoffset: length }, { strokeDasharray: `${length}`, strokeDashoffset: 0 }], { duration: 1400 });
-      const pen = art(st, work, TOOL.Sketch, -50, 0, 0.8);
-      await st.go(pen, 10, -40, { ms: 450, ease: 'linear' });
-      await st.go(pen, 60, 10, { ms: 450, ease: 'linear' });
-      await st.go(pen, -30, 30, { ms: 450, ease: 'linear' });
-      pen.remove();
-    }
-    if (name === 'Colour') {
-      const holder = st.g(0, 0, work);
-      st.place(holder, 0, 0, 0, 2);
-      st.play(made(st, holder, 'fish', 'paint'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 1000 });
-      const brush = art(st, work, TOOL.Colour, -70, 6, 0.9);
-      await st.go(brush, 80, 0, { ms: 1000, ease: 'linear' });
-      brush.remove();
-    }
-    if (!st.alive()) return;
-    say(set.steps[i].fact);
-    if (step === set.steps.length) {
-      const frame = art(st, hang, `<rect x="-112" y="-86" width="224" height="172" rx="10" fill="#d9a441" ${L}/><rect x="-94" y="-70" width="188" height="140" rx="4" fill="#fffdf7" ${L}/>`);
-      popUp(st, frame.b);
-      ['Dog', 'Cat'].forEach((who, k) => popUp(st, art(st, st.svg, friend(who, 'happy', 0.34), k ? 366 : 84, 230).b, 200 + k * 200));
-      st.win(214, 100, pip);
-      ctx.sfx.success();
-      ctx.celebrate();
-      say(`${set.steps[i].fact} ${set.done}`);
-    }
-    busy = false;
-  }
-  say(set.intro);
-}
-
-/** Grade 2: the same fish, made new ways. */
-function waysExplore(page: Page, set: Explore2) {
-  const { st, ctx, say } = page;
-  const tell = finisher(page, 214, 112);
-  const easel = st.g(214, 112);
-  card(st, easel, 210, 160);
-  const work = st.g(0, 0, easel);
-  const first = st.g(0, 0, work);
-  st.place(first, 0, 0, 0, 2);
-  made(st, first, 'fish', 'paint');
-  const seen = new Set<string>();
-  const all = set.ways.map((way, i) => pic(st, 130 + i * 92, 256, 80, 68, way.name, 'choice', () => {
-    ctx.sfx.tick();
-    only(all, i);
-    work.replaceChildren();
-    const holder = st.g(0, 0, work);
-    st.place(holder, 0, 0, 0, 2);
-    const fish = made(st, holder, 'fish', way.name);
-    if (way.name === 'clay') {
-      st.play(fish, [{ scale: '.2 .2', opacity: 0.3 }, { scale: '1.25 .7' }, { scale: '.85 1.15' }, { scale: '1 1' }], { duration: 900 });
-      for (let n = 0; n < 6; n++) {
-        const d = st.g(rnd(2) ? -180 : 180, rnd(160) - 80, work);
-        st.el('circle', { r: 11, fill: '#ff8a3c' }, d);
-        void st.go(d, 0, 0, { ms: 500, delay: n * 40 }).then(() => d.remove());
-      }
-    }
-    if (way.name === 'torn paper') {
-      for (let n = 0; n < 12; n++) {
-        const d = st.g(rnd(300) - 150, rnd(200) - 100, work);
-        st.el('path', { d: 'M-9 -7 L8 -9 L5 8 L-6 6Z', fill: ['#ff8a3c', '#ffd23f', '#4fb3ea'][n % 3], stroke: '#fff', 'stroke-width': 2 }, d);
-        void st.go(d, rnd(80) - 40, rnd(50) - 25, { r: rnd(360), ms: 700, delay: n * 40 }).then(() => d.remove());
-      }
-    }
-    if (way.name === 'printing') {
-      const stamp = art(st, work, `<rect x="-44" y="-18" width="88" height="36" rx="10" fill="#c99150" ${L}/><path d="M0 -18 V-40" stroke="#8a5a34" stroke-width="14" stroke-linecap="round"/>`, 0, -140);
-      st.play(fish, [{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: 600 });
-      void st.go(stamp, 0, 0, { ms: 400, ease: 'ease-in' }).then(() => st.go(stamp, 0, -170, { ms: 400 })).then(() => stamp.remove());
-    }
-    seen.add(way.name);
-    const all3 = seen.size === set.ways.length;
-    tell(all3 ? `${way.fact} ${set.waysDone}` : way.fact, all3);
-  }, b => {
-    card(st, b, 76, 64);
-    const small = st.g(0, -6, b);
-    st.place(small, 0, -6, 0, 0.7);
-    made(st, small, 'fish', way.name);
-    label(st, b, 27, way.name, 12);
-  }));
-  say(set.waysIntro);
-}
-
 /** Grade 3: mix an animal and a machine, then improve the sketch. */
 function designExplore(page: Page, set: Explore3) {
   const { st, ctx, say } = page;
@@ -437,37 +301,23 @@ function designExplore(page: Page, set: Explore3) {
   say(set.intro);
 }
 
+/** Grade 3; grades 1 and 2 are in grade1.ts and grade2.ts. */
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  type Topic = [name: string, sky: string, floor: string, build: (page: Page) => void];
-  const topics: Topic[] = ctx.stage === 2 ? [['Plan', '#c9ecf7', '#e3c79a', page => planExplore(page, set[2])], ['New ways', '#f7e4f0', '#e3c79a', page => waysExplore(page, set[2])]]
-      : [['Design lab', '#f7efd6', '#e3c79a', page => designExplore(page, set[3])]];
   const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
   const hear = button('🔊', () => { void ctx.speech.speak(out.textContent ?? '').catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
   hear.setAttribute('aria-label', 'Hear it again');
-  const holder = h('div');
-  let st: Stage2D | undefined;
-  const tabs = topics.length > 1 ? topics.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2 aria-pressed:bg-slate-800 aria-pressed:text-white', 'scene-topic')) : [];
-  function show(topic: number) {
-    st?.destroy();
-    const page = st = createStage();
-    const say: Say = text => {
-      if (!page.alive()) return;
-      out.textContent = text;
-      if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
-    };
-    holder.replaceChildren(page.root);
-    tabs.forEach((b, i) => press(b, i === topic));
-    const [, sky, floor, build] = topics[topic];
-    room(page, sky, floor);
-    build({ st: page, ctx, say, pip: guide(page) });
-  }
-  const root = h('div', { class: COLUMN },
-    ...(tabs.length ? [h('div', { class: 'grid grid-cols-2 gap-2' }, ...tabs)] : []),
-    holder, h('div', { class: 'flex items-center gap-2' }, out, hear));
-  show(0);
+  const st = createStage();
+  const say: Say = text => {
+    if (!st.alive()) return;
+    out.textContent = text;
+    if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+  };
+  room(st, '#f7efd6', '#e3c79a');
+  designExplore({ st, ctx, say, pip: guide(st) }, set[3]);
+  const root = h('div', { class: COLUMN }, h('div', {}, st.root), h('div', { class: 'flex items-center gap-2' }, out, hear));
   el.append(root);
-  return { destroy: () => { st?.destroy(); root.remove(); } };
+  return { destroy: () => { st.destroy(); root.remove(); } };
 }
 
 // ---------- Challenge ----------
@@ -512,61 +362,6 @@ export function at(st: Stage2D, ev: MouseEvent) {
   return m && ev.clientX ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()) : null;
 }
 
-/** Grade 2: put the four planning steps on the line. */
-function planLine(el: HTMLElement, q: Kind<'plan'>, ctx: ToyContext): Answer {
-  const right = (a: MoodBoardAnswer) => (a as string[]).join() === q.order.join();
-  return challenge(el, ctx, '#dff3d8', right, ({ st, say, pip, busy }) => {
-    const idea = IDEA_OF[q.emoji];
-    const bubble = st.g(52, 70);
-    card(st, bubble, 84, 80);
-    made(st, bubble, idea, 'line');
-    st.el('path', { d: 'M104 56 Q240 80 392 54', fill: 'none', stroke: '#8a5a34', 'stroke-width': 4 });
-    const xs = [140, 214, 288, 362];
-    const slots: (number | null)[] = xs.map(() => null);
-    xs.forEach((x, i) => {
-      st.el('rect', { x: x - 32, y: 74, width: 64, height: 72, rx: 10, fill: '#fffdf7', stroke: '#b79b72', 'stroke-width': 2.5, 'stroke-dasharray': '6 6' });
-      st.el('text', { x, y: 164, 'font-size': 18, fill: INK }, st.svg, i + 1);
-    });
-    const home = (i: number) => 120 + i * 76;
-    const cards = q.tiles.map((tile, i) => {
-      const o = pic(st, home(i), 240, 66, 76, words(tile), 'choice', () => {
-        if (busy()) return;
-        const s = slots.indexOf(i);
-        ctx.sfx.tick();
-        if (s >= 0) { slots[s] = null; void st.go(o, home(i), 240, { ms: 350 }); return; }
-        const free = slots.indexOf(null);
-        slots[free] = i;
-        void st.go(o, xs[free], 110, { ms: 450 });
-      }, b => { card(st, b, 62, 72); art(st, b, TOOL[words(tile)], 0, -8, 0.75); label(st, b, 30, words(tile)); });
-      o.removeAttribute('aria-pressed');
-      return o;
-    });
-    const reset = () => { slots.fill(null); cards.forEach((o, i) => { void st.go(o, home(i), 240, { ms: 350 }); }); };
-    return {
-      has: () => !slots.includes(null),
-      answer: () => slots.map(i => q.tiles[i!]),
-      async act(correct, tries) {
-        if (correct) {
-          slots.forEach((i, n) => st.play(cards[i!].firstElementChild!, [{ rotate: '-12deg' }, { rotate: '10deg' }, { rotate: '0deg' }], { duration: 500, delay: n * 350 }));
-          await st.wait(1500);
-          if (!st.alive()) return;
-          popUp(st, made(st, bubble, idea, 'paint'));
-          st.win(214, 100, pip);
-          say(`Yes! ${q.note}`);
-          return;
-        }
-        sad(st, pip);
-        say(q.tip);
-        if (tries >= 2) return;
-        await st.wait(1400);
-        reset();
-        pip.mood('calm');
-      },
-      reset,
-    };
-  });
-}
-
 /** Choose n pictures: one more swaps out the oldest. */
 function choose(ctx: ToyContext, n: number, busy: () => boolean, changed?: (got: number[]) => void) {
   const got: number[] = [];
@@ -587,7 +382,7 @@ function choose(ctx: ToyContext, n: number, busy: () => boolean, changed?: (got:
 }
 
 interface Picking { n: number; values: string[]; cheer: () => void; wrongSay?: string }
-/** The shared end of the three "tap the right pictures" games. */
+/** The shared end of the two "tap the right pictures" games. */
 function picking(s: Scene, q: MoodBoardQuestion, ch: ReturnType<typeof choose>, { n, values, cheer }: Picking): Play {
   return {
     has: () => ch.got.length === n,
@@ -603,35 +398,6 @@ function picking(s: Scene, q: MoodBoardQuestion, ch: ReturnType<typeof choose>, 
     },
     reset: () => ch.clear(),
   };
-}
-
-/** Grade 2: three ways to try the same idea. */
-function pickWays(el: HTMLElement, q: Kind<'ways'>, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#c9ecf7', a => sameSet(a as string[], q.order), s => {
-    const { st, pip } = s;
-    const think = st.g(200, 62);
-    think.innerHTML = `<ellipse rx="66" ry="48" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`;
-    made(st, think, IDEA_OF[q.emoji], 'line');
-    art(st, st.svg, '<circle cx="-78" cy="34" r="8" fill="#fff"/><circle cx="-100" cy="48" r="5" fill="#fff"/>', 200, 62);
-    const ch = choose(ctx, 3, s.busy);
-    q.tiles.forEach((tile, i) => {
-      const idea = IDEA_OF[tile.slice(0, tile.indexOf(' '))], way = words(tile);
-      ch.els.push(pic(st, 62 + i * 92, 182, 82, 106, `${idea}, ${way}`, 'choice', () => ch.tap(i), b => {
-        card(st, b, 80, 104);
-        const small = st.g(0, -10, b);
-        st.place(small, 0, -10, 0, 0.82);
-        made(st, small, idea, way);
-        label(st, b, 43, way);
-      }));
-    });
-    return picking(s, q, ch, {
-      n: 3, values: q.tiles,
-      cheer: () => {
-        ch.got.forEach((i, k) => st.play(ch.els[i].firstElementChild!, [{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 450, delay: k * 200 }));
-        st.win(200, 70, pip);
-      },
-    });
-  });
 }
 
 /** Grade 3: which two ideas make the design? */
@@ -696,10 +462,7 @@ function improve(el: HTMLElement, q: Kind<'improve'>, ctx: ToyContext): Answer {
   });
 }
 
-/** Grades 2 and 3; the sorting games of grade 1 are in grade1.ts. */
-export function sceneChallenge(el: HTMLElement, q: Exclude<MoodBoardQuestion, { kind: 'feel' | 'subject' }>, ctx: ToyContext): Answer {
-  if (q.kind === 'plan') return planLine(el, q as Kind<'plan'>, ctx);
-  if (q.kind === 'ways') return pickWays(el, q as Kind<'ways'>, ctx);
-  if (q.kind === 'combine') return combine(el, q as Kind<'combine'>, ctx);
-  return improve(el, q as Kind<'improve'>, ctx);
+/** Grade 3; the games of grades 1 and 2 are in grade1.ts and grade2.ts. */
+export function sceneChallenge(el: HTMLElement, q: Extract<MoodBoardQuestion, { kind: 'combine' | 'improve' }>, ctx: ToyContext): Answer {
+  return q.kind === 'combine' ? combine(el, q as Kind<'combine'>, ctx) : improve(el, q as Kind<'improve'>, ctx);
 }

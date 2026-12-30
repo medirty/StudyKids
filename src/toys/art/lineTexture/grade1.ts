@@ -8,19 +8,19 @@ import { createStage, type Stage2D } from '../../math/measureIt/stage';
 import { sad } from '../../math/mirrorMove/page';
 import { INK, THING, cap, ladybird, pickable, sheet, still, trail, walk, type Say } from './scenes';
 
-type Page = Parameters<Parameters<typeof fitted>[1]>[0];
+export type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 
 /** The sky and floor reach the edges of the screen. */
-function room(st: Stage2D, p: Page, sky: string) {
+export function room(st: Stage2D, p: Page, sky: string) {
   const y = p.H - 68;
   st.el('rect', { ...p.all, fill: sky });
   st.el('path', { d: `M-900 ${y} H-10 Q100 ${y - 10} 200 ${y} T410 ${y - 4} H${p.W + 900} V${p.H + 900} H-900Z`, fill: '#cfe3a4', stroke: INK, 'stroke-width': 2 });
   st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.4 });
 }
-const guide = (st: Stage2D, p: Page, x: number) => st.hohoAt(x, p.H - 6, p.tall ? 0.45 : 0.55);
+export const guide = (st: Stage2D, p: Page, x: number) => st.hohoAt(x, p.H - 6, p.tall ? 0.45 : 0.55);
 
 /** One layer of lw x lh in the middle of the page, as large as it fits. */
-function layerOf(st: Stage2D, p: Page, lw: number, lh: number, edge: number) {
+export function layerOf(st: Stage2D, p: Page, lw: number, lh: number, edge: number) {
   const s = Math.min((p.W - 8) / lw, (p.H - 2 * edge) / lh);
   const tx = (p.W - lw * s) / 2, ty = (p.H - lh * s) / 2;
   return { layer: st.el('g', { transform: `translate(${tx} ${ty}) scale(${s})` }), at: (x: number, y: number): [number, number] => [tx + x * s, ty + y * s] };

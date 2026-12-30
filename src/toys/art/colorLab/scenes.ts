@@ -1,39 +1,30 @@
-// Color Lab as pop-up book scenes: grade 1 paint pots, grade 2 fish tones (approved mockup phase2-colorlab-popup.html).
-// Grade 1 is laid out on the screen by grade1.ts.
+// Color Lab as pop-up book scenes: the grade 1 paint pots and what both grades share (approved mockup
+// phase2-colorlab-popup.html). Grade 1 is laid out on the screen by grade1.ts, grade 2 lives in grade2.ts.
 // Explore uses the pack's explore examples. Challenge draws the question from the content pack.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { ColorAnswer, ColorQuestion, Explore1, Explore2 } from '../../../packs/art/colorLab';
-import { button, h } from '../../../ui/dom';
+import type { ColorAnswer, ColorQuestion, Explore1 } from '../../../packs/art/colorLab';
 import { L } from '../../math/measureIt/art';
 import { chooser, tap } from '../../math/measureIt/rest';
-import { createStage, type Piece, type Stage2D } from '../../math/measureIt/stage';
+import type { Piece, Stage2D } from '../../math/measureIt/stage';
 import { sad, type Hoho } from '../../math/mirrorMove/page';
 
 const INK = '#3a2a24';
 const MUD = '#8a8178';
 const PAINT: Record<string, string> = { red: '#EF4444', yellow: '#FACC15', blue: '#3B82F6', orange: '#FB923C', green: '#22C55E', purple: '#A855F7', brown: '#92400E' };
 const MIXES: Record<string, string> = { 'red+yellow': 'orange', 'blue+yellow': 'green', 'blue+red': 'purple', 'green+red': 'brown' };
-const WHITE = '#ffffff', BLACK = '#1f1a17';
 const name = (id: string) => id[0].toUpperCase() + id.slice(1);
 const mixOf = (ids: string[]) => MIXES[[...ids].sort().join('+')];
 export type Say = (text: string) => void;
-type Answer = ChallengeView<ColorAnswer>;
+export type Answer = ChallengeView<ColorAnswer>;
 
 // ---------- paper pieces ----------
-function room(st: Stage2D, sky: string) {
-  st.el('rect', { width: 400, height: 300, fill: sky });
-  st.piece(`<path d="M-10 232 Q100 222 200 232 T410 228 V310 H-10Z" fill="#e9c891" ${L}/>`, 0);
-  st.piece('<path d="M14 58 H386" fill="none" stroke="#c99150" stroke-width="7" stroke-linecap="round"/>', 60);
-  st.el('rect', { width: 400, height: 300, fill: '#fffaf0', opacity: 0.4 });
-}
-const guide = (st: Stage2D) => st.hohoAt(44, 294, 0.55);
 const still = <T extends SVGElement>(e: T) => { e.style.pointerEvents = 'none'; return e; };
-const label = (st: Stage2D, x: number, y: number, t: string, parent: Element = st.svg, size = 17) =>
+export const label = (st: Stage2D, x: number, y: number, t: string, parent: Element = st.svg, size = 17) =>
   still(st.el('text', { x, y, 'font-size': size, fill: INK }, parent, t));
 const springUp = (st: Stage2D, e: Element, delay = 0) =>
   st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 560, delay, easing: 'cubic-bezier(.3,1.7,.5,1)', fill: 'backwards' });
 /** Makes a picture the button. The chosen one glows in its own shape. */
-function pickable(st: Stage2D, o: Piece, w: number, ht: number, dy: number, text: string, role: string, fn: () => void) {
+export function pickable(st: Stage2D, o: Piece, w: number, ht: number, dy: number, text: string, role: string, fn: () => void) {
   st.el('rect', { x: -w / 2, y: dy - ht + 12, width: w, height: ht, fill: 'transparent' }, o);
   o.classList.add('tm-pick');
   o.dataset.role = role;
@@ -52,7 +43,7 @@ function pot(st: Stage2D, x: number, y: number, id: string, text: string, role: 
   return Object.assign(pickable(st, o, 70, 92, 14, text, role, fn), { jar });
 }
 /** Paint flies from one place to another. */
-async function pour(st: Stage2D, ctx: ToyContext, x1: number, y1: number, x2: number, y2: number, fill: string) {
+export async function pour(st: Stage2D, ctx: ToyContext, x1: number, y1: number, x2: number, y2: number, fill: string) {
   await Promise.all([0, 1, 2].map(i => {
     const d = still(st.g(x1, y1));
     st.el('path', { d: 'M0 -11 C7 -1 9 3 9 6 A9 9 0 0 1 -9 6 C-9 3 -7 -1 0 -11Z', fill }, d);
@@ -87,26 +78,8 @@ function butterfly(st: Stage2D, x: number, y: number, fill: string, k = 1, paren
   st.loop(w, [{ translate: '0 0' }, { translate: '0 -8px' }], 800);
   return o;
 }
-/** A fish that faces left, centre at 0,0. */
-function fish(st: Stage2D, x: number, y: number, fill: string, k = 1) {
-  const o = st.g(x, y), body = st.el('g', {}, o), b = st.paper(st.el('g', {}, body));
-  b.setAttribute('transform', `scale(${k})`);
-  b.innerHTML = `<path class="cl-skin" d="M22 0 L46 -22 Q40 0 46 22Z" fill="${fill}" ${L}/><ellipse class="cl-skin" rx="33" ry="23" fill="${fill}" ${L}/><circle cx="-17" cy="-6" r="7" fill="#fff"/><circle cx="-18" cy="-6" r="3.8" fill="${INK}"/><path d="M-29 7 q6 5 12 1" fill="none" stroke="#fffdf7" stroke-width="2.5" stroke-linecap="round"/>`;
-  return Object.assign(o, {
-    body,
-    paint(colour: string) { b.querySelectorAll('.cl-skin').forEach(p => p.setAttribute('fill', colour)); o.dataset.hex = colour; },
-  });
-}
-function tube(st: Stage2D, x: number, y: number, fill: string, text: string) {
-  const o = st.g(x, y), b = st.paper(st.el('g', { class: 'mi-bob' }, o));
-  b.innerHTML = `<path d="M-18 -46 H18 L12 -8 H-12Z" fill="${fill}" ${L}/><rect x="-8" y="-9" width="16" height="11" rx="3" fill="#c9d3da" ${L}/><path d="M-20 -54 H20 V-46 H-20Z" fill="#c9d3da" ${L}/>`;
-  label(st, 0, 22, text, o);
-  return o;
-}
-const squash = (st: Stage2D, e: Element) => st.play(e, [{ scale: '1 1' }, { scale: '1.12 .9' }, { scale: '1 1' }], { duration: 400 });
-
 // ---------- Explore ----------
-interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho }
+export interface Page { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho }
 
 /** Grade 1: tap two paint pots and stir. */
 export function potsExplore({ st, ctx, say, pip }: Page, set: Explore1) {
@@ -153,98 +126,10 @@ export function potsExplore({ st, ctx, say, pip }: Page, set: Explore1) {
   say(set.intro);
 }
 
-/** Grade 2: pick a fish colour, then drop white or black on it. */
-function tonesExplore({ st, ctx, say }: Page, set: Explore2) {
-  let hue = set.hues[0], tone = 2, busy = false, finished = false;
-  const seen = new Set<number>();
-  const picks = set.hues.map((hu, i) => {
-    const o = fish(st, 176 + i * 82, 34, hu.tones[2], 0.6);
-    return pickable(st, o, 70, 56, 16, `${hu.name} fish`, 'hue', () => {
-      if (busy) return;
-      hue = hu;
-      tone = 2;
-      ctx.sfx.tick();
-      paint();
-      say(set.middle);
-    });
-  });
-  const f = still(fish(st, 200, 135, hue.tones[tone], 1.7));
-  f.dataset.role = 'blob';
-  const shells = set.hues[0].tones.map((_, i) => {
-    const o = still(st.g(136 + i * 32, 206));
-    st.el('circle', { r: 13, stroke: INK, 'stroke-width': 2.5 }, o);
-    return o;
-  });
-  function paint() {
-    f.paint(hue.tones[tone]);
-    picks.forEach((o, i) => o.setAttribute('aria-pressed', String(set.hues[i] === hue)));
-    shells.forEach((s, i) => {
-      s.firstElementChild!.setAttribute('fill', hue.tones[i]);
-      void st.go(s, 136 + i * 32, i === tone ? 196 : 206, { s: i === tone ? 1.35 : 1, ms: 300 });
-    });
-  }
-  const drop = async (d: number, x: number, colour: string) => {
-    if (busy) return;
-    const next = Math.max(0, Math.min(4, tone + d));
-    if (next === tone) { say(d < 0 ? 'This is as light as it gets.' : 'This is as dark as it gets.'); return; }
-    busy = true;
-    await pour(st, ctx, x, 218, 200, 120, colour);
-    tone = next;
-    seen.add(tone);
-    paint();
-    squash(st, f.body);
-    say(d < 0 ? set.lighter : set.darker);
-    if (!finished && seen.has(0) && seen.has(4)) {
-      finished = true;
-      st.win(200, 135);
-      ctx.sfx.success();
-      ctx.celebrate();
-      say(set.done);
-    }
-    busy = false;
-  };
-  pickable(st, tube(st, 132, 268, WHITE, 'Add white'), 74, 88, 14, 'Add white paint', 'line', () => { void drop(-1, 132, WHITE); });
-  pickable(st, tube(st, 284, 268, BLACK, 'Add black'), 74, 88, 14, 'Add black paint', 'line', () => { void drop(1, 284, BLACK); });
-  paint();
-  say(set.intro);
-}
-
-/** Grade 2. */
-export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: Explore2): View {
-  const st = createStage();
-  const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'verdict' });
-  out.setAttribute('aria-live', 'polite');
-  const hear = button('🔊', () => { void ctx.speech.speak(out.textContent ?? '').catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
-  const say: Say = text => {
-    if (!st.alive()) return;
-    out.textContent = text;
-    if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
-  };
-  room(st, '#c9ecf7');
-  const pip = guide(st);
-  tonesExplore({ st, ctx, say, pip }, set);
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, h('div', { class: 'flex items-center gap-2' }, out, hear));
-  el.append(root);
-  return { destroy: () => { st.destroy(); root.remove(); } };
-}
-
 // ---------- Challenge ----------
-interface Scene { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; busy: () => boolean }
+export interface Scene { st: Stage2D; ctx: ToyContext; say: Say; pip: Hoho; busy: () => boolean }
 /** `has`: something to check yet? `act` plays out one Check; on a first wrong try it must leave the scene ready again. */
-interface Play { has(): boolean; answer(): string; act(correct: boolean, tries: number): Promise<void>; reset(): void }
-
-function challenge(el: HTMLElement, ctx: ToyContext, sky: string, target: string, build: (s: Scene) => Play): Answer {
-  const st = createStage();
-  const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'say' });
-  out.setAttribute('aria-live', 'polite');
-  const say: Say = text => { if (st.alive()) out.textContent = text; }; // Challenge never speaks on its own
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, out);
-  el.append(root);
-  room(st, sky);
-  const pip = guide(st);
-  return { ...answering({ st, ctx, say, pip }, target, build), destroy: () => { st.destroy(); root.remove(); } };
-}
+export interface Play { has(): boolean; answer(): string; act(correct: boolean, tries: number): Promise<void>; reset(): void }
 
 /** Two tries, one picture: what every Color Lab challenge does with Check. */
 export function answering({ st, ctx, say, pip }: Page, target: string, build: (s: Scene) => Play): Omit<Answer, 'destroy'> {
@@ -370,97 +255,4 @@ export function makeColour(q: Mix, ctx: ToyContext) {
       reset,
     };
   };
-}
-
-/** Grade 2: tap four fish into the line, darkest or lightest first. */
-function lineUp(el: HTMLElement, q: Tone, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#c9ecf7', q.target, ({ st, say, pip, busy }) => {
-    const darkFirst = q.kind === 'darkest';
-    const slot = (i: number): [number, number] => [128 + i * 78, 228];
-    q.swatches.forEach((_, i) => {
-      const [x, y] = slot(i);
-      still(st.el('ellipse', { cx: x, cy: y + 26, rx: 32, ry: 9, fill: '#fffdf7', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
-    });
-    label(st, 128, 288, darkFirst ? 'Darkest' : 'Lightest', st.svg, 16);
-    label(st, 362, 288, darkFirst ? 'Lightest' : 'Darkest', st.svg, 16);
-    const home: [number, number][] = [[86, 110], [186, 88], [280, 126], [356, 86]];
-    let line: number[] = [];
-    const place = () => els.forEach((o, i) => {
-      const at = line.indexOf(i), [x, y] = at < 0 ? home[i] : slot(at);
-      void st.go(o, x, y, { ms: 450 });
-    });
-    const els = q.swatches.map((s, i) => {
-      const o = fish(st, ...home[i], s.hex, 0.85);
-      pickable(st, o, 76, 54, 16, `Fish ${i + 1}`, 'fish', () => {
-        if (busy()) return;
-        const at = line.indexOf(i);
-        if (at < 0) line.push(i); else line.splice(at, 1);
-        ctx.sfx.tick();
-        place();
-      });
-      return o;
-    });
-    const reset = () => { line = []; place(); };
-    return {
-      has: () => line.length === els.length,
-      answer: () => line.map(i => q.swatches[i].id).join(','),
-      async act(correct, tries) {
-        if (correct) {
-          els.forEach((o, i) => st.play(o.body, [{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], { duration: 450, delay: line.indexOf(i) * 140 }));
-          st.win(245, 170, pip);
-          say(darkFirst ? 'Yes! Dark to light.' : 'Yes! Light to dark.');
-          return;
-        }
-        sad(st, pip);
-        say('A light colour looks pale. A dark colour looks deep.');
-        if (tries >= 2) return;
-        await st.wait(1500);
-        reset();
-        pip.mood('calm');
-      },
-      reset,
-    };
-  });
-}
-
-/** Grade 2: one drop of white or black, tap the fish it will look like. */
-function oneDrop(el: HTMLElement, q: Tone, ctx: ToyContext): Answer {
-  return challenge(el, ctx, '#dff3d8', q.target, ({ st, say, pip, busy }) => {
-    const white = q.kind === 'addWhite';
-    const f = still(fish(st, 150, 126, q.base!.hex, 1.4));
-    still(tube(st, 300, 118, white ? WHITE : BLACK, white ? 'White' : 'Black'));
-    const area = st.el('g');
-    let ch = chooser(ctx);
-    const draw = () => {
-      area.replaceChildren();
-      ch = chooser(ctx);
-      f.paint(q.base!.hex);
-      q.swatches.forEach((s, i) => ch.add(s.id, pick => {
-        const o = fish(st, 150 + i * 94, 238, s.hex, 0.8);
-        area.append(o);
-        return pickable(st, o, 80, 58, 18, `Fish ${i + 1}`, 'choice', () => { if (!busy()) pick(); });
-      }));
-    };
-    draw();
-    return {
-      has: () => ch.get() !== null,
-      answer: () => ch.get()!,
-      async act(correct, tries) {
-        const why = `${white ? 'White' : 'Black'} makes a colour ${white ? 'lighter' : 'darker'}.`;
-        if (!correct && tries < 2) { sad(st, pip); say(`${why} Try again.`); return; }
-        await pour(st, ctx, 300, 120, 150, 110, white ? WHITE : BLACK);
-        f.paint(q.swatches.find(s => s.id === q.target)!.hex);
-        squash(st, f.body);
-        await st.wait(300);
-        if (correct) { st.win(150, 126, pip); say(`Yes! ${why}`); }
-        else { sad(st, pip); say(`Look at the fish now. ${why}`); }
-      },
-      reset: draw,
-    };
-  });
-}
-
-/** Grade 2. */
-export function sceneChallenge(el: HTMLElement, q: Tone, ctx: ToyContext): Answer {
-  return q.kind === 'darkest' || q.kind === 'lightest' ? lineUp(el, q, ctx) : oneDrop(el, q, ctx);
 }

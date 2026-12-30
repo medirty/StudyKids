@@ -19,7 +19,7 @@ type Sort = Extract<MoodBoardQuestion, { kind: 'feel' | 'subject' }>;
 const rnd = (n: number) => Math.floor(Math.random() * n);
 
 /** The sky and the floor reach the edges of the screen; one layer of lw x lh sits in the middle of it. */
-function room(st: Stage2D, p: Page, sky: string, lw: number, lh: number, side: number) {
+export function room(st: Stage2D, p: Page, sky: string, lw: number, lh: number, side: number) {
   const { W, H, tall } = p;
   const y0 = tall ? 34 : 8, y1 = tall ? H - 62 : H - 6; // upright: Hoho stands under the picture
   const k = Math.min((W - 2 * side) / lw, (y1 - y0) / lh);
@@ -36,7 +36,7 @@ function room(st: Stage2D, p: Page, sky: string, lw: number, lh: number, side: n
   };
 }
 /** A picture button of the old size, made `k` times as large. */
-function big(st: Stage2D, layer: Element, x: number, y: number, k: number, w: number, ht: number, name: string, role: string, fn: () => void, draw: (b: SVGElement) => void) {
+export function big(st: Stage2D, layer: Element, x: number, y: number, k: number, w: number, ht: number, name: string, role: string, fn: () => void, draw: (b: SVGElement) => void) {
   const o = pic(st, x, y, w, ht, name, role, fn, draw, layer);
   st.place(o, x, y, 0, k);
   return o;

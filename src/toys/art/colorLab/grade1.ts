@@ -7,7 +7,7 @@ import { h } from '../../../ui/dom';
 import { L } from '../../math/measureIt/art';
 import { fitted } from '../../math/measureIt/grade1';
 import { createStage, type Stage2D } from '../../math/measureIt/stage';
-import { answering, makeColour, potsExplore, whatColour, type Say } from './scenes';
+import { answering, makeColour, potsExplore, whatColour, type Page, type Say, type Scene, type Play } from './scenes';
 
 /** The part of the 400 x 300 page that the drawings really use. */
 interface Box { x: number; y: number; w: number; h: number }
@@ -45,7 +45,8 @@ function popUpRoom(st: Stage2D, sky: string, box: Box) {
   return { inner, pip, fit };
 }
 
-export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): View {
+/** One full-screen Explore picture; `build` draws on it and speaks through `say`. */
+export function popExplore(el: HTMLElement, ctx: ToyContext, sky: string, box: Box, build: (page: Page) => void): View {
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold', role: 'verdict' });
   out.setAttribute('aria-live', 'polite');
@@ -59,25 +60,35 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): 
       h('div', { class: 'mi-page' }, st.root),
       h('div', { class: 'flex items-center gap-2 max-w-full', role: 'scene-say' }, out)));
   el.append(root);
-  const { inner, pip, fit } = popUpRoom(st, '#dff3d8', { x: 56, y: 10, w: 328, h: 274 });
+  const { inner, pip, fit } = popUpRoom(st, sky, box);
   fit();
-  potsExplore({ st: inner, ctx, say, pip }, set);
+  build({ st: inner, ctx, say, pip });
   return { destroy: () => { st.destroy(); root.remove(); } };
 }
 
-type Mix = Extract<ColorQuestion, { kind: 'mix' | 'recipe' }>;
-
-export function grade1Challenge(el: HTMLElement, q: Mix, ctx: ToyContext): ChallengeView<ColorAnswer> {
+/** One full-screen Challenge picture with a line of words under it. */
+export function popChallenge(el: HTMLElement, ctx: ToyContext, sky: string, box: Box, target: string, build: (s: Scene) => Play): ChallengeView<ColorAnswer> {
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'say' });
   out.setAttribute('aria-live', 'polite');
   const say: Say = text => { if (st.alive()) out.textContent = text; }; // Challenge never speaks on its own
   const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), out);
   el.append(root);
-  const two = q.kind === 'mix' && q.given.length === 2;
-  const { inner, pip, fit } = popUpRoom(st, two ? '#dff3d8' : '#f7e4f0',
-    two ? { x: 66, y: 40, w: 314, h: 250 } : { x: 14, y: 40, w: 380, h: 244 });
+  const { inner, pip, fit } = popUpRoom(st, sky, box);
   fit();
-  const view = answering({ st: inner, ctx, say, pip }, q.target, (two ? whatColour : makeColour)(q, ctx));
+  const view = answering({ st: inner, ctx, say, pip }, target, build);
   return { ...view, destroy: () => { st.destroy(); root.remove(); } };
+}
+
+export function grade1Explore(el: HTMLElement, ctx: ToyContext, set: Explore1): View {
+  return popExplore(el, ctx, '#dff3d8', { x: 56, y: 10, w: 328, h: 274 }, page => potsExplore(page, set));
+}
+
+type Mix = Extract<ColorQuestion, { kind: 'mix' | 'recipe' }>;
+
+export function grade1Challenge(el: HTMLElement, q: Mix, ctx: ToyContext): ChallengeView<ColorAnswer> {
+  const two = q.kind === 'mix' && q.given.length === 2;
+  return popChallenge(el, ctx, two ? '#dff3d8' : '#f7e4f0',
+    two ? { x: 66, y: 40, w: 314, h: 250 } : { x: 14, y: 40, w: 380, h: 244 },
+    q.target, (two ? whatColour : makeColour)(q, ctx));
 }

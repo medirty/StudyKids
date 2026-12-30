@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main gelombang 2 (Art & Design kelas 2) sedang dikerjakan.**
+**Posisi sekarang: Fase 2, T-4 mode main gelombang 2 (Art & Design kelas 2) menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,12 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 - Bug:
 
 ## Perbaikan Claude, menunggu dicoba Bimo
+
+- [ ] Color Lab kelas 2, mode main: Explore dan Challenge (urutkan ikan, satu tetes).
+- [ ] Line & Texture kelas 2, mode main: Explore (stempel) dan Challenge (seret kartu).
+- [ ] Mood Board kelas 2, mode main: Explore (tab rencana dan cara lain) dan Challenge.
+- [ ] Art Detective kelas 2, mode main: Explore dan Challenge.
+- [ ] Pattern Maker kelas 2, mode main: Explore (koper) dan Challenge (seret pola, pilih kain).
 
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

@@ -5,6 +5,7 @@ import { packOf } from '../../../core/contentPack';
 import { createDragSort } from '../../../ui/kit/dragSort';
 import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
+import { grade2Challenge, grade2Explore } from './grade2';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { PatternMakerQuestion, PatternMakerAnswer };
@@ -18,7 +19,8 @@ const ROW = 'flex flex-wrap justify-center items-center gap-2 w-full min-h-20 ro
 const drawing = (markup: string, cls: string, role?: string) => { const d = h('div', { class: cls, role }); d.innerHTML = markup; return d; };
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set[3]);
 }
 
 function frame(el: HTMLElement, q: PatternMakerQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -64,7 +66,7 @@ export const patternMakerEngine: ToyEngine<PatternMakerQuestion, PatternMakerAns
     },
   },
   explore, // pop-up scenes, approved mockup phase2-patternmaker-popup.html
-  renderChallenge: sceneChallenge,
+  renderChallenge: (el, q, ctx) => (q.kind === 'sort' || q.kind === 'which' ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return q.kind === 'which' ? `cloth ${q.options.indexOf(answer) + 1}` : answer;
