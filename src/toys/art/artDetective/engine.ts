@@ -5,7 +5,7 @@ import { createDragSort } from '../../../ui/kit/dragSort';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore } from './grade1';
 import { grade2Challenge, grade2Explore } from './grade2';
-import { sceneChallenge, sceneExplore } from './scenes';
+import { grade3Challenge, grade3Explore } from './grade3';
 
 export type { ArtQuestion, ArtAnswer };
 
@@ -103,7 +103,7 @@ function ticker(box: HTMLElement, options: string[], tick: () => void) {
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
   if (ctx.stage === 1) return grade1Explore(el, ctx, set[1]);
-  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : grade3Explore(el, ctx, set[3]);
 }
 
 function frame(el: HTMLElement, q: ArtQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -131,7 +131,7 @@ export const artDetectiveEngine: ToyEngine<ArtQuestion, ArtAnswer> = {
   // Only grade 1 questions have options.
   renderChallenge: (el, q, ctx) => {
     if ('options' in q) return grade1Challenge(el, q, ctx);
-    return 'spots' in q ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx);
+    return 'spots' in q ? grade2Challenge(el, q, ctx) : grade3Challenge(el, q, ctx);
   },
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';

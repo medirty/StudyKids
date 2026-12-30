@@ -123,7 +123,7 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext, set: Explore2): 
 
 // ---------- Challenge ----------
 interface Board { st: Stage2D; out: HTMLElement; root: HTMLElement; say: (text: string) => void }
-function board(el: HTMLElement): Board {
+export function board(el: HTMLElement): Board {
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14 rounded-2xl bg-[#fffdf7]/90 empty:bg-transparent', role: 'say' });
   out.setAttribute('aria-live', 'polite');

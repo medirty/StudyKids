@@ -6,7 +6,7 @@ import { createDragSort } from '../../../ui/kit/dragSort';
 import { createTiles } from '../../../ui/kit/tiles';
 import { h } from '../../../ui/dom';
 import { grade2Challenge, grade2Explore } from './grade2';
-import { sceneChallenge, sceneExplore } from './scenes';
+import { grade3Challenge, grade3Explore } from './grade3';
 
 export type { PatternMakerQuestion, PatternMakerAnswer };
 
@@ -20,7 +20,7 @@ const drawing = (markup: string, cls: string, role?: string) => { const d = h('d
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
-  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set[3]);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : grade3Explore(el, ctx, set[3]);
 }
 
 function frame(el: HTMLElement, q: PatternMakerQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -66,7 +66,7 @@ export const patternMakerEngine: ToyEngine<PatternMakerQuestion, PatternMakerAns
     },
   },
   explore, // pop-up scenes, approved mockup phase2-patternmaker-popup.html
-  renderChallenge: (el, q, ctx) => (q.kind === 'sort' || q.kind === 'which' ? grade2Challenge(el, q, ctx) : sceneChallenge(el, q, ctx)),
+  renderChallenge: (el, q, ctx) => (q.kind === 'sort' || q.kind === 'which' ? grade2Challenge(el, q, ctx) : grade3Challenge(el, q, ctx)),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return q.kind === 'which' ? `cloth ${q.options.indexOf(answer) + 1}` : answer;

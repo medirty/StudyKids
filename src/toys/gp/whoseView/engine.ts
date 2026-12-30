@@ -6,7 +6,7 @@ import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore } from './grade1';
 import { grade2Challenge, grade2Explore } from './grade2';
-import { sceneChallenge, sceneExplore } from './scenes';
+import { grade3Challenge, grade3Explore } from './grade3';
 
 export type { ViewQuestion, ViewAnswer };
 
@@ -17,7 +17,8 @@ const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-a
 
 function explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<Pack>(ctx).explore;
-  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : (ctx.stage === 1 ? grade1Explore : sceneExplore)(el, ctx, set);
+  if (ctx.stage === 1) return grade1Explore(el, ctx, set);
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : grade3Explore(el, ctx, set[3]);
 }
 
 function body(el: HTMLElement, q: ViewQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -39,7 +40,7 @@ export const whoseViewEngine: ToyEngine<ViewQuestion, ViewAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-whoseview-popup.html
-  renderChallenge: (el, q, ctx) => ([grade1Challenge, grade2Challenge, sceneChallenge][ctx.stage - 1] ?? sceneChallenge)(el, q, ctx),
+  renderChallenge: (el, q, ctx) => ([grade1Challenge, grade2Challenge, grade3Challenge][ctx.stage - 1] ?? grade3Challenge)(el, q, ctx),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;

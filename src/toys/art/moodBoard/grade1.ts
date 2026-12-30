@@ -19,14 +19,14 @@ type Sort = Extract<MoodBoardQuestion, { kind: 'feel' | 'subject' }>;
 const rnd = (n: number) => Math.floor(Math.random() * n);
 
 /** The sky and the floor reach the edges of the screen; one layer of lw x lh sits in the middle of it. */
-export function room(st: Stage2D, p: Page, sky: string, lw: number, lh: number, side: number) {
+export function room(st: Stage2D, p: Page, sky: string, lw: number, lh: number, side: number, floor = '#e3c79a') {
   const { W, H, tall } = p;
   const y0 = tall ? 34 : 8, y1 = tall ? H - 62 : H - 6; // upright: Hoho stands under the picture
   const k = Math.min((W - 2 * side) / lw, (y1 - y0) / lh);
   const tx = (W - lw * k) / 2, ty = y0 + (y1 - y0 - lh * k) / 2;
   const f = ty + lh * k * 0.8;
   st.el('rect', { ...p.all, fill: sky });
-  st.el('path', { d: `M-900 ${f} H0 Q${W / 4} ${f - 12} ${W / 2} ${f} T${W} ${f - 4} H${W + 900} V${H + 900} H-900Z`, fill: '#e3c79a', stroke: '#3a2a24', 'stroke-width': 2 });
+  st.el('path', { d: `M-900 ${f} H0 Q${W / 4} ${f - 12} ${W / 2} ${f} T${W} ${f - 4} H${W + 900} V${H + 900} H-900Z`, fill: floor, stroke: '#3a2a24', 'stroke-width': 2 });
   st.el('rect', { ...p.all, fill: '#fffaf0', opacity: 0.35 });
   return {
     layer: st.el('g', { transform: `translate(${tx} ${ty}) scale(${k})` }),

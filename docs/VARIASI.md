@@ -14,6 +14,7 @@ Dibuat 2026-12-16 dari pemindaian kode `src/toys/` (bukan dari mencoba satu per 
 - 2026-12-30: Math kelas 3 Counting Jar, Place Value, Number Line, Money Shop, Patterns, Fraction Pizza pindah ke mode main (`grade3.ts`, `grade3Challenge.ts` di folder masing-masing); bentuk Explore dan Challenge tetap.
 - 2026-12-30: Math kelas 3 Angles, Chance Spinner, Tick-Tock Time, Graph Builder, Mirror & Move, Times Tables pindah ke mode main dengan cara yang sama; bentuk tetap.
 - 2026-12-30: Area & Perimeter dan Cause Chain, My Planet, Question Quest, Source Sleuth, Team Up kelas 3 pindah ke mode main dengan cara yang sama; bentuk tetap. Tombol 🔊 di dalam adegan GP dihapus (ketuk gambar cerita, seperti kelas 1-2).
+- 2026-12-30: Whose View?, Art Detective, Mood Board, Pattern Maker kelas 3 pindah ke mode main dengan cara yang sama; bentuk tetap. Tombol 🔊 di Explore dihapus (ketuk gambar).
 
 ## 2. Katalog bentuk interaksi
 
