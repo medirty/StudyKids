@@ -174,18 +174,19 @@ function streetTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 
 const TOPICS = [['Break a ten', swapTopic], ['Digit worth', digitTopic], ['Nearest ten', streetTopic]] as const;
 
-export function grade2Explore(ctx: ToyContext, speak: Say): { el: HTMLElement; destroy(): void } {
+/** The tabs and page; grade 3 passes its own three topics. */
+export function grade2Explore(ctx: ToyContext, speak: Say, topics: readonly (readonly [string, (st: Stage2D, ctx: ToyContext, say: Say) => void])[] = TOPICS): { el: HTMLElement; destroy(): void } {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let st: Stage2D | undefined;
-  const tabs = TOPICS.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
+  const tabs = topics.map(([name], i) => button(name, () => show(i), 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show(topic: number) {
     st?.destroy();
     const page = st = createStage();
     const say: Say = text => { if (!page.alive()) return; out.textContent = text; speak(text); };
     holder.replaceChildren(page.root);
-    TOPICS[topic][1](page, ctx, say);
+    topics[topic][1](page, ctx, say);
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
   }
   const el = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'mi-tabs grid grid-cols-3 gap-2' }, ...tabs), holder, out, h('div', { class: 'mi-tools' }));

@@ -13,10 +13,10 @@ import { fitted, guide, type Page } from '../measureIt/grade1';
 import type { Piece, Stage2D } from '../measureIt/stage';
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
+export const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
 
 /** What the three games share: the meadow, Hoho and their mood, and the redraw. */
-function scene(st: Stage2D, sky: string, draw: (p: Page) => void, wrong: () => void) {
+export function scene(st: Stage2D, sky: string, draw: (p: Page) => void, wrong: () => void) {
   let mood: 'calm' | 'happy' | 'hmm' = 'calm';
   let repaint = () => {};
   let hoho: ReturnType<typeof guide>;
@@ -66,7 +66,7 @@ function breakGame(st: Stage2D, q: BuildQuestion, ctx: ToyContext): PlayGame {
 }
 
 /** Which sign goes between the two kites? */
-function kiteGame(st: Stage2D, q: QuizQuestion, ctx: ToyContext): PlayGame {
+export function kiteGame(st: Stage2D, q: QuizQuestion, ctx: ToyContext): PlayGame {
   let pick: string | null = null, mark: Element | undefined;
   const s = scene(st, NIGHT, p => {
     const y = p.tall ? 262 : 204;

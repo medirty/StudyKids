@@ -151,7 +151,7 @@ export function playExplore(el: HTMLElement, ctx: ToyContext, topics: Topic<obje
     fitted(page, p => { t.draw({ st: page, p, say, ctx, pip: () => hoho }, state); hoho = guide(page, p); });
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);
-  tabRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+  tabRow.style.gridTemplateColumns = `repeat(${topics.length > 3 ? 2 : 3}, minmax(0, 1fr))`;
   const explore = h('div', { class: 'mi-explore flex flex-col gap-2 w-full min-w-0' }, tabRow, holder, out, h('div', { class: 'mi-tools' }));
   const root = h('div', { class: 'mi-root w-full min-w-0 max-w-[640px] mx-auto' }, explore);
   el.append(root);
@@ -175,12 +175,13 @@ export interface Drawn {
 /** The pictures that are the answers. The ring follows the shape: round for pizzas and numbers. */
 export function choices(r: Round, q: QuizQuestion, layer: Element, spots: number[][], w: number, ht: number, draw: (o: Piece, option: string) => void): Drawn {
   const all: Piece[] = q.options.map((option, i) => {
-    const o = r.st.g(spots[i][0], spots[i][1], layer);
+    const [x, y, ow = w, oh = ht] = spots[i];
+    const o = r.st.g(x, y, layer);
     o.classList.add('fp-card');
     o.dataset.role = 'choice';
-    r.st.el('rect', { class: 'mi-ring', x: -w / 2 - 5, y: -ht / 2 - 5, width: w + 10, height: ht + 10, rx: w === ht ? w : 18 }, o);
+    r.st.el('rect', { class: 'mi-ring', x: -ow / 2 - 5, y: -oh / 2 - 5, width: ow + 10, height: oh + 10, rx: ow === oh ? ow : 18 }, o);
     draw(o, option);
-    r.st.el('rect', { x: -w / 2, y: -ht / 2, width: w, height: ht, fill: 'transparent' }, o);
+    r.st.el('rect', { x: -ow / 2, y: -oh / 2, width: ow, height: oh, fill: 'transparent' }, o);
     o.setAttribute('aria-pressed', String(option === r.state.chosen));
     return tap(o, option, () => {
       if (r.state.busy) return;

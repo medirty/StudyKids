@@ -1,26 +1,26 @@
 // Money Shop as pop-up book scenes for grades 1-3 (approved mockup phase2-money-popup.html).
-// Grades 1 and 2 play in mode main (grade1.ts, grade2.ts, grade2Challenge.ts). Grade 3 is here: two toys and the change.
-import type { ChallengeView, Stage, ToyContext, View } from '../../../core/types';
+// Every grade plays in mode main (grade1.ts, grade2.ts, grade3.ts and the challenge files). Here: the shared
+// paper pieces and "Show me".
+import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { MoneyQuestion } from '../../../packs/math/moneyShop';
-import { button, h } from '../../../ui/dom';
+import { h } from '../../../ui/dom';
 import { highlight } from '../../../ui/motion';
 import { friend, L } from '../measureIt/art';
 import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
-import { sad, type Hoho } from '../mirrorMove/page';
 import { box, cut, word } from '../count20/scenes';
-import { narrator, sleep } from '../numberLine/scenes';
+import { narrator } from '../numberLine/scenes';
 import {
-  CURRENCIES, CURRENCY_IDS, face, fewest, getCurrency, kindOf, money, setCurrency, spokenMoney, sum, usesDecimal, type CurrencyId,
+  CURRENCIES, face, fewest, kindOf, money, spokenMoney, sum, type CurrencyId,
 } from './money';
 import { grade1Challenge, grade1Explore } from './grade1';
 import { grade2Explore } from './grade2';
 import { grade2Challenge } from './grade2Challenge';
+import { grade3Explore } from './grade3';
+import { grade3Challenge } from './grade3Challenge';
 
 const INK = '#3a2a24';
-const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
 const FILL = ['#ffe08a', '#d8e0e8', '#ffd257', '#f6b778', '#9fd8f5', '#a8e6b0', '#ffb3bd', '#cdbdf5', '#d3ec8a', '#9fe0d5'];
-type Say = (text: string) => void | Promise<void>; // the promise ends when the voice does
 type Grade = 1 | 2 | 3;
 
 /** Coins and notes offered in the wallet, by grade. */
@@ -28,12 +28,10 @@ export const WALLET: Record<CurrencyId, Record<Grade, number[]>> = {
   rupiah: { 1: [100, 200, 500, 1000, 2000, 5000, 10000], 2: [500, 1000, 2000, 5000], 3: [500, 1000, 2000, 5000, 10000, 20000] },
   dollar: { 1: [5, 10, 25, 50, 100, 500, 1000], 2: [5, 10, 25, 50, 100], 3: [5, 10, 25, 50, 100, 500] },
 };
-const MAX_ON_COUNTER = 10;
 
 const rnd = (n: number) => Math.floor(Math.random() * n);
 export const between = (a: number, b: number) => a + rnd(b - a + 1);
 export const oneOf = <T,>(a: T[]) => a[rnd(a.length)];
-const gradeOf = (stage: Stage): Grade => (stage >= 3 ? 3 : stage as Grade);
 export const noun = (cur: CurrencyId, v: number) => `${spokenMoney(cur, v)} ${kindOf(cur, v)}`;
 
 // ---------- paper pieces ----------
@@ -72,15 +70,6 @@ export function coinButton(st: Stage2D, o: Piece, label: string, fn: () => void)
   tap(o, label, fn);
   return o;
 }
-/** Every coin and note of this grade on the wooden counter. */
-function wallet(st: Stage2D, cur: CurrencyId, values: number[], fn: (v: number, c: Piece) => void) {
-  const n = values.length, per = Math.min(5, n);
-  values.forEach((v, i) => {
-    const r = Math.floor(i / per), k = r ? n - per : per;
-    const c = coin(st, cur, v, 200 - (k - 1) * 35 + (i % per) * 70, 232 + r * 44 + (n <= per ? 16 : 0), 'wallet-item');
-    coinButton(st, c, noun(cur, v), () => fn(v, c));
-  });
-}
 /** Coins laid out in rows, centred on cx. */
 export function layout(st: Stage2D, cur: CurrencyId, values: number[], cx: number, y: number, role: string, per = 4, parent: Element = st.svg, dx = 66, k = 1) {
   return values.map((v, i) => {
@@ -111,7 +100,7 @@ const THINGS: Record<string, string> = {
 };
 export const EXPLORE_THINGS = ['teddy bear', 'ball', 'kite', 'book'];
 /** The things named in a question, in the order they are named. */
-const thingsIn = (prompt: string) => {
+export const thingsIn = (prompt: string) => {
   const text = prompt.toLowerCase();
   return Object.keys(THINGS).map(name => [name, text.search(new RegExp(`\\ba ${name}\\b`))] as const)
     .filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([name]) => name);
@@ -159,88 +148,6 @@ export function purse(st: Stage2D, x: number, y: number, name: string, color: st
 }
 export const PURSES: [string, string][] = [['A', '#6D5BD0'], ['B', '#2f9e77']];
 
-/** Put the coins out one by one while the number grows. False once the page is gone. */
-async function countUp(st: Stage2D, ctx: ToyContext, coins: Piece[], values: number[], into: ReturnType<typeof tag>, fmt: (n: number) => string, from = 0) {
-  let n = from;
-  for (const [i, v] of values.entries()) {
-    if (!st.alive()) return false;
-    n += v;
-    coins[i].style.visibility = '';
-    hop(st, inner(coins[i]), 20);
-    into.set(fmt(n));
-    ctx.sfx.tick();
-    await st.wait(650);
-  }
-  return st.alive();
-}
-
-/** Pay at the counter: tap money to put it down, tap it on the counter to take it back. */
-function counter(st: Stage2D, ctx: ToyContext, cur: CurrencyId, pool: number[], say: Say, o: {
-  price: number; stopWhenPaid?: boolean; locked?: () => boolean; changed?: (paid: number[]) => void;
-}) {
-  const paid: number[] = [];
-  let shown: Piece[] = [];
-  const draw = () => {
-    shown.forEach(c => c.remove());
-    shown = layout(st, cur, paid, 230, 104, 'tray-item', 6, st.svg, Math.min(66, 300 / Math.max(1, Math.min(6, paid.length))));
-    shown.forEach((c, i) => coinButton(st, c, `Take back ${spokenMoney(cur, paid[i])}`, () => {
-      if (o.locked?.()) return;
-      paid.splice(i, 1);
-      ctx.sfx.tick();
-      draw();
-      o.changed?.(paid);
-    }));
-  };
-  wallet(st, cur, pool, (v, c) => {
-    if (o.locked?.()) return;
-    if (o.stopWhenPaid && sum(paid) >= o.price) return say('You paid enough. Tap money on the counter to take it back.');
-    if (paid.length >= MAX_ON_COUNTER) return say('The counter is full. Tap money there to take it back.');
-    paid.push(v);
-    paid.sort((a, b) => b - a);
-    ctx.sfx.tick();
-    hop(st, inner(c), 14);
-    draw();
-    o.changed?.(paid);
-  });
-  return { paid, coins: () => shown };
-}
-
-// ---------- Explore ----------
-interface Page { st: Stage2D; ctx: ToyContext; cur: CurrencyId; say: Say; fmt: (n: number) => string; again: () => void }
-type Topic = [string, (p: Page) => void];
-const guide = (st: Stage2D, x = 30, y = 298) => st.hohoAt(x, y, 0.36);
-
-/** Grade 3: tap two things and add the prices. */
-function twoTopic({ st, ctx, cur, say, fmt }: Page) {
-  stall(st);
-  const prices = EXPLORE_THINGS.map(() => (cur === 'rupiah' ? 500 * between(2, 40) : 5 * between(10, 100)));
-  const picked: number[] = [];
-  const total = tag(st, 210, 276, 'Tap two things', 'total-result', 20, 350);
-  guide(st);
-  EXPLORE_THINGS.forEach((name, i) => {
-    const x = 56 + i * 96, it = thing(st, x, 124, name);
-    priceTag(st, x, 146, fmt(prices[i]), 94);
-    it.prepend(st.el('rect', { x: -34, y: -70, width: 68, height: 74, fill: 'transparent' }, it)); // behind, so the drawing stays last
-    tap(it, `${name}, ${spokenMoney(cur, prices[i])}`, () => {
-      if (picked.length > 1 || picked.includes(i)) return;
-      picked.push(i);
-      hop(st, inner(it), 26);
-      ctx.sfx.tick();
-      const coins = layout(st, cur, fewest(cur, prices[i]), 116 + (picked.length - 1) * 170, 192, 'total-item', 4, st.svg, 38, 0.72);
-      coins.forEach((c, k) => popUp(st, inner(c), k * 110));
-      if (picked.length === 1) {
-        total.set(`${fmt(prices[i])} + ?`);
-        return say(`${spokenMoney(cur, prices[i])}. Tap one more.`);
-      }
-      const [a, b] = picked.map(k => prices[k]);
-      total.set(`${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}`);
-      st.burst(240, 220);
-      say(`Altogether ${spokenMoney(cur, a + b)}.`);
-    });
-  });
-  say('Tap two things. How much together?');
-}
-
 /** The shop dog with a price tag and the money that was given. */
 function till(st: Stage2D, cur: CurrencyId, fmt: (n: number) => string, price: number, paid: number, name: string | undefined) {
   stall(st);
@@ -252,241 +159,6 @@ function till(st: Stage2D, cur: CurrencyId, fmt: (n: number) => string, price: n
   priceTag(st, 146, 86, fmt(price), 118);
   coin(st, cur, paid, 306, 90, 'shown-item', st.svg, 1.3);
   return pal(st, 'Dog', 352, 200, 60);
-}
-
-/** Grade 3: count up from the price to the money given. */
-function changeTopic({ st, ctx, cur, say, fmt }: Page) {
-  const paid = oneOf(cur === 'rupiah' ? [10000, 20000, 50000] : [500, 1000]);
-  const price = paid - CURRENCIES[cur].small * between(2, cur === 'rupiah' ? 12 : 40);
-  const dog = till(st, cur, fmt, price, paid, oneOf(EXPLORE_THINGS));
-  guide(st);
-  const total = tag(st, 210, 268, fmt(price), 'demo-total', 24, 330);
-  const values = fewest(cur, paid - price).reverse();
-  const coins = layout(st, cur, values, 176, 160, 'change-item', 4, st.svg, 64);
-  coins.forEach(c => { c.style.visibility = 'hidden'; });
-  dog.prepend(st.el('rect', { x: -40, y: -90, width: 80, height: 94, fill: 'transparent' }, dog));
-  inner(dog).classList.add('mi-bob');
-  let going = false;
-  tap(dog, 'Count the change', async () => {
-    if (going) return;
-    going = true;
-    // Count only after the whole sentence: the next line would cut it off. 8 s covers a voice that never reports its end.
-    await Promise.all([st.wait(900), Promise.race([say(`Start at ${spokenMoney(cur, price)}. Count up.`), sleep(8000)])]);
-    if (!await countUp(st, ctx, coins, values, total, fmt, price)) return;
-    total.set(`${fmt(paid)} − ${fmt(price)} = ${fmt(paid - price)}`);
-    hop(st, inner(dog), 26);
-    say(`Your change is ${spokenMoney(cur, paid - price)}.`);
-  });
-  say('Tap the dog. Count the change.');
-}
-
-// Grades 1 and 2 have their own pages (grade1.ts, grade2.ts).
-const TOPICS: Topic[] = [['Two things', twoTopic], ['Change', changeTopic]];
-
-export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
-  if (ctx.stage === 1) return grade1Explore(el, ctx);
-  if (ctx.stage === 2) return grade2Explore(el, ctx);
-  const topics = TOPICS;
-  let cur = getCurrency(), topic = 0;
-  const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
-  out.setAttribute('aria-live', 'polite');
-  const hear = button('🔊', () => { void ctx.speech.speak(out.textContent ?? '').catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
-  const holder = h('div');
-  let st: Stage2D | undefined;
-  const tabs = topics.length > 1 ? topics.map(([name], i) => button(name, () => { topic = i; show(); }, PLAIN, 'scene-topic')) : [];
-  const currencies = CURRENCY_IDS.map(id => {
-    const b = button(`${CURRENCIES[id].flag} ${CURRENCIES[id].label}`, () => { cur = id; setCurrency(id); ctx.sfx.tick(); show(); }, PLAIN, 'currency');
-    b.dataset.id = id;
-    return b;
-  });
-  function show() {
-    st?.destroy();
-    const page = st = createStage();
-    const say: Say = text => {
-      if (!page.alive()) return;
-      out.textContent = text;
-      if (ctx.autoRead) return ctx.speech.speak(text).catch(() => {});
-    };
-    holder.replaceChildren(page.root);
-    const c = cur;
-    topics[topic][1]({ st: page, ctx, cur: c, say, fmt: n => money(c, n, usesDecimal(c, ctx.stage)), again: show });
-    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-    currencies.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === cur)));
-  }
-  show();
-  const tabRow = (kids: HTMLElement[]) => h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...kids);
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' },
-    ...(tabs.length ? [tabRow(tabs)] : []), tabRow(currencies),
-    holder, h('div', { class: 'flex items-center gap-2' }, out, hear));
-  el.append(root);
-  return { destroy: () => { st?.destroy(); root.remove(); } };
-}
-
-// ---------- Challenge ----------
-interface Game {
-  answer(): number | null;
-  /** What happens in the scene on Check. Resolves when the child has seen it. */
-  react(ok: boolean): Promise<void> | void;
-}
-interface Play { st: Stage2D; ctx: ToyContext; q: MoneyQuestion; cur: CurrencyId; say: Say; fmt: (n: number) => string; pip: () => Hoho }
-
-/** Number cards to choose from. */
-function cards({ st, ctx, q, fmt }: Play, busy: () => boolean) {
-  let chosen: number | null = null;
-  const all = q.options.map((v, i) => {
-    const o = st.g(53 + i * 98, 262);
-    o.classList.add('ms-card');
-    st.el('rect', { class: 'mi-ring', x: -51, y: -33, width: 102, height: 66, rx: 18 }, o);
-    const b = cut(st, o, 'mi-bob');
-    st.el('rect', { x: -46, y: -28, width: 92, height: 56, rx: 14, fill: '#fffdf7', stroke: INK, 'stroke-width': 2.5 }, b);
-    const t = fmt(v).replace(/^Rp /, '');
-    if (q.currency === 'rupiah') word(st, 0, -7, 'Rp', 13, b);
-    word(st, 0, q.currency === 'rupiah' ? 16 : 7, t, fit(t, 80, 20), b);
-    o.dataset.role = 'option';
-    o.dataset.value = String(v);
-    o.setAttribute('aria-pressed', 'false');
-    return tap(o, fmt(v), () => {
-      if (busy()) return;
-      chosen = v;
-      all.forEach(x => x.setAttribute('aria-pressed', String(x === o)));
-      ctx.sfx.tick();
-    });
-  });
-  return () => chosen;
-}
-
-/** Keeps the page still while a try is shown, then clears what it left behind so the child can try again. */
-function turns(st: Stage2D) {
-  let busy = false, tidy = () => {};
-  return {
-    busy: () => busy,
-    start() { tidy(); busy = true; },
-    /** The answer is right: the page stays as it is. */
-    end() { tidy = () => {}; },
-    again(clean: () => void = () => {}) {
-      const clear = () => {
-        if (tidy !== clear || !st.alive()) return;
-        tidy = () => {};
-        clean();
-        busy = false;
-      };
-      tidy = clear;
-      void st.wait(1800).then(clear);
-    },
-  };
-}
-
-function countGame(p: Play): Game {
-  const { st, ctx, q, cur, say, fmt, pip } = p;
-  stall(st);
-  purse(st, 200, 86, '', '#6D5BD0');
-  const coins = layout(st, cur, q.items, 200, 128, 'shown-item', 3, st.svg, 78);
-  coins.forEach((c, i) => popUp(st, inner(c), i * 140));
-  const turn = turns(st);
-  const chosen = cards(p, turn.busy);
-  return {
-    answer: chosen,
-    async react(ok) {
-      turn.start();
-      if (ok) {
-        coins.forEach(c => hop(st, inner(c), 18));
-        st.win(200, 110, pip());
-        turn.end();
-        return say(`Yes! ${spokenMoney(cur, q.answer)}.`);
-      }
-      sad(st, pip());
-      say('Count with me, biggest first.');
-      const total = tag(st, 320, 58, '', 'trail', 22, 130);
-      if (!await countUp(st, ctx, coins, q.items, total, fmt)) return;
-      say('Now tap the card that matches.');
-      turn.again(() => total.g.remove());
-    },
-  };
-}
-
-function payGame({ st, ctx, q, cur, say, fmt, pip }: Play): Game {
-  stall(st);
-  const it = thing(st, 72, 190, oneOf(EXPLORE_THINGS), 1.15);
-  priceTag(st, 120, 56, fmt(q.answer), 124);
-  const turn = turns(st);
-  const c = counter(st, ctx, cur, WALLET[cur][gradeOf(ctx.stage)], say, { price: q.answer, locked: turn.busy });
-  return {
-    answer: () => (c.paid.length ? sum(c.paid) : null),
-    async react(ok) {
-      turn.start();
-      if (ok) {
-        await st.go(it, 200, 190, { ms: 600, s: 1.4 });
-        if (!st.alive()) return;
-        st.win(200, 110, pip());
-        turn.end();
-        return say('Yes! You paid exactly.');
-      }
-      const total = tag(st, 300, 56, fmt(0), 'tray-total', 22, 130);
-      if (!await countUp(st, ctx, c.coins(), [...c.paid], total, fmt)) return;
-      sad(st, pip());
-      say(sum(c.paid) > q.answer ? 'That is too much. Tap one on the counter to take it back.' : 'Not enough yet. Put more money down.');
-      turn.again(() => total.g.remove());
-    },
-  };
-}
-
-function totalGame(p: Play): Game {
-  const { st, q, cur, say, fmt, pip } = p;
-  stall(st);
-  const names = thingsIn(q.prompt);
-  const things = q.parts.map((price, i) => {
-    const x = 116 + i * 168;
-    priceTag(st, x, 176, fmt(price), 116);
-    return names[i] ? thing(st, x, 150, names[i], 1.2) : undefined;
-  });
-  word(st, 200, 128, '+', 40);
-  const turn = turns(st);
-  const chosen = cards(p, turn.busy);
-  return {
-    answer: chosen,
-    react(ok) {
-      turn.start();
-      things.forEach(t => { if (t) (ok ? hop(st, inner(t), 26) : shake(st, inner(t))); });
-      if (ok) {
-        st.win(200, 110, pip());
-        turn.end();
-        return say(`Yes! ${spokenMoney(cur, q.answer)}.`);
-      }
-      sad(st, pip());
-      say('Add the two prices. Big parts first.');
-      turn.again();
-    },
-  };
-}
-
-function changeGame(p: Play): Game {
-  const { st, ctx, q, cur, say, fmt, pip } = p;
-  const [price, paid] = q.parts;
-  const dog = till(st, cur, fmt, price, paid, thingsIn(q.prompt)[0]);
-  const turn = turns(st);
-  const chosen = cards(p, turn.busy);
-  return {
-    answer: chosen,
-    async react(ok) {
-      turn.start();
-      if (ok) {
-        hop(st, inner(dog), 26);
-        st.win(200, 110, pip());
-        turn.end();
-        return say(`Yes! The change is ${spokenMoney(cur, q.answer)}.`);
-      }
-      sad(st, pip());
-      say('Count up from the price to the money you gave.');
-      const values = fewest(cur, q.answer).reverse();
-      const coins = layout(st, cur, values, 176, 180, 'change-item', 5, st.svg, 56);
-      coins.forEach(c => { c.style.visibility = 'hidden'; });
-      const total = tag(st, 186, 134, fmt(price), 'trail', 20, 130);
-      if (!await countUp(st, ctx, coins, values, total, fmt, price)) return;
-      say('Now tap the change.');
-      turn.again(() => { total.g.remove(); coins.forEach(c => c.remove()); });
-    },
-  };
 }
 
 /** Dollars on the left of the big point, cents on the right. */
@@ -501,65 +173,15 @@ function dollarsPage(st: Stage2D, q: MoneyQuestion) {
   tag(st, 300, 188, `${c} cents`, 'cents', 20, 130);
 }
 
-function notationGame(p: Play): Game {
-  const { st, q, say, fmt, pip } = p;
-  dollarsPage(st, q);
-  const turn = turns(st);
-  const chosen = cards(p, turn.busy);
-  return {
-    answer: chosen,
-    react(ok) {
-      turn.start();
-      if (ok) {
-        st.win(200, 110, pip());
-        turn.end();
-        return say(`Yes! ${fmt(q.answer)}.`);
-      }
-      sad(st, pip());
-      say('Dollars go before the point. Cents go after it.');
-      turn.again();
-    },
-  };
-}
-
-// The other kinds are asked in grades 1 and 2 only.
-type Kind = Exclude<MoneyQuestion['kind'], 'read' | 'find' | 'compare'>;
-const GAMES: Record<Kind, (p: Play) => Game> = {
-  count: countGame,
-  pay: payGame, total: totalGame, change: changeGame, notation: notationGame,
-};
-
-function buildGame(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) {
-  const st = createStage();
-  const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'say' });
-  out.setAttribute('aria-live', 'polite');
-  const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
-  let hoho: Hoho;
-  const game = GAMES[q.kind as Kind]({ st, ctx, q, cur: q.currency, say, fmt: n => money(q.currency, n, q.decimal), pip: () => hoho });
-  // Hoho stands in front of the scenery, higher up where number cards fill the bottom.
-  hoho = guide(st, 30, ['count', 'change'].includes(q.kind) ? 206 : q.kind === 'total' || q.kind === 'notation' ? 226 : 298);
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, out);
-  el.append(root);
-  return { game, destroy: () => { st.destroy(); root.remove(); } };
+// ---------- Explore and Challenge, by grade ----------
+export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
+  if (ctx.stage === 1) return grade1Explore(el, ctx);
+  return ctx.stage === 2 ? grade2Explore(el, ctx) : grade3Explore(el, ctx);
 }
 
 export function gameChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): ChallengeView<number | null> {
   if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
-  if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
-  let page = buildGame(el, q, ctx);
-  let seen: Promise<void> | void;
-  return {
-    // Check calls this: the scene then acts out what the child chose.
-    getAnswer: () => {
-      const a = page.game.answer();
-      if (a !== null) seen = page.game.react(a === q.answer);
-      return a;
-    },
-    settle: () => seen,
-    hasAnswer: () => page.game.answer() !== null,
-    reset: () => { page.destroy(); seen = undefined; page = buildGame(el, q, ctx); },
-    destroy: () => page.destroy(),
-  };
+  return ctx.stage === 2 ? grade2Challenge(el, q, ctx) : grade3Challenge(el, q, ctx);
 }
 
 // ---------- "Show me" ----------
@@ -571,11 +193,9 @@ export async function gameDemonstrate(el: HTMLElement, q: MoneyQuestion, ctx: To
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result' });
   const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, note);
   el.append(root);
-  if (ctx.stage !== 3) { // mode main sizes the picture through .mi-page
-    const holder = h('div', { class: 'mi-page' });
-    st.root.replaceWith(holder);
-    holder.append(st.root);
-  }
+  const holder = h('div', { class: 'mi-page' }); // mode main sizes the picture through .mi-page
+  st.root.replaceWith(holder);
+  holder.append(st.root);
   const view: View = { destroy: () => { st.destroy(); root.remove(); } };
   const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly
 

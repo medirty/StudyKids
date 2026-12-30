@@ -1,25 +1,24 @@
 // Number Line Hops as pop-up book scenes for grades 1-3 (approved mockup phase2-numberline-popup.html).
-// Grade 1: the frog pond (mode main, grade1.ts). Grade 2: the cat builds a bridge to a fish. Grade 3: a rocket trip to a planet.
+// Grade 1: the frog pond (grade1.ts). Grade 2: the cat builds a bridge to a fish (grade2.ts).
+// Grade 3: a rocket trip to a planet (grade3.ts). All three are in mode main; "Show me" is below.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
 import type { NumberLineQuestion } from '../../../packs/math/numberLine';
 import { scaled } from '../../../core/demoSpeed';
-import { button, h } from '../../../ui/dom';
+import { h } from '../../../ui/dom';
 import { highlight } from '../../../ui/motion';
-import { L } from '../measureIt/art';
-import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
-import { BLUE_SKY, meadow, sad, type Hoho } from '../mirrorMove/page';
-import { box, boxTap, cut, word } from '../count20/scenes';
+import { BLUE_SKY, meadow } from '../mirrorMove/page';
+import { box, cut, word } from '../count20/scenes';
 import { grade1Challenge, grade1Explore } from './grade1';
 import { SMALL, grade2Explore, river } from './grade2';
 import { grade2Challenge } from './grade2Challenge';
-import { JUMPS, MAX_JUMPS, fmtJump, hopPath, jumpsFor, planksFor, spokenNum } from './scale';
+import { SMALL as SPACE, grade3Explore, space } from './grade3';
+import { grade3Challenge } from './grade3Challenge';
+import { fmtJump, hopPath, jumpsFor, planksFor, spokenNum } from './scale';
 
 const INK = '#3a2a24';
 const DEMO_STEP_MS = 450; // quick pace via scaled()
 const SPEECH_WAIT_MS = 2500; // never hang on a speech engine that does not report the end
-const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
-type Say = (text: string) => void;
 
 export const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
@@ -35,11 +34,9 @@ export function narrator(ctx: ToyContext, alive: () => boolean) {
   };
 }
 
-const between = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const move = (st: Stage2D, o: Piece, x: number, y: number, ms = 450) => void st.go(o, x, y, { ms });
-const shake = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 320 });
-const popUp = (st: Stage2D, e: Element) => st.play(e, [{ scale: '1 0' }, { scale: '1 1' }], { duration: 620, easing: 'cubic-bezier(.3,1.7,.5,1)' });
+
 // ---------- grade 1: the frog pond ----------
 const PAD = (n: number): [number, number] => (n <= 10 ? [24 + n * 35.2, 150] : [41.6 + (n - 11) * 35.2, 224]);
 
@@ -79,230 +76,16 @@ function pond(st: Stage2D, start: number) {
 }
 type Pond = ReturnType<typeof pond>;
 
-// ---------- grade 3: the rocket trip ----------
-function space(st: Stage2D, from: number, to: number) {
-  st.el('rect', { width: 400, height: 300, fill: '#2f3566' });
-  for (let i = 0; i < 34; i++) {
-    const s = st.el('circle', { cx: (i * 97) % 397, cy: ((i * 53) % 196) + 6, r: i % 5 ? 1.6 : 3, fill: '#fff3c4' });
-    if (!(i % 5)) st.loop(s, [{ opacity: 0.3 }, { opacity: 1 }], 900 + i * 30);
-  }
-  const lo = Math.min(from, to), hi = Math.max(from, to), pad = (hi - lo) * 0.25;
-  const X = (n: number) => 50 + 300 * Math.max(0, Math.min(1, (n - lo + pad) / (hi - lo + 2 * pad)));
-  st.el('path', { d: 'M24 172 H376', stroke: '#fffdf7', 'stroke-width': 4, 'stroke-linecap': 'round' });
-  for (const n of [from, to]) {
-    st.el('path', { d: `M${X(n)} 164 v16`, stroke: '#fffdf7', 'stroke-width': 4 });
-    word(st, X(n), 199, n, 20, st.svg, '#fffdf7');
-  }
-  st.piece(`<g transform="translate(${X(to)} 64)"><circle r="26" fill="#f58b84" ${L}/><ellipse rx="42" ry="9" fill="none" stroke="#ffd766" stroke-width="6" transform="rotate(-16)"/><circle cx="-8" cy="-5" r="3.5" fill="${INK}"/><circle cx="8" cy="-5" r="3.5" fill="${INK}"/><path d="M-5 5 q5 5 10 0" fill="none" ${L}/></g>`, 200);
-  const rocket = st.g(X(from), 130), k = cut(st, rocket);
-  k.innerHTML = `<path d="M-9 20 Q0 44 9 20Z" fill="#ffcf3f" ${L}/><path d="M-14 6 L-26 24 L-12 20Z M14 6 L26 24 L12 20Z" fill="#d8423a" ${L}/><path d="M0 -34 C16 -18 16 4 13 20 H-13 C-16 4 -16 -18 0 -34Z" fill="#fffdf7" ${L}/><circle cy="-8" r="7" fill="#4fb3ea" ${L}/>`;
-  rocket.dataset.role = 'rocket';
-  rocket.style.pointerEvents = 'none';
-  const sign = st.g(X(from), 82);
-  box(st, -30, -18, 60, 34, '#fffdf7', sign, 9);
-  const num = word(st, 0, 7, from, 20, sign, '#d8423a');
-  num.dataset.role = 'rocket-number';
-  const trail = word(st, 200, 222, '', 19, st.svg, '#fff3c4');
-  trail.dataset.role = 'trail';
-  return {
-    rocket, body: k as SVGElement, trail,
-    place(n: number, label: string | number = n, landed = false) {
-      const x = X(n);
-      move(st, rocket, x, landed ? 84 : 130, 420);
-      move(st, sign, x, landed ? 132 : 82, 420);
-      num.textContent = String(label);
-      st.play(k, [{ rotate: '0deg' }, { rotate: `${n < from ? -14 : 14}deg` }, { rotate: '0deg' }], { duration: 420 });
-    },
-  };
-}
-
-/** Five jump clouds: blue goes on, orange goes back. */
-function clouds(st: Stage2D, fn: (v: number, cloud: Element) => void): Piece[] {
-  return JUMPS.map((v, i) => {
-    const o = st.g(80 + i * 68, 250), k = cut(st, o);
-    st.el('path', { d: 'M-28 10 C-38 -6 -20 -20 -10 -14 C-6 -28 18 -26 18 -12 C36 -18 40 8 24 12Z', fill: v > 0 ? '#c9ecf7' : '#ffd9a8', stroke: INK, 'stroke-width': 2.5 }, k);
-    word(st, 0, 6, fmtJump(v), 19, o);
-    o.dataset.role = 'jump';
-    o.dataset.jump = String(v);
-    return boxTap(st, o, 64, 52, `Jump ${fmtJump(v)}`, () => fn(v, k));
-  });
-}
-const squash = (st: Stage2D, e: Element) => st.play(e, [{ scale: '1.25 .7' }, { scale: '1' }], { duration: 260 });
-const sign = (v: number) => (v > 0 ? '+' : '−');
-
-// ---------- Explore ----------
-type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say, speak: Say) => void];
-
-/** Grade 3: tap a cloud, the rocket jumps and the sum is shown. */
-function rocketTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  const first = between(120, 880);
-  let n = first;
-  const s = space(st, first, first + between(12, 48));
-  clouds(st, (v, cloud) => {
-    const before = n;
-    n += v;
-    s.place(n);
-    ctx.sfx.tick();
-    squash(st, cloud);
-    s.trail.textContent = `${before} ${sign(v)} ${Math.abs(v)} = ${n}`;
-    say(spokenNum(n));
-  });
-  st.hohoAt(28, 298, 0.36);
-  say('Tap a cloud. Watch the number change!');
-}
-
-// Grades 1 and 2 have their own pages (grade1.ts, grade2.ts).
-const TOPICS: Record<number, Topic[]> = {
-  3: [['Rocket', rocketTopic]],
-};
-
 export function sceneExplore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
   if (ctx.stage === 2) return grade2Explore(el, ctx);
-  const topics = TOPICS[ctx.stage];
-  const out = h('p', { class: 'flex-1 text-center font-display font-bold text-lg min-h-14', role: 'say' });
-  out.setAttribute('aria-live', 'polite');
-  const hear = button('🔊', () => { void ctx.speech.speak(out.textContent ?? '').catch(() => {}); }, 'bg-white border-2 border-slate-300 text-xl rounded-full', 'speak');
-  hear.setAttribute('aria-label', 'Hear it again');
-  const holder = h('div');
-  let st: Stage2D | undefined;
-  const tabs = topics.length > 1 ? topics.map(([name], i) => button(name, () => show(i), PLAIN, 'scene-topic')) : [];
-  function show(topic: number) {
-    st?.destroy();
-    const page = st = createStage();
-    const speak: Say = text => { if (page.alive() && ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
-    const say: Say = text => { if (!page.alive()) return; out.textContent = text; speak(text); };
-    holder.replaceChildren(page.root);
-    topics[topic][1](page, ctx, say, speak);
-    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-  }
-  show(0);
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' },
-    ...(tabs.length ? [h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...tabs)] : []),
-    holder, h('div', { class: 'flex items-center gap-2' }, out, hear));
-  el.append(root);
-  return { destroy: () => { st?.destroy(); root.remove(); } };
-}
-
-// ---------- Challenge ----------
-// The scene never gives the answer away: a wrong try only gets a puzzled Hoho.
-interface Game {
-  answer(): number;
-  hasAnswer?(): boolean;
-  /** What happens in the scene on Check. Resolves when the child has seen it. */
-  react(ok: boolean): Promise<void> | void;
-}
-
-function rocketGame(st: Stage2D, q: NumberLineQuestion, ctx: ToyContext, say: Say, pip: () => Hoho): Game {
-  const from = q.a, to = q.answer;
-  const s = space(st, from, to);
-  let plan: number[] = [], busy = false, done = false;
-  let tidy = () => {}; // clears what the last Check left on the page
-  const total = () => from + sum(plan);
-  // the rocket flies with every jump, but shows no sum until Check
-  const draw = () => {
-    s.place(total(), plan.length ? '?' : from);
-    s.trail.textContent = plan.map(fmtJump).join('  ');
-  };
-  const sky = clouds(st, (v, cloud) => {
-    if (busy || done) return;
-    if (plan.length >= MAX_JUMPS) return say('That is a lot of jumps. Tap the rocket to undo one.');
-    plan.push(v);
-    ctx.sfx.tick();
-    squash(st, cloud);
-    draw();
-  });
-  // the rocket itself undoes the last jump
-  s.rocket.style.pointerEvents = '';
-  st.el('rect', { x: -30, y: -36, width: 60, height: 66, fill: 'transparent' }, s.rocket);
-  tap(s.rocket, 'Undo the last jump', () => { if (busy || done || !plan.length) return; plan.pop(); ctx.sfx.tick(); draw(); });
-  st.svg.append(s.rocket);
-  say('Tap the clouds to fly. Tap the rocket to undo.');
-  return {
-    answer: total,
-    hasAnswer: () => plan.length > 0,
-    /** Flies the trip again, one jump at a time, each step left on a card. */
-    async react(ok) {
-      tidy();
-      busy = true;
-      const before = s.trail.textContent, steps = st.el('g');
-      sky.forEach(o => { o.style.display = 'none'; });
-      let n = from;
-      s.place(n);
-      s.trail.textContent = `Start at ${from}`;
-      say('Watch your jumps.');
-      await st.wait(700);
-      for (const [i, v] of plan.entries()) {
-        if (!st.alive()) return;
-        const prev = n;
-        n += v;
-        s.place(n);
-        s.trail.textContent = `${prev} ${sign(v)} ${Math.abs(v)} = ${n}`;
-        const card = st.g(98 + (i % 6) * 54, 240 + Math.floor(i / 6) * 40, steps);
-        const c = box(st, -25, -18, 50, 36, v > 0 ? '#c9ecf7' : '#ffd9a8', card, 9);
-        word(st, 0, -4, fmtJump(v), 13, card);
-        word(st, 0, 13, n, 17, card, '#d8423a');
-        popUp(st, c);
-        ctx.sfx.tick();
-        await st.wait(750);
-      }
-      if (!st.alive()) return;
-      if (ok) {
-        done = true;
-        s.place(n, n, true);
-        const line = `${from} ${plan.map(v => `${sign(v)} ${Math.abs(v)}`).join(' ')} = ${n}`;
-        s.trail.textContent = line;
-        s.trail.setAttribute('font-size', String(Math.min(20, 720 / line.length)));
-        st.win(200, 110, pip());
-        return say(`You landed on ${to}.`);
-      }
-      shake(st, s.body);
-      sad(st, pip());
-      say(`You are at ${n}. That is ${n < to ? 'before' : 'past'} the planet.`);
-      const clear = () => {
-        if (tidy !== clear || !st.alive()) return;
-        tidy = () => {};
-        steps.remove();
-        sky.forEach(o => { o.style.display = ''; });
-        s.trail.textContent = before;
-        busy = false;
-      };
-      tidy = clear;
-      void st.wait(1800).then(clear);
-    },
-  };
-}
-
-function buildGame(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext) {
-  const st = createStage();
-  const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'say' });
-  out.setAttribute('aria-live', 'polite');
-  const say: Say = text => { out.textContent = text; }; // Challenge never speaks on its own
-  let hoho: Hoho;
-  const game = rocketGame(st, q, ctx, say, () => hoho);
-  hoho = st.hohoAt(28, 298, 0.36); // in front of the scenery
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, st.root, out);
-  el.append(root);
-  return { game, st, root, hoho: hoho!, destroy: () => { st.destroy(); root.remove(); } };
+  return grade3Explore(el, ctx);
 }
 
 export function gameChallenge(el: HTMLElement, q: NumberLineQuestion, ctx: ToyContext): ChallengeView<number> {
   if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
   if (ctx.stage === 2) return grade2Challenge(el, q, ctx);
-  let page = buildGame(el, q, ctx);
-  let seen: Promise<void> | void;
-  return {
-    // Check calls this: the scene then acts out what the child built.
-    getAnswer: () => {
-      const a = page.game.answer();
-      if (page.game.hasAnswer?.() !== false) seen = page.game.react(a === q.answer);
-      return a;
-    },
-    settle: () => seen,
-    ...(q.kind === 'rocket' ? { hasAnswer: () => page.game.hasAnswer!() } : {}),
-    reset: () => { page.destroy(); seen = undefined; page = buildGame(el, q, ctx); },
-    destroy: () => page.destroy(),
-  };
+  return grade3Challenge(el, q, ctx);
 }
 
 // ---------- "Show me" ----------
@@ -317,7 +100,7 @@ export async function gameDemonstrate(el: HTMLElement, q: NumberLineQuestion, ct
     step = v => { planks.push(v); r.set(planks, true); return q.a + sum(planks); };
     finish = r.cross;
   } else if (isRocket) {
-    const s = space(st, q.a, q.answer);
+    const s = space(st, SPACE, q.a, q.answer);
     let n = q.a;
     step = v => { n += v; s.place(n); s.trail.textContent += `${s.trail.textContent ? '  ' : ''}${fmtJump(v)}`; return n; };
     finish = () => s.place(q.answer, q.answer, true);
@@ -329,7 +112,7 @@ export async function gameDemonstrate(el: HTMLElement, q: NumberLineQuestion, ct
   st.root.style.pointerEvents = 'none'; // pictures are buttons, so the page stops listening
   const note = h('p', { class: 'text-center font-display text-lg font-bold text-emerald-700 w-full', role: 'demo-result', text: how });
   note.style.visibility = 'hidden';
-  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, ctx.stage <= 2 ? h('div', { class: 'mi-page' }, st.root) : st.root, note);
+  const root = h('div', { class: 'flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root), note);
   el.append(root);
   const view: View = { destroy: () => { st.destroy(); root.remove(); } };
   const nar = narrator(ctx, () => root.isConnected); // removed (self or any ancestor) mid-way: stop cleanly

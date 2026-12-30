@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main gelombang 2 (Art & Design kelas 2) menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main gelombang 3 (Math kelas 3, enam mainan) menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -19,11 +19,13 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Color Lab kelas 2, mode main: Explore dan Challenge (urutkan ikan, satu tetes).
-- [ ] Line & Texture kelas 2, mode main: Explore (stempel) dan Challenge (seret kartu).
-- [ ] Mood Board kelas 2, mode main: Explore (tab rencana dan cara lain) dan Challenge.
-- [ ] Art Detective kelas 2, mode main: Explore dan Challenge.
-- [ ] Pattern Maker kelas 2, mode main: Explore (koper) dan Challenge (seret pola, pilih kain).
+- [ ] Counting Jar kelas 3, mode main: Explore dan Challenge (latar sekarang taman seperti kelas 1).
+- [ ] Place Value Blocks kelas 3, mode main: Explore dan Challenge.
+- [ ] Number Line Hops kelas 3, mode main: Explore dan Challenge (tombol 🔊 di bawah adegan hilang, seperti kelas 2).
+- [ ] Money Shop kelas 3, mode main: Explore dan Challenge (tombol 🔊 di bawah Explore hilang, seperti kelas 2).
+- [ ] Patterns & Sequences kelas 3, mode main: Explore (4 tab) dan Challenge.
+- [ ] Fraction Pizza kelas 3, mode main: Explore dan Challenge. Cek juga tumpukan 100 kelereng dan batang 10 bagian di HP.
+- [ ] Fraction Pizza kelas 1, cek singkat: Explore masih sama seperti sebelumnya.
 
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

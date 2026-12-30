@@ -7,7 +7,7 @@ import { card, hop, INK, scene, type Topic } from './grade1';
 import { fruit } from './scenes';
 
 /** A paper card in the scene that is a button. */
-function press(st: Stage2D, parent: Element, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (o: Piece) => void) {
+export function press(st: Stage2D, parent: Element, x: number, y: number, w: number, ht: number, label: string, fn: () => void, draw: (o: Piece) => void) {
   const o = st.g(x, y, parent);
   o.classList.add('fp-card');
   st.el('rect', { class: 'mi-ring', x: -w / 2 - 4, y: -ht / 2 - 4, width: w + 8, height: ht + 8, rx: 14 }, o);

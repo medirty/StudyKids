@@ -1,25 +1,18 @@
 // Counting Jar as pop-up book scenes (approved mockup phase2-count20-popup.html).
 // Grade 1: an orchard (mode main, grade1.ts). Grade 2: a night station (mode main, grade2.ts).
-// Grade 3: a block workshop.
+// Grade 3: a block workshop (mode main, grade3.ts).
 import type { ChallengeView, ToyContext } from '../../../core/types';
 import type { Count20Question } from '../../../packs/math/count20';
-import { numberWords } from './shared';
-import { button, h } from '../../../ui/dom';
+import { h } from '../../../ui/dom';
 import { grade1Explore, grade1Game, type PlayGame } from './grade1';
 import { grade2Explore } from './grade2';
 import { grade2Game } from './grade2Challenge';
+import { grade3Explore } from './grade3';
+import { grade3Game } from './grade3Challenge';
 import { tap } from '../measureIt/rest';
 import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
-import { BLUE_SKY, PALE_GREEN, meadow, sad, type Hoho } from '../mirrorMove/page';
 
 const INK = '#3a2a24';
-const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2';
-/** `spoken` is for lines where reading the shown text aloud would repeat a number ("1: one."). */
-type Say = (text: string, spoken?: string) => void;
-type Q<K extends Count20Question['kind']> = Extract<Count20Question, { kind: K }>;
-
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const guide = (st: Stage2D) => st.hohoAt(30, 298, 0.45);
 const hop = (st: Stage2D, e: Element) => st.play(e, [{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 360 });
 
 // ---------- pieces of paper ----------
@@ -124,115 +117,9 @@ export function firefly(st: Stage2D, x: number, y: number, parent: Element = st.
   return o;
 }
 
-// ---------- grade 3: blocks ----------
-/** 0 = a hundred square, 1 = a ten rod, 2 = a one cube. */
-function block(st: Stage2D, kind: number, parent: Element) {
-  const o = st.el('g', {}, parent);
-  if (kind === 0) {
-    st.el('rect', { x: -13, y: -13, width: 26, height: 26, rx: 3, fill: '#4fb3ea', stroke: INK, 'stroke-width': 1.5 }, o);
-    st.el('path', { d: 'M-13 -4 H13 M-13 4 H13 M-4 -13 V13 M4 -13 V13', stroke: '#fffdf7', 'stroke-width': 1 }, o);
-  } else if (kind === 1) {
-    st.el('rect', { x: -4, y: -22, width: 8, height: 44, rx: 3, fill: '#62c24c', stroke: INK, 'stroke-width': 1.5 }, o);
-    st.el('path', { d: 'M-4 -11 H4 M-4 0 H4 M-4 11 H4', stroke: '#fffdf7', 'stroke-width': 1 }, o);
-  } else st.el('rect', { x: -7, y: -7, width: 14, height: 14, rx: 3, fill: '#ffcf3f', stroke: INK, 'stroke-width': 1.5 }, o);
-  return o;
-}
-/** Where block k of a kind sits inside its column. */
-const slot = (kind: number, k: number): [number, number] => (kind === 1 ? [(k % 5 - 2) * 17, Math.floor(k / 5) * 50] : [(k % 3 - 1) * 31, Math.floor(k / 3) * 31]);
-function pile(st: Stage2D, kind: number, n: number, x: number, y: number, parent: Element) {
-  for (let k = 0; k < n; k++) {
-    const [a, b] = slot(kind, k), o = st.g(x + a, y + b, parent);
-    o.dataset.role = 'block';
-    st.play(block(st, kind, o), [{ scale: '0' }, { scale: '1' }], { duration: 300, delay: k * 60, fill: 'backwards', easing: 'cubic-bezier(.3,1.7,.5,1)' });
-  }
-}
-const PLACE_NAMES = ['hundreds', 'tens', 'ones'];
-
 // ---------- Explore ----------
-type Topic = [string, (st: Stage2D, ctx: ToyContext, say: Say) => void | (() => void)];
-
-let placeTurn = 0;
-/** Grade 3: tap a digit and its blocks pop up. */
-function digitTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, BLUE_SKY);
-  guide(st);
-  const layer = st.el('g');
-  const deal = () => {
-    layer.replaceChildren();
-    const one = () => 1 + Math.floor(Math.random() * 9);
-    const d = [one(), placeTurn++ % 3 === 2 ? 0 : one(), one()]; // every third number has no tens
-    d.forEach((v, i) => {
-      const x = 90 + i * 110, card = st.g(x, 48, layer), out = st.g(x, 0, layer);
-      box(st, -40, -34, 80, 68, '#fffdf7', card);
-      word(st, 0, 14, v, 42, card, '#d8423a');
-      let open = false;
-      boxTap(st, card, 80, 68, `Digit ${v}, ${PLACE_NAMES[i]}`, () => {
-        if (open) return;
-        open = true;
-        const value = v * [100, 10, 1][i];
-        box(st, -52, 92, 104, 176, '#fffdf7', out);
-        word(st, 0, 116, PLACE_NAMES[i], 15, out);
-        pile(st, i, v, 0, i === 1 ? 150 : 144, out);
-        word(st, 0, 258, `= ${value}`, 20, out);
-        ctx.sfx.tick();
-        say(v ? `${v} ${PLACE_NAMES[i]} is ${value}.` : `0 ${PLACE_NAMES[i]}. There are no ${PLACE_NAMES[i]}.`);
-      });
-    });
-    say(`This is ${d[0] * 100 + d[1] * 10 + d[2]}. Tap each digit.`);
-  };
-  const die = st.g(372, 272), b = cut(st, die, 'mi-bob');
-  box(st, -20, -20, 40, 40, '#f58b84', b, 9);
-  for (const x of [-8, 8]) for (const y of [-8, 8]) st.el('circle', { cx: x, cy: y, r: 3.5, fill: INK }, b);
-  boxTap(st, die, 48, 48, 'A new number', deal);
-  deal();
-}
-
-/** Grade 3: drag the jar to fill it and see how many jars of 100 that is. */
-function pourTopic(st: Stage2D, ctx: ToyContext, say: Say) {
-  meadow(st, PALE_GREEN);
-  guide(st);
-  const j = jar(st, 230, 100, 1000);
-  unitKey(st, 100);
-  const num = counter(st, 200, 256);
-  let last = '';
-  const to = (v: number) => {
-    v = Math.max(0, Math.min(1000, Math.round(v / 10) * 10));
-    if (v === j.count()) return;
-    j.set(v);
-    ctx.sfx.tick();
-    const k = Math.round(v / 100);
-    num.set(k * 100);
-    const t = k ? `About ${plural(k, 'small jar')} of 100. So about ${k * 100}.` : 'Less than one small jar.';
-    if (t !== last) say(last = t);
-  };
-  dragOn(st, p => p.x > 150 && p.x < 310 && p.y < 230, p => to((214 - p.y) / 170 * 1000));
-  slider(j.o, 'The jar. Drag up to fill it. Arrow keys work too.', d => to(j.count() + d * 100));
-  say('Drag the jar to fill it. Each band is 100.');
-}
-
-const TOPICS: Topic[] = [['Read a number', digitTopic], ['Fill the jar', pourTopic]];
-
 export function sceneExplore(ctx: ToyContext, speak: (text: string) => void): { el: HTMLElement; destroy(): void } {
-  if (ctx.stage === 1) return grade1Explore(ctx, speak);
-  if (ctx.stage === 2) return grade2Explore(ctx, speak);
-  const topics = TOPICS;
-  const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
-  out.setAttribute('aria-live', 'polite');
-  const holder = h('div');
-  let st: Stage2D | undefined, stop: void | (() => void);
-  const tabs = topics.map(([name], i) => button(name, () => show(i), PLAIN, 'scene-topic'));
-  const close = () => { stop?.(); st?.destroy(); };
-  function show(topic: number) {
-    close();
-    const page = st = createStage();
-    const say: Say = (text, spoken = text) => { if (!page.alive()) return; out.textContent = text; speak(spoken); };
-    holder.replaceChildren(page.root);
-    stop = topics[topic][1](page, ctx, say);
-    tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
-  }
-  show(0);
-  const el = h('div', { class: 'flex flex-col gap-2 w-full min-w-0' }, h('div', { class: 'grid grid-flow-col auto-cols-fr gap-2' }, ...tabs), holder, out);
-  return { el, destroy: close };
+  return (ctx.stage === 1 ? grade1Explore : ctx.stage === 2 ? grade2Explore : grade3Explore)(ctx, speak);
 }
 
 // ---------- Challenge ----------
@@ -246,108 +133,16 @@ export interface Game {
   steps?(target: number): (() => number)[];
   stop?(): void;
 }
-type Maker = (st: Stage2D, q: Count20Question, ctx: ToyContext) => Game;
-
-/** Grade 3: drag (or tap) blocks onto the mat. */
-const matGame: Maker = (st, _q, ctx) => {
-  meadow(st, BLUE_SKY);
-  const d = [0, 0, 0], num = counter(st, 200, 28), X = (i: number) => 90 + i * 110, cols: SVGElement[] = [];
-  const total = () => d[0] * 100 + d[1] * 10 + d[2];
-  const draw = (i: number) => {
-    cols[i].replaceChildren();
-    pile(st, i, d[i], 0, i === 1 ? -28 : -34, cols[i]);
-    num.set(total());
-  };
-  PLACE_NAMES.forEach((name, i) => {
-    const o = st.g(X(i), 140);
-    box(st, -52, -78, 104, 158, '#fffdf7', o);
-    word(st, 0, -60, name, 15, o);
-    cols[i] = st.el('g', {}, o);
-    boxTap(st, o, 104, 158, `Take one away from ${name}`, () => { if (d[i]) { d[i]--; draw(i); ctx.sfx.tick(); } });
-  });
-  const add = (i: number) => { if (d[i] >= 9) return; d[i]++; draw(i); ctx.sfx.tick(); };
-  let held: { i: number; o: Piece; x: number; y: number } | null = null;
-  [0, 1, 2].forEach(i => {
-    const a = st.g(X(i), 262), b = cut(st, a, 'mi-bob');
-    block(st, i, st.el('g', { transform: 'scale(1.25)' }, b));
-    boxTap(st, a, 80, 62, `Add a block to ${PLACE_NAMES[i]}`, () => add(i)); // a tap (or Enter) adds one
-    a.style.touchAction = 'none';
-    a.addEventListener('pointerdown', ev => {
-      const p = at(st, ev as PointerEvent);
-      if (!p) return;
-      held = { i, o: st.g(p.x, p.y), x: p.x, y: p.y };
-      held.o.style.pointerEvents = 'none';
-      block(st, i, held.o);
-    });
-  });
-  st.svg.style.touchAction = 'none';
-  st.svg.onpointermove = ev => { const p = at(st, ev); if (p && held) st.place(held.o, p.x, p.y); };
-  st.svg.onpointerup = ev => {
-    if (!held) return;
-    const p = at(st, ev);
-    held.o.remove();
-    // A still finger is a tap, and the click handler above already counts it.
-    if (p && p.y < 225 && Math.hypot(p.x - held.x, p.y - held.y) >= 8) add(held.i);
-    held = null;
-  };
-  st.svg.onpointerleave = () => { held?.o.remove(); held = null; };
-  return {
-    answer: total,
-    choose: n => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10].forEach((v, i) => { d[i] = v; draw(i); }),
-  };
-};
-
-/** Grade 3: stack small jars until the tower is as tall as the filling. */
-const towerGame: Maker = (st, q, ctx) => {
-  const { target } = q as Q<'estimate'>;
-  meadow(st, PALE_GREEN);
-  const j = jar(st, 140, 100, 1000);
-  j.set(target);
-  let k = 0;
-  const num = counter(st, 300, 26), stack = st.el('g');
-  const draw = () => {
-    stack.replaceChildren();
-    for (let i = 0; i < k; i++) {
-      const o = st.g(300, 206 - i * 17, stack);
-      o.dataset.role = 'small-jar';
-      st.el('rect', { x: -34, y: -7, width: 68, height: 15, rx: 4, fill: i % 2 ? '#e8413a' : '#ff8a3c', stroke: INK, 'stroke-width': 1.5 }, o);
-    }
-    num.set(k * 100);
-  };
-  boxTap(st, st.g(300, 130), 84, 170, 'Take one small jar off the tower', () => { if (k) { k--; draw(); ctx.sfx.tick(); } });
-  st.svg.append(stack);
-  stack.style.pointerEvents = 'none';
-  const add = st.g(300, 258), b = cut(st, add, 'mi-bob');
-  box(st, -30, -14, 60, 28, '#d8f1fb', b, 7);
-  word(st, 0, 6, '100', 16, b);
-  boxTap(st, add, 84, 48, 'Stack one small jar of 100', () => { if (k < 10) { k++; draw(); ctx.sfx.tick(); } });
-  draw();
-  return { answer: () => (k ? k * 100 : null), choose: n => { k = n / 100; draw(); } };
-};
-
-export const estimateUnit = (q: Q<'estimate'>, stage: number) => q.unit ?? (stage === 3 ? 100 : stage === 2 ? 10 : 0);
-
-/** Grade 3 builds numbers from blocks and stacks small jars. */
-const makerFor = (q: Count20Question): Maker => (q.kind === 'build' ? matGame : towerGame);
+export const estimateUnit = (q: Extract<Count20Question, { kind: 'estimate' }>, stage: number) => q.unit ?? (stage === 3 ? 100 : stage === 2 ? 10 : 0);
 
 export function buildGame(el: HTMLElement, q: Count20Question, ctx: ToyContext, show = false) {
   const st = createStage();
-  let game: Game, pip: Hoho | undefined, root: HTMLElement;
-  if (ctx.stage <= 2) {
-    // Mode main: the scene takes the shape of the free space, and redraws Hoho with everything else.
-    const play = (ctx.stage === 1 ? grade1Game : grade2Game)(st, q, ctx, show);
-    root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
-    el.append(root);
-    play.start();
-    game = play;
-  } else {
-    pip = guide(st);
-    game = makerFor(q)(st, q, ctx);
-    st.svg.append(pip); // Hoho stands in front of the scenery
-    root = h('div', { class: 'w-full min-w-0 max-w-[640px] mx-auto' }, st.root);
-    el.append(root);
-  }
-  return { game, st, pip, root, destroy: () => { game.stop?.(); st.destroy(); root.remove(); } };
+  // Mode main: the scene takes the shape of the free space, and redraws Hoho with everything else.
+  const game: PlayGame = ctx.stage === 1 ? grade1Game(st, q, ctx, show) : ctx.stage === 2 ? grade2Game(st, q, ctx, show) : grade3Game(st, q, ctx);
+  const root = h('div', { class: 'mi-game flex flex-col gap-2 w-full min-w-0 max-w-[640px] mx-auto' }, h('div', { class: 'mi-page' }, st.root));
+  el.append(root);
+  game.start();
+  return { game, st, root, destroy: () => { game.stop?.(); st.destroy(); root.remove(); } };
 }
 
 export function gameChallenge(el: HTMLElement, q: Count20Question, ctx: ToyContext): ChallengeView<number> {
@@ -359,11 +154,8 @@ export function gameChallenge(el: HTMLElement, q: Count20Question, ctx: ToyConte
     getAnswer: () => {
       const a = page.game.answer();
       if (a === null) return -1;
-      if (!page.pip) {
-        (page.game as PlayGame).react(a === right);
-        acting = page.st.wait(700);
-      } else if (a === right) page.st.win(200, 120, page.pip);
-      else sad(page.st, page.pip);
+      page.game.react(a === right);
+      acting = page.st.wait(700);
       return a;
     },
     // Mode main: the verdict waits until Hoho has reacted.

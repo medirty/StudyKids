@@ -11,7 +11,7 @@ import {
   EXPLORE_THINGS, PURSES, WALLET, between, coin, coinButton, hop, inner, noun, oneOf, popUp, priceTag, purse, tag, thing,
 } from './scenes';
 
-type Say = (text: string) => void;
+export type Say = (text: string) => void | Promise<void>; // the promise ends when the voice does
 const MAX_ON_COUNTER = 10;
 const PLAIN = 'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-1';
 
@@ -47,8 +47,8 @@ export function rows(st: Stage2D, cur: CurrencyId, values: number[], parent: Ele
 }
 
 /** Put the coins out one by one while the number grows. False once that drawing is gone. */
-export async function countOut(st: Stage2D, ctx: ToyContext, coins: Piece[], values: number[], into: ReturnType<typeof tag>, fmt: (n: number) => string, on: () => boolean) {
-  let n = 0;
+export async function countOut(st: Stage2D, ctx: ToyContext, coins: Piece[], values: number[], into: ReturnType<typeof tag>, fmt: (n: number) => string, on: () => boolean, from = 0) {
+  let n = from;
   for (const [i, v] of values.entries()) {
     if (!on()) return false;
     n += v;
@@ -63,7 +63,7 @@ export async function countOut(st: Stage2D, ctx: ToyContext, coins: Piece[], val
 
 /** The counter: tap money below to put it down, tap it on the counter to take it back. `paid` is kept by the caller. */
 export function payCounter(st: Stage2D, ctx: ToyContext, g: Element, tall: boolean, cur: CurrencyId, paid: number[], say: Say, o: {
-  price: number; trayY: [number, number]; walletY: number; stopWhenPaid?: boolean; locked?: () => boolean; changed?: () => void;
+  price: number; trayY: [number, number]; walletY: number; stopWhenPaid?: boolean; locked?: () => boolean; changed?: () => void; wallet?: number[];
 }) {
   let shown: Piece[] = [];
   const draw = () => {
@@ -77,9 +77,9 @@ export function payCounter(st: Stage2D, ctx: ToyContext, g: Element, tall: boole
       o.changed?.();
     }));
   };
-  const values = WALLET[cur][2], dx = (tall ? 388 : 500) / values.length;
+  const values = o.wallet ?? WALLET[cur][2], dx = (tall ? 388 : 500) / values.length;
   values.forEach((v, i) => {
-    const c = coin(st, cur, v, (tall ? 194 : 330) + (i - (values.length - 1) / 2) * dx, o.walletY, 'wallet-item', g, 1.2);
+    const c = coin(st, cur, v, (tall ? 194 : 330) + (i - (values.length - 1) / 2) * dx, o.walletY, 'wallet-item', g, values.length > 4 ? 1 : 1.2);
     coinButton(st, c, noun(cur, v), () => {
       if (o.locked?.()) return;
       if (o.stopWhenPaid && sum(paid) >= o.price) return say('You paid enough. Tap money on the counter to take it back.');
@@ -104,7 +104,7 @@ export function bigTag(st: Stage2D, g: Element, x: number, y: number, text: stri
   return o;
 }
 
-interface Topic { st: Stage2D; ctx: ToyContext; cur: CurrencyId; say: Say; again: () => void }
+export interface Topic { st: Stage2D; ctx: ToyContext; cur: CurrencyId; say: Say; again: () => void }
 
 // ---------- Shop: pay for a thing and get the change ----------
 function shopTopic({ st, ctx, cur, say, again }: Topic) {
@@ -195,13 +195,16 @@ function pursesTopic({ st, ctx, cur, say }: Topic) {
 
 const TOPICS: [string, (t: Topic) => void][] = [['Shop', shopTopic], ['Purses', pursesTopic]];
 
-export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
+export const grade2Explore = (el: HTMLElement, ctx: ToyContext) => shopExplore(el, ctx, TOPICS);
+
+/** The page around the Explore scenes: two topic tabs, the two currencies, the picture and one line. */
+export function shopExplore(el: HTMLElement, ctx: ToyContext, topics: [string, (t: Topic) => void][]): View {
   let cur = getCurrency(), topic = 0;
   const out = h('p', { class: 'text-center font-display font-bold text-lg min-h-14', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let st: Stage2D | undefined;
-  const tabs = TOPICS.map(([name], i) => button(name, () => { topic = i; show(); }, PLAIN, 'scene-topic'));
+  const tabs = topics.map(([name], i) => button(name, () => { topic = i; show(); }, PLAIN, 'scene-topic'));
   const currencies = CURRENCY_IDS.map(id => {
     const b = button(`${CURRENCIES[id].flag} ${CURRENCIES[id].label}`, () => { cur = id; setCurrency(id); ctx.sfx.tick(); show(); }, PLAIN, 'currency');
     b.dataset.id = id;
@@ -213,10 +216,10 @@ export function grade2Explore(el: HTMLElement, ctx: ToyContext): View {
     const say: Say = text => {
       if (!page.alive()) return;
       out.textContent = text;
-      if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {});
+      if (ctx.autoRead) return ctx.speech.speak(text).catch(() => {});
     };
     holder.replaceChildren(page.root);
-    TOPICS[topic][1]({ st: page, ctx, cur, say, again: show });
+    topics[topic][1]({ st: page, ctx, cur, say, again: show });
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(i === topic)));
     currencies.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === cur)));
   }

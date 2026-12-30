@@ -10,15 +10,15 @@ import { createStage, type Piece, type Stage2D } from '../measureIt/stage';
 import { sad } from '../mirrorMove/page';
 import { bigTag, countOut, market, payCounter, rows, type Market } from './grade2';
 import { money, spokenMoney, sum } from './money';
-import { EXPLORE_THINGS, PURSES, coin, coinButton, hop, inner, noun, oneOf, pal, popUp, purse, shake, tag, thing } from './scenes';
+import { EXPLORE_THINGS, PURSES, WALLET, coin, coinButton, hop, inner, noun, oneOf, pal, popUp, purse, shake, tag, thing } from './scenes';
 
-interface Game {
+export interface Game {
   draw(p: Page): void;
   answer(): number | null;
   /** What happens in the scene on Check. Resolves when the child has seen it. */
   react(ok: boolean): Promise<void>;
 }
-interface Play {
+export interface Play {
   st: Stage2D; ctx: ToyContext; q: MoneyQuestion; say: (text: string) => void; fmt: (n: number) => string;
   /** Kept between drawings. */
   state: { busy: boolean; won: boolean; run: number };
@@ -26,12 +26,12 @@ interface Play {
 type Hoho = ReturnType<Market['hoho']>;
 
 /** True while the drawing on the screen is still the one that was there when this was asked. */
-function sameDrawing({ st, state }: Play) {
+export function sameDrawing({ st, state }: Play) {
   const mine = state.run;
   return () => st.alive() && mine === state.run;
 }
 /** After a wrong try the scene waits a little, then clears what it left behind. */
-function again(play: Play, clean: () => void = () => {}) {
+export function again(play: Play, clean: () => void = () => {}) {
   const on = sameDrawing(play);
   void play.st.wait(1800).then(() => {
     if (!on()) return;
@@ -88,7 +88,30 @@ const findGame = (play: Play): Game => {
   };
 };
 
-const countGame = (play: Play): Game => {
+/** The four number cards: two by two, under the picture or beside it. */
+export function numberCards({ st, ctx, q, state, fmt }: Play, g: Element, tall: boolean, chosen: () => number | null, pick: (v: number) => void) {
+  const w = tall ? 168 : 132, ht = tall ? 76 : 92;
+  const cards: Piece[] = q.options.map((v, i) => {
+    const o = st.g((tall ? [100, 288] : [368, 516])[i % 2], (tall ? [298, 390] : [82, 188])[Math.floor(i / 2)], g);
+    o.classList.add('ms-card');
+    o.dataset.role = 'option';
+    o.dataset.value = String(v);
+    const b = cut(st, o, 'mi-bob');
+    box(st, -w / 2, -ht / 2, w, ht, '#fffdf7', b);
+    const label = fmt(v).replace(/^Rp /, '');
+    if (q.currency === 'rupiah') word(st, 0, -10, 'Rp', 18, b);
+    word(st, 0, q.currency === 'rupiah' ? 22 : 11, label, label.length > 6 ? 26 : 30, b);
+    o.setAttribute('aria-pressed', String(chosen() === v));
+    return boxTap(st, o, w, ht, fmt(v), () => {
+      if (state.busy) return;
+      pick(v);
+      cards.forEach(x => x.setAttribute('aria-pressed', String(x === o)));
+      ctx.sfx.tick();
+    });
+  });
+}
+
+export const countGame = (play: Play): Game => {
   const { st, ctx, q, say, fmt, state } = play, cur = q.currency;
   let chosen: number | null = null, shown = false;
   let coins: Piece[] = [], pip: Hoho, m: Market, tall = false;
@@ -98,29 +121,15 @@ const countGame = (play: Play): Game => {
       m = tall ? market(st, p, 388, 432, 250) : market(st, p, 600, 270, 236);
       const g = m.g;
       purse(st, tall ? 194 : 150, tall ? 80 : 76, '', '#6D5BD0', g);
-      coins = rows(st, cur, q.items, g, 'shown-item', { cx: tall ? 194 : 150, y: tall ? 132 : 140, dx: 116, per: 2, gap: tall ? 76 : 70, k: tall ? 1.6 : 1.5 });
+      const many = q.items.length > 4; // grade 3 has up to five
+      coins = rows(st, cur, q.items, g, 'shown-item', {
+        cx: tall ? 194 : 150, y: tall ? 132 : 140, gap: tall ? 76 : 70,
+        dx: many ? 92 : 116, per: many ? 3 : 2, k: many ? 1.35 : tall ? 1.6 : 1.5,
+      });
       if (!shown) coins.forEach((c, i) => popUp(st, inner(c), i * 140));
       shown = true;
       pip = m.hoho(46, tall ? 92 : 80);
-      const w = tall ? 168 : 132, ht = tall ? 76 : 92;
-      const cards: Piece[] = q.options.map((v, i) => {
-        const o = st.g((tall ? [100, 288] : [368, 516])[i % 2], (tall ? [298, 390] : [82, 188])[Math.floor(i / 2)], g);
-        o.classList.add('ms-card');
-        o.dataset.role = 'option';
-        o.dataset.value = String(v);
-        const b = cut(st, o, 'mi-bob');
-        box(st, -w / 2, -ht / 2, w, ht, '#fffdf7', b);
-        const label = fmt(v).replace(/^Rp /, '');
-        if (cur === 'rupiah') word(st, 0, -10, 'Rp', 18, b);
-        word(st, 0, cur === 'rupiah' ? 22 : 11, label, label.length > 6 ? 26 : 30, b);
-        o.setAttribute('aria-pressed', String(chosen === v));
-        return boxTap(st, o, w, ht, fmt(v), () => {
-          if (state.busy) return;
-          chosen = v;
-          cards.forEach(x => x.setAttribute('aria-pressed', String(x === o)));
-          ctx.sfx.tick();
-        });
-      });
+      numberCards(play, g, tall, () => chosen, v => { chosen = v; });
     },
     answer: () => chosen,
     async react(ok) {
@@ -191,7 +200,7 @@ const compareGame = (play: Play): Game => {
   };
 };
 
-const payGame = (play: Play): Game => {
+export const payGame = (play: Play): Game => {
   const { st, ctx, q, say, fmt, state } = play, cur = q.currency;
   const paid: number[] = [], name = oneOf(EXPLORE_THINGS);
   let counter: { coins(): Piece[] }, it: Piece, pip: Hoho, m: Market, tall = false;
@@ -205,7 +214,7 @@ const payGame = (play: Play): Game => {
       bigTag(st, g, tall ? 282 : 76, tall ? 42 : 80, fmt(q.answer), tall ? 1.25 : 1.15);
       pip = m.hoho(tall ? 178 : 165, tall ? 160 : 184);
       counter = payCounter(st, ctx, g, tall, cur, paid, say, {
-        price: q.answer, locked: () => state.busy, trayY: tall ? [210, 280] : [90, 154], walletY: tall ? 360 : 250,
+        price: q.answer, locked: () => state.busy, wallet: WALLET[cur][ctx.stage === 3 ? 3 : 2], trayY: tall ? [210, 280] : [90, 154], walletY: tall ? 360 : 250,
       });
       if (state.won) { g.append(it); void give(); }
     },
@@ -229,11 +238,12 @@ const payGame = (play: Play): Game => {
   };
 };
 
-const GAMES: Partial<Record<MoneyQuestion['kind'], (play: Play) => Game>> = {
+export type Games = Partial<Record<MoneyQuestion['kind'], (play: Play) => Game>>;
+const GAMES: Games = {
   find: findGame, count: countGame, compare: compareGame, pay: payGame,
 };
 
-function build(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) {
+function build(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext, games: Games) {
   const st = createStage();
   const out = h('p', { class: 'text-center font-display font-bold text-base min-h-6', role: 'say' });
   out.setAttribute('aria-live', 'polite');
@@ -241,7 +251,7 @@ function build(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) {
   el.append(root);
   const state = { busy: false, won: false, run: 0 };
   // Challenge never speaks on its own.
-  const game = GAMES[q.kind]!({ st, ctx, q, state, say: text => { out.textContent = text; }, fmt: n => money(q.currency, n, q.decimal) });
+  const game = games[q.kind]!({ st, ctx, q, state, say: text => { out.textContent = text; }, fmt: n => money(q.currency, n, q.decimal) });
   fitted(st, p => {
     state.run++;
     state.busy = state.won;
@@ -250,8 +260,10 @@ function build(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) {
   return { game, state, destroy: () => { st.destroy(); root.remove(); } };
 }
 
-export function grade2Challenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext): ChallengeView<number | null> {
-  let page = build(el, q, ctx);
+export const grade2Challenge = (el: HTMLElement, q: MoneyQuestion, ctx: ToyContext) => shopChallenge(el, q, ctx, GAMES);
+
+export function shopChallenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyContext, games: Games): ChallengeView<number | null> {
+  let page = build(el, q, ctx, games);
   let seen: Promise<void> | undefined;
   return {
     // Check calls this: the scene then acts out what the child chose.
@@ -265,7 +277,7 @@ export function grade2Challenge(el: HTMLElement, q: MoneyQuestion, ctx: ToyConte
     },
     settle: () => seen,
     hasAnswer: () => page.game.answer() !== null,
-    reset: () => { page.destroy(); seen = undefined; page = build(el, q, ctx); },
+    reset: () => { page.destroy(); seen = undefined; page = build(el, q, ctx, games); },
     destroy: () => page.destroy(),
   };
 }

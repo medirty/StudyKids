@@ -76,7 +76,7 @@ function quarterScene(r: Round, half: boolean): Drawn {
   };
 }
 /** Paint the bottom bar until it shows the same amount as the top one. */
-function equalScene(r: Round, q: QuizQuestion, shown: string): Drawn {
+export function equalScene(r: Round, q: QuizQuestion, shown: string): Drawn {
   const { st, p, state, ctx } = r;
   const layer = wall(st, p, '#e3f1da');
   const [a, b] = shown.split('/').map(Number);
