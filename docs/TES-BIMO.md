@@ -2,7 +2,7 @@
 
 Daftar yang harus Bimo coba sendiri. Selama masih ada `[ ]`, Claude tidak akan lanjut ke task berikutnya.
 
-**Posisi sekarang: Fase 2, T-4 mode main: Cause Chain kelas 2 menunggu dicoba Bimo.**
+**Posisi sekarang: Fase 2, T-4 mode main: My Planet kelas 2 menunggu dicoba Bimo.**
 
 Cara pakai:
 1. Jalankan `npm run dev`, buka alamat yang muncul, pilih mainan, coba satu ronde per kelas yang tertulis.
@@ -18,6 +18,6 @@ Aturan merapikan: catatan yang sudah beres dihapus dari file ini, jadi yang ters
 
 ## Perbaikan Claude, menunggu dicoba Bimo
 
-- [ ] Cause Chain kelas 2 (Global Perspectives), mode main. Explore: ketuk awan atau matahari, lalu gambar terbaru sampai rantai jadi 4; tab "Our park": pohon atau aspal. Challenge: ketuk satu gambar, lalu Check.
+- [ ] My Planet kelas 2 (Global Perspectives), mode main. Explore tab "Friends": ketuk teman, lalu tempat; tab "My tree": ketuk orang sampai pohon berbuah 4. Challenge: ketuk 2 gambar ke ransel, lalu Check.
 
 Untuk semua: coba Explore dan Challenge di HP dan iPad, tegak dan mendatar; putar alat di tengah soal (jawaban tidak boleh hilang); tidak boleh perlu menggulir.

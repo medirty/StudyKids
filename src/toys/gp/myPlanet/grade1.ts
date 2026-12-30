@@ -17,13 +17,13 @@ import {
 type Page = Parameters<Parameters<typeof fitted>[1]>[0];
 type Say = (short: string, long?: string) => void;
 
-const speak = (ctx: ToyContext, text: string) => { if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
+export const speak = (ctx: ToyContext, text: string) => { if (ctx.autoRead) void ctx.speech.speak(text).catch(() => {}); };
 
 /** A box of the drawing (in its own units) that must be on screen, and where the floor runs through it. */
 interface Frame { x: number; y: number; w: number; h: number; floor: number }
 
 /** Sky and floor fill the screen; the frame sits on them as large as it fits, a little above the middle. */
-function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame) {
+export function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame) {
   const { W, H, tall } = p;
   const y0 = tall ? 40 : 30, y1 = tall ? H - 62 : H - 6;
   const fit = (side: number) => {
@@ -40,7 +40,7 @@ function room(st: Stage2D, p: Page, sky: string, ground: string, f: Frame) {
   return st.el('g', { transform: `translate(${tx - f.x * s} ${ty - f.y * s}) scale(${s})` });
 }
 
-const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
+export const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
   const a = art(st, parent, markup, x, y, k);
   popUp(st, a.b, delay);
   return a;
@@ -48,12 +48,12 @@ const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: numbe
 const rock = (st: Stage2D, e: Art, d: number, ms: number) =>
   st.loop(e.b, [{ rotate: `${-d}deg` }, { rotate: `${d}deg` }], ms);
 /** A picture button that is not a choice: it does something and never stays chosen. */
-const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
+export const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
 
 // ---------- Explore ----------
 interface Play { st: Stage2D; p: Page; say: Say; ctx: ToyContext; later: (ms: number, fn: () => void) => void }
 type Pip = ReturnType<typeof guide>;
-interface Topic { tab: string; hello: string; draw: (play: Play) => Pip }
+export interface Topic { tab: string; hello: string; intro?: string; draw: (play: Play) => Pip }
 
 // Explore 1: pick what Kai does; a light bulb and a heart grow in Kai's book.
 const CAKE_ART = P('M-18 4 H18 V22 H-18Z', '#f6e3bd') + P('M-20 4 Q-20 -16 0 -16 Q20 -16 20 4Z', '#ffb3c1') + C(0, -19, 5, '#e8413a');
@@ -164,22 +164,28 @@ function tower(set: Explore1['tower']): Topic {
 
 export function grade1Explore(el: HTMLElement, ctx: ToyContext): View {
   const set = packOf<typeof myPlanetPack>(ctx).explore[1];
+  return planetPages(el, ctx, [set.day.tab, set.tower.tab], [() => myDay(set.day), () => tower(set.tower)]);
+}
+
+/** Two tabs, one full-screen picture each. A topic with an `intro` has it read out when it opens. */
+export function planetPages(el: HTMLElement, ctx: ToyContext, names: string[], topics: (() => Topic)[]): View {
   const out = h('p', { class: 'text-center font-display font-bold text-lg', role: 'scene-say' });
   out.setAttribute('aria-live', 'polite');
   const holder = h('div', { class: 'mi-page' });
   let topic = 0;
   let st: Stage2D | undefined;
-  const tabs = [set.day.tab, set.tower.tab].map((name, i) => button(name, () => { topic = i; ctx.sfx.tick(); show(); },
+  const tabs = names.map((name, i) => button(name, () => { topic = i; ctx.sfx.tick(); show(); },
     'bg-white border-2 border-slate-300 text-slate-700 text-lg min-h-14 !px-2', 'scene-topic'));
   function show() {
     st?.destroy();
     const page = st = createStage();
     holder.replaceChildren(page.root);
     tabs.forEach((b, i) => press(b, i === topic));
-    const t: Topic = topic ? tower(set.tower) : myDay(set.day); // a tab starts its own picture fresh
+    const t = topics[topic](); // a tab starts its own picture fresh
     const say: Say = (short, long = short) => { if (!page.alive()) return; out.textContent = short; speak(ctx, long); };
     const later = (ms: number, fn: () => void) => { void page.wait(ms).then(() => { if (page.alive()) fn(); }); };
     out.textContent = t.hello;
+    if (t.intro) speak(ctx, t.intro);
     fitted(page, p => { t.draw({ st: page, p, say, ctx, later }); });
   }
   const tabRow = h('div', { class: 'mi-tabs grid gap-2' }, ...tabs);

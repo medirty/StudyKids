@@ -1,7 +1,7 @@
 // My Planet as pop-up book scenes (approved mockup phase2-myplanet-popup.html). The picture is the button
-// and the voice reads the words. Explore words live in the pack, drawings in art.ts. Grade 1 is in grade1.ts.
+// and the voice reads the words. Explore words live in the pack, drawings in art.ts. Grades 1 and 2 are in grade1.ts and grade2.ts.
 import type { ChallengeView, ToyContext, View } from '../../../core/types';
-import type { Explore2, Explore3, ExploreAll, PlanetAnswer, PlanetQuestion } from '../../../packs/gp/myPlanet';
+import type { Explore3, ExploreAll, PlanetAnswer, PlanetQuestion } from '../../../packs/gp/myPlanet';
 import { L } from '../../math/measureIt/art';
 import type { Stage2D } from '../../math/measureIt/stage';
 import {
@@ -11,13 +11,11 @@ import {
 import { card } from '../questionQuest/art';
 import { stamp, tile } from '../sourceSleuth/scenes';
 import {
-  APPLE, at, BAG, BIKE, BIN, BIRD, BOOK_OPEN, BREAD, C, CLOUD, DROP, FIG, FISH, HEART, HELLO,
-  LENS, line, LITTER, NET, NOTE, P, PACK_ART, PICK_ART, SCENES, SPARK, SPIDER, SPROUT, SUN, THOUGHT,
-  TREE, YES,
+  APPLE, at, BIKE, BIN, BIRD, BOOK_OPEN, C, CLOUD, DROP, FIG, FISH, HEART,
+  LENS, line, LITTER, NET, P, PICK_ART, SCENES, SPARK, SPIDER, SPROUT, SUN, THOUGHT, TREE, YES,
 } from './art';
 
 const read = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
-const beat = (st: Stage2D, e: Art) => forever(st, e.b, [{ scale: '.8' }, { scale: '1.15' }], 600, { direction: 'alternate' });
 const rock = (st: Stage2D, e: Art, d: number, ms: number) => forever(st, e.b, [{ rotate: `${-d}deg` }, { rotate: `${d}deg` }], ms, { direction: 'alternate' });
 const swim = (st: Stage2D, e: Art) => forever(st, e.b, [{ translate: '-8px 0' }, { translate: '8px -3px' }], 900, { direction: 'alternate' });
 const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: number, k = 1, delay = 0) => {
@@ -25,87 +23,6 @@ const paper = (st: Stage2D, parent: Element, markup: string, x: number, y: numbe
   popUp(st, a.b, delay);
   return a;
 };
-/** A picture button that is not a choice: it does something and never stays chosen. */
-const action = (o: Art) => { o.removeAttribute('aria-pressed'); return o; };
-// ---------- grade 2 Explore 1: a friend teaches, Kai packs it, then uses it somewhere ----------
-const MATES = {
-  mei: { who: 'girl', thing: HELLO },
-  grandpa: { who: 'farmer', thing: SPROUT },
-  sam: { who: 'washer', thing: at(-10, 0, 1.2, DROP) + at(12, -8, 0.6, SPARK) },
-} as const;
-const HOME = P('M-20 18 V-10 L0 -26 L20 -10 V18Z', '#f6e3bd') + P('M-7 18 V0 H7 V18Z', '#d8423a') + P('M-25 -8 L0 -30 L25 -8', 'none');
-const PLACES = { home: HOME, school: HOME + line('M0 -30 V-40') + P('M0 -40 H12 L0 -34Z', '#4fb3ea'), park: TREE };
-
-function friendsBag(page: Page, set: Explore2['friends']) {
-  const { st, ctx, say, pip, later } = page;
-  const tell = finisher(page, 200, 192);
-  const top = st.g(0, 0);
-  const used = new Set<number>();
-  let has: number | null = null, run = 0;
-  const panel = (fill: string) => { top.replaceChildren(); art(st, top, card(376, 230, fill, 24), 200, 192); };
-  const mates: Art[] = set.mates.map((mate, i) => tile(st, 70 + i * 130, 376, 120, 96, [mate.name, at(0, 26, 0.66, FIG[MATES[mate.id].who]('happy'))], mate.name, 'mate', () => {
-    has = i;
-    const mine = ++run;
-    panel('#fffdf7');
-    paper(st, top, FIG[MATES[mate.id].who]('happy'), 96, 276, 1.9);
-    paper(st, top, FIG.kid('happy'), 308, 276, 1.5, 150);
-    const thing = paper(st, top, MATES[mate.id].thing, 120, 130, 1.5, 200);
-    later(800, () => { if (mine === run) void st.go(thing, 306, 178, { s: 1.1, ms: 700 }); });
-    ctx.sfx.tick();
-    pip.mood('calm');
-    say(mate.short, mate.long);
-    only(mates, i);
-    spots.forEach(e => press(e, false));
-  }));
-  const spots: Art[] = set.places.map((place, p) => tile(st, 112 + p * 104, 482, 96, 90, [place.name, PLACES[place.id]], place.name, 'place', () => {
-    if (has === null) return say(set.first.short, set.first.long);
-    const mate = set.mates[has], mine = ++run;
-    panel('#eaf6dc');
-    paper(st, top, PLACES[place.id], 96, 196, 3);
-    paper(st, top, FIG.kid('happy'), 236, 276, 1.9, 120);
-    beat(st, paper(st, top, MATES[mate.id].thing, 316, 160, 1.6, 300));
-    paper(st, top, SPARK, 344, 112, 0.9, 500);
-    used.add(has);
-    ctx.sfx.tick();
-    pip.mood('happy');
-    say(mate.use[p].short, mate.use[p].long);
-    only(spots, p);
-    if (used.size === set.mates.length) later(4200, () => { if (mine === run) tell(set.done.short, set.done.long, true); });
-  }, '#f6e3bd', 0.75));
-  panel('#fffdf7');
-  paper(st, top, BAG, 200, 200, 1.3);
-  say(set.intro.short, set.intro.long);
-}
-
-// ---------- grade 2 Explore 2: the learning tree grows one fruit per person ----------
-const FRUIT = {
-  read: { draw: BOOK_OPEN, who: 'teacher', x: 110, y: 190 },
-  ride: { draw: BIKE, who: 'boy', x: 146, y: 118 },
-  sing: { draw: NOTE, who: 'girl', x: 250, y: 118 },
-  bake: { draw: BREAD, who: 'neighbour', x: 292, y: 192 },
-} as const;
-
-function learnTree(page: Page, set: Explore2['tree']) {
-  const { st, ctx, say, later } = page;
-  const tell = finisher(page, 200, 160);
-  paper(st, st.svg, P('M-18 110 L-10 -20 H10 L18 110Z', '#8a5a34') + C(-70, -30, 62, '#62c24c') + C(70, -30, 62, '#62c24c') + C(0, -76, 78, '#62c24c'), 200, 230);
-  const fruit = st.g(0, 0);
-  const got = new Set<number>();
-  set.people.forEach((person, i) => {
-    const f = FRUIT[person.id], x = 55 + i * 97;
-    action(tile(st, x, 430, 92, 108, [person.short, at(0, 26, 0.64, FIG[f.who]('happy'))], person.short, 'person', () => {
-      ctx.sfx.tick();
-      say(person.short, person.long);
-      if (got.has(i)) return;
-      got.add(i);
-      const leaf = paper(st, fruit, card(66, 62, '#fffdf7', 31), f.x, f.y), thing = paper(st, fruit, f.draw, f.x, f.y, 0.75, 100);
-      for (const e of [leaf, thing]) st.play(e.b, [{ translate: `${x - f.x}px ${410 - f.y}px`, scale: '.4' }, { translate: '0 0', scale: '1' }], { duration: 700 });
-      if (got.size === set.people.length) later(3000, () => { paper(st, fruit, BIRD, 304, 92, 1.5); tell(set.done.short, set.done.long, true); });
-    }));
-  });
-  say(set.intro.short, set.intro.long);
-}
-
 // ---------- grade 3 Explore 1: three clues change what Kai thinks ----------
 const RAIN = CLOUD + at(-10, 20, 0.8, DROP) + at(12, 22, 0.8, DROP);
 const TOPIC = { spiders: SPIDER, rain: RAIN };
@@ -198,65 +115,14 @@ function ourPlanet(page: Page, set: Explore3['planet']) {
 }
 
 export function sceneExplore(el: HTMLElement, ctx: ToyContext, set: ExploreAll): View {
-  const two = set[2], three = set[3];
-  const topics: Topic[] = ctx.stage === 2
-    ? [[two.friends.tab, '#d9f0fb', '#cfe3a4', 540, p => friendsBag(p, two.friends)], [two.tree.tab, '#c9ecf7', '#cfe3a4', 540, p => learnTree(p, two.tree)]]
-    : [[three.view.tab, '#d9f0fb', '#cfe3a4', 540, p => newView(p, three.view)], [three.planet.tab, '#2f3f6b', '#cfe3a4', 520, p => ourPlanet(p, three.planet)]];
+  const three = set[3];
+  const topics: Topic[] = [[three.view.tab, '#d9f0fb', '#cfe3a4', 540, p => newView(p, three.view)], [three.planet.tab, '#2f3f6b', '#cfe3a4', 520, p => ourPlanet(p, three.planet)]];
   return scenePages(el, ctx, topics);
 }
 
 // ---------- Challenge ----------
 type Kind<K> = PlanetQuestion & { kind: K };
 type Answer = ChallengeView<PlanetAnswer>;
-
-/** Grade 2: pack 2 pictures into the backpack. */
-function backpack(el: HTMLElement, q: Kind<'from' | 'life'>, ctx: ToyContext): Answer {
-  const right = (a: PlanetAnswer) => Array.isArray(a) && a.length === q.targets.length && q.targets.every(t => a.includes(t));
-  return challenge<PlanetAnswer>(el, right, ctx, '#f7efd6', '#e3c79a', 590, `${q.lines[0]} ${q.prompt}`, s => {
-    const { st, pip, busy, say } = s;
-    const [title, markup] = SCENES[q.lines[0]];
-    word(st, st.svg, 200, 34, title, 20);
-    popUp(st, art(st, st.svg, BAG, 200, 226, 1.45).b);
-    popUp(st, art(st, st.svg, markup, 340, 90, 1.1).b, 200);
-    const got: number[] = [];
-    const home = (i: number): [number, number] => [108 + (i % 2) * 184, 372 + (i >> 1) * 116];
-    const els: Art[] = q.options.map((text, i) => tile(st, ...home(i), 168, 108, PACK_ART[text], text, 'choice', () => {
-      if (busy()) return;
-      const n = got.indexOf(i);
-      if (n >= 0) got.splice(n, 1);
-      else { got.push(i); if (got.length > 2) got.shift(); }
-      s.ctx.sfx.tick();
-      lay();
-      say('Pack 2 pictures.', text);
-      read(s.ctx, text); // the voice reads what a young child cannot yet
-    }));
-    function lay() {
-      els.forEach((e, i) => {
-        const k = got.indexOf(i);
-        press(e, k >= 0);
-        if (k < 0) return void st.go(e, ...home(i), { ms: 350 });
-        st.svg.append(e);
-        void st.go(e, 142 + k * 116, 122, { s: 0.6, ms: 450 });
-      });
-    }
-    say('Pack 2 pictures.', `${q.lines[0]} ${q.prompt}`);
-    const clear = () => { got.length = 0; lay(); };
-    return {
-      has: () => got.length === 2,
-      answer: () => got.map(i => q.options[i]),
-      async act(correct, tries) {
-        if (correct) { got.forEach(i => hop(st, els[i].b)); st.win(200, 190, pip); return; }
-        pip.mood('hmm');
-        got.filter(i => !q.targets.includes(q.options[i])).forEach(i => shake(st, els[i].b));
-        if (tries >= 2) return;
-        await st.wait(1600);
-        clear();
-        pip.mood('calm');
-      },
-      reset: clear,
-    } satisfies Play<PlanetAnswer>;
-  });
-}
 
 /** Grade 3: one picture out of three. */
 function onePick(el: HTMLElement, q: Kind<'changed' | 'action'>, ctx: ToyContext): Answer {
@@ -298,6 +164,5 @@ function onePick(el: HTMLElement, q: Kind<'changed' | 'action'>, ctx: ToyContext
 }
 
 export function sceneChallenge(el: HTMLElement, q: PlanetQuestion, ctx: ToyContext): Answer {
-  if ('targets' in q) return backpack(el, q as Kind<'from' | 'life'>, ctx);
   return onePick(el, q as Kind<'changed' | 'action'>, ctx);
 }

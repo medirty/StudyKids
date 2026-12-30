@@ -5,6 +5,7 @@ import { createChoiceCards } from '../../../ui/kit/choiceCards';
 import { tickCards } from '../sourceSleuth/engine';
 import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore } from './grade1';
+import { grade2Challenge, grade2Explore } from './grade2';
 import { sceneChallenge, sceneExplore } from './scenes';
 
 export type { PlanetQuestion, PlanetAnswer };
@@ -13,10 +14,11 @@ type Pack = typeof myPlanetPack;
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const WRAP = 'flex flex-col items-center gap-3 w-full min-w-0 max-w-[640px] mx-auto';
-/** Grade 1 is in mode main (grade1.ts); grades 2 and 3 play on pop-up pages (scenes.ts). */
+/** Grade 1 is in mode main (grade1.ts); grade 2 too (grade2.ts); grade 3 plays on pop-up pages (scenes.ts). */
 function explore(el: HTMLElement, ctx: ToyContext): View {
   if (ctx.stage === 1) return grade1Explore(el, ctx);
-  return sceneExplore(el, ctx, packOf<Pack>(ctx).explore);
+  const set = packOf<Pack>(ctx).explore;
+  return ctx.stage === 2 ? grade2Explore(el, ctx, set[2]) : sceneExplore(el, ctx, set);
 }
 
 function body(el: HTMLElement, q: PlanetQuestion): { root: HTMLElement; box: HTMLElement } {
@@ -38,7 +40,7 @@ export const myPlanetEngine: ToyEngine<PlanetQuestion, PlanetAnswer> = {
     },
   },
   explore, // pop-up scenes, approved mockup phase2-myplanet-popup.html
-  renderChallenge: (el, q, ctx) => (ctx.stage === 1 ? grade1Challenge : sceneChallenge)(el, q, ctx),
+  renderChallenge: (el, q, ctx) => ([grade1Challenge, grade2Challenge, sceneChallenge][ctx.stage - 1] ?? sceneChallenge)(el, q, ctx),
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
     if (typeof answer === 'string') return answer;
