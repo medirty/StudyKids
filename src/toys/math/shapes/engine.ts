@@ -2,9 +2,12 @@ import type { ChallengeView, ToyContext, ToyEngine, View } from '../../../core/t
 import type { shapesPack, FindQuestion, QuizQuestion, ShapeQuestion } from '../../../packs/math/shapes';
 import { packOf } from '../../../core/contentPack';
 import { button, h } from '../../../ui/dom';
-import { grade1Explore as grade2Explore } from '../patterns/grade1';
-import { gameChallenge, gameShow, sceneExplore } from './scenes';
+import { grade1Explore as playTopics } from '../patterns/grade1';
+import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { GRADE2_TOPICS } from './grade2';
+import { grade2Challenge, grade2Show } from './grade2Challenge';
+import { GRADE3_TOPICS } from './grade3';
+import { grade3Challenge, grade3Show } from './grade3Challenge';
 import { SIDES, clearSides, drawCirclePart, drawNet, drawShape, setSideLit } from './draw';
 import { SHAPES, THREE_D, TWO_D, GRADE1_TWO_D, REGULARITY, SOLID_PARTS, factFor, type CirclePart, type ShapeId } from './data';
 
@@ -101,19 +104,19 @@ async function traceSides(
   return alive();
 }
 
-/** Grades 1-3 play on pop-up pages (scenes.ts); grades 4-6 keep the tiles below. */
+/** Grades 1-3 play on pop-up pages in mode main; grades 4-6 keep the tiles below. */
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  // Grades 1 and 2 (mode main) take their height from the screen, so no wrapper may sit in between.
-  if (ctx.stage === 2) return grade2Explore(el, ctx, GRADE2_TOPICS);
-  if (ctx.stage <= 3) {
-    const scene = sceneExplore(ctx, t => (ctx.autoRead ? say(ctx, t) : undefined));
-    if (ctx.stage === 1) {
-      el.append(scene.el);
-      return { destroy: () => { scene.destroy(); scene.el.remove(); } };
-    }
-    const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
-    el.append(root);
-    return { destroy: () => { scene.destroy(); root.remove(); } };
+  // Mode main takes its height from the screen, so no wrapper may sit in between.
+  if (ctx.stage === 1) {
+    const scene = grade1Explore(ctx, t => (ctx.autoRead ? say(ctx, t) : undefined));
+    el.append(scene.el);
+    return { destroy: () => { scene.destroy(); scene.el.remove(); } };
+  }
+  if (ctx.stage === 2) return playTopics(el, ctx, GRADE2_TOPICS);
+  if (ctx.stage === 3) {
+    const view = playTopics(el, ctx, GRADE3_TOPICS);
+    el.querySelector<HTMLElement>('.mi-tabs')!.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+    return view;
   }
   const timers = createTimers();
   let gen = 0;
@@ -240,7 +243,11 @@ function renderQuiz(el: HTMLElement, q: QuizQuestion, ctx: ToyContext): Challeng
 }
 
 function renderChallenge(el: HTMLElement, q: ShapeQuestion, ctx: ToyContext): ChallengeView<string | null> {
-  if (ctx.stage <= 3) return gameChallenge(el, q, ctx);
+  if (ctx.stage <= 3) {
+    // Only grade 1 asks "find" questions.
+    if (!isQuiz(q)) return grade1Challenge(el, q, ctx);
+    return ctx.stage === 2 ? grade2Challenge(el, q, ctx) : grade3Challenge(el, q, ctx);
+  }
   return isQuiz(q) ? renderQuiz(el, q, ctx) : renderFind(el, q, ctx);
 }
 
@@ -309,7 +316,7 @@ export const shapesEngine: ToyEngine<ShapeQuestion, string | null> = {
   },
   async demonstrate(el, q, ctx) {
     if (ctx.stage <= 3) {
-      const view = gameShow(el, q, ctx);
+      const view = !isQuiz(q) ? grade1Show(el, q, ctx) : ctx.stage === 2 ? grade2Show(el, q, ctx) : grade3Show(el, q, ctx);
       if (ctx.autoRead) say(ctx, isQuiz(q) ? q.note : SHAPES[q.target].fact);
       return view;
     }

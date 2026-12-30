@@ -5,7 +5,8 @@ import { h } from '../../../ui/dom';
 import { grade1Challenge, grade1Explore, grade1Show } from './grade1';
 import { GRADE2_TOPICS } from './grade2';
 import { grade2Scene } from './grade2Challenge';
-import { gameChallenge, gameShow, sceneExplore } from './scenes';
+import { GRADE3_TOPICS } from './grade3';
+import { grade3Scene } from './grade3Challenge';
 
 export type { TimeQuestion };
 
@@ -13,14 +14,12 @@ const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, m
 const say = (ctx: ToyContext, text: string) => { void ctx.speech.speak(text).catch(() => {}); };
 const ordinal = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 
-/** Grades 1-2 play in mode main (grade1.ts, grade2.ts), grade 3 on pop-up pages (scenes.ts). */
+const TOPICS = { 2: GRADE2_TOPICS, 3: GRADE3_TOPICS } as const;
+const SCENES = { 2: grade2Scene, 3: grade3Scene } as const;
+
+/** Grades 1-3 play in mode main (grade1.ts, grade2.ts, grade3.ts). */
 function explore(el: HTMLElement, ctx: ToyContext): View {
-  if (ctx.stage === 1) return grade1Explore(el, ctx);
-  if (ctx.stage === 2) return grade1Explore(el, ctx, GRADE2_TOPICS);
-  const scene = sceneExplore(ctx, t => { if (ctx.autoRead) say(ctx, t); });
-  const root = h('div', { class: 'flex flex-col gap-4 w-full min-w-0 max-w-[640px] mx-auto' }, scene.el);
-  el.append(root);
-  return { destroy: () => { scene.destroy(); root.remove(); } };
+  return grade1Explore(el, ctx, ctx.stage === 1 ? undefined : TOPICS[ctx.stage as 2 | 3]);
 }
 
 const form = (q: TimeQuestion) => q.form ?? 'cards';
@@ -37,9 +36,7 @@ export const timeTripEngine: ToyEngine<TimeQuestion, string | null> = {
   },
   explore,
   renderChallenge: (el, q, ctx) => {
-    if (ctx.stage === 1) return grade1Challenge(el, q, ctx);
-    if (ctx.stage === 2) return grade1Challenge(el, q, ctx, grade2Scene);
-    return gameChallenge(el, q, ctx);
+    return grade1Challenge(el, q, ctx, ctx.stage === 1 ? undefined : SCENES[ctx.stage as 2 | 3]);
   },
   describeAnswer: (q, answer) => {
     if (answer === null) return 'nothing yet';
@@ -52,7 +49,7 @@ export const timeTripEngine: ToyEngine<TimeQuestion, string | null> = {
   },
   async demonstrate(el, q, ctx) {
     const f = form(q);
-    const { box, view } = ctx.stage === 3 ? gameShow(el, q, ctx) : grade1Show(el, q, ctx, ctx.stage === 2 ? grade2Scene : undefined);
+    const { box, view } = grade1Show(el, q, ctx, ctx.stage === 1 ? undefined : SCENES[ctx.stage as 2 | 3]);
     const line = f === 'order' ? q.target.split('|').join('  ➡️  ')
       : f === 'date' ? `The ${ordinal(Number(q.target))}`
       : f === 'cell' ? cellTime(q, q.target)

@@ -10,20 +10,20 @@ import { DRAW, GROW, countUp, gauge, item, sign, tag, tap, type Game } from './r
 import type { Piece, Stage2D } from './stage';
 import { EMOJI, THINGS } from './words';
 
-type Maker = (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game;
-type Hoho = ReturnType<Stage2D['hohoAt']>;
+export type Maker = (st: Stage2D, q: MeasureQuestion, ctx: ToyContext) => Game;
+export type Hoho = ReturnType<Stage2D['hohoAt']>;
 
-const game = (answer: () => string | null, react: (ok: boolean) => Promise<void>, solve: () => void): Game => ({ tools: h('div'), answer, react, solve });
-const press = (e: Element, yes: boolean) => e.setAttribute('aria-pressed', String(yes));
-const pickable = <T extends Element>(e: T) => { e.setAttribute('data-role', 'game-pick'); return e; };
+export const game = (answer: () => string | null, react: (ok: boolean) => Promise<void>, solve: () => void): Game => ({ tools: h('div'), answer, react, solve });
+export const press = (e: Element, yes: boolean) => e.setAttribute('aria-pressed', String(yes));
+export const pickable = <T extends Element>(e: T) => { e.setAttribute('data-role', 'game-pick'); return e; };
 const bare = (name: string) => name.replace(/^(a|an) /, '');
-const cheer = (st: Stage2D, ok: boolean, at: [number, number], hoho: Hoho) => {
+export const cheer = (st: Stage2D, ok: boolean, at: [number, number], hoho: Hoho) => {
   if (ok) st.win(...at);
   else hoho.mood('hmm');
 };
 
 /** The chosen answer, ringed on whatever is drawn now. */
-function choice(q: MeasureQuestion, ctx: ToyContext) {
+export function choice(q: MeasureQuestion, ctx: ToyContext) {
   let pick: string | null = null, els: SVGElement[] = [];
   const set = (name: string) => { pick = name; els.forEach((e, i) => press(e, q.options[i] === name)); };
   return {
@@ -35,7 +35,7 @@ function choice(q: MeasureQuestion, ctx: ToyContext) {
 }
 
 /** The answers as paper signs: one row, or two by two on an upright phone. */
-function signs(st: Stage2D, p: Page, c: ReturnType<typeof choice>, options: string[], label: (o: string) => string = o => o) {
+export function signs(st: Stage2D, p: Page, c: ReturnType<typeof choice>, options: string[], label: (o: string) => string = o => o) {
   const n = options.length, grid = p.tall && n > 3, per = grid ? 2 : n, w = p.W / per;
   c.show(options.map((o, i) => sign(st, w * (i % per + 0.5), 46 + Math.floor(i / per) * 72, label(o), c.tap(o), Math.min(150, w - 20))));
 }
@@ -150,7 +150,7 @@ const scaleRead: Maker = (st, q, ctx) => {
 };
 
 // ---------- a sensible guess: the thing really grows or shrinks to the size picked ----------
-const sensible: Maker = (st, q, ctx) => {
+export const sizeGuess = (unitOf: (answer: string) => string): Maker => (st, q, ctx) => {
   const t = THINGS.find(x => q.prompt.endsWith(`${x.q}?`))!;
   const c = choice(q, ctx);
   let hoho: Hoho, thing: Piece, home: [number, number] = [200, 250], z = 1;
@@ -165,13 +165,15 @@ const sensible: Maker = (st, q, ctx) => {
     signs(st, p, c, q.options);
   });
   return game(c.get, async ok => {
-    const unit = c.get()!.split(' ')[1], mine = thing;
+    const unit = unitOf(c.get()!), mine = thing;
     await st.go(mine, ...home, { s: ok ? 1 : GROW[unit] / GROW[t.u], ms: 900 });
     if (!st.alive() || mine !== thing) return;
     cheer(st, ok, [home[0], home[1] - 100 * z], hoho);
     if (!ok) void st.wait(1600).then(() => { if (st.alive() && mine === thing) void st.go(mine, ...home); });
   }, () => c.set(q.target));
 };
+
+const sensible = sizeGuess(answer => answer.split(' ')[1]);
 
 // ---------- cut the bridge: drag the saw ----------
 const bridge: Maker = (st, q) => {

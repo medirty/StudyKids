@@ -37,10 +37,10 @@ export function card(st: Stage2D, p: Page, tallY: number) {
 }
 
 /** Four big arrows that build a move: one row on an upright screen, two by two on a wide one. */
-export function pad(st: Stage2D, p: Page, tallY: number, move: [number, number], canPress: () => boolean, onMove: () => void = () => {}) {
+export function pad(st: Stage2D, p: Page, tallY: number, move: [number, number], canPress: () => boolean, onMove: () => void = () => {}, ways = WAYS) {
   const show = card(st, p, tallY - 62);
-  const paint = () => { show((fmtMove(WAYS, ...move) || 'No move yet').replace(', ', ' · ')); };
-  const [up, down, left, right] = WAYS;
+  const paint = () => { show((fmtMove(ways, ...move) || 'No move yet').replace(', ', ' · ')); };
+  const [up, down, left, right] = ways;
   [[left, 180, 52, 0, 0], [up, -90, 150, 0, 1], [down, 90, 250, 1, 1], [right, 0, 348, 1, 0]].forEach(k => {
     const [way, turn, tallX, col, row] = k as [typeof up, number, number, number, number];
     const o = key(st, 0, 0, turn, `one ${way.go}`, `move-${way.go}`, () => {

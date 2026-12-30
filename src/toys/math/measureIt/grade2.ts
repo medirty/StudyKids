@@ -167,7 +167,7 @@ function scaleTopic(st: Stage2D, ctx: ToyContext, say: Say) {
 }
 
 // ---------- How big: a thing and the right unit ----------
-function sizeTopic(st: Stage2D, ctx: ToyContext, say: Say) {
+export function sizeTopic(st: Stage2D, ctx: ToyContext, say: Say) {
   let chosen: typeof SIZES[number] | undefined;
   const words = () => chosen
     ? `The ${chosen.name} is about ${chosen.v} ${chosen.u === 'm' ? 'metres' : 'centimetres'}.`

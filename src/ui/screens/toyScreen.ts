@@ -41,7 +41,7 @@ export function renderToyScreen(el: HTMLElement, props: ToyScreenProps): View {
   // Mode main (T-4): the game fills the screen. Toys move over one by one, grade 1 first.
   const play = ['measureIt', 'count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'shapes', 'clock', 'graphBuilder', 'mirrorMove', 'timeTrip', 'treasureMap', 'causeChain', 'myPlanet', 'questionQuest', 'sourceSleuth', 'teamUp', 'whoseView', 'colorLab', 'lineTexture', 'moodBoard', 'artDetective'].includes(toy.meta.id) && props.stage === 1
     || ['measureIt', 'count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'angles', 'chanceSpinner', 'clock', 'graphBuilder', 'mirrorMove', 'multiply', 'shareGroup', 'shapes', 'timeTrip', 'treasureMap', 'causeChain', 'myPlanet', 'questionQuest', 'sourceSleuth', 'teamUp', 'whoseView', 'colorLab', 'lineTexture', 'moodBoard', 'artDetective', 'patternMaker'].includes(toy.meta.id) && props.stage === 2
-    || ['count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'angles', 'chanceSpinner', 'clock', 'graphBuilder', 'mirrorMove', 'multiply'].includes(toy.meta.id) && props.stage === 3;
+    || ['count20', 'placeValue', 'numberLine', 'moneyShop', 'patterns', 'fractions', 'angles', 'chanceSpinner', 'clock', 'graphBuilder', 'mirrorMove', 'multiply', 'measureIt', 'shareGroup', 'bigMultiply', 'shapes', 'timeTrip', 'treasureMap'].includes(toy.meta.id) && props.stage === 3;
 
   const modePill = h('div', { class: 'inline-flex rounded-full bg-sand p-1 border-2 border-amber-200' });
   for (const [m, label] of [['explore', '🧭 Explore'], ['challenge', '⭐ Challenge']] as const) {

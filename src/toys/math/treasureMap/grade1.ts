@@ -152,7 +152,7 @@ export function grade1Explore(el: HTMLElement, ctx: ToyContext, topics: Topic<ob
 
 // ---------- Challenge ----------
 /** What the child did is kept outside the drawing, so turning the device keeps it. */
-export interface Game { chosen: string | null; cell: Cell | null; move: [number, number]; busy: boolean; solved: boolean }
+export interface Game { chosen: string | null; cell: Cell | null; move: [number, number]; path: Cell[]; busy: boolean; solved: boolean }
 export interface Round { st: Stage2D; p: Page; q: MapQuestion; game: Game; ctx: ToyContext }
 /** Draws the picture and gives back what it does on Check: act the answer out, or shake. */
 export type Scene = (r: Round) => (ok: boolean) => Promise<void>;
@@ -266,7 +266,7 @@ function board(el: HTMLElement, q: MapQuestion, ctx: ToyContext, game: Game, sce
   };
 }
 
-const fresh = (): Game => ({ chosen: null, cell: null, move: [0, 0], busy: false, solved: false });
+const fresh = (): Game => ({ chosen: null, cell: null, move: [0, 0], path: [], busy: false, solved: false });
 
 // The scene never gives the answer away: a wrong try only gets a gentle shake and a puzzled Hoho.
 export function grade1Challenge(el: HTMLElement, q: MapQuestion, ctx: ToyContext, sceneFor = scene1): ChallengeView<string | null> {
@@ -292,6 +292,11 @@ export function grade1Show(el: HTMLElement, q: MapQuestion, ctx: ToyContext, sce
   const game = fresh();
   game.chosen = q.target;
   if (q.kind === 'route') game.move = [...q.moves!];
+  if (q.kind === 'move' && q.map.compass) { // grade 3 draws the path: across first, then up or down
+    const { r, c } = itemNamed(q, q.from!), [dx, dy] = q.moves!;
+    for (let i = 1; i <= Math.abs(dx); i++) game.path.push({ r, c: c + i * Math.sign(dx) });
+    for (let i = 1; i <= Math.abs(dy); i++) game.path.push({ r: r + i * Math.sign(dy), c: c + dx });
+  }
   if (q.kind === 'put') {
     const t = itemNamed(q, q.from!), way = waysFor(1).find(k => cap(k.rel) === q.target)!;
     game.cell = { r: t.r + way.dr, c: t.c + way.dc };
